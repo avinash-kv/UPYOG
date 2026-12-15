@@ -1,24 +1,28 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, Route, Routes, useLocation, } from "react-router-dom";
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+
 import { AppModules } from "../../components/AppModules";
 import ErrorBoundary from "../../components/ErrorBoundaries";
 import TopBarSideBar from "../../components/TopBarSideBar";
+
 import ChangePassword from "./ChangePassword";
 import ForgotPassword from "./ForgotPassword";
 import LanguageSelection from "./LanguageSelection";
 import EmployeeLogin from "./Login";
-import EmployeeSideBar from "../../components/TopBarSideBar/SideBar/EmployeeSideBar";
-import LoginLayout from "../../components/LoginLayout";
+
 import UserProfile from "../citizen/Home/UserProfile";
 import ErrorComponent from "../../components/ErrorComponent";
+
 import { PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
-import EmployeeDashboard from "../../components/EmployeeDashboard";
-import Footer from "../../components/Footer";
-import appContent from "../../config/appContent.json";
 
 const userScreensExempted = ["user/profile", "user/error"];
-const layout = appContent.employee2.layout
 
 const EmployeeApp = ({
   stateInfo,
@@ -32,193 +36,249 @@ const EmployeeApp = ({
   stateCode,
   modules,
   appTenants,
-  sourceUrl,
-  pathname,
   initData,
 }) => {
-  const navigate = Digit.Hooks.useCustomNavigate();
-  const { t } = useTranslation();
-  const { path } = Digit.Hooks.useModuleBasePath();
+  const navigate = useNavigate();
   const location = useLocation();
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const [emp, setEmp] = useState({})
 
-  const showLanguageChange = location?.pathname?.includes("language-selection");
-  const isUserProfile = userScreensExempted.some((url) => location?.pathname?.includes(url));
+  const { t } = useTranslation();
+
+  const showLanguageChange =
+    location.pathname.includes("language-selection");
+
+  const isUserProfile = userScreensExempted.some((url) =>
+    location.pathname.includes(url)
+  );
 
   useEffect(() => {
-    setIsMobileSidebarOpen(false);
-  }, [location.pathname]);
-  const { isLoading: islinkDataLoading, data: linkData, isFetched: isLinkDataFetched } =
-    Digit.Hooks.useCustomMDMS(
-      Digit.ULBService.getStateId(),
-      "ACCESSCONTROL-ACTIONS-TEST",
-      [
-        {
-          name: "actions-test",
-        },
-      ],
-      {
-        select: (data) => {
-          const formattedData = data?.["ACCESSCONTROL-ACTIONS-TEST"]?.["actions-test"]
-            ?.filter((el) => el.enabled === true)
-            .reduce((a, b) => {
-              const mod = b.parentModule || b.displayName || b.path?.split(".")?.[0] || "OTHER";
-              a[mod] = a[mod]?.length > 0 ? [...a[mod], b] : [b];
-              return a;
-            }, {});
-          return formattedData;
-        },
-      }
-    );
-  const isEmployeeAuthRoute =
-    location?.pathname?.includes("/user/login") ||
-    location?.pathname?.includes("/employee/user/login") ||
-    location?.pathname?.includes("/user/forgot-password") ||
-    location?.pathname?.includes("/employee/user/forgot-password") ||
-    location?.pathname?.includes("/user/change-password") ||
-    location?.pathname?.includes("/employee/user/change-password") ||
-    location?.pathname?.includes("/user/language-selection") ||
-    location?.pathname?.includes("/employee/user/language-selection");
-  useEffect(() => {
-    console.log("isMobile", window.Digit.Utils.browser.isMobile(), window.innerWidth);
     Digit.UserService.setType("employee");
-    const { commonConfig = {} } = layout || {};
-    const vars = {
-      "--app-btn-primary-gradient": commonConfig?.gradient || "linear-gradient(90deg, #6A4A91 0%, #3E285F 100%)",
-      "--app-layout-primary-background": commonConfig?.commonBackground || "#F3F2FA",
-      "--app-layout-primary-color": commonConfig?.commonColor || "#7F7797",
-    };
 
-    Object.entries(vars).forEach(([k, v]) => {
-      if (v) document.documentElement.style.setProperty(k, v);
-    });
+    const userType = userDetails?.info?.type?.toUpperCase();
 
-    return () => {
-      Object.keys(vars).forEach((k) => document.documentElement.style.removeProperty(k));
-    };
-  }, [layout?.commonConfig]);
-  sourceUrl = "https://s3.ap-south-1.amazonaws.com/egov-qa-assets";
-  const pdfUrl = "https://pg-egov-assets.s3.ap-south-1.amazonaws.com/Upyog+Code+and+Copyright+License_v1.pdf";
-  const toggleSidebarWidth = () => {
-    if (window.innerWidth < 780 || window.Digit.Utils.browser.isMobile()) {
-      setIsMobileSidebarOpen((prev) => !prev);
+    if (
+      userType === "CITIZEN" &&
+      !location.pathname.includes("/vendor/")
+    ) {
+      navigate("/digit-ui/citizen", { replace: true });
+    }
+  }, [userDetails, navigate, location.pathname]);
+
+  const commonProps = {
+    t,
+    stateInfo,
+    userDetails,
+    CITIZEN,
+    cityDetails,
+    mobileView,
+    handleUserDropdownSelection,
+    logoUrl,
+  };
+
+  const goToHome = () => {
+    if (window.history.length > 1) {
+      window.history.back();
     } else {
-      setIsSidebarCollapsed((prev) => !prev);
+      const homePath =
+        Digit.UserService.getType() === "employee"
+          ? "/digit-ui/employee"
+          : "/digit-ui/citizen";
+
+      window.location.href = homePath;
     }
   };
-  console.log("emp", emp);
 
   return (
     <div className="employee">
       <Routes>
+        {/* Employee user routes */}
         <Route
-          path="user/login"
+          path="user/*"
           element={
-            <LoginLayout layout={layout}>
-              <EmployeeLogin layout={layout} emp={emp} setEmp={setEmp} />
-            </LoginLayout>
+            <>
+              {isUserProfile && (
+                <TopBarSideBar
+                  {...commonProps}
+                  showSidebar={true}
+                  showLanguageChange={!showLanguageChange}
+                />
+              )}
+
+              <div
+                className={isUserProfile ? "main" : "loginContainer"}
+                style={
+                  isUserProfile
+                    ? { padding: 0, paddingTop: "72px" }
+                    : {
+                        "--banner-url": `url(${stateInfo?.bannerUrl})`,
+                        padding: "0px",
+                      }
+                }
+              >
+                <div className="employee-app-wrapper">
+                  <div
+                    className="ground-container employee-app-container form-container"
+                    style={{ width: "100%" }}
+                  >
+                    <div className="login">
+                      <Routes>
+                        <Route
+                          path="login"
+                          element={<EmployeeLogin />}
+                        />
+
+                        <Route
+                          path="forgot-password"
+                          element={<ForgotPassword />}
+                        />
+
+                        <Route
+                          path="change-password"
+                          element={<ChangePassword />}
+                        />
+
+                        <Route
+                          path="profile"
+                          element={
+                            <PrivateRoute>
+                              <UserProfile
+                                stateCode={stateCode}
+                                userType="employee"
+                                cityDetails={cityDetails}
+                              />
+                            </PrivateRoute>
+                          }
+                        />
+
+                        <Route
+                          path="error"
+                          element={
+                            <ErrorComponent
+                              initData={initData}
+                              goToHome={() =>
+                                navigate("/digit-ui/employee")
+                              }
+                            />
+                          }
+                        />
+
+                        <Route
+                          path="language-selection"
+                          element={<LanguageSelection />}
+                        />
+
+                        {/* User routes fallback */}
+                        <Route
+                          path="*"
+                          element={
+                            <Navigate
+                              to="/digit-ui/employee/user/language-selection"
+                              replace
+                            />
+                          }
+                        />
+                      </Routes>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>
           }
         />
-        <Route
-          path="user/forgot-password"
-          element={
-            <LoginLayout layout={layout}>
-              <ForgotPassword layout={layout} emp={emp} setEmp={setEmp} />
-            </LoginLayout>
-          }
-        />
-        <Route
-          path="user/change-password"
-          element={
-            <LoginLayout layout={layout}>
-              <ChangePassword layout={layout} emp={emp} setEmp={setEmp} />
-            </LoginLayout>
-          }
-        />
-        <Route
-          path="user/language-selection"
-          element={<Navigate to="/upyog-ui/employee/user/login" replace />}
-        />
+
+        {/* Employee application routes */}
         <Route
           path="*"
           element={
             <>
-              <div className="dashboard-body">
-                <div
-                  className={`SideBarStatic ${isSidebarCollapsed ? "SideBarStatic--collapsed" : ""} ${isMobileSidebarOpen ? "SideBarStatic--mobile-open" : ""
-                    }`}
-                >
-                  <EmployeeSideBar
-                    linkData={linkData}
-                    toggleSidebarWidth={toggleSidebarWidth}
-                    isSidebarCollapsed={window.innerWidth < 780 ? false : isSidebarCollapsed}
-                    closeMobileSidebar={() => setIsMobileSidebarOpen(false)}
-                  />
-                </div>
-                {isMobileSidebarOpen && (
-                  <div
-                    className="sidebar-mobile-backdrop"
-                    onClick={() => setIsMobileSidebarOpen(false)}
-                    aria-hidden="true"
-                  />
-                )}
-                <div
-                  className={[
-                    "main",
-                    "employee-main-wrapper",
-                    isSidebarCollapsed ? "main--collapsed employee-main-wrapper--collapsed" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                >
-                  <TopBarSideBar t={t}
-                    stateInfo={stateInfo}
-                    userDetails={userDetails || Digit.UserService.getUser()}
-                    CITIZEN={CITIZEN}
-                    cityDetails={cityDetails}
-                    mobileView={mobileView}
-                    handleUserDropdownSelection={handleUserDropdownSelection}
-                    logoUrl={logoUrl}
-                    showSidebar={true}
-                    linkData={linkData}
-                    toggleSidebarWidth={toggleSidebarWidth}
-                    isSidebarCollapsed={isSidebarCollapsed}
-                  />
-                  <div className="employee-app-wrapper">
-                    <ErrorBoundary initData={initData}>
-                      <Routes>
-                        <Route path="dashboard" element={
-                          <PrivateRoute>
-                            <EmployeeDashboard />
-                          </PrivateRoute>
-                        } />
-                        <Route
-                          path="user/profile"
-                          element={
-                            <PrivateRoute>
-                              <UserProfile stateCode={stateCode} userType={"employee"} cityDetails={cityDetails} />
-                            </PrivateRoute>
-                          }
-                        />
-                        <Route
-                          path="user/error"
-                          element={
-                            <ErrorComponent
-                              initData={initData}
-                              goToHome={() => {
-                                navigate("/upyog-ui/employee");
-                              }}
-                            />
-                          }
-                        />
-                        <Route path="*" element={<AppModules stateCode={stateCode} userType="employee" modules={modules} appTenants={appTenants} />} />
+              <TopBarSideBar
+                {...commonProps}
+                modules={modules}
+              />
 
-                      </Routes>
-                    </ErrorBoundary>
+              <div className={`main ${DSO ? "m-auto" : ""}`}>
+                <div className="employee-app-wrapper">
+                  <ErrorBoundary
+                    initData={initData}
+                    goToHome={goToHome}
+                  >
+                    <AppModules
+                      stateCode={stateCode}
+                      userType="employee"
+                      modules={modules}
+                      appTenants={appTenants}
+                    />
+                  </ErrorBoundary>
+                </div>
+
+                {/* Footer */}
+                <div
+                  style={{
+                    width: "100%",
+                    height: "30px",
+                    position: "fixed",
+                    bottom: 0,
+                    backgroundColor: "#FFF",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    zIndex: 100000,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      color: "black",
+                      opacity: "0.5",
+                    }}
+                  >
+                    <span
+                      className="upyog-copyright-footer"
+                      style={{
+                        cursor: "pointer",
+                        fontSize: window.Digit.Utils.browser.isMobile()
+                          ? "12px"
+                          : "14px",
+                        fontWeight: "600",
+                      }}
+                      onClick={() =>
+                        window.open(
+                          "https://delhijalboard.delhi.gov.in/",
+                          "_blank"
+                        )?.focus()
+                      }
+                    >
+                      Copyright © 2026 Delhi Jal Board
+                    </span>
+
+                    <span
+                      className="upyog-copyright-footer"
+                      style={{
+                        margin: "0 10px",
+                        fontSize: window.Digit.Utils.browser.isMobile()
+                          ? "12px"
+                          : "14px",
+                      }}
+                    >
+                      |
+                    </span>
+
+                    <span
+                      className="upyog-copyright-footer"
+                      style={{
+                        cursor: "pointer",
+                        fontSize: window.Digit.Utils.browser.isMobile()
+                          ? "12px"
+                          : "14px",
+                        fontWeight: "600",
+                      }}
+                      onClick={() =>
+                        window.open("https://nitcon.org/", "_blank")?.focus()
+                      }
+                    >
+                      Designed & Developed By NITCON Ltd
+                    </span>
                   </div>
-                  {!isEmployeeAuthRoute && <Footer isEmployee={true} />}
                 </div>
               </div>
             </>

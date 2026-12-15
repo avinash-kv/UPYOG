@@ -2,15 +2,11 @@
 
 /*@import url("https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap");*/
 
-/* @import "tailwindcss/base";
+@import "tailwindcss/base";
 
 @import "tailwindcss/components";
 
-@import "tailwindcss/utilities";*/
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss/utilities";
 
 @import "react-date-range/dist/styles.css";
 @import "react-date-range/dist/theme/default.css";
@@ -32,7 +28,6 @@
 @import "./components/inputotp.scss";
 @import "./components/map.scss";
 @import "./pages/employee/tooltip.scss";
-@import "./components/menu.scss";
 @import "./components/submiterrors.scss";
 @import "./components/ratingstar.scss";
 @import "./components/keynote.scss";
@@ -52,6 +47,7 @@
 @import "./components/searchAction.scss";
 @import "./components/tag.scss";
 @import "./components/topbar.scss";
+@import "./components/accessibility.scss";
 @import "./components/languageSelector.scss";
 @import "./components/custombtn.scss";
 @import "./components/citizenInfoLabel.scss";
@@ -68,6 +64,7 @@
 @import "./components/CitizenHomeCard.scss";
 @import "./components/PropertySearchForm.scss";
 @import "./components/SearchForm.scss";
+@import "./components/WorkflowTimeline.scss";
 @import "./components/cardHeaderWithOptions.scss";
 @import "./components/TimeLine.scss";
 @import "./components/PageBasedInput.scss";
@@ -79,19 +76,16 @@
 @import "./components/OnGroundEventCard.scss";
 @import "./components/PopupHeadingLabel.scss";
 @import "./components/staticSideBar.scss";
-@import "./components/footer.scss";
 @import "./components/hoc/index.scss";
 @import "./components/FAQ.scss";
 @import "./components/howItWorks.scss";
 @import "./components/staticDynamicMessages.scss";
 @import "./components/toggleSwitch.scss";
 @import "./components/plusMinus.scss";
-@import "./components/dynamicForm.scss";
-@import "./components/dynamicFormField.scss";
-@import "./components/dynamicCheckPage.scss";
-@import "./components/dynamicObjectRenderer.scss";
-@import "./components/chatbot.scss";
-@import "./components/UpyogBot.scss";
+@import "./components/financeUi.scss";
+@import "./components/landingpage.scss";
+@import "./components/reusableClasses.scss";
+@import "./components/review.scss";
 
 @import "./pages/employee/index.scss";
 @import "./pages/employee/cardfix.scss";
@@ -99,6 +93,7 @@
 @import "./pages/employee/container.scss";
 @import "./pages/employee/inbox.scss";
 @import "./pages/employee/response.scss";
+@import "./pages/employee/ekyc.scss";
 @import "./pages/employee/form-fields.scss";
 @import "./pages/employee/scroll-table.scss";
 @import "./pages/employee/EmployeeLogin.scss";
@@ -106,114 +101,49 @@
 @import "./pages/employee/oldMobileInbox.scss";
 @import "./pages/employee/dss.scss";
 @import "./pages/employee/iframe.scss";
-@import "./pages/employee/application-details-modern.scss";
 
 @import "./pages/citizen/payment/payment-type.scss";
 @import "./pages/citizen/container.scss";
 @import "./pages/citizen/HomePageWrapper.scss";
+@import "./pages/citizen/Register.scss";
 @import "./pages/citizen/CitizenEngagementNotificationWrapper.scss";
 @import "./pages/citizen/Events.scss";
 @import "./pages/citizen/DocumentList.scss";
 @import "./pages/citizen/SurveyList.scss";
 @import "./pages/citizen/updatePropertyNumber.scss";
 @import "./pages/citizen/citizenDocument.scss";
+@import "./pages/citizen/ekycStatus.scss";
 @import "./pages/employee/surveys.scss";
-@import "./common/newApplicationTimeline.scss";
-@import "./components/challanGeneration.scss";
-@import "./components/ndc.scss";
-@import "./components/geoLocationWithDigipin.scss";
-@import "./components/applicationDetailsContent.scss";
-@import "./components/LoginLayout.scss";
-@import "./pages/citizen/AllServices.scss";
-@import "./pages/citizen/module.scss";
-@import "./pages/citizen/pt-home.scss";
-@import "./pages/citizen/property-information-modern.scss";
-@import "./pages/citizen/my-properties-modern.scss";
-@import "./pages/citizen/my-applications-modern.scss";
-@import "./pages/citizen/citizen-application-details-modern.scss";
-@import "./pages/citizen/my-payments-modern.scss";
-@import "./pages/citizen/citizen-search-modern.scss";
-@import "./pages/citizen/citizen-bill-details-modern.scss";
-@import "./pages/citizen/citizen-ws-modern.scss";
-@import "./pages/citizen/obps-my-applications-modern.scss";
-@import "./pages/citizen/citizen-audit-modern.scss";
-@import "./pages/citizen/citizen-ndc-modern.scss";
+@import "./digitv2/index.scss";
+/* @import "./digitv2/typography.scss"; */
+@import "./components/inboxv2/index.scss";
+@import "./components/sidebar.scss";
+@import "./components/SurveyorDetailsCard.scss";
+@import "./components/moduleHeader.scss";
+@import "./components/VerticalTimeline.scss";
+@import "./components/juridictions.scss";
+@import "./components/EkycAssign.scss";
+@import "./pages/employee/hrms.scss";
+@import "./pages/employee/userProfile.scss";
+@import "./components/reportDownload.scss";
+@import "./components/notFound.scss";
 
 .display-none {
   display: none;
-}
-
-.primary-label-btn {
-  margin: 10px auto 0px !important;
-}
-
-.primary-label-btn--form {
-  margin: 20px auto 0 auto !important;
 }
 
 .p-unset {
   padding: unset !important;
 }
 
-.flex-one {
-  @apply flex-1;
-}
-
-.display-flex-gap-2 {
-  @apply flex;
-  gap: 12px;
-}
-
-.rm-mb {
-  margin-bottom: unset !important;
-}
-
-.w-fullwidth {
-  @apply w-full;
-}
-
-.margin-unset {
-  margin: unset !important;
-}
-
-.text-align-center {
-  @apply text-center;
-}
-
-.desktop-only {
-  @apply hidden;
-}
-
-@screen dt {
-  .desktop-only {
-    @apply block;
-  }
-}
-
-.mobile-only {
-  @apply block;
-}
-
-@screen dt {
-  .mobile-only {
-    @apply hidden;
-  }
-}
-
-.dark {
-  @apply text-text-primary;
-}
-
-.mrlg {
-  @apply mr-lg;
-}
-
-.mrsm {
-  @apply mr-sm;
-}
-
-.mbsm {
-  @apply mb-sm;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
 }
 
 .home-link {
@@ -221,12 +151,12 @@
   margin-bottom: 16px;
 
   a {
-    color: #1d70b8;
+    color: theme(colors.link.normal);
   }
 }
 
 .clear-search-label {
-  color: #a82227;
+  color: theme(colors.primary.main);
   cursor: pointer;
 }
 
@@ -235,11 +165,17 @@
   margin-left: auto;
 }
 
+.overflow-y-scroll {
+  overflow-y: scroll;
+  height: 100%;
+  width: 100%;
+}
+
 .application-details-link-button {
   @apply flex justify-between items-center;
 
   .download-button {
-    color: a82227;
+    color: theme(colors.primary.main);
     margin-left: 8px;
   }
 }
@@ -248,15 +184,16 @@
   @apply flex mb-sm;
 
   .download-button {
-    color: #a82227;
+    color: theme(colors.primary.main);
     margin-left: 8px;
-    white-space: nowrap;
-
   }
 }
 
-.check-page-link-button {
-  color: #a82227 !important;
+.check-page-link-button,
+.astericColor {
+  color: red !important;
+  font-size: inherit;
+  font-weight: bold;
 }
 
 .pt-application-download-btn {
@@ -280,10 +217,10 @@
   gap: 10px;
 
   svg {
-    fill: #a82227;
+    fill: theme(colors.primary.main);
   }
 
-  color: #5a1166;
+  color: theme(colors.primary.main);
 
   cursor: pointer;
   font-weight: 500;
@@ -291,7 +228,20 @@
 }
 
 .primaryColor {
-  color: #0b0c0c !important;
+  color: theme(colors.text.primary) !important;
+}
+
+input[readonly] {
+  @apply border-grey-dark !important;
+  background-color: theme(digitv2.lightTheme.background);
+  border-color: theme(digitv2.lightTheme.text-color-secondary);
+  color: theme(digitv2.lightTheme.text-color-secondary);
+}
+
+.hide-input-type-file {
+  position: absolute;
+  clip: rect(0, 0, 0, 0);
+  pointer-events: none !important;
 }
 
 @media (hover: hover) {
@@ -307,6 +257,12 @@
 }
 
 .disabled {
+  background-color: #eee;
+  @apply border-grey-dark text-grey-dark !important;
+  pointer-events: none !important;
+}
+
+.disabled-label {
   @apply border-grey-dark text-grey-dark !important;
   pointer-events: none !important;
 }
@@ -326,7 +282,7 @@
   height: 2.5rem;
 
   &__wrapper {
-    border: 2px solid #0b0c0c;
+    border: 2px solid theme(colors.text.primary);
     padding-left: 16px;
   }
 
@@ -402,7 +358,7 @@ input[type="number"] {
 
     .value {
       @apply w-1/2 font-bold text-right;
-      font-size: 18px;
+      font-size: 1.125rem;
     }
   }
 }
@@ -429,13 +385,13 @@ input[type="number"] {
   padding-bottom: 25px;
 
   .value {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 }
 
 .cheque-date {
   @apply flex items-center mb-lg;
-  border: 2px solid #0b0c0c;
+  border: 2px solid theme(colors.text.primary);
   border-radius: 2px;
 
   input {
@@ -460,7 +416,7 @@ input[type="number"] {
 
 .ifsc-field {
   @apply flex items-center mb-lg;
-  border: 2px solid #0b0c0c;
+  border: 2px solid theme(colors.text.primary);
   border-radius: 2px;
 
   input {
@@ -479,18 +435,53 @@ input[type="number"] {
   }
 }
 
+.phone-input-wrapper {
+  display: flex;
+}
+
+.phone-input-wrapper:hover {
+  .employee-card-input--front {
+    border: 2px solid #a1a1aa;
+    border-right: 0;
+    color: #a1a1aa;
+  }
+
+  input {
+    border: 2px solid #a1a1aa;
+    color: #a1a1aa;
+
+    &:focus-within {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+    }
+  }
+}
+
+.phone-input-wrapper:focus-within {
+  .employee-card-input--front {
+    outline: none;
+    border-color: #007bff;
+    border-right: 0;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+    z-index: 1;
+  }
+
+  input {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+  }
+}
+
 .text-input {
   @apply relative w-full;
 
   input {
     &:hover {
-      @apply border-2 border-solid border-primary-main;
+      border: 2px solid #a1a1aa;
     }
   }
-}
-
-.text-input-width {
-  max-width: 540px;
 }
 
 .text-mobile-input-width {
@@ -507,8 +498,6 @@ input[type="number"] {
 }
 
 .submit-bar-search {
-  margin-top: 32px;
-  margin-left: 16px;
   max-width: 256px;
 }
 
@@ -544,6 +533,27 @@ input[type="number"] {
   @apply flex;
 }
 
+.form-search-wrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  overflow-x: scroll;
+  border-radius: 12px;
+  flex: 1 1 0%;
+  scrollbar-width: none;
+}
+
+/* Chrome, Edge, Safari */
+.result::-webkit-scrollbar:horizontal {
+  display: none;
+}
+
 .inbox-search-container {
   .result {
     @apply mt-lg;
@@ -554,24 +564,21 @@ input[type="number"] {
   width: 100% !important;
 }
 
-
 .edcr-citizen-inbox {
   thead th:first-child {
-    min-width: 100px;
+    min-width: 155px;
   }
-
 }
 
 .error-boundary {
   width: 100vw;
   height: 100vh;
-  font-size: 16px;
+  font-size: 1rem;
   font-family: sans-serif;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  position: absolute !important;
 
   .error-container {
     display: flex;
@@ -581,7 +588,7 @@ input[type="number"] {
     flex-direction: column;
 
     h1 {
-      font-size: 32px;
+      font-size: 2rem;
       font-weight: bold;
     }
 
@@ -592,7 +599,7 @@ input[type="number"] {
       padding: 8px 24px;
       color: white;
       cursor: pointer;
-      background-color: #a82227;
+      background-color: theme(colors.primary.main);
     }
   }
 }
@@ -614,6 +621,11 @@ input[type="number"] {
 .full-employee-card-link {
   width: 100% !important;
   margin: 7px 0px;
+
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
 }
 
 .full-employee-card-height {
@@ -633,8 +645,6 @@ input[type="number"] {
     @apply w-full !important;
   }
 }
-
-.applications-list-container {}
 
 .complaint-summary {
   @media (min-width: 780px) {
@@ -666,10 +676,7 @@ input[type="number"] {
 @media (min-width: 780px) {
 
   .citizen-obps-wrapper,
-  .selection-card-wrapper,
-  .fsm-citizen-wrapper,
   .pgr-citizen-wrapper,
-  .pt-citizen,
   .bill-citizen,
   .bills-citizen-wrapper,
   .payer-bills-citizen-wrapper,
@@ -677,132 +684,18 @@ input[type="number"] {
   .citizen-all-services-wrapper,
   .mcollect-citizen,
   .ws-citizen-wrapper,
-  .noc-citizen,
-  .tl-citizen,
-  .chb-citizen,
-  .pet-citizen,
-  .gis-citizen {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 16px 28px 40px !important;
-    margin-top: 0 !important;
-    box-sizing: border-box !important;
-    display: block !important;
-  }
-}
-
-/* Citizen full-width layout and card enhancements */
-.citizen .main-body,
-.citizen-home-container,
-.pt-citizen,
-.ws-citizen-wrapper,
-.citizen-obps-wrapper,
-.fsm-citizen-wrapper,
-.pgr-citizen-wrapper,
-.bill-citizen,
-.bills-citizen-wrapper,
-.payer-bills-citizen-wrapper,
-.engagement-citizen-wrapper,
-.citizen-all-services-wrapper,
-.mcollect-citizen,
-.noc-citizen,
-.tl-citizen,
-.chb-citizen,
-.pet-citizen,
-.gis-citizen {
-
-  .pt-index-full-width,
-  .chb-index-fullwidth,
-  .ptr-ptracknowledgement-fullwidth {
-    width: 100% !important;
-    max-width: 100% !important;
-    display: block !important;
+  .tl-citizen {
+    width: calc(100% - 219px);
+    padding-left: 16px;
+    padding-right: 16px;
+    margin-top: 1rem;
   }
 
-  .app-container {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 0 16px !important;
-    box-sizing: border-box !important;
-
-    form {
-      width: 100% !important;
-      max-width: 100% !important;
-
-      .card,
-      .employeeCard {
-        max-width: 100% !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
-      }
-    }
-  }
-
-  form {
-    width: 100% !important;
-    max-width: 100% !important;
-
-    .card,
-    .employeeCard {
-      max-width: 100% !important;
-      width: 100% !important;
-      box-sizing: border-box !important;
-    }
-  }
-
-  .card,
-  .employeeCard {
-    max-width: 100% !important;
-    width: 100% !important;
-    margin: 10px 0 20px 0 !important;
-    box-sizing: border-box !important;
-    border-radius: 8px !important;
-  }
-}
-
-.citizen .main-body {
-  .back-btn2 {
-    display: inline-flex !important;
-    align-items: center !important;
-    margin-top: 8px !important;
-    margin-bottom: 16px !important;
-    margin-left: 0 !important;
-    cursor: pointer !important;
-    font-size: 15px !important;
-    font-weight: 600 !important;
-    color: #ffffff;
-    border-bottom: none !important;
-    gap: 6px !important;
-
-    svg,
-    img {
-      width: 18px !important;
-      height: 18px !important;
-    }
-
-    p {
-      margin: 0 !important;
-      color: #000000 !important;
-    }
-
-    &.moduleLinkHomePageBackButton {
-      color: #ffffff !important;
-
-      p {
-        color: #ffffff !important;
-      }
-    }
-  }
-
-
-}
-
-.back-btn2.moduleLinkHomePageBackButton,
-.back-btn2 .moduleLinkHomePageBackButton {
-  color: #ffffff !important;
-
-  p {
-    color: #ffffff !important;
+  .selection-card-wrapper {
+    padding-left: 16px;
+    padding-right: 16px;
+    margin-top: 2rem;
+    width: 96%;
   }
 }
 
@@ -814,10 +707,19 @@ input[type="number"] {
   }
 }
 
+.app-wrapper {
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+}
+
+.min-width-full {
+  min-width: 100%;
+}
+
 .employee-app-wrapper {
-  height: calc(100vh - 96px);
-  overflow-y: auto;
-  overflow-x: hidden;
+  min-height: calc(100vh - 8em);
+  height: calc(100vh - 102px);
 }
 
 .ws-custom-wrapper {
@@ -838,6 +740,28 @@ input[type="number"] {
   }
 }
 
+.ws-search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  .ws-search-form-wrapper {
+    border-radius: 0;
+  }
+}
+
+.ws-search-form-wrapper {
+  padding: 0;
+  overflow-y: scroll;
+}
+
+.ws-submit {
+  display: flex;
+  gap: 16px;
+  justify-content: end;
+  align-items: center;
+}
+
 .plumber-details-new-value-wrapper {
   flex: 2 1 auto;
 }
@@ -859,7 +783,7 @@ input[type="number"] {
   .row {
     color: #b1b4b6;
     font-weight: 700;
-    font-size: 16px;
+    font-size: 1rem;
   }
 }
 
@@ -884,7 +808,7 @@ input[type="number"] {
   .row {
     color: #b1b4b6;
     font-weight: 700;
-    font-size: 16px;
+    font-size: 1rem;
   }
 }
 
@@ -896,8 +820,8 @@ input[type="number"] {
 .modal-body-ws {
   padding: 1rem;
   font-weight: 700;
-  color: #0b0c0c;
-  font-size: 24px;
+  color: theme(colors.text.primary);
+  font-size: 1.5rem;
   margin-bottom: 1rem;
 }
 
@@ -911,56 +835,228 @@ input[type="number"] {
   }
 }
 
-.employee-app-wrapper {
-  margin-top: 95px;
-}
-
-.submit-bar header {
-  line-height: 2.0rem !important;
-}
-
-.logo-removeBorderRadiusLogo svg {
-  width: 50px;
-  height: 60px;
-}
-
-.icon-banner-employee {
-  background-color: #d7aefc !important;
-}
-
-.icon-banner-employee svg {
-  background-color: #bf2f3b !important;
-  width: 40px;
-  height: 40px;
-}
-
-.inboxButton {
-  border: none;
-  color: white;
-  text-align: center;
-  text-decoration: none;
-  display: inline-block;
-  font-size: 14px;
-  margin: 4px 2px;
+.privacy-icon-2 {
   cursor: pointer;
-  height: fit-content;
-  border-radius: 5px;
-  font-family: sans-serif;
-  font-weight: 700;
 }
 
-.employee .inboxButton {
-  padding: 5px 15px;
-  background: #ba2b36
+.privacy-icon-2:hover {
+  path {
+    fill: none;
+  }
 }
 
-.citizen .inboxButton {
-  padding: 15px;
-  font-size: 1.2rem
+.audit-card {
+  width: 80%;
+  margin-left: -260px;
+  margin-right: -27%;
+  max-height: 120px;
+  margin-top: 90px;
 }
 
-@media screen and (max-width: 768px) {
-  .citizen .inboxButton {
-    font-size: 1rem;
+.rdrDateDisplayItem {
+  input[readonly] {
+    border-radius: 4px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .rdrDefinedRangesWrapper {
+    display: none;
+  }
+}
+
+.ekyc-report-filter {
+  .header-wrap {
+    padding: 8px !important;
+  }
+}
+
+.ekyc-report-filter-date-open {
+  .popup-module-content {
+    min-height: 350px;
+  }
+}
+
+.ekyc-filter-modal {
+  min-width: 450px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Close button */
+.ekyc-filter-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 4px;
+  border: none;
+  border-radius: 50px;
+
+  background: transparent;
+  color: #9ca3af;
+
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.ekyc-filter-modal-close:hover {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.ekyc-filter-modal-close:focus-visible {
+  outline: 2px solid #94a3b8;
+  outline-offset: 2px;
+}
+
+/* Section */
+.ekyc-filter-modal-section {
+  width: 100%;
+}
+
+/* Section header */
+.ekyc-filter-modal-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+/* Label */
+.ekyc-filter-modal-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f172a;
+
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Hint */
+.ekyc-filter-modal-hint {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* Status options */
+.ekyc-filter-modal-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Status option */
+.ekyc-filter-modal-option {
+  padding: 6px;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: #374151;
+
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 8px;
+
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+
+  transition: all 0.15s ease;
+}
+
+.ekyc-filter-modal-option:hover {
+  border-color: #d1d5db;
+  background: #f9fafb;
+}
+
+.ekyc-filter-modal-option:focus-visible {
+  outline: 2px solid #94a3b8;
+  outline-offset: 2px;
+}
+
+/* Selected option */
+.ekyc-filter-modal-option-selected {
+  border-color: #0f172a;
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.ekyc-filter-modal-option-selected:hover {
+  border-color: #0f172a;
+  background: #0f172a;
+  color: #ffffff;
+}
+
+/* Divider */
+.ekyc-filter-modal-divider {
+  width: 100%;
+  height: 2px;
+  background: #f1f5f9;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .ekyc-filter-modal {
+    min-width: unset;
+    width: 100%;
+    padding: 4px 0;
+  }
+
+  .ekyc-filter-modal-options {
+    gap: 6px;
+  }
+
+  .ekyc-filter-modal-option {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+}
+
+/* Responsive utilities for commonPt, ws, and pt modules across mobile, tablet, and large screens */
+@media (max-width: 768px) {
+  .wt-search-grid,
+  .formcomposer-section-grid,
+  .djb-responsive-grid-2 {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .ws-search-form-wrapper,
+  .employee-form-section-wrapper {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .upload-file {
+    max-width: 100%;
+
+    > div {
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+  }
+
+  .details-card,
+  .employeeCard {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 1024px) {
+  .timeline-container {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 }

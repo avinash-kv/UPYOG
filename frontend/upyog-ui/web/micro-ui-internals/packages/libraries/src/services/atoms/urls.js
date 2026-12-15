@@ -31,6 +31,7 @@ const Urls = {
 
   UserSearch: "/user/_search",
   UserLogout: "/user/_logout",
+  UserDetails:"/user/_details",
   UserCreate: "/user/users/_createnovalidate",
   UserUpdateAddressV2: "/user/_updateAddress",
   UserSearchNewV2: "/user/users/v2/_search",

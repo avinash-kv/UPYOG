@@ -56,13 +56,13 @@ export const UserService = {
       window.localStorage.clear();
       window.sessionStorage.clear();
       if (isCitizenUrl) {
-        window.location.replace("/upyog-ui/citizen");
+        window.location.replace("/digit-ui/citizen");
       } else if (isEmployeeUrl) {
-        window.location.replace("/upyog-ui/employee/user/login");
+        window.location.replace("/digit-ui/employee/user/login");
       } else if (userType === "citizen") {
-        window.location.replace("/upyog-ui/citizen");
+        window.location.replace("/digit-ui/citizen");
       } else {
-        window.location.replace("/upyog-ui/employee/user/login");
+        window.location.replace("/digit-ui/employee/user/login");
       }
     }
   },
@@ -170,6 +170,37 @@ export const UserService = {
       auth: true,
       userService: true,
       data: data.pageSize ? { tenantId, ...data } : { tenantId, ...data, pageSize: "100" },
+    });
+  },
+  fetchUserDetails: async (kc) => {
+    if (!kc) {
+      throw new Error("Keycloak instance (kc) is required");
+    }
+
+    if (!kc?.token) {
+      throw new Error("Keycloak token not available");
+    }
+
+    const requestData = {
+      tenantId: Digit.ULBService.getCurrentTenantId(),
+      uuid: kc?.uuid,
+      userName: kc?.userName,
+      userInfo: {
+        email: kc?.email || "",
+        name: kc?.userName || "",
+        tenantId: Digit.ULBService.getCurrentTenantId() || "",
+      },
+    };
+
+    return Request({
+      url: Urls.UserDetails,
+      method: "POST",
+      auth: true,
+      userService: true,
+      params: {
+        access_token: kc.token,
+      },
+      data: requestData,
     });
   },
   //update address for user

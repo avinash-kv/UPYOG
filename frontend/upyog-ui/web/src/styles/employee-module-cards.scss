@@ -60,11 +60,6 @@
     margin-left: 0px !important;
 }
 
-.employee .ground-container:not(.employee-workspace-layout .ground-container) {
-    width: calc(100% - 32px);
-    margin-left: 16px;
-}
-
 .employee-workspace-layout .ground-container,
 .employee-workspace-layout .ground-container.moduleCardWrapper.gridModuleWrapper {
     margin-left: 0px !important;

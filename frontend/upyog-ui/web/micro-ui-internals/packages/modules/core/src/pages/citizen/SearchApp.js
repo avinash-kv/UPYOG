@@ -84,37 +84,30 @@ const Search = ({ path }) => {
       config,
     });
 
-    const auditRecords = data?.ElasticSearchData?.filter((e) => !e.total) || [];
-    const totalCount = data?.ElasticSearchData?.filter((e) => e.total)?.[0]?.total;
-
     return (
-      <div className="citizen-audit-page">
+      <React.Fragment>
         <AuditSearchApplication
           t={t}
           tenantId={tenantId}
           onSubmit={onSubmit}
           data={
             !isLoading
-              ? auditRecords.length > 0
-                ? auditRecords
+              ? data?.ElasticSearchData?.filter((e)=> !e.total)?.length > 0
+                ? data?.ElasticSearchData?.filter((e)=> !e.total)
                 : { display: "ES_COMMON_NO_DATA" }
               : ""
           }
-          count={totalCount}
+          count={data?.ElasticSearchData?.filter((e)=> e.total)?.[0]?.total}
           isLoading={isLoading}
         />
-        {isMobile && auditRecords.length > 0 && (
-          <div className="citizen-audit-load-more-wrap">
-            <p className="core-search-app-bottom-spacing">
-              <span className="link">
-                <Link className="citizen-audit-load-more-btn" to={`/upyog-ui/citizen/Audit/${previousoffset}`}>
-                  {t("PT_LOAD_MORE_MSG")}
-                </Link>
-              </span>
+        {isMobile && data?.ElasticSearchData?.filter((e)=> !e.total)?.length && data?.ElasticSearchData?.filter((e)=> !e.total)?.length !== 0 && (
+          <div>
+            <p style={{ marginLeft: "16px",marginBottom:"40px"}}>
+              <span className="link">{<Link to={`/digit-ui/citizen/Audit/${previousoffset}`}>{t("PT_LOAD_MORE_MSG")}</Link>}</span>
             </p>
           </div>
         )}
-      </div>
-    );
-  };
-  export default Search;
+        </React.Fragment>
+      );
+    };
+    export default Search;

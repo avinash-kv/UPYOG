@@ -1,132 +1,110 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Fragment } from "react";
 import {
-  StandaloneSearchBar,
   Loader,
-  CardBasedOptions,
   ComplaintIcon,
-  PTIcon,
-  CaseIcon,
   DropIcon,
+  VendorManagementIcon,
   HomeIcon,
   Calender,
   DocumentIcon,
   HelpIcon,
   WhatsNewCard,
-  OBPSIcon,
-  WSICon,
+  CHBIcon,
+  PTIcon,
+  CollectionIcon,
+  CitizenTruck
 } from "@nudmcdgnpm/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
-import { useLocation } from "react-router-dom";
-import { CitizenSideBar } from "../../../components/TopBarSideBar/SideBar/CitizenSideBar";
-import StaticCitizenSideBar from "../../../components/TopBarSideBar/SideBar/StaticCitizenSideBar";
-// import ChatBot from "./ChatBot";
-import UpyogBot from "./UpyogBot";
-import HeaderBoxSection from "../../../components/HeaderBoxSection";
-import UserActionLayout from "../../../components/UserActionLayout";
-import DueRenewalsModal from "../../../components/DueRenewalsModal";
+import { useNavigate, useLocation } from "react-router-dom";
+import ChatBot from "./ChatBot";
 
-const Home = ({ layout }) => {
-  const { t } = useTranslation();
+const Home = () => {
+  const navigate = useNavigate();
   const location = useLocation();
-  const navigate = Digit.Hooks.useCustomNavigate();
+
+  if (!Digit.SessionStorage.get("locale")) {
+    Digit.SessionStorage.set("locale", "en_IN");
+  }
+  if (!Digit.ULBService.getCitizenCurrentTenant(true)) {
+    Digit.SessionStorage.set("CITIZEN.COMMON.HOME.CITY", { code: "dl.djb" });
+  }
+
+  const { t } = useTranslation();
   const tenantId = Digit.ULBService.getCitizenCurrentTenant(true);
-  const [user, setUser] = useState(Digit.UserService.getUser() || null);
-  const [UIType, setUIType] = useState({});
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isDueRenewalsModalOpen, setIsDueRenewalsModalOpen] = useState(false);
-  const DEFAULT_REDIRECT_URL = "/upyog-ui/citizen";
-  const { data: { stateInfo, uiHomePage } = {}, isLoading } = Digit.Hooks.useStore.getInitData();
-  let isMobile = window.Digit.Utils.browser.isMobile();
+  const [user, setUser] = useState(null);
+  const DEFAULT_REDIRECT_URL = "/digit-ui/citizen";
+  const { data: { uiHomePage } = {}, isLoading } = Digit.Hooks.useStore.getInitData();
+  const sessionUser = Digit.SessionStorage.get("User");
+  const userInfo = Digit.UserService.getUser() || sessionUser;
+  const name = userInfo?.info?.name;
+  const rawRoles = userInfo?.info?.roles || sessionUser?.info?.roles || [];
+  const userRoles = Array.isArray(rawRoles) ? rawRoles.map((r) => (typeof r === "string" ? r : r?.code || "")) : [];
+  const isEkycRoleUser =
+    Digit.UserService.hasAccess(["EKYC_VENDOR", "EKYC_SUPERVISOR", "EKYC_SURVEYOR"]) ||
+    userRoles.some((role) =>
+      ["EKYC_VENDOR", "EKYC_SUPERVISOR", "EKYC_SURVEYOR", "SURVEYOR", "SUPERVISOR"].includes(String(role).toUpperCase())
+    );
   if (window.Digit.SessionStorage.get("TL_CREATE_TRADE")) window.Digit.SessionStorage.set("TL_CREATE_TRADE", {});
 
   const conditionsToDisableNotificationCountTrigger = () => {
+    const kc = window.keycloak;
     if (Digit.UserService?.getUser()?.info?.type === "EMPLOYEE") return false;
-    if (!Digit.UserService?.getUser()?.access_token) return false;
+    if (!kc.authenticated) return false;
     return true;
   };
 
-  const { data: aggregateData, isLoading: isAggregateLoading } = Digit.Hooks.useCitizenAggregate({
-    tenantId,
-    config: {
-      enabled: conditionsToDisableNotificationCountTrigger(),
-    },
-  });
-
   const { data: EventsData, isLoading: EventsDataLoading } = Digit.Hooks.useEvents({
     tenantId,
-    variant: "notifications",
+    variant: "whats-new",
     config: {
       enabled: conditionsToDisableNotificationCountTrigger(),
     },
   });
 
-  /* Added below condition inside useEffect because
-      When the Home component renders, if !tenantId is true,
-      it immediately calls navigate(), which tries to update the BrowserRouter's state 
-      while the Home component is still in the middle of rendering.
-   */
-  useEffect(() => {
-    if (
-      location.pathname.includes("/citizen/login") ||
-      location.pathname.includes("/citizen/register")
-    ) {
-      return;
-    }
+  if (!tenantId) {
+    Digit.SessionStorage.get("locale") === null
+      ? navigate(`/digit-ui/citizen/select-language`)
+      : navigate(`/digit-ui/citizen/select-location`);
+  }
 
-    const currentUser = Digit.UserService.getUser();
-    const currentLanguage = Digit.StoreData.getCurrentLanguage();
-
-    if (!tenantId || !currentUser?.access_token || !currentLanguage) {
-      navigate("/upyog-ui/citizen/login", { replace: true, state: { from: location.pathname + location.search } });
-      return;
-    }
-  }, [tenantId, location.pathname, location.search, navigate]);
-
-  const appBannerWebObj = uiHomePage?.appBannerDesktop;
-  const appBannerMobObj = uiHomePage?.appBannerMobile;
+  // const appBannerWebObj = uiHomePage?.appBannerDesktop;
+  // const appBannerMobObj = uiHomePage?.appBannerMobile;
   const citizenServicesObj = uiHomePage?.citizenServicesCard;
   const infoAndUpdatesObj = uiHomePage?.informationAndUpdatesCard;
-  const whatsAppBannerWebObj = uiHomePage?.whatsAppBannerDesktop;
-  const whatsAppBannerMobObj = uiHomePage?.whatsAppBannerMobile;
+  // const whatsAppBannerWebObj = uiHomePage?.whatsAppBannerDesktop;
+  // const whatsAppBannerMobObj = uiHomePage?.whatsAppBannerMobile;
   const whatsNewSectionObj = uiHomePage?.whatsNewSection;
 
-  const handleClickOnWhatsAppBanner = (obj) => {
-    window.open(obj?.navigationUrl);
-  };
-
+  // const handleClickOnWhatsAppBanner = (obj) => {
+  //   window.open(obj?.navigationUrl);
+  // };
   /* set citizen details to enable backward compatiable */
-  const setCitizenDetail = (userObject, token, tenantId) => {
+  const setCitizenDetail = (userObject, tenantId) => {
     let locale = JSON.parse(sessionStorage.getItem("Digit.initData"))?.value?.selectedLanguage;
     localStorage.setItem("Citizen.tenant-id", tenantId);
     localStorage.setItem("tenant-id", tenantId);
     localStorage.setItem("citizen.userRequestObject", JSON.stringify(userObject));
     localStorage.setItem("locale", locale);
     localStorage.setItem("Citizen.locale", locale);
-    localStorage.setItem("token", token);
-    localStorage.setItem("Citizen.token", token);
     localStorage.setItem("user-info", JSON.stringify(userObject));
     localStorage.setItem("Citizen.user-info", JSON.stringify(userObject));
   };
 
   useEffect(() => {
-    const init = async () => {
+    (async () => {
+      //sessionStorage.setItem("DigiLocker.token1","cf87055822e4aa49b0ba74778518dc400a0277e5")
       if (window.location.href.includes("code")) {
         let code = window.location.href.split("=")[1].split("&")[0];
-
         let TokenReq = {
           dlReqRef: localStorage.getItem("code_verfier_register"),
           code: code,
           module: "SSO",
         };
-
         const { ResponseInfo, UserRequest: info, ...tokens } = await Digit.DigiLockerService.token({ TokenReq });
-
         setUser({ info, ...tokens });
-        setCitizenDetail(info, tokens?.access_token, info?.tenantId);
+        setCitizenDetail(info, info?.tenantId);
       }
-    };
-
-    init();
+    })();
   }, []);
 
   useEffect(() => {
@@ -135,20 +113,133 @@ const Home = ({ layout }) => {
     }
     Digit.SessionStorage.set("citizen.userRequestObject", user);
     Digit.UserService.setUser(user);
-    setCitizenDetail(user?.info, user?.access_token, "pg");
+    setCitizenDetail(user?.info, "pg");
     const redirectPath = location.state?.from || DEFAULT_REDIRECT_URL;
     if (!Digit.ULBService.getCitizenCurrentTenant(true)) {
-      navigate("/upyog-ui/citizen/login", {
-        replace: true,
-        state: {
-          redirectBackTo: redirectPath,
-        },
+      navigate("/digit-ui/citizen/select-location", {
+        redirectBackTo: redirectPath,
       });
     } else {
-      navigate(redirectPath, { replace: true });
+      navigate(redirectPath);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
+  const handleCardClick = (navigationUrl) => {
+    const kc = window.keycloak;
+    if (!kc?.authenticated) {
+      navigate({
+        pathname: "/digit-ui/citizen/login",
+        state: { from: navigationUrl },
+      });
+    } else {
+      navigate(navigationUrl);
+    }
+  };
+
+  const citizenServiceOptions = [
+    {
+      name: t(infoAndUpdatesObj?.props?.[0]?.label),
+      description: t("Return to the main dashboard"),
+      Icon: <HomeIcon className="fill-path-primary-main" width="40" height="40" />,
+      onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[0]?.navigationUrl),
+    },
+    {
+      name: t("WT_MODULE_NAME"),
+      description: t("Request water tanker services"),
+      Icon: <CHBIcon className="fill-path-primary-main" />,
+      onClick: () => handleCardClick("/digit-ui/citizen/wt-home"),
+    },
+    {
+      name: t("EKYC_MODULE_NAME"),
+      description: t("Verify your identity and connection details"),
+      Icon: <DocumentIcon className="fill-path-primary-main" />,
+      onClick: () => handleCardClick("/digit-ui/citizen/ekyc"),
+      // isHighlighted: isEkycRoleUser,
+      isRoleCard: true,
+    },
+    {
+      name: t("ACTION_TEST_WATER_AND_SEWERAGE"),
+      description: t("Apply for new water connection"),
+      Icon: <DropIcon className="fill-path-primary-main" />,
+      onClick: () => handleCardClick("/digit-ui/citizen/ws-home"),
+    },
+    {
+      name: t("CS_HOME_FSM_SERVICES") !== "CS_HOME_FSM_SERVICES" ? t("CS_HOME_FSM_SERVICES") : t("ES_TITLE_FAECAL_SLUDGE_MGMT") !== "ES_TITLE_FAECAL_SLUDGE_MGMT" ? t("ES_TITLE_FAECAL_SLUDGE_MGMT") : "Septic Tank Cleaning (FSM)",
+      description: t("CS_HOME_FSM_DESC") !== "CS_HOME_FSM_DESC" ? t("CS_HOME_FSM_DESC") : "Apply for septic tank desludging services",
+      Icon: <CitizenTruck className="fill-path-primary-main" />,
+      onClick: () => handleCardClick("/digit-ui/citizen/fsm-home"),
+    },
+    ...(Digit.UserService.hasAccess(["WT_VENDOR", "EKYC_VENDOR", "EKYC_SUPERVISOR"])
+      ? [
+        {
+          name: t("ACTION_VENDOR_MANAGEMENT"),
+          description: t("Apply for new water connection"),
+          Icon: <VendorManagementIcon className="fill-path-primary-main" />,
+          onClick: () => handleCardClick("/digit-ui/citizen/vendor"),
+          isRoleCard: true,
+        },
+      ]
+      : []),
+    {
+      name: t("ACTION_TEST_COMMON_PROPERTY_TAX"),
+      description: t("Search and pay property tax"),
+      Icon: <PTIcon className="fill-path-primary-main" />,
+      onClick: () => handleCardClick("/digit-ui/citizen/commonpt-home"),
+    },
+    {
+      name: t("ACTION_TEST_BILLGENIE"),
+      description: t("Search and pay your bills"),
+      Icon: <CollectionIcon className="fill-path-primary-main" />,
+      onClick: () => handleCardClick("/digit-ui/citizen/bills-home"),
+    }
+  ];
+
+  const allCitizenServicesProps = {
+    header: t(citizenServicesObj?.headerLabel),
+    sideOption: {
+      name: t(citizenServicesObj?.sideOption?.name),
+      onClick: () => handleCardClick(citizenServicesObj?.sideOption?.navigationUrl),
+    },
+    options: citizenServiceOptions,
+    styles: { display: "flex", flexWrap: "wrap", justifyContent: "flex-start", width: "100%" },
+  };
+
+  const allInfoAndUpdatesProps = {
+    header: t(infoAndUpdatesObj?.headerLabel),
+    sideOption: {
+      name: t(infoAndUpdatesObj?.sideOption?.name),
+      onClick: () => handleCardClick(infoAndUpdatesObj?.sideOption?.navigationUrl),
+    },
+    options: [
+      {
+        name: t(citizenServicesObj?.props?.[0]?.label),
+        description: t("File and track your grievances and complaints"),
+        Icon: <ComplaintIcon className="fill-path-primary-main" width="40" height="40" />,
+        onClick: () => handleCardClick(citizenServicesObj?.props?.[0]?.navigationUrl),
+      },
+      {
+        name: t(infoAndUpdatesObj?.props?.[1]?.label),
+        description: t("View events, holidays, and important dates"),
+        Icon: <Calender className="fill-path-primary-main" width="40" height="40" />,
+        onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[1]?.navigationUrl),
+      },
+      {
+        name: t(infoAndUpdatesObj?.props?.[2]?.label),
+        description: t("Access your uploaded documents and certificates"),
+        Icon: <DocumentIcon className="fill-path-primary-main" />,
+        onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[2]?.navigationUrl),
+      },
+      {
+        name: t(infoAndUpdatesObj?.props?.[3]?.label),
+        description: t("Get assistance and find answers to questions"),
+        Icon: <HelpIcon className="fill-path-primary-main" />,
+        onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[3]?.navigationUrl),
+      },
+
+    ],
+    styles: { display: "flex", flexWrap: "wrap", justifyContent: "flex-start", width: "100%" },
+  };
   sessionStorage.removeItem("type");
   sessionStorage.removeItem("pincode");
   sessionStorage.removeItem("tenantId");
@@ -156,199 +247,220 @@ const Home = ({ layout }) => {
   sessionStorage.removeItem("landmark");
   sessionStorage.removeItem("propertyid");
 
-  useEffect(() => {
-    const DashboardLayout = {
-      case1: {
-        bannerView: true,
-        welcomeView: false,
-        quickServices: false,
-        userActions: true,
-        summary: false,
-      },
-      case2: {
-        bannerView: false,
-        welcomeView: true,
-        quickServices: true,
-        userActions: true,
-        summary: true,
-      },
-      case3: {
-        bannerView: false,
-        welcomeView: true,
-        quickServices: true,
-        userActions: true,
-        summary: true,
-      },
-    };
-    setUIType(DashboardLayout.case2);
-  }, []);
-
-  const responses = aggregateData?.responses || {};
-  const dueRenewalsRaw = responses?.["due-renewals"]?.data?.bills || responses?.["due-renewals"]?.data || [];
-  const dueRenewals = Array.isArray(dueRenewalsRaw)
-    ? dueRenewalsRaw.filter((b) => Number(b?.totalAmount ?? b?.amount ?? 0) > 0)
-    : [];
-
-  const actionHandlers = {
-    onOpenDueRenewals: () => setIsDueRenewalsModalOpen(true),
+  // Add these helpers at the top of your Home component (same pattern as EmployeeHome)
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return { text: "Good Morning", emoji: "☀️", icon: "sun" };
+    if (hour < 17) return { text: "Good Afternoon", emoji: "🌤️", icon: "cloud-sun" };
+    return { text: "Good Evening", emoji: "🌙", icon: "moon" };
   };
 
-  const userActionCards = buildUserActionCards(aggregateData, t, navigate, tenantId, actionHandlers, EventsData);
-  const taskSummaryCards = buildTaskSummaryCards(aggregateData, t, navigate, actionHandlers, EventsData);
-  const hasAnyData = userActionCards.length > 0;
-  const userName = user?.info?.name || user?.name || "Citizen";
+  const getFormattedDate = () => {
+    return new Date().toLocaleDateString("en-IN", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+  };
 
+  // Add this component inside Home.jsx, above the return
+  const AnalogClock = () => {
+    const [time, setTime] = React.useState(new Date());
+
+    React.useEffect(() => {
+      const timer = setInterval(() => setTime(new Date()), 1000);
+      return () => clearInterval(timer);
+    }, []);
+
+    const s = time.getSeconds();
+    const m = time.getMinutes();
+    const h = time.getHours() % 12;
+
+    const sDeg = s * 6;
+    const mDeg = m * 6 + s * 0.1;
+    const hDeg = h * 30 + m * 0.5;
+
+    const hh = time.getHours();
+    const mm = String(time.getMinutes()).padStart(2, "0");
+    const ss = String(time.getSeconds()).padStart(2, "0");
+    const ampm = hh >= 12 ? "PM" : "AM";
+    const h12 = hh % 12 || 12;
+
+    const ticks = Array.from({ length: 60 }, (_, i) => i);
+
+    return (
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", position: "relative", zIndex: 1 }}>
+        <div
+          style={{
+            width: "64px",
+            height: "64px",
+            borderRadius: "50%",
+            border: "2px solid rgba(255,255,255,0.3)",
+            background: "rgba(255,255,255,0.1)",
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {ticks.map((i) => (
+            <div
+              key={i}
+              style={{
+                position: "absolute",
+                width: i % 5 === 0 ? "2px" : "1px",
+                height: i % 5 === 0 ? "6px" : "4px",
+                background: i % 5 === 0 ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.3)",
+                top: i % 5 === 0 ? "2px" : "3px",
+                left: "50%",
+                transformOrigin: "bottom center",
+                transform: `translateX(-50%) rotate(${i * 6}deg)`,
+              }}
+            />
+          ))}
+          <div
+            style={{
+              position: "absolute",
+              bottom: "50%",
+              left: "50%",
+              width: "2.5px",
+              height: "18px",
+              background: "rgba(255,255,255,0.95)",
+              borderRadius: "4px",
+              marginLeft: "-1.25px",
+              transformOrigin: "bottom center",
+              transform: `translateX(-50%) rotate(${hDeg}deg)`,
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              bottom: "50%",
+              left: "50%",
+              width: "2px",
+              height: "23px",
+              background: "rgba(255,255,255,0.85)",
+              borderRadius: "4px",
+              marginLeft: "-1px",
+              transformOrigin: "bottom center",
+              transform: `translateX(-50%) rotate(${mDeg}deg)`,
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              bottom: "50%",
+              left: "50%",
+              width: "1.5px",
+              height: "25px",
+              background: "#93c5fd",
+              borderRadius: "4px",
+              marginLeft: "-0.75px",
+              transformOrigin: "bottom center",
+              transform: `translateX(-50%) rotate(${sDeg}deg)`,
+            }}
+          />
+          <div
+            style={{
+              width: "5px",
+              height: "5px",
+              background: "#fff",
+              borderRadius: "50%",
+              position: "absolute",
+              zIndex: 4,
+            }}
+          />
+        </div>
+        <span
+          style={{
+            fontSize: "13px",
+            fontWeight: 600,
+            color: "rgba(255,255,255,0.9)",
+            letterSpacing: "1px",
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {h12}:{mm}:{ss} {ampm}
+        </span>
+      </div>
+    );
+  };
+  const greeting = getGreeting();
   return isLoading ? (
     <Loader />
   ) : (
     <div className="HomePageContainer">
-      <div className="home-bg-watermark" aria-hidden="true">
-        <div className="home-bg-watermark__city" />
-        <img
-          src="/upyog-ui/images/Logo.png"
-          alt=""
-          className="home-bg-watermark__logo"
-        />
-        <svg className="home-bg-watermark__crest" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="200" cy="200" r="180" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 6" />
-          <circle cx="200" cy="200" r="140" stroke="currentColor" strokeWidth="1.2" />
-          <circle cx="200" cy="200" r="100" stroke="currentColor" strokeWidth="1" strokeDasharray="4 8" />
-          <circle cx="200" cy="200" r="60" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-      </div>
       {/* <div className="SideBarStatic">
         <StaticCitizenSideBar />
       </div> */}
       <div className="HomePageWrapper">
-        {UIType?.bannerView && (
-          <div className="BannerWithSearch">
-            <div className="BannerBoard">
-              <h1>UPYOG</h1>
-              <p className="BannerSubheader">
-                <span>U</span>rban <span>P</span>latform for deliver<span>Y</span> <br />
-                of <span>O</span>nline <span>G</span>overnance
-              </p>
-              <div className="hero-stats">
-                <article className="hero-stats__item">
-                  <span className="hero-stats__icon">
-                    <img src="/upyog-ui/images/bannerIcon1.svg" alt="banner Icon" />
-                  </span>
-
-                  <div className="hero-stats__content">
-                    <h3 className="hero-stats__count">12</h3>
-                    <p className="hero-stats__label">Total Applications</p>
-                  </div>
-                </article>
-                <br />
-                <article className="hero-stats__item pending-requests">
-                  <span className="hero-stats__icon">
-                    <img src="/upyog-ui/images/bannerIcon2.svg" alt="banner Icon" />
-                  </span>
-
-                  <div className="hero-stats__content">
-                    <h3 className="hero-stats__count">05</h3>
-                    <p className="hero-stats__label">Pending Requests</p>
-                  </div>
-                </article>
-                <br />
-                <article className="hero-stats__item services">
-                  <span className="hero-stats__icon hero-stats__icon--red">
-                    <img src="/upyog-ui/images/bannerIcon3.svg" alt="banner Icon" />
-                  </span>
-
-                  <div className="hero-stats__content">
-                    <h3 className="hero-stats__count">28</h3>
-                    <p className="hero-stats__label">Our Services</p>
-                  </div>
-                </article>
+        <div className="citizen-app-container">
+          <style>
+            {`
+              .module-carousel-header h3::before,
+              .module-carousel-header::before {
+                display: none !important;
+              }
+            `}
+          </style>
+          {/* Blue Header Bar */}
+          <div className="citizen-module-header">
+            <div className="citizen-header-top-section">
+              <div style={{ position: "relative", zIndex: 1 }}>
+                <p className="citizen-header-title">
+                  <span style={{ marginRight: "8px" }}>{greeting.emoji}</span>
+                  {t(greeting.text)}! {name}
+                </p>
+                <p style={{ margin: 0, fontSize: "13px", color: "rgba(255,255,255,0.7)", marginTop: "5px" }}>{getFormattedDate()}</p>
               </div>
-            </div>
-            <div className="ServicesSection">
-              <CardBasedOptions {...returnConstants(t, "allCitizenServicesProps", citizenServicesObj, navigate)} />
-
-              <CardBasedOptions {...returnConstants(t, "allInfoAndUpdatesProps", infoAndUpdatesObj, navigate)} />
+              <AnalogClock />
             </div>
           </div>
-        )}
 
+          {/* Helper to render card grids */}
+          {(() => {
+            const renderCardList = (optionsList, prefix = "svc") => (
+              <div className="citizen-module-grid">
+                {optionsList.map((opt, idx) => (
+                  <div
+                    className={`citizen-service-card ${opt.isHighlighted ? "citizen-service-card--highlighted" : ""}`}
+                    key={`${prefix}-${idx}`}
+                    onClick={opt.onClick}
+                  >
+                    <div className="citizen-service-card__icon">{opt.Icon}</div>
+                    <div className="citizen-service-card__content">
+                      <p className="citizen-service-card__label">{opt.name}</p>
+                      <p className="citizen-service-card__description">{opt.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
 
+            return isEkycRoleUser ? (
+              <>
+                {/* Section 1: Role Services */}
+                <h3 className="citizen-section-header">
+                  {t("MY_ROLE_SERVICES") || "My Role Services"}
+                </h3>
+                {renderCardList(allCitizenServicesProps.options.filter((opt) => opt.isRoleCard), "role-svc")}
 
-        {UIType?.summary && (
-          <div className="home-summary-section">
-            <HeaderBoxSection cards={taskSummaryCards} columns={4} />
-          </div>
-        )}
-        {UIType?.welcomeView && (
-          <div className="welcomeBanner">
-            {/* <span className="welcomeBanner__badge">
-              {getLabel(t, "CITIZEN_DIGITAL_PORTAL", "UPYOG Citizen Digital Portal")}
-            </span> */}
-            <p>{getLabel(t, "CITIZEN_WELCOME_BACK", "Welcome back")}, {userName}</p>
-            <h1>{getLabel(t, "CITIZEN_HERO_HEADING", "What are you working on today?")}</h1>
-            <div className="welcomeBanner__searchBox">
-              <img src="/upyog-ui/images/search.svg" alt="search icon" />
-              <input
-                type="text"
-                placeholder={getLabel(t, "CITIZEN_SEARCH_PLACEHOLDER", "Search by application number, ID, name or module...")}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && searchTerm) {
-                    navigate(`/upyog-ui/citizen/search-application?id=${encodeURIComponent(searchTerm)}`);
-                  }
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  if (searchTerm) {
-                    navigate(`/upyog-ui/citizen/search-application?id=${encodeURIComponent(searchTerm)}`);
-                  }
-                }}
-              >
-                {getLabel(t, "ES_COMMON_SEARCH", "Search")}
-              </button>
-            </div>
-
-          </div>
-        )}
-        <div className="home-services-actions-section">
-          {UIType?.quickServices && (
-            <HeaderBoxSection title={getLabel(t, "CITIZEN_QUICK_SERVICES", "Quick Services")} cards={returnConstants(t, "quickServiceCards", navigate)} variant="service" columns={4} />
-          )}
-          {UIType?.userActions && (
-            isAggregateLoading ? (
-              <div className="home-loader-container"><Loader /></div>
+                {/* Section 2: Other Services */}
+                <h3 className="citizen-section-header citizen-section-header--secondary">
+                  {t("OTHER_CITIZEN_SERVICES") || "Other Services"}
+                </h3>
+                {renderCardList([...allCitizenServicesProps.options.filter((opt) => !opt.isRoleCard), ...allInfoAndUpdatesProps.options], "other-svc")}
+              </>
             ) : (
-              <UserActionLayout cards={userActionCards} showEmpty={!hasAnyData} />
-            )
-          )}
+              renderCardList([...allCitizenServicesProps.options, ...allInfoAndUpdatesProps.options], "svc")
+            );
+          })()}
         </div>
 
-
-
-        {false && (whatsAppBannerMobObj || whatsAppBannerWebObj) && (
-          <div className="WhatsAppBanner">
-            {isMobile ? (
-              <img
-                src={"https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/Banner+UPYOG+%281920x500%29B+%282%29.jpg"}
-                onClick={() => handleClickOnWhatsAppBanner(whatsAppBannerMobObj)}
-                className="w-full"
-              />
-            ) : (
-              <img
-                src={"https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/Banner+UPYOG+%281920x500%29B+%282%29.jpg"}
-                onClick={() => handleClickOnWhatsAppBanner(whatsAppBannerWebObj)}
-                className="w-full"
-              />
-            )}
-          </div>
-        )}
-
-        {false && conditionsToDisableNotificationCountTrigger() ? (
+        {conditionsToDisableNotificationCountTrigger() ? (
           EventsDataLoading ? (
             <Loader />
-          ) : EventsData?.length > 0 ? (
+          ) : (
             <div className="WhatsNewSection">
               <div className="headSection">
                 <h2>{t(whatsNewSectionObj?.headerLabel)}</h2>
@@ -356,666 +468,12 @@ const Home = ({ layout }) => {
               </div>
               <WhatsNewCard {...EventsData?.[0]} />
             </div>
-          ) : null
+          )
         ) : null}
-        {/* <ChatBot /> text bot commented as we are using new speech bot*/}
-        <UpyogBot />
-
-        <DueRenewalsModal
-          isOpen={isDueRenewalsModalOpen}
-          onClose={() => setIsDueRenewalsModalOpen(false)}
-          bills={dueRenewals}
-          tenantId={tenantId}
-          navigate={navigate}
-        />
+        <ChatBot />
       </div>
     </div>
   );
 };
 
-const getLabel = (t, key, fallback) => {
-  if (!key) return fallback;
-  const translated = t(key);
-  if (!translated || translated === key) {
-    return fallback;
-  }
-  return translated;
-};
-
-const getModuleIcon = (service = "") => {
-  const s = (service || "").toLowerCase();
-  if (s.includes("chb")) return "🏛️";
-  if (s.includes("pt") || s.includes("property")) return "🏠";
-  if (s.includes("adv")) return "📣";
-  if (s.includes("pet") || s.includes("ptr")) return "🐾";
-  if (s.includes("bpa") || s.includes("obps")) return "🏗️";
-  if (s.includes("ws") || s.includes("water") || s.includes("sw")) return "💧";
-  if (s.includes("fsm")) return "🚛";
-  if (s.includes("tl") || s.includes("trade")) return "📜";
-  if (s.includes("fire")) return "🚒";
-  if (s.includes("gc") || s.includes("garbage")) return "🗑️";
-  if (s.includes("challan")) return "🧾";
-  if (s.includes("est")) return "🏢";
-  if (s.includes("ndc")) return "📄";
-  return "📋";
-};
-
-const formatNotifOneLiner = (text = "", fallback = "") => {
-  const cleaned = String(text || fallback || "")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!cleaned) return "";
-  return cleaned.length > 78 ? `${cleaned.slice(0, 75)}...` : cleaned;
-};
-
-const getNotificationTypeMeta = (notif = {}, t) => {
-  const rawType = (
-    notif?.type ||
-    notif?.category ||
-    notif?.eventType ||
-    notif?.businessService ||
-    notif?.source ||
-    ""
-  )
-    .toString()
-    .toUpperCase();
-
-  if (rawType.includes("EVENT")) {
-    return {
-      status: getLabel(t, "CITIZEN_NOTIF_TYPE_EVENT", "Event"),
-      statusVariant: "primary",
-      icon: "📅",
-      defaultLine: getLabel(t, "CITIZEN_NOTIF_EVENT_LINE", "Upcoming municipal event • Tap to view schedule & details"),
-    };
-  }
-  if (rawType.includes("BILL") || rawType.includes("PAY") || rawType.includes("DUE") || rawType.includes("REMINDER")) {
-    return {
-      status: getLabel(t, "CITIZEN_NOTIF_TYPE_REMINDER", "Reminder"),
-      statusVariant: "warning",
-      icon: "💳",
-      defaultLine: getLabel(t, "CITIZEN_NOTIF_REMINDER_LINE", "Payment due reminder • Complete payment before due date"),
-    };
-  }
-  if (rawType.includes("BROADCAST") || rawType.includes("NOTICE") || rawType.includes("ANNOUNCEMENT")) {
-    return {
-      status: getLabel(t, "CITIZEN_NOTIF_TYPE_NOTICE", "Notice"),
-      statusVariant: "neutral",
-      icon: "📢",
-      defaultLine: getLabel(t, "CITIZEN_NOTIF_NOTICE_LINE", "Public municipal advisory and citizen notice"),
-    };
-  }
-  if (rawType.includes("APPROV") || rawType.includes("SUCCESS") || rawType.includes("PAID")) {
-    return {
-      status: getLabel(t, "CITIZEN_NOTIF_TYPE_APPROVED", "Approved"),
-      statusVariant: "success",
-      icon: "✅",
-      defaultLine: getLabel(t, "CITIZEN_NOTIF_APPROVED_LINE", "Your application request has been processed"),
-    };
-  }
-  if (rawType.includes("SYSTEM") || rawType.includes("UPDATE") || rawType.includes("STATUS")) {
-    return {
-      status: getLabel(t, "CITIZEN_NOTIF_TYPE_UPDATE", "Update"),
-      statusVariant: "info",
-      icon: "🔔",
-      defaultLine: getLabel(t, "CITIZEN_NOTIF_UPDATE_LINE", "Application status & service update available"),
-    };
-  }
-  return {
-    status: getLabel(t, "CITIZEN_NOTIF_TYPE_ALERT", "Alert"),
-    statusVariant: "info",
-    icon: "🔔",
-    defaultLine: getLabel(t, "CITIZEN_NOTIF_DEFAULT_LINE", "Recent update on your citizen services account"),
-  };
-};
-
-const getTransformedLocale = (label) => {
-  if (typeof label === "number") return label;
-  label = label?.trim();
-  return label && label.toUpperCase().replace(/[.:-\s/]/g, "_");
-};
-
-const inferNotificationHeading = (notif = {}, matchedEvent = {}, t) => {
-  const src = { ...matchedEvent, ...notif };
-  const rawHeader =
-    src?.header ||
-    (src?.eventType === "SYSTEMGENERATED" && src?.name ? getTransformedLocale(src.name) : src?.name) ||
-    src?.title ||
-    src?.eventCategory ||
-    src?.businessService ||
-    "";
-
-  if (rawHeader) {
-    const transformed = getTransformedLocale(rawHeader);
-    const directTranslation = t(rawHeader);
-    if (directTranslation && directTranslation !== rawHeader) return directTranslation;
-    if (transformed) {
-      const transformedTranslation = t(transformed);
-      if (transformedTranslation && transformedTranslation !== transformed) return transformedTranslation;
-    }
-    return rawHeader;
-  }
-
-  const desc = (src?.description || src?.eventNotificationText || src?.message || src?.text || "").toLowerCase();
-  if (desc.includes("property") || desc.includes("pt-") || desc.includes("assessment")) return t("ACTION_TEST_PROPERTY_TAX", "Property Tax");
-  if (desc.includes("trade") || desc.includes("tl-") || desc.includes("license")) return t("ACTION_TEST_TRADE_LICENSE", "Trade License");
-  if (desc.includes("water") || desc.includes("ws/") || desc.includes("sewerage") || desc.includes("sw/")) return t("ACTION_TEST_WATER_AND_SEWERAGE", "Water & Sewerage");
-  if (desc.includes("challan") || desc.includes("pg-ch")) return t("UC_COMMON_HEADER_SEARCH", "mCollect Challan");
-  if (desc.includes("hall") || desc.includes("chb")) return t("CHB_COMMUNITY_HALL_BOOKING", "Community Hall Booking");
-  if (desc.includes("pet") || desc.includes("ptr")) return t("PTR_PET_REGISTRATION", "Pet Registration");
-  if (desc.includes("complaint") || desc.includes("grievance") || desc.includes("pgr")) return t("ES_PGR_HEADER_COMPLAINT", "Public Grievance");
-  if (desc.includes("bpa") || desc.includes("building") || desc.includes("permit")) return t("ACTION_TEST_OBPS", "Building Plan Approval");
-
-  return t("Notice");
-};
-
-const buildNotificationItems = (aggregateData, eventsData = [], t, navigate, tenantId, handlers = {}) => {
-  const responses = aggregateData?.responses || {};
-  const notifsRaw = responses?.["notifications"]?.data?.notifications || responses?.["notifications"]?.data || [];
-  const apiNotifs = Array.isArray(notifsRaw) ? notifsRaw : [];
-  const liveEvents = Array.isArray(eventsData) ? eventsData : [];
-
-  const dueRenewalsRaw = responses?.["due-renewals"]?.data?.bills || responses?.["due-renewals"]?.data || [];
-  const dueRenewals = Array.isArray(dueRenewalsRaw)
-    ? dueRenewalsRaw.filter((b) => Number(b?.totalAmount ?? b?.amount ?? 0) > 0)
-    : [];
-
-  const recentAppsRaw = responses?.["recent-applications"]?.data?.applications || responses?.["recent-applications"]?.data || [];
-  const recentApps = Array.isArray(recentAppsRaw) ? recentAppsRaw : [];
-
-  // Prefer liveEvents (from useEvents({ variant: "notifications" })) so headings match /citizen/engagement/notifications
-  const sourceList = liveEvents.length > 0 ? liveEvents : apiNotifs;
-
-  if (sourceList.length > 0) {
-    return sourceList.slice(0, 4).map((notif) => {
-      const matchedEvent =
-        liveEvents.find(
-          (ev) =>
-            (ev?.id && notif?.id && ev.id === notif.id) ||
-            (ev?.uuid && notif?.uuid && ev.uuid === notif.uuid) ||
-            (ev?.description && (notif?.description || notif?.message) && ev.description === (notif.description || notif.message))
-        ) || {};
-      const mergedNotif = { ...matchedEvent, ...notif };
-      const typeMeta = getNotificationTypeMeta(mergedNotif, t);
-      const title = inferNotificationHeading(notif, matchedEvent, t);
-
-      const rawDesc =
-        mergedNotif?.description ||
-        mergedNotif?.eventNotificationText ||
-        mergedNotif?.subTitle ||
-        mergedNotif?.message ||
-        mergedNotif?.summary ||
-        mergedNotif?.text ||
-        mergedNotif?.eventDetails?.address ||
-        "";
-      const translatedDesc = rawDesc ? getLabel(t, rawDesc, rawDesc) : "";
-      const ts =
-        mergedNotif?.auditDetails?.lastModifiedTime ||
-        mergedNotif?.auditDetails?.createdTime ||
-        mergedNotif?.createdTime ||
-        mergedNotif?.date;
-      const dateStr = ts ? new Date(ts).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) : "";
-
-      const baseOneLiner = formatNotifOneLiner(translatedDesc, typeMeta.defaultLine);
-      const subTitle = dateStr && !baseOneLiner.includes(dateStr) ? `${baseOneLiner} • ${dateStr}` : baseOneLiner;
-
-      return {
-        title,
-        subTitle,
-        status: typeMeta.status,
-        statusVariant: typeMeta.statusVariant,
-        icon: mergedNotif?.businessService ? getModuleIcon(mergedNotif.businessService) : getModuleIcon(title) !== "📋" ? getModuleIcon(title) : typeMeta.icon,
-        onClick: () => {
-          if (mergedNotif?.eventType === "EVENTSONGROUND" && mergedNotif?.id) {
-            navigate(`/upyog-ui/citizen/engagement/events/details/${mergedNotif.id}`);
-          } else if (mergedNotif?.redirectUrl) {
-            navigate(mergedNotif.redirectUrl.replace("/digit-ui/", "/upyog-ui/"));
-          } else if (mergedNotif?.actions?.[0]?.actionUrl) {
-            navigate(mergedNotif.actions[0].actionUrl.replace("/digit-ui/", "/upyog-ui/"));
-          } else {
-            navigate("/upyog-ui/citizen/engagement/notifications");
-          }
-        },
-      };
-    });
-  }
-
-  const fallbackItems = [];
-
-  if (dueRenewals.length > 0) {
-    const topBill = dueRenewals[0];
-    const svcLabel = topBill?.businessService
-      ? getLabel(t, topBill.businessService.toUpperCase(), topBill.businessService)
-      : getLabel(t, "BILL_PAYMENT", "Bill Payment");
-    const amt = topBill?.totalAmount !== undefined ? `₹${topBill.totalAmount}` : "";
-    fallbackItems.push({
-      title: `${svcLabel} ${getLabel(t, "PAYMENT_REMINDER", "Payment Reminder")}`,
-      subTitle: formatNotifOneLiner(
-        `${amt ? `Pending bill of ${amt}` : "Pending utility bill"} for ${topBill?.consumerCode || svcLabel} • Tap to pay online`
-      ),
-      status: getLabel(t, "CITIZEN_NOTIF_TYPE_REMINDER", "Reminder"),
-      statusVariant: "warning",
-      icon: getModuleIcon(topBill?.businessService || "pt"),
-      onClick: () => {
-        if (handlers?.onOpenDueRenewals) handlers.onOpenDueRenewals();
-        else navigate("/upyog-ui/citizen/engagement/notifications");
-      },
-    });
-  }
-
-  if (recentApps.length > 0) {
-    const topApp = recentApps[0];
-    const appSvc = topApp?.serviceName
-      ? getLabel(t, topApp.serviceName, topApp.serviceName)
-      : topApp?.businessService
-        ? getLabel(t, topApp.businessService, topApp.businessService)
-        : getLabel(t, "APPLICATION", "Application");
-    const appNo = topApp?.applicationNumber || topApp?.consumerCode || topApp?.id || "";
-    const appStatus = topApp?.status ? getLabel(t, topApp.status, topApp.status) : getLabel(t, "SUBMITTED", "Submitted");
-    fallbackItems.push({
-      title: `${appSvc} ${getLabel(t, "STATUS_UPDATE", "Status Update")}`,
-      subTitle: formatNotifOneLiner(`Application ${appNo} is currently ${appStatus} • Track progress`),
-      status: getLabel(t, "CITIZEN_NOTIF_TYPE_UPDATE", "Update"),
-      statusVariant: "info",
-      icon: getModuleIcon(topApp?.businessService || topApp?.serviceName || "pt"),
-      onClick: () => {
-        if (topApp?.redirectUrl) navigate(topApp.redirectUrl.replace("/digit-ui/", "/upyog-ui/"));
-        else navigate("/upyog-ui/citizen/engagement/notifications");
-      },
-    });
-  }
-
-  fallbackItems.push(
-    {
-      title: getLabel(t, "CITIZEN_NOTIF_PT_REBATE_TITLE", "Property Tax Rebate Window"),
-      subTitle: getLabel(
-        t,
-        "CITIZEN_NOTIF_PT_REBATE_DESC",
-        "Pay your annual property tax early online to avail rebate benefits"
-      ),
-      status: getLabel(t, "CITIZEN_NOTIF_TYPE_NOTICE", "Notice"),
-      statusVariant: "primary",
-      icon: "🏠",
-      onClick: () => navigate("/upyog-ui/citizen/engagement/notifications"),
-    },
-    {
-      title: getLabel(t, "CITIZEN_NOTIF_SERVICE_PORTAL_TITLE", "Citizen Digital Services Update"),
-      subTitle: getLabel(
-        t,
-        "CITIZEN_NOTIF_SERVICE_PORTAL_DESC",
-        "Track applications, download receipts & receive instant SMS alerts"
-      ),
-      status: getLabel(t, "CITIZEN_NOTIF_TYPE_ALERT", "Alert"),
-      statusVariant: "neutral",
-      icon: "🔔",
-      onClick: () => navigate("/upyog-ui/citizen/engagement/notifications"),
-    }
-  );
-
-  return fallbackItems.slice(0, 3);
-};
-
-const buildBillRedirectUrl = (bill, fallbackTenantId) => {
-  const resolvedTenant = bill?.tenantId || fallbackTenantId || Digit?.ULBService?.getCitizenCurrentTenant(true);
-  if (bill?.redirectUrl) {
-    const baseUrl = bill.redirectUrl.replace("/digit-ui/", "/upyog-ui/");
-    if (!resolvedTenant || /[?&]tenantId=/.test(baseUrl)) {
-      return baseUrl;
-    }
-    const separator = baseUrl.includes("?") ? "&" : "?";
-    return `${baseUrl}${separator}tenantId=${encodeURIComponent(resolvedTenant)}`;
-  }
-  if (bill?.consumerCode && bill?.businessService) {
-    return `/upyog-ui/citizen/payment/pay?consumerCode=${bill.consumerCode}&tenantId=${resolvedTenant}&businessService=${bill.businessService}`;
-  }
-  return "/upyog-ui/citizen";
-};
-
-const buildUserActionCards = (aggregateData, t, navigate, tenantId, handlers = {}, eventsData = []) => {
-  const responses = aggregateData?.responses || {};
-
-  const dueRenewalsRaw = responses?.["due-renewals"]?.data?.bills || responses?.["due-renewals"]?.data || [];
-  const dueRenewals = Array.isArray(dueRenewalsRaw)
-    ? dueRenewalsRaw.filter((b) => Number(b?.totalAmount ?? b?.amount ?? 0) > 0)
-    : [];
-
-  const recentAppsRaw = responses?.["recent-applications"]?.data?.applications || responses?.["recent-applications"]?.data || [];
-  const recentApps = Array.isArray(recentAppsRaw) ? recentAppsRaw : [];
-
-  const notifs = buildNotificationItems(aggregateData, eventsData, t, navigate, tenantId, handlers);
-
-  const draftsRaw = responses?.["draft-applications"]?.data?.drafts || responses?.["draft-applications"]?.data || [];
-  const drafts = Array.isArray(draftsRaw) ? draftsRaw : [];
-
-  const eventsRaw = responses?.["upcoming-events"]?.data?.events || responses?.["upcoming-events"]?.data || [];
-  const events = Array.isArray(eventsRaw) ? eventsRaw : [];
-
-  const cards = [];
-
-  if (dueRenewals.length > 0) {
-    cards.push({
-      title: getLabel(t, "CITIZEN_DUE_RENEWALS", "Due Renewals"),
-      viewAllLabel: getLabel(t, "COMMON_VIEW_ALL", "View All"),
-      onViewAll: () => {
-        if (handlers?.onOpenDueRenewals) {
-          handlers.onOpenDueRenewals();
-        } else if (dueRenewals[0]) {
-          navigate(buildBillRedirectUrl(dueRenewals[0], tenantId));
-        } else {
-          navigate("/upyog-ui/citizen");
-        }
-      },
-      footerLabel: getLabel(t, "CITIZEN_VIEW_ALL_BILLS", "View All Due Bills"),
-      onFooterClick: () => {
-        if (handlers?.onOpenDueRenewals) {
-          handlers.onOpenDueRenewals();
-        } else if (dueRenewals[0]) {
-          navigate(buildBillRedirectUrl(dueRenewals[0], tenantId));
-        } else {
-          navigate("/upyog-ui/citizen");
-        }
-      },
-      items: dueRenewals.slice(0, 4).map((bill) => {
-        const dateStr = bill?.dueDate ? new Date(bill.dueDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "";
-        const svcLabel = bill?.businessService ? getLabel(t, bill.businessService.toUpperCase(), bill.businessService) : getLabel(t, "BILL_PAYMENT", "Bill Payment");
-        return {
-          title: svcLabel,
-          subTitle: `${bill?.consumerCode || bill?.billNumber || ""}${dateStr ? ` • Due: ${dateStr}` : ""}`,
-          status: bill?.totalAmount !== undefined ? `₹ ${bill.totalAmount}` : getLabel(t, "DUE", "Due"),
-          statusVariant: (bill?.totalAmount || 0) > 0 ? "warning" : "success",
-          icon: getModuleIcon(bill?.businessService),
-          onClick: () => {
-            navigate(buildBillRedirectUrl(bill, tenantId));
-          },
-        };
-      }),
-    });
-  }
-
-  if (recentApps.length > 0) {
-    cards.push({
-      title: getLabel(t, "CITIZEN_RECENT_APPLICATIONS", "Recent Applications"),
-      viewAllLabel: recentApps.length > 3 ? getLabel(t, "COMMON_VIEW_ALL", "View All") : undefined,
-      onViewAll: () => navigate("/upyog-ui/citizen"),
-      footerLabel: getLabel(t, "CITIZEN_MY_APPLICATIONS", "Go to My Applications"),
-      onFooterClick: () => navigate("/upyog-ui/citizen"),
-      items: recentApps.slice(0, 4).map((app) => ({
-        title: app?.serviceName ? getLabel(t, app.serviceName, app.serviceName) : app?.businessService ? getLabel(t, app.businessService, app.businessService) : app?.title || getLabel(t, "APPLICATION", "Application"),
-        subTitle: app?.applicationNumber || app?.consumerCode || app?.id || "",
-        status: app?.status ? getLabel(t, app.status, app.status) : app?.state ? getLabel(t, app.state, app.state) : getLabel(t, "SUBMITTED", "Submitted"),
-        statusVariant: (app?.status || "").toLowerCase().includes("paid") || (app?.status || "").toLowerCase().includes("approved") ? "success" : (app?.status || "").toLowerCase().includes("reject") ? "warning" : "info",
-        icon: getModuleIcon(app?.businessService || app?.serviceName || app?.module),
-        onClick: () => {
-          if (app?.redirectUrl) navigate(app.redirectUrl.replace("/digit-ui/", "/upyog-ui/"));
-        },
-      })),
-    });
-  }
-
-  if (notifs.length > 0) {
-    cards.push({
-      title: getLabel(t, "CITIZEN_NOTIFICATIONS", "Notifications"),
-      viewAllLabel: getLabel(t, "COMMON_VIEW_ALL", "View All"),
-      onViewAll: () => navigate("/upyog-ui/citizen/engagement/notifications"),
-      footerLabel: getLabel(t, "CITIZEN_ALL_NOTIFICATIONS", "View All Notifications"),
-      onFooterClick: () => navigate("/upyog-ui/citizen/engagement/notifications"),
-      items: notifs.slice(0, 4),
-    });
-  }
-
-  if (drafts.length > 0 && cards.length < 3) {
-    cards.push({
-      title: getLabel(t, "CITIZEN_DRAFT_APPLICATIONS", "Draft Applications"),
-      viewAllLabel: drafts.length > 3 ? getLabel(t, "COMMON_VIEW_ALL", "View All") : undefined,
-      onViewAll: () => navigate("/upyog-ui/citizen"),
-      footerLabel: getLabel(t, "CITIZEN_CONTINUE_DRAFT", "Continue Draft Applications"),
-      onFooterClick: () => navigate("/upyog-ui/citizen"),
-      items: drafts.slice(0, 4).map((draft) => ({
-        title: draft?.serviceName ? getLabel(t, draft.serviceName, draft.serviceName) : draft?.title || getLabel(t, "DRAFT_APPLICATION", "Draft Application"),
-        subTitle: draft?.draftId || draft?.consumerCode || draft?.id || "",
-        status: getLabel(t, "DRAFT", "Draft"),
-        statusVariant: "neutral",
-        icon: getModuleIcon(draft?.businessService || draft?.serviceName || draft?.module),
-        onClick: () => {
-          if (draft?.redirectUrl) navigate(draft.redirectUrl.replace("/digit-ui/", "/upyog-ui/"));
-        },
-      })),
-    });
-  }
-
-  if (events.length > 0 && cards.length < 3) {
-    cards.push({
-      title: getLabel(t, "CITIZEN_UPCOMING_EVENTS", "Upcoming Events"),
-      viewAllLabel: events.length > 3 ? getLabel(t, "COMMON_VIEW_ALL", "View All") : undefined,
-      onViewAll: () => navigate("/upyog-ui/citizen/engagement/events"),
-      footerLabel: getLabel(t, "CITIZEN_VIEW_EVENTS", "View All Upcoming Events"),
-      onFooterClick: () => navigate("/upyog-ui/citizen/engagement/events"),
-      items: events.slice(0, 3).map((ev) => {
-        const evDate = ev?.eventDetails?.fromDate ? new Date(ev.eventDetails.fromDate) : ev?.date ? new Date(ev.date) : null;
-        return {
-          title: ev?.name || ev?.title || getLabel(t, "EVENT", "Event"),
-          subTitle: ev?.eventDetails?.address || ev?.subTitle || ev?.location || "",
-          date: evDate ? { day: `${evDate.getDate()}`, month: evDate.toLocaleString("default", { month: "short" }).toUpperCase() } : undefined,
-          cta: getLabel(t, "REGISTER", "Register"),
-          onClick: () => {
-            if (ev?.redirectUrl) navigate(ev.redirectUrl.replace("/digit-ui/", "/upyog-ui/"));
-            else navigate("/upyog-ui/citizen/engagement/events");
-          },
-        };
-      }),
-    });
-  }
-
-  return cards;
-};
-
-const buildTaskSummaryCards = (aggregateData, t, navigate, handlers = {}, eventsData = []) => {
-  const responses = aggregateData?.responses || {};
-  const quickSummary = responses?.["quick-summary"]?.data || {};
-
-  const dueRenewalsRaw = responses?.["due-renewals"]?.data?.bills || responses?.["due-renewals"]?.data || [];
-  const dueRenewals = Array.isArray(dueRenewalsRaw)
-    ? dueRenewalsRaw.filter((b) => Number(b?.totalAmount ?? b?.amount ?? 0) > 0)
-    : [];
-
-  const recentAppsRaw = responses?.["recent-applications"]?.data?.applications || responses?.["recent-applications"]?.data || [];
-  const recentApps = Array.isArray(recentAppsRaw) ? recentAppsRaw : [];
-
-  const draftsRaw = responses?.["draft-applications"]?.data?.drafts || responses?.["draft-applications"]?.data || [];
-  const drafts = Array.isArray(draftsRaw) ? draftsRaw : [];
-
-  const notifsRaw = responses?.["notifications"]?.data?.notifications || responses?.["notifications"]?.data || [];
-  const apiNotifs = Array.isArray(notifsRaw) ? notifsRaw : [];
-  const liveEvents = Array.isArray(eventsData) ? eventsData : [];
-  const resolvedNotifs = buildNotificationItems(aggregateData, eventsData, t, navigate, undefined, handlers);
-  const notifsCount = apiNotifs.length || liveEvents.length || quickSummary?.notifications || resolvedNotifs.length || 0;
-
-  const pendingBillsCount = dueRenewals.filter((b) => (b?.totalAmount || 0) > 0).length;
-
-  return [
-    {
-      title: getLabel(t, "CITIZEN_TASK_ASSIGNED", "Task Assigned"),
-      value: quickSummary?.taskAssigned || 0,
-      actionLabel: getLabel(t, "VIEW_ALL_TASKS", "View all tasks"),
-      badgeIcon: "📋",
-      accent: "indigo",
-      onClick: () => navigate("/upyog-ui/citizen"),
-    },
-    {
-      title: getLabel(t, "CITIZEN_PENDING_PAYMENT", "Pending Payment"),
-      value: pendingBillsCount || quickSummary?.pendingPayment || 0,
-      actionLabel: getLabel(t, "PAY_NOW", "Pay now"),
-      badgeIcon: "💳",
-      accent: "amber",
-      onClick: () => {
-        if (handlers?.onOpenDueRenewals) {
-          handlers.onOpenDueRenewals();
-        } else if (dueRenewals[0]) {
-          navigate(buildBillRedirectUrl(dueRenewals[0]));
-        } else {
-          navigate("/upyog-ui/citizen");
-        }
-      },
-    },
-    {
-      title: getLabel(t, "CITIZEN_RECENT_APPLICATIONS", "Recent Applications"),
-      value: recentApps.length || quickSummary?.totalApplications || 0,
-      actionLabel: getLabel(t, "VIEW_APPLICATIONS", "View applications"),
-      badgeIcon: "📂",
-      accent: "emerald",
-      onClick: () => navigate("/upyog-ui/citizen"),
-    },
-    {
-      title: getLabel(t, "CITIZEN_NOTIFICATIONS", "Notifications"),
-      value: notifsCount,
-      actionLabel: getLabel(t, "VIEW_NOTIFICATIONS", "View notifications"),
-      badgeIcon: "🔔",
-      accent: "rose",
-      onClick: () => navigate("/upyog-ui/citizen/engagement/notifications"),
-    },
-  ];
-};
-
-function returnConstants(t, type, fn, navigate) {
-  const nav = navigate || fn;
-  switch (type) {
-    case "allCitizenServicesProps":
-      return {
-        header: t(fn?.headerLabel),
-        sideOption: {
-          name: t(fn?.sideOption?.name),
-          onClick: () => nav(fn?.sideOption?.navigationUrl.replace("/digit-ui/", "/upyog-ui/")),
-        },
-        options: [
-          {
-            name: t(fn?.props?.[0]?.label),
-            Icon: <ComplaintIcon />,
-            onClick: () => nav(fn?.props?.[0]?.navigationUrl.replace("/digit-ui/", "/upyog-ui/")),
-          },
-          {
-            name: t(fn?.props?.[1]?.label),
-            Icon: <PTIcon className="fill-path-primary-main" />,
-            onClick: () => nav(fn?.props?.[1]?.navigationUrl.replace("/digit-ui/", "/upyog-ui/")),
-          },
-          {
-            name: t(fn?.props?.[2]?.label),
-            Icon: <CaseIcon className="fill-path-primary-main" />,
-            onClick: () => nav(fn?.props?.[2]?.navigationUrl.replace("/digit-ui/", "/upyog-ui/")),
-          },
-          {
-            name: t(fn?.props?.[3]?.label),
-            Icon: <WSICon />,
-            onClick: () => nav(fn?.props?.[3]?.navigationUrl.replace("/digit-ui/", "/upyog-ui/")),
-          },
-        ],
-        styles: { display: "flex", flexWrap: "wrap", justifyContent: "flex-start", width: "100%", marginRight: "16px" },
-      };
-    case "allInfoAndUpdatesProps":
-      return {
-        header: t(fn?.headerLabel),
-        sideOption: {
-          name: t(fn?.sideOption?.name),
-          onClick: () => nav(fn?.sideOption?.navigationUrl.replace("/digit-ui/", "/upyog-ui/")),
-        },
-        options: [
-          {
-            name: t(fn?.props?.[0]?.label),
-            Icon: <HomeIcon />,
-            onClick: () => nav(fn?.props?.[0]?.navigationUrl.replace("/digit-ui/", "/upyog-ui/")),
-          },
-          {
-            name: t(fn?.props?.[1]?.label),
-            Icon: <Calender />,
-            onClick: () => nav(fn?.props?.[1]?.navigationUrl.replace("/digit-ui/", "/upyog-ui/")),
-          },
-          {
-            name: t(fn?.props?.[2]?.label),
-            Icon: <DocumentIcon />,
-            onClick: () => nav(fn?.props?.[2]?.navigationUrl.replace("/digit-ui/", "/upyog-ui/")),
-          },
-          {
-            name: t(fn?.props?.[3]?.label),
-            Icon: <DocumentIcon />,
-            onClick: () => nav(fn?.props?.[3]?.navigationUrl.replace("/digit-ui/", "/upyog-ui/")),
-          },
-        ],
-        styles: { display: "flex", flexWrap: "wrap", justifyContent: "flex-start", width: "100%" },
-      };
-    case "quickServiceCards":
-      return [
-        {
-          title: getLabel(t, "PT", "PT"),
-          badgeCode: "PT",
-          theme: "indigo",
-          text: getLabel(t, "CITIZEN_QUICK_PT_DESC", "View & manage property tax"),
-          subtitle: getLabel(t, "ACTION_TEST_PROPERTY_TAX", "Property ID and Taxation"),
-          ctaLabel: getLabel(t, "CITIZEN_OPEN_SERVICE", "Open Service"),
-          icon: "PT",
-          svgIcon: (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 10.5L12 3l9 7.5" />
-              <path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
-              <path d="M9 20v-6h6v6" />
-            </svg>
-          ),
-          onClick: () => nav("/upyog-ui/citizen/pt-home"),
-        },
-        {
-          title: getLabel(t, "TL", "TL"),
-          badgeCode: "TL",
-          theme: "amber",
-          text: getLabel(t, "CITIZEN_QUICK_TL_DESC", "Apply for trade licence"),
-          subtitle: getLabel(t, "ACTION_TEST_TRADE_LICENSE", "Trade License Issuance and Payment"),
-          ctaLabel: getLabel(t, "CITIZEN_OPEN_SERVICE", "Open Service"),
-          icon: "TL",
-          svgIcon: (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-              <path d="M7 8h10" />
-              <path d="M7 12h6" />
-              <circle cx="16.5" cy="14.5" r="2.5" />
-            </svg>
-          ),
-          onClick: () => nav("/upyog-ui/citizen/tl-home"),
-        },
-        {
-          title: getLabel(t, "WS", "WS"),
-          badgeCode: "WS",
-          theme: "cyan",
-          text: getLabel(t, "CITIZEN_QUICK_WS_DESC", "Water & sewerage connections & bills"),
-          subtitle: getLabel(t, "ACTION_TEST_WATER_AND_SEWERAGE", "Water and Sewerage Connection Management"),
-          ctaLabel: getLabel(t, "CITIZEN_OPEN_SERVICE", "Open Service"),
-          icon: "WS",
-          svgIcon: (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-              <path d="M9.5 14a3.5 3.5 0 0 0 5 0" />
-            </svg>
-          ),
-          onClick: () => nav("/upyog-ui/citizen/ws-home"),
-        },
-        {
-          title: "+",
-          badgeCode: "28+",
-          theme: "violet",
-          text: getLabel(t, "CITIZEN_QUICK_EXPAND_SERVICES", "Expand all services"),
-          subtitle: getLabel(t, "COMMON_VIEW_ALL", "View All"),
-          ctaLabel: getLabel(t, "CITIZEN_BROWSE_CATALOG", "Explore All"),
-          icon: "+",
-          svgIcon: (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1.5" />
-              <rect x="14" y="3" width="7" height="7" rx="1.5" />
-              <rect x="3" y="14" width="7" height="7" rx="1.5" />
-              <path d="M14 17.5h7M17.5 14v7" />
-            </svg>
-          ),
-          onClick: () => nav("/upyog-ui/citizen/all-services"),
-        },
-      ];
-    default:
-      return;
-  }
-}
-
 export default Home;
-

@@ -1,119 +1,185 @@
-import React, { useContext, useEffect } from "react";
-import { Route, Routes, useLocation, Navigate } from "react-router-dom";
+import React from "react";
+import {
+  Route,
+  Routes,
+  Navigate,
+  useLocation,
+  useNavigate
+} from "react-router-dom";
 
 import { AppHome } from "./Home";
-import Login from "../pages/citizen/Login";
-import EmployeeLogin from "../pages/employee/Login/index";
 import ChangePassword from "../pages/employee/ChangePassword/index";
 import ForgotPassword from "../pages/employee/ForgotPassword/index";
-import LanguageSelection from "../pages/employee/LanguageSelection";
-// import UserProfile from "./userProfile";
 
-const getTenants = (codes, tenants) => {
-  return tenants.filter((tenant) => codes?.map?.((item) => item.code).includes(tenant.code));
+import {
+  ExpandedViewContext,
+  ExpandedViewPage,
+} from "@nudmcdgnpm/digit-ui-react-components";
+
+const getTenants = (codes = [], tenants = []) => {
+  const tenantCodes = codes.map((item) => item.code);
+
+  return tenants.filter((tenant) => tenantCodes.includes(tenant.code));
 };
 
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
-
-const DSSIntegrationRedirect = () => {
+export const AppModules = ({
+  stateCode,
+  userType,
+  modules = [],
+  appTenants = [],
+}) => {
+  const appBasePath = `/digit-ui/${userType}`;
   const location = useLocation();
-  const rawPath = location.pathname;
-  let subPath = "home";
-  if (rawPath.includes("/integration/dss/")) {
-    subPath = rawPath.split("/integration/dss/")[1] || "home";
-  } else if (rawPath.includes("/dss/")) {
-    subPath = rawPath.split("/dss/")[1] || "home";
-  }
-  const cleanSub = subPath.replace(/^\/+|\/+$/g, "");
-  const target =
-    cleanSub === "home" || cleanSub === "NURT_DASHBOARD"
-      ? `/upyog-ui/employee/dss/landing/${cleanSub}`
-      : `/upyog-ui/employee/dss/dashboard/${cleanSub}`;
-  return <Navigate to={target} replace />;
-};
-
-const MonoUIRedirect = () => {
-  const location = useLocation();
-  useEffect(() => {
-    const monoUrl = location.pathname.replace("/upyog-ui", "") + location.search;
-    window.location.href = monoUrl;
-  }, [location.pathname, location.search]);
-  return <Loader />;
-};
-
-const ReportRoute = ({ parentRoute }) => {
-  const EnhancedReportComponent = Digit.ComponentRegistryService.getComponent("EnhancedReport");
-  if (!EnhancedReportComponent) return <Loader />;
-  return <EnhancedReportComponent parentRoute={parentRoute} />;
-};
-
-export const AppModules = ({ stateCode, userType, modules, appTenants, emp, setEmp }) => {
-  const ComponentProvider = Digit.Contexts.ComponentProvider;
-  const { path } = Digit.Hooks.useModuleBasePath();
-  const location = useLocation();
+  const navigate = useNavigate();
 
   const user = Digit.UserService.getUser();
+  const kc = window.keycloak;
 
-  if (!user || !user?.access_token || !user?.info) {
+  // Authentication check
+  if (!user || !kc?.authenticated || !user?.info) {
     return (
-      <Navigate to="/upyog-ui/employee/user/login" state={{ from: location.pathname + location.search }} replace />
+      <Navigate
+        to={`${appBasePath}/user/login`}
+        state={{
+          from: location.pathname + location.search,
+        }}
+        replace
+      />
     );
   }
 
-  const FinanceModule = Digit.ComponentRegistryService.getComponent("FinanceModule");
-  const financeModuleData = modules?.find?.((m) => m.code?.toLowerCase() === "finance");
-  const financeTenants = financeModuleData?.tenants;
+  // Dynamically generate module routes
+  const appRoutes = modules.map(({ code, tenants }) => {
+    const Module = Digit.ComponentRegistryService.getComponent(
+      `${code}Module`
+    );
 
-  const appRoutes = modules.map(({ code, tenants }, index) => {
-  const Module = Digit.ComponentRegistryService.getComponent(`${code}Module`);
-  return Module ? (
-    <Route
-      key={index}
-      path={`${code.toLowerCase()}/*`}
-      element={<Module stateCode={stateCode} moduleCode={code} userType={userType} tenants={getTenants(tenants, appTenants)} />}
-    />
-  ) : (
-    <Route
-      key={index}
-      path={`${code.toLowerCase()}`}
-      element={<Navigate to="/upyog-ui/employee/user/error?type=notfound" state={{ from: location.pathname + location.search }} replace />}
-    />
+    return (
+      <Route
+        key={code}
+        path={`${code.toLowerCase()}/*`}
+        element={
+          Module ? (
+            <Module
+              stateCode={stateCode}
+              moduleCode={code}
+              userType={userType}
+              tenants={getTenants(tenants, appTenants)}
+            />
+          ) : (
+            <Navigate
+              to={`${appBasePath}/user/error?type=notfound`}
+              state={{
+                from: location.pathname + location.search,
+              }}
+              replace
+            />
+          )
+        }
+      />
+    );
+  });
+
+  // Render module sidebar
+  const renderSidebar = () => {
+    const pathname = location.pathname;
+
+    const isTopLevelPage =
+      pathname.includes("/login") ||
+      pathname.includes("/forgot-password") ||
+      pathname.includes("/change-password") ||
+      pathname === appBasePath ||
+      pathname.includes("/module/details");
+
+    if (isTopLevelPage) return null;
+
+    const modulePrefix = `${appBasePath}/`;
+
+    const modulePathPart = pathname
+      .replace(modulePrefix, "")
+      .split("/")[0];
+
+    const activeModule = modules.find(
+      (module) =>
+        module.code.toLowerCase() === modulePathPart.toLowerCase()
+    );
+
+    if (!activeModule) return null;
+
+    const CardComponent = Digit.ComponentRegistryService.getComponent(
+      `${activeModule.code}Card`
+    );
+
+    if (!CardComponent) return null;
+
+    return (
+      <div className="collapsible-sidebar-container">
+        <ExpandedViewContext.Provider value={{ isModuleSidebar: true }}>
+          <CardComponent />
+        </ExpandedViewContext.Provider>
+      </div>
+    );
+  };
+
+  const sidebarContent = renderSidebar();
+
+  const appWrapperClass = `app-wrapper${
+    sidebarContent ? " emtb-page-push" : ""
+  }`;
+
+  return (
+    <div style={{ display: "flex", width: "100vw", height: "100%" }}>
+      {sidebarContent}
+
+      <div className={appWrapperClass}>
+        <Routes>
+          {/* Dynamic module routes */}
+          {appRoutes}
+
+          {/* Login redirect */}
+          <Route
+            path="login"
+            element={
+              <Navigate
+                to={`${appBasePath}/user/login`}
+                state={{
+                  from: location.pathname + location.search,
+                }}
+                replace
+              />
+            }
+          />
+
+          {/* Forgot password */}
+          <Route
+            path="forgot-password"
+            element={<ForgotPassword />}
+          />
+
+          {/* Change password */}
+          <Route
+            path="change-password"
+            element={<ChangePassword />}
+          />
+
+          {/* Expanded module details */}
+          <Route
+            path="module/details"
+            element={<ExpandedViewPage modules={modules} />}
+          />
+
+          {/* Default application home */}
+          <Route
+            path="*"
+            element={
+              <AppHome
+                userType={userType}
+                modules={modules}
+              />
+            }
+          />
+        </Routes>
+      </div>
+    </div>
   );
-});
-
-return (
-  <div className="ground-container">
-    <Routes>
-      {appRoutes}
-      {FinanceModule && (
-        <>
-          <Route
-            path="services/*"
-            element={<FinanceModule stateCode={stateCode} moduleCode="Finance" userType={userType} tenants={getTenants(financeTenants, appTenants)} />}
-          />
-          <Route
-            path="egf/*"
-            element={<FinanceModule stateCode={stateCode} moduleCode="Finance" userType={userType} tenants={getTenants(financeTenants, appTenants)} />}
-          />
-        </>
-      )}
-      <Route path="report/:moduleName/:reportName/*" element={<ReportRoute parentRoute={path} />} />
-      <Route path="report/:moduleName/:reportName" element={<ReportRoute parentRoute={path} />} />
-      <Route path="reports/search/:moduleName/:reportName/*" element={<ReportRoute parentRoute={path} />} />
-      <Route path="reports/search/:moduleName/:reportName" element={<ReportRoute parentRoute={path} />} />
-      <Route path="reports/:moduleName/:reportName/*" element={<ReportRoute parentRoute={path} />} />
-      <Route path="reports/:moduleName/:reportName" element={<ReportRoute parentRoute={path} />} />
-      <Route path="integration/dss/home" element={<Navigate to="/upyog-ui/employee/dss/landing/home" replace />} />
-      <Route path="integration/dss/NURT_DASHBOARD" element={<Navigate to="/upyog-ui/employee/dss/landing/NURT_DASHBOARD" replace />} />
-      <Route path="integration/dss/*" element={<DSSIntegrationRedirect />} />
-      <Route path="payment/integration/dss/*" element={<DSSIntegrationRedirect />} />
-      <Route path="mdms/*" element={<MonoUIRedirect />} />
-      <Route path="login" element={<Navigate to="/upyog-ui/employee/user/login" state={{ from: location.pathname + location.search }} replace />} />
-      <Route path="forgot-password" element={<ForgotPassword  emp={emp} setEmp={setEmp}  />} />
-      <Route path="change-password" element={<ChangePassword  emp={emp} setEmp={setEmp}  />} />
-      <Route path="*" element={<AppHome userType={userType} modules={modules} />} />
-    </Routes>
-  </div>
-);
-
 };

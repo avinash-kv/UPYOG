@@ -1,7 +1,7 @@
-import { Dropdown } from "@nudmcdgnpm/digit-ui-react-components";
+import { Dropdown, ArrowDown } from "@nudmcdgnpm/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { CustomButton, Menu } from "@nudmcdgnpm/digit-ui-react-components";
-
+import { useNavigate } from "react-router-dom";
 
 const stringReplaceAll = (str = "", searcher = "", replaceWith = "") => {
   if (searcher == "") return str;
@@ -15,7 +15,7 @@ const ChangeCity = (prop) => {
   const [dropDownData, setDropDownData] = useState(null);
   const [selectCityData, setSelectCityData] = useState([]);
   const [selectedCity, setSelectedCity] = useState([]); //selectedCities?.[0]?.value
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
   const isDropdown = prop.dropdown || false;
   let selectedCities = [];
 
@@ -28,59 +28,47 @@ const ChangeCity = (prop) => {
     }
     Digit.SessionStorage.set("Employee.tenantId", city?.value);
     Digit.UserService.setUser(loggedInData);
-    if (city?.value) {
-      localStorage.setItem("Employee.tenant-id", city.value);
-      localStorage.setItem("tenant-id", city.value);
-    }
-    if (loggedInData?.info) {
-      localStorage.setItem("user-info", JSON.stringify(loggedInData.info));
-      localStorage.setItem("Employee.user-info", JSON.stringify(loggedInData.info));
-    }
     setDropDownData(city);
-    if (window.location.href.includes("/upyog-ui/employee/")) {
-      const redirectPath = location.state?.from || "/upyog-ui/employee";
-      navigate(redirectPath, { replace: true });
+    if (window.location.href.includes("/digit-ui/employee/")) {
+      const redirectPath = location.state?.from || "/digit-ui/employee";
+      navigate(redirectPath);
     }
     window.location.reload();
   };
 
   useEffect(() => {
     const userloggedValues = Digit.SessionStorage.get("citizen.userRequestObject");
-    let teantsArray = [], filteredArray = [];
-    userloggedValues?.info?.roles?.forEach(role => teantsArray.push(role.tenantId));
+    let teantsArray = [],
+      filteredArray = [];
+    userloggedValues?.info?.roles?.forEach((role) => teantsArray.push(role.tenantId));
     let unique = teantsArray.filter((item, i, ar) => ar.indexOf(item) === i);
-    unique?.forEach(uniCode => {
+    unique?.forEach((uniCode) => {
       filteredArray.push({
         label: prop?.t(`TENANT_TENANTS_${stringReplaceAll(uniCode, ".", "_")?.toUpperCase()}`),
-        value: uniCode
-      })
+        value: uniCode,
+      });
     });
-    selectedCities = filteredArray?.filter(select => select.value == Digit.SessionStorage.get("Employee.tenantId"));
+    selectedCities = filteredArray?.filter((select) => select.value == Digit.SessionStorage.get("Employee.tenantId"));
     setSelectCityData(filteredArray);
+    if (selectedCities.length > 0 && !dropDownData) {
+      setDropDownData(selectedCities[0]);
+    }
   }, [dropDownData]);
 
   // if (isDropdown) {
-  const currentTenant = Digit.SessionStorage.get("Employee.tenantId");
-  const currentCityLabel =
-    selectCityData?.find((cityValue) => cityValue.value === (dropDownData?.value || currentTenant))?.label ||
-    prop?.t(`TENANT_TENANTS_${stringReplaceAll(currentTenant, ".", "_")?.toUpperCase()}`) ||
-    "Select City";
-
   return (
-    <div style={prop?.mobileView ? { color: "#767676" } : {}} className={prop.classes || "nav-city-change"}>
+    <div className="city-selector-container">
       <Dropdown
         option={selectCityData}
-        selected={selectCityData.find((cityValue) => cityValue.value === (dropDownData?.value || currentTenant))}
+        selected={selectCityData.find((cityValue) => cityValue.value === (dropDownData?.value || Digit.SessionStorage.get("Employee.tenantId")))}
         optionKey={"label"}
         select={handleChangeCity}
-        showArrow={false}
         freeze={true}
+        showArrow={false}
         customSelector={
-          <div className="nav-city-selector">
-            <span className="nav-city-text">{currentCityLabel}</span>
-            <svg className="nav-dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M7 10l5 5 5-5z" />
-            </svg>
+          <div className="topbar-item-wrapper">
+            <span className="city-label">{prop?.t(`TENANT_TENANTS_DL_DJB`)}</span>
+            <ArrowDown className="chevron-icon" />
           </div>
         }
       />
@@ -89,8 +77,8 @@ const ChangeCity = (prop) => {
   // } else {
   //   return (
   //     <React.Fragment>
-  //       <div className="custom-style">City</div>
-  //       <div className="language-selector" className="custom-style">
+  //       <div style={{ marginBottom: "5px" }}>City</div>
+  //       <div className="language-selector" style={{display: "flex", flexWrap: "wrap"}}>
   //         {selectCityData?.map((city, index) => (
   //           <div className="language-button-container" key={index}>
   //             <CustomButton

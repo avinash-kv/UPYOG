@@ -20,7 +20,7 @@ export const useCustomBackNavigation = ({
 
   useEffect(() => {
     // Push dummy state to block browser back
-    window.history.pushState(null, "", window.location.pathname);
+    window.navigateState(null, "", window.location.pathname);
 
     const handleBackButton = () => {
       if (enableConfirmation) {
@@ -30,7 +30,7 @@ export const useCustomBackNavigation = ({
           navigate(redirectPath);
         } else {
           // Prevent back navigation by re-pushing state
-          window.history.pushState(null, '', window.location.pathname);
+          window.navigateState(null, '', window.location.pathname);
         }
       } else {
         // Directly redirect without confirmation

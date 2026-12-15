@@ -7,6 +7,8 @@ import { getI18n } from "react-i18next";
 import { Body, Loader } from "@nudmcdgnpm/digit-ui-react-components";
 import { DigitApp } from "./App";
 import SelectOtp from "./pages/citizen/Login/SelectOtp";
+import SelectMobileNumber from "./pages/citizen/Login/SelectMobileNumber";
+import SelectName from "./pages/citizen/Login/SelectName";
 import AcknowledgementCF from "./components/AcknowledgementCF";
 import CitizenFeedback from "./components/CitizenFeedback";
 
@@ -14,8 +16,9 @@ import getStore from "./redux/store";
 import ErrorBoundary from "./components/ErrorBoundaries";
 import EmployeeDashboard from "./components/EmployeeDashboard";
 import { useState } from "react";
-import EDCRAcknowledgement from "./pages/citizen/Home/EDCR/EDCRAcknowledgement"
+import EDCRAcknowledgement from "./pages/citizen/Home/EDCR/EDCRAcknowledgement";
 import CreateAnonymousEDCR from "./pages/citizen/Home/EDCR";
+
 const DigitUIWrapper = ({ stateCode, enabledModules, moduleReducers }) => {
   const { isLoading, data: initData } = Digit.Hooks.useInitStore(stateCode, enabledModules);
   if (isLoading) {
@@ -70,7 +73,16 @@ export const DigitUI = ({ stateCode, registry, enabledModules, moduleReducers })
 
   return (
     <div>
-      <ErrorBoundary>
+      <ErrorBoundary
+        goToHome={() => {
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            const path = Digit.UserService.getType() === "employee" ? "/digit-ui/employee" : "/digit-ui/citizen";
+            window.location.href = path;
+          }
+        }}
+      >
         <QueryClientProvider client={queryClient}>
           <TanstackQueryClientProvider client={tanstackQueryClient}>
           <ComponentProvider.Provider value={registry}>
@@ -120,6 +132,8 @@ export const DigitUI = ({ stateCode, registry, enabledModules, moduleReducers })
 
 const componentsToRegister = {
   SelectOtp,
+  SelectMobileNumber,
+  SelectName,
   AcknowledgementCF,
   CitizenFeedback,
   EmployeeDashboard,
@@ -132,3 +146,5 @@ export const initCoreComponents = () => {
     Digit.ComponentRegistryService.setComponent(key, value);
   });
 };
+
+export { initKeycloak, getKeycloak } from "./auth/keyCloak";

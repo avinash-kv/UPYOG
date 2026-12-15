@@ -157,7 +157,7 @@ const Response = (props) => {
     const onSuccess = () => {
       queryClient.clear();
       setMutationHappened(true);
-      window.history.replaceState({}, "FSM_CREATE_RESPONSE");
+      window.navigateState({}, "FSM_CREATE_RESPONSE");
     };
     
     // Only run mutation for update actions, not for new applications

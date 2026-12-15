@@ -12,22 +12,37 @@ import {
   TLIcon,
   WSICon,
   PTRIcon,
-  CHBIcon
+  CHBIcon,
+  FinanceChartIcon,
+  Toast,
+  LeftArrowIcon,
+  RightArrowIcon,
+  PresentationIcon,
 } from "@nudmcdgnpm/digit-ui-react-components";
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React from "react";
 import { useTranslation } from "react-i18next";
 import EmployeeDashboard from "./EmployeeDashboard";
+import RecentActivity from "./RecentActivity";
+import NewsAndEvents from "./NewsAndEvents";
 
-/* 
-Feature :: Citizen All service screen cards
-*/
+/* Feature :: Citizen All service screen cards
+ */
 export const processLinkData = (newData, code, t) => {
   const obj = newData?.[`${code}`];
   if (obj) {
     obj.map((link) => {
-      (link.link = link["navigationURL"]), (link.i18nKey = t(link["name"]));
+      link.link = link["navigationURL"];
+      link.i18nKey = t(link["name"]);
+      return link;
     });
+    if ((code === "WS" || code === "WS_SERVICES") && !obj.some((l) => l?.link?.includes("bill-amendment") || l?.navigationURL?.includes("bill-amendment"))) {
+      obj.push({
+        link: "/digit-ui/citizen/ws/bill-amendment",
+        navigationURL: "/digit-ui/citizen/ws/bill-amendment",
+        i18nKey: t("WS_APPLY_BILL_AMENDMENT") || "Apply for Bill Amendment",
+        orderNumber: 2.5,
+      });
+    }
   }
   const newObj = {
     links: obj?.reverse(),
@@ -38,13 +53,12 @@ export const processLinkData = (newData, code, t) => {
     const roleBasedLoginRoutes = [
       {
         role: "FSM_DSO",
-        from: "/upyog-ui/citizen/fsm/dso-dashboard",
+        from: "/digit-ui/citizen/fsm/dso-dashboard",
         dashoardLink: "CS_LINK_DSO_DASHBOARD",
         loginLink: "CS_LINK_LOGIN_DSO",
       },
     ];
-    //RAIN-7297
-    roleBasedLoginRoutes.map(({ role, from, loginLink, dashoardLink }) => {
+    roleBasedLoginRoutes.forEach(({ role, from, loginLink, dashoardLink }) => {
       if (Digit.UserService.hasAccess(role))
         newObj?.links?.push({
           link: from,
@@ -52,15 +66,50 @@ export const processLinkData = (newData, code, t) => {
         });
       else
         newObj?.links?.push({
-          link: `/upyog-ui/citizen/login`,
+          link: `/digit-ui/citizen/login`,
           state: { role: "FSM_DSO", from },
           i18nKey: t(loginLink),
         });
     });
   }
+  if (code === "WT" || code === "MT") {
+    const fallbackLinks =
+      code === "WT"
+        ? [
+          { link: "/digit-ui/citizen/wt/request-service", i18nKey: t("WT_REQUEST_TANKER") },
+          { link: "/digit-ui/citizen/wt/status", i18nKey: t("WT_VIEW_APPLICATIONS") },
+        ]
+        : [
+          { link: "/digit-ui/citizen/wt/request-service", i18nKey: t("MT_REQUEST_TANKER") },
+          { link: "/digit-ui/citizen/wt/status", i18nKey: t("MT_VIEW_APPLICATIONS") },
+        ];
+
+    const role = code === "WT" ? "WT_VENDOR" : "MT_VENDOR";
+    const from = code === "WT" ? "/digit-ui/citizen/wt/wt-Vendor" : "/digit-ui/citizen/wt/mt-Vendor";
+    const loginLink = code === "WT" ? "WT_VENDOR_ACTIONS" : "MT_VENDOR_LOGIN";
+
+    if (Digit.UserService.hasAccess(role))
+      fallbackLinks.push({
+        link: from,
+        i18nKey: t(loginLink),
+      });
+    else
+      fallbackLinks.push({
+        link: `/digit-ui/citizen/login`,
+        state: { role: role, from },
+        i18nKey: t(loginLink),
+      });
+
+    return {
+      links: fallbackLinks,
+      header: t(Digit.Utils.locale.getTransformedLocale(`ACTION_TEST_${code}`)),
+      iconName: `CITIZEN_${code}_ICON`,
+    };
+  }
 
   return newObj;
 };
+
 const iconSelector = (code) => {
   switch (code) {
     case "PT":
@@ -85,325 +134,429 @@ const iconSelector = (code) => {
       return <CHBIcon className="fill-path-primary-main" />;
     case "ADS":
       return <CHBIcon className="fill-path-primary-main" />;
+    case "WT":
+      return <CHBIcon className="fill-path-primary-main" />;
     default:
       return <PTIcon className="fill-path-primary-main" />;
   }
 };
 
-const moduleColorMap = {
-  PT: { color: "#1d4ed8", bg: "#eff6ff", border: "#dbeafe" },
-  WS: { color: "#0f766e", bg: "#f0fdfa", border: "#ccfbf1" },
-  TL: { color: "#059669", bg: "#ecfdf5", border: "#d1fae5" },
-  OBPS: { color: "#7c3aed", bg: "#f5f3ff", border: "#ede9fe" },
-  BPA: { color: "#7c3aed", bg: "#f5f3ff", border: "#ede9fe" },
-  OBPAS: { color: "#7c3aed", bg: "#f5f3ff", border: "#ede9fe" },
-  PGR: { color: "#ea580c", bg: "#fff7ed", border: "#ffedd5" },
-  MCollect: { color: "#86198f", bg: "#fdf4ff", border: "#fae8ff" },
-  mCollect: { color: "#86198f", bg: "#fdf4ff", border: "#fae8ff" },
-  PTR: { color: "#db2777", bg: "#fdf2f8", border: "#fce7f3" },
-  FSM: { color: "#d97706", bg: "#fffbeb", border: "#fef3c7" },
-  Ewaste: { color: "#0891b2", bg: "#ecfeff", border: "#cffafe" },
-  EWASTE: { color: "#0891b2", bg: "#ecfeff", border: "#cffafe" },
-  EW: { color: "#0891b2", bg: "#ecfeff", border: "#cffafe" },
-  ADS: { color: "#dc2626", bg: "#fef2f2", border: "#fee2e2" },
-  ADV: { color: "#dc2626", bg: "#fef2f2", border: "#fee2e2" },
-  CHB: { color: "#dc2626", bg: "#fef2f2", border: "#fee2e2" },
-  Bills: { color: "#2563eb", bg: "#eff6ff", border: "#dbeafe" },
-  Payment: { color: "#2563eb", bg: "#eff6ff", border: "#dbeafe" },
-};
-
-const modulePriorityOrder = [
-  "PT",
-  "WS",
-  "TL",
-  "OBPS",
-  "BPA",
-  "OBPAS",
-  "PGR",
-  "MCOLLECT",
-  "MCollect",
-  "mCollect",
-  "PTR",
-  "FSM",
-  "EWASTE",
-  "Ewaste",
-  "EW",
-  "ADV",
-  "ADS",
-  "CHB",
-];
-
-const getModulePriority = (code = "") => {
-  const upper = (code || "").toUpperCase();
-  const index = modulePriorityOrder.findIndex((m) => m.toUpperCase() === upper);
-  return index !== -1 ? index : 999;
-};
-
-const CitizenHome = ({ modules = [], getCitizenMenu, fetchedCitizen, isLoading }) => {
+const CitizenHome = ({ modules, getCitizenMenu, fetchedCitizen, isLoading }) => {
   const { t } = useTranslation();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [activeCategory, setActiveCategory] = useState("ALL");
 
   if (isLoading) {
     return <Loader />;
   }
 
-  const sortedModules = [...modules].sort((a, b) => {
-    const priorityA = getModulePriority(a?.code);
-    const priorityB = getModulePriority(b?.code);
-    if (priorityA !== priorityB) {
-      return priorityA - priorityB;
+  const paymentModule = modules.find(({ code }) => code === "Payment");
+  const otherModules = modules.filter(({ code }) => code !== "Payment");
+  const moduleArray = paymentModule ? [paymentModule, ...otherModules] : otherModules;
+
+  const renderCitizenCard = (mod, index) => {
+    const { code } = mod;
+    const isAuthWT = code === "WT" && Digit.Utils.wtAccess();
+
+    const Card =
+      code === "WT" && !isAuthWT
+        ? null
+        : Digit.ComponentRegistryService.getComponent(
+          code === "WT" ? "WTCitizenCard" : code === "MT" ? "MTCitizenCard" : code === "TP" ? "TPCitizenCard" : `${code}Card`
+        );
+
+    if (Card) return <Card key={index} />;
+
+    let mdmsDataObj;
+    if (fetchedCitizen) mdmsDataObj = fetchedCitizen ? processLinkData(getCitizenMenu, code, t) : undefined;
+
+    if (mdmsDataObj?.links?.length > 0) {
+      return (
+        <CitizenHomeCard
+          key={index}
+          header={t(mdmsDataObj?.header)}
+          links={mdmsDataObj?.links?.filter((ele) => ele?.link)?.sort((x, y) => x?.orderNumber - y?.orderNumber)}
+          Icon={() => iconSelector(code)}
+          Info={
+            code === "OBPS"
+              ? () => (
+                <CitizenInfoLabel
+                  style={{ margin: "0px", padding: "10px" }}
+                  info={t("CS_FILE_APPLICATION_INFO_LABEL")}
+                  text={t(`BPA_CITIZEN_HOME_STAKEHOLDER_INCLUDES_INFO_LABEL`)}
+                />
+              )
+              : null
+          }
+          isInfo={code === "OBPS" ? true : false}
+        />
+      );
     }
-    return (a?.code || "").localeCompare(b?.code || "");
-  });
-
-  // Pre-process modules with their link data
-  const processedModules = sortedModules
-    .filter((mod) => mod)
-    .map(({ code }) => {
-      const mdmsDataObj = fetchedCitizen ? processLinkData(getCitizenMenu, code, t) : undefined;
-      const rawLinks = mdmsDataObj?.links?.filter((ele) => ele?.link)?.sort((x, y) => (x?.orderNumber || 0) - (y?.orderNumber || 0)) || [];
-      const links = rawLinks.map((item) => ({
-        ...item,
-        sidebarURL: item.sidebarURL ? item.sidebarURL.replace("digit-ui", "upyog-ui") : item.sidebarURL,
-        navigationURL: item.navigationURL ? item.navigationURL.replace("digit-ui", "upyog-ui") : item.navigationURL,
-        link: item.link ? item.link.replace("digit-ui", "upyog-ui") : item.link,
-      }));
-      const rawHeader = mdmsDataObj?.header;
-      const header = rawHeader ? (t(rawHeader) !== rawHeader ? t(rawHeader) : rawHeader.replace("ACTION_TEST_", "").replace(/_/g, " ")) : code;
-      const theme = moduleColorMap[code] || { color: "#1F1887", bg: "#EEF2FF", border: "#E0E7FF" };
-
-      return {
-        code,
-        header,
-        links,
-        theme,
-        isInfo: code === "OBPS" || code === "BPA" || code === "OBPAS",
-      };
-    })
-    .filter((mod) => mod.links.length > 0);
-
-  const totalAllServicesCount = processedModules.reduce((sum, m) => sum + m.links.length, 0);
-
-  // Categories for pills with counts
-  const categories = [
-    { code: "ALL", label: t("ALL_SERVICES", "All Services"), count: totalAllServicesCount },
-    ...processedModules.map((m) => ({ code: m.code, label: m.header, count: m.links.length })),
-  ];
-
-  // Filter based on search query & active category
-  const filteredModules = processedModules
-    .filter((mod) => activeCategory === "ALL" || mod.code === activeCategory)
-    .map((mod) => {
-      if (!searchTerm.trim()) return mod;
-      const term = searchTerm.toLowerCase().trim();
-      const matchesHeader = mod.header?.toLowerCase().includes(term);
-      const matchedLinks = mod.links.filter((l) => (l.i18nKey || l.name || "").toLowerCase().includes(term));
-      if (matchesHeader) return mod;
-      if (matchedLinks.length > 0) return { ...mod, links: matchedLinks };
-      return null;
-    })
-    .filter(Boolean);
-
-  const totalFilteredServices = filteredModules.reduce((sum, m) => sum + m.links.length, 0);
+    return null;
+  };
 
   return (
-    <div className="citizen-all-services-page">
-      {/* Top Header Card */}
-      <div className="services-header-card">
-        <div className="header-top-row">
-          <div className="header-left">
-            <BackButton />
-            <div className="header-title-wrap">
-              <h1 className="page-main-title">{t("CITIZEN_ALL_SERVICES_TITLE", "All Citizen Services")}</h1>
-              <p className="page-sub-title">
-                {t(
-                  "CITIZEN_ALL_SERVICES_SUBTITLE",
-                  "Browse, apply and pay for municipal services, licenses, permits and certificates online."
-                )}
-              </p>
-            </div>
-          </div>
+    <React.Fragment>
+      <div className="citizen-all-services-wrapper">
+        <BackButton />
+        <div className="citizenAllServiceGrid">{moduleArray.filter((mod) => mod).map((mod, index) => renderCitizenCard(mod, index))}</div>
+      </div>
+    </React.Fragment>
+  );
+};
 
-          <div className="header-search-wrap">
-            <div className="search-input-group">
-              <svg className="search-svg-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder={t("SEARCH_SERVICES_PLACEHOLDER", "Search by service name...")}
-                className="search-input-field"
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => setSearchTerm("")}
-                  className="search-clear-button"
-                  title={t("CLEAR", "Clear")}
-                >
-                  ✕
-                </button>
-              )}
-            </div>
-          </div>
+export const engagementModuleCodes = [
+  "ENGAGEMENT",
+  "Engagement",
+  "PGR",
+  "Events",
+  "Documents",
+  "Public Message broadcast",
+  "MessageBroadcast",
+  "Broadcast",
+  "Surveys",
+];
+
+/* Maps each engagement module code to a Tabler icon name + display label */
+const engagementModuleMeta = {
+  PGR: { icon: "speakerphone", label: "Grievances" },
+  Events: { icon: "calendar-event", label: "Events" },
+  Surveys: { icon: "clipboard-list", label: "Surveys" },
+  Broadcast: { icon: "broadcast", label: "Broadcasts" },
+  MessageBroadcast: { icon: "broadcast", label: "Broadcasts" },
+  "Public Message broadcast": { icon: "broadcast", label: "Broadcasts" },
+  Documents: { icon: "file-text", label: "Documents" },
+  ENGAGEMENT: { icon: "users", label: "Engagement" },
+  Engagement: { icon: "users", label: "Engagement" },
+};
+
+const employeeModuleAccess = {
+  ADS: "adsAccess",
+  ASSET: "assetAccess",
+  BPA: "BPAAccess",
+  BPAREG: "BPAREGAccess",
+  CHB: "chbAccess",
+  Documents: "engagementAccess",
+  EW: "ewAccess",
+  Engagement: "engagementAccess",
+  Events: "engagementAccess",
+  FSM: "fsmAccess",
+  FORMIO: "formioAccess",
+  HRMS: "hrmsAccess",
+  MCollect: "mCollectAccess",
+  MT: "mtAccess",
+  NOC: "NOCAccess",
+  PGR: "pgrAccess",
+  PT: "ptAccess",
+  PTR: "ptrAccess",
+  RWH: "rwhAccess",
+  SV: "svAccess",
+  SW: "swAccess",
+  Surveys: "engagementAccess",
+  TL: "tlAccess",
+  WT: "wtAccess",
+  WS: "wsAccess",
+};
+
+const getAccessibleEmployeeModules = (modules) =>
+  modules.filter((module) => {
+    const accessChecker = employeeModuleAccess[module?.code?.toUpperCase()];
+    return !accessChecker || Digit.Utils?.[accessChecker]?.();
+  });
+
+/* ─── Engagement Panel ───────────────────────────────────────────────────────
+ * Replaces the old ModuleCarousel for engagement modules.
+ * Renders a soft shell with a chip row for filtering, and renders each
+ * module's registered Card component below (if one exists).
+ * ─────────────────────────────────────────────────────────────────────────── */
+export const EngagementPanel = ({ modules, t }) => {
+  const [activeCode, setActiveCode] = React.useState("PGR");
+  const [isCollapsed, setIsCollapsed] = React.useState(false);
+
+  /* Build deduplicated chip list — collapse duplicate broadcast variants */
+  const chips = React.useMemo(() => {
+    const seen = new Set();
+    return modules
+      .map((mod) => {
+        const meta = engagementModuleMeta[mod.code] || { icon: "apps", label: mod.code };
+        return { code: mod.code, ...meta };
+      })
+      .filter(({ label }) => {
+        if (seen.has(label)) return false;
+        seen.add(label);
+        return true;
+      });
+  }, [modules]);
+
+  const handleChipClick = (code) => {
+    /* Toggle: clicking the active chip clears the filter */
+    setActiveCode((prev) => (prev === code ? null : code));
+  };
+
+  const visibleModules = activeCode
+    ? modules.filter((mod) => mod.code === activeCode)
+    : modules;
+
+  if (!modules || modules.length === 0) return null;
+
+  return (
+    <div className="engagement-panel">
+      {/* Header row */}
+      <div 
+        className="engagement-panel__header"
+        onClick={() => setIsCollapsed(!isCollapsed)}
+        style={{ cursor: "pointer", userSelect: "none" }}
+      >
+        <div className="engagement-panel__title-group">
+          <span className="engagement-panel__pulse-dot" aria-hidden="true" />
+          <span className="engagement-panel__title">{t("Community engagement")}</span>
         </div>
-
-        {/* Category Pills Strip */}
-        <div className="category-pills-bar">
-          {categories.map((cat) => (
-            <button
-              key={cat.code}
-              type="button"
-              className={`cat-pill-btn ${activeCategory === cat.code ? "cat-pill-btn--active" : ""}`}
-              onClick={() => setActiveCategory(cat.code)}
-            >
-              <span>{cat.label}</span>
-              <span className="pill-counter">{cat.count}</span>
-            </button>
-          ))}
+        <div className="engagement-panel__collapse-icon" style={{ color: "#64748b" }}>
+          <svg 
+            width="20" 
+            height="20" 
+            viewBox="0 0 24 24" 
+            fill="none" 
+            stroke="currentColor" 
+            strokeWidth="2" 
+            strokeLinecap="round" 
+            strokeLinejoin="round"
+            style={{ transform: isCollapsed ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s ease' }}
+          >
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
         </div>
       </div>
 
-      {/* Results Overview Bar */}
-      <div className="services-meta-bar">
-        <div className="meta-left">
-          <span className="meta-text">
-            {t("SHOWING_RESULTS", "Showing")}{" "}
-            <strong className="meta-highlight">{totalFilteredServices}</strong> {totalFilteredServices === 1 ? t("SERVICE", "service") : t("SERVICES", "services")}{" "}
-            {t("IN", "in")}{" "}
-            <strong className="meta-highlight">{filteredModules.length}</strong> {filteredModules.length === 1 ? t("CATEGORY", "category") : t("CATEGORIES", "categories")}
-          </span>
-          {searchTerm && (
-            <span className="meta-filter-tag">
-              {t("SEARCH_QUERY", "Search")}: "{searchTerm}"
-              <button type="button" onClick={() => setSearchTerm("")} className="tag-remove-btn">✕</button>
-            </span>
-          )}
-          {activeCategory !== "ALL" && (
-            <span className="meta-filter-tag">
-              {t("CATEGORY", "Category")}: {categories.find((c) => c.code === activeCategory)?.label}
-              <button type="button" onClick={() => setActiveCategory("ALL")} className="tag-remove-btn">✕</button>
-            </span>
-          )}
-        </div>
-        {(searchTerm || activeCategory !== "ALL") && (
+      {/* Collapsible Content */}
+      <div 
+        className={`engagement-panel__content ${isCollapsed ? 'collapsed' : ''}`}
+      >
+        <div className="engagement-panel__content-inner">
+
+      {/* Chip / pill navigation row */}
+      <div className="engagement-panel__chip-row" role="list">
+        {chips.map(({ code, icon, label }) => (
           <button
-            type="button"
-            onClick={() => {
-              setSearchTerm("");
-              setActiveCategory("ALL");
-            }}
-            className="reset-all-filters-btn"
+            key={code}
+            role="listitem"
+            className={`engagement-chip${activeCode === code ? " engagement-chip--active" : ""}`}
+            onClick={() => handleChipClick(code)}
+            aria-pressed={activeCode === code}
           >
-            {t("RESET_ALL_FILTERS", "Reset all filters")}
+            <i className={`ti ti-${icon}`} aria-hidden="true" />
+            {t(label)}
           </button>
-        )}
+        ))}
       </div>
 
-      {/* Services Grid */}
-      {filteredModules.length > 0 ? (
-        <div className="all-services-cards-grid">
-          {filteredModules.map((mod) => (
-            <div key={mod.code} className="module-service-card">
-              <div className="module-card-header">
-                <div
-                  className={`module-card-icon module-theme-${mod.code?.toLowerCase() || "default"}`}
-                >
-                  {iconSelector(mod.code)}
-                </div>
-                <div className="module-card-meta">
-                  <h2 className="module-card-title">{mod.header}</h2>
-                  <span className="module-card-count">
-                    {mod.links.length} {mod.links.length === 1 ? t("SERVICE", "service") : t("SERVICES", "services")}
-                  </span>
-                </div>
-              </div>
-
-              <div className="module-links-list">
-                {mod.links.map((linkItem, i) => {
-                  const isExternal =
-                    linkItem?.parentModule?.toUpperCase() === "BIRTH" ||
-                    linkItem?.parentModule?.toUpperCase() === "DEATH" ||
-                    linkItem?.parentModule?.toUpperCase() === "FIRENOC";
-
-                  const linkContent = (
-                    <>
-                      <div className="link-item-left">
-                        <span className={`link-item-dot link-dot-${mod.code?.toLowerCase() || "default"}`} />
-                        <span className="link-item-text">{linkItem.i18nKey}</span>
-                      </div>
-                      <svg className="link-item-chevron" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                      </svg>
-                    </>
-                  );
-
-                  return (
-                    <div key={linkItem?.id || i} className="module-link-row">
-                      {isExternal ? (
-                        <a href={linkItem.link} className="module-service-link">
-                          {linkContent}
-                        </a>
-                      ) : (
-                        <Link to={{ pathname: linkItem.link, state: linkItem.state }} className="module-service-link">
-                          {linkContent}
-                        </Link>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {mod.isInfo && (
-                <div className="module-card-info">
-                  <CitizenInfoLabel
-                    className="citizen-info-label-flush"
-                    info={t("CS_FILE_APPLICATION_INFO_LABEL")}
-                    text={t(`BPA_CITIZEN_HOME_STAKEHOLDER_INCLUDES_INFO_LABEL`)}
-                  />
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="services-empty-view">
-          <div className="empty-icon-circle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="empty-icon-svg">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-          <h3 className="empty-title">{t("NO_SERVICES_FOUND", "No matching services found")}</h3>
-          <p className="empty-desc">
-            {t("NO_SERVICES_FOUND_DESC", "We couldn't find any services matching your criteria. Try searching with different keywords or clear the filters.")}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSearchTerm("");
-              setActiveCategory("ALL");
-            }}
-            className="empty-reset-btn"
-          >
-            {t("VIEW_ALL_SERVICES", "View All Services")}
-          </button>
+      {/* Registered module cards (filtered by active chip) */}
+      {visibleModules.some((mod) => Digit.ComponentRegistryService.getComponent(`${mod.code}Card`)) && (
+        <div className="engagement-panel__cards">
+          {visibleModules.map((mod, index) => {
+            const Card = Digit.ComponentRegistryService.getComponent(`${mod.code}Card`);
+            if (!Card) return null;
+            return <Card key={index} />;
+          })}
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 };
 
+export const ModuleCarousel = ({ modules, title, renderCard, className }) => {
+  const scrollContainerRef = React.useRef(null);
+  const [showLeftArrow, setShowLeftArrow] = React.useState(false);
+  const [showRightArrow, setShowRightArrow] = React.useState(true);
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [totalPages, setTotalPages] = React.useState(1);
+
+  const handleScroll = () => {
+    if (scrollContainerRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
+      setShowLeftArrow(scrollLeft > 0);
+      setShowRightArrow(Math.ceil(scrollLeft + clientWidth) < scrollWidth - 1);
+
+      if (clientWidth > 0) {
+        if (!scrollContainerRef.current._carouselGap) {
+          const computedStyle = window.getComputedStyle(scrollContainerRef.current);
+          scrollContainerRef.current._carouselGap = parseInt(computedStyle.columnGap) || 0;
+        }
+        const gap = scrollContainerRef.current._carouselGap;
+        const total = Math.ceil((scrollWidth + gap) / (clientWidth + gap)) || 1;
+        setTotalPages(total);
+        const current = Math.round(scrollLeft / (clientWidth + gap)) + 1;
+        setCurrentPage(Math.min(Math.max(current, 1), total));
+      }
+    }
+  };
+
+  React.useEffect(() => {
+    let timeoutId;
+    const debouncedScroll = () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      timeoutId = setTimeout(handleScroll, 50);
+    };
+
+    handleScroll();
+
+    const container = scrollContainerRef.current;
+    if (container) {
+      container.addEventListener("scroll", debouncedScroll);
+    }
+    window.addEventListener("resize", handleScroll);
+
+    return () => {
+      if (container) container.removeEventListener("scroll", debouncedScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
+  }, [modules]);
+
+  const scroll = (direction) => {
+    if (scrollContainerRef.current) {
+      const gap = parseInt(window.getComputedStyle(scrollContainerRef.current).columnGap) || 0;
+      const scrollAmount = direction === "left" ? -(scrollContainerRef.current.clientWidth + gap) : scrollContainerRef.current.clientWidth + gap;
+      scrollContainerRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
+    }
+  };
+
+  if (!modules || modules.length === 0) return null;
+
+  return (
+    <div className={`module-carousel-section ${className || ""}`} style={{ marginBottom: "20px", marginTop: "10px" }}>
+      <div className="module-carousel-header" style={{ display: "flex", justifyContent: title ? "space-between" : "flex-end", alignItems: "center" }}>
+        {title && <h3 style={{ margin: 0, fontWeight: "700" }}>{title}</h3>}
+
+        <div className="module-carousel-actions" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <button className="carousel-arrow left" onClick={() => scroll("left")} aria-label="Previous" disabled={!showLeftArrow}>
+            <LeftArrowIcon />
+          </button>
+          <span className="carousel-pagination-text" style={{ fontSize: "14px", fontWeight: "500", color: "#505A5F" }}>
+            {currentPage} / {totalPages}
+          </span>
+          <button className="carousel-arrow right" onClick={() => scroll("right")} aria-label="Next" disabled={!showRightArrow}>
+            <RightArrowIcon />
+          </button>
+        </div>
+      </div>
+
+      <div className="module-carousel-wrapper">
+        <div className="carousel-track" ref={scrollContainerRef} onScroll={handleScroll}>
+          {modules.map((mod, index) => {
+            if (renderCard) return renderCard(mod, index);
+            const { code } = mod;
+            const Card = Digit.ComponentRegistryService.getComponent(`${code}Card`);
+            if (!Card) return null;
+            return <Card key={index} />;
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const EmployeeHome = ({ modules }) => {
   const { t } = useTranslation();
+  const userInfo = JSON.parse(localStorage.getItem("Employee.user-info"));
+  const name = userInfo?.name;
+  const dashboardCemp = Digit.UserService.hasAccess(["DASHBOARD_EMPLOYEE"]) ? true : false;
+  const [showToast, setShowToast] = React.useState(null);
+
+  const clearToast = () => {
+    setShowToast(null);
+  };
+
   if (window.Digit.SessionStorage.get("PT_CREATE_EMP_TRADE_NEW_FORM")) window.Digit.SessionStorage.set("PT_CREATE_EMP_TRADE_NEW_FORM", {});
 
+  const { data: dashboardConfig } = Digit.Hooks.useCustomMDMS(Digit.ULBService.getStateId(), "common-masters", [{ name: "CommonConfig" }], {
+    select: (data) => {
+      const formattedData = data?.["common-masters"]?.["CommonConfig"];
+      const cityDashboardObject = formattedData?.find((item) => item?.name === "cityDashboardEnabled");
+      return cityDashboardObject?.isActive;
+    },
+  });
+
+  const { data: dashboardUrl } = Digit.Hooks.useCustomMDMS(Digit.ULBService.getStateId(), "tenant", [{ name: "citymodule" }], {
+    select: (data) => {
+      const citymodules = data?.tenant?.citymodule || [];
+      const dashboardModule = citymodules.find((item) => item?.dashboards);
+      return dashboardModule?.dashboards;
+    },
+  });
+
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return { text: "Good Morning", emoji: "☀️" };
+    if (hour < 17) return { text: "Good Afternoon", emoji: "🌤️" };
+    return { text: "Good Evening", emoji: "🌙" };
+  };
+
+  const getFormattedDate = () => {
+    return new Date().toLocaleDateString("en-IN", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+  };
+
+  const greeting = getGreeting();
+
+  const accessibleModules = getAccessibleEmployeeModules(modules);
+  const engagementModules = accessibleModules.filter((mod) => engagementModuleCodes.includes(mod?.code));
+  const mainModules = accessibleModules.filter((mod) => !engagementModuleCodes.includes(mod?.code));
+
   return (
-    <div className="employee-app-container">
-      <EmployeeDashboard modules={modules} />
+    <div className="employee-app-homepage-container">
+      {dashboardConfig && dashboardCemp ? <EmployeeDashboard modules={modules} /> : null}
+
+      <div className="home-header">
+        <div className="header-top-section">
+          <div className="header-greeting-area">
+            <h1 className="greeting-title">
+              <span className="greeting-emoji">{greeting.emoji}</span> {t(greeting.text)}, {name}
+            </h1>
+            <p className="greeting-date">{getFormattedDate()}</p>
+          </div>
+          <div className="header-right-area">
+            <button
+              onClick={() => {
+                if (dashboardUrl) {
+                  window.open(dashboardUrl, "_blank");
+                } else {
+                  setShowToast({ label: t("Dashboard URL not found"), error: true });
+                }
+              }}
+              className="view-dashboard-btn"
+            >
+              <span className="btn-text">{t("View Analytics")}</span>
+              <div className="btn-icon-bg">
+                <FinanceChartIcon className="finance-chart-icon" />
+              </div>
+            </button>
+            <div className="header-icon-area">
+              <PresentationIcon />
+            </div>
+            <div className="header-actions-area"></div>
+          </div>
+        </div>
+      </div>
+
+      {showToast && <Toast label={showToast.label} onClose={clearToast} error={showToast?.error} />}
+
+      <div className="employee-home-main-content">
+        <div className="ground-container">
+          <div className="top-info-cards-wrapper">
+            <NewsAndEvents />
+            <RecentActivity />
+          </div>
+
+          {/* Core services — unchanged carousel */}
+          <ModuleCarousel modules={mainModules} title={t("Core Services")} className="core-carousel-section" />
+
+          {/* Engagement panel */}
+          {engagementModules.length > 0 && <EngagementPanel modules={engagementModules} t={t} />}
+        </div>
+      </div>
     </div>
   );
 };

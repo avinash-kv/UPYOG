@@ -36,7 +36,7 @@ const SurveyDetailsView = ({surveyTitle,surveyDesc,t,surveyId}) => {
         {/* <button
           type={"button"}
           className="custom-style"
-          onClick={() => history.push(`/upyog-ui/employee/engagement/surveys/inbox/details/${surveyId}`)}
+          onClick={() => navigate(`/upyog-ui/employee/engagement/surveys/inbox/details/${surveyId}`)}
         >
           <header className="custom-style">{t("SURVEY_QUESTIONS")}</header>
         </button> */}

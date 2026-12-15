@@ -1,318 +1,162 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { AppContainer, BackButton, Toast } from "@nudmcdgnpm/digit-ui-react-components";
-import { Route, Routes, useLocation } from "react-router-dom";
-import { loginSteps } from "./config";
-import SelectMobileNumber from "./SelectMobileNumber";
-import SelectOtp from "./SelectOtp";
-import SelectName from "./SelectName";
-import { subYears, format } from "date-fns";
-import LoginLayout from "../../../components/LoginLayout";
-const TYPE_REGISTER = { type: "register" };
-const TYPE_LOGIN = { type: "login" };
-const DEFAULT_USER = "digit-user";
-const DEFAULT_REDIRECT_URL = "/upyog-ui/citizen";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import axios from "axios";
 
-/* set citizen details to enable backward compatiable */
-const setCitizenDetail = (userObject, token, tenantId) => {
-  let locale = JSON.parse(sessionStorage.getItem("Digit.initData"))?.value?.selectedLanguage;
-  localStorage.setItem("Citizen.tenant-id", tenantId);
-  localStorage.setItem("tenant-id", tenantId);
+// Helper to set user details in localStorage
+const setUserDetail = (userObject, userType) => {
+  const locale = JSON.parse(sessionStorage.getItem("Digit.locale"))?.value || "en_IN";
+
+  const prefix = userType === "CITIZEN" ? "Citizen" : "Employee";
+
+  localStorage.setItem(`${prefix}.tenant-id`, userObject?.tenantId);
+  localStorage.setItem("tenant-id", userObject?.tenantId);
   localStorage.setItem("citizen.userRequestObject", JSON.stringify(userObject));
   localStorage.setItem("locale", locale);
-  localStorage.setItem("Citizen.locale", locale);
-  localStorage.setItem("token", token);
-  localStorage.setItem("Citizen.token", token);
+  localStorage.setItem(`${prefix}.locale`, locale);
+  // localStorage.setItem("token", token);
+  // localStorage.setItem(`${prefix}.token`, token);
   localStorage.setItem("user-info", JSON.stringify(userObject));
-  localStorage.setItem("Citizen.user-info", JSON.stringify(userObject));
+  localStorage.setItem(`${prefix}.user-info`, JSON.stringify(userObject));
 };
 
-const getFromLocation = (state, searchParams) => {
-  return state?.from || searchParams?.from || DEFAULT_REDIRECT_URL;
-};
-
-const Login = ({ stateCode, isUserRegistered = true, layout }) => {
-  const { t } = useTranslation();
+const Login = () => {
+  const navigate = useNavigate();
   const location = useLocation();
-  const { path } = Digit.Hooks.useModuleBasePath();
-  const navigate = Digit.Hooks.useCustomNavigate();
+
   const [user, setUser] = useState(null);
   const [error, setError] = useState(null);
-  const [isOtpValid, setIsOtpValid] = useState(true);
-  const [tokens, setTokens] = useState(null);
-  const [params, setParmas] = useState(isUserRegistered ? {} : location?.state?.data);
-  const [errorTO, setErrorTO] = useState(null);
-  const searchParams = Digit.Hooks.useQueryParams();
-  const [canSubmitName, setCanSubmitName] = useState(false);
-  const [canSubmitOtp, setCanSubmitOtp] = useState(true);
-  const [canSubmitNo, setCanSubmitNo] = useState(true);
 
   useEffect(() => {
-    let errorTimeout;
-    if (error) {
-      if (errorTO) {
-        clearTimeout(errorTO);
-        setErrorTO(null);
-      }
-      errorTimeout = setTimeout(() => {
-        setError("");
-      }, 5000);
-      setErrorTO(errorTimeout);
-    }
-    return () => {
-      errorTimeout && clearTimeout(errorTimeout);
-    };
-  }, [error]);
+    const kc = window.keycloak;
 
+    if (!kc) {
+      const isEmployee = window.location.pathname.includes("employee");
+
+      const redirectPath = isEmployee ? "/digit-ui/employee/user/login" : "/digit-ui/citizen";
+
+      const from = encodeURIComponent(window.location.pathname + window.location.search);
+
+      window.location.href = `${redirectPath}?from=${from}`;
+    }
+  }, []);
+
+  // Step 2: Fetch user details
   useEffect(() => {
-    if (!user) {
-      return;
-    }
-    Digit.SessionStorage.set("citizen.userRequestObject", user);
-    Digit.UserService.setUser(user);
-    setCitizenDetail(user?.info, user?.access_token, stateCode);
-    const redirectPath = location.state?.from || DEFAULT_REDIRECT_URL;
-    if (!Digit.ULBService.getCitizenCurrentTenant(true)) {
-      navigate("/upyog-ui/citizen/", {
-        replace: true,
-        state: {
-          redirectBackTo: redirectPath,
-        },
-      });
-    } else {
-      navigate(redirectPath, { replace: true });
-    }
-  }, [user]);
+    const loadUser = async () => {
+      try {
+        const kc = window.keycloak;
 
-  const stepItems = useMemo(() =>
-    loginSteps.map(
-      (step) => {
-        const texts = {};
-        for (const key in step.texts) {
-          texts[key] = t(step.texts[key]);
+        if (!kc?.authenticated) {
+          kc.login({
+            redirectUri: window.location.origin + "/digit-ui/citizen/login",
+          });
+          return;
         }
-        return { ...step, texts };
-      },
-      [t]
-    )
-  );
 
-  const getUserType = () => "citizen";
+        // Single API call: Fetch user details using fetchUserDetails
+        const userDetailsResponse = await await Digit.UserService.fetchUserDetails(kc);
 
-  const handleOtpChange = (otp) => {
-    setParmas({ ...params, otp });
-  };
+        // Extract user info from API response
+        const userInfoFromFirstCall = userDetailsResponse?.user || userDetailsResponse?.UserRequest || userDetailsResponse || {};
 
-  const handleMobileChange = (event) => {
-    const { value } = event.target;
-    setParmas({ ...params, mobileNumber: value });
-  };
+        // 🔄 Second Call: Fetch full user object with roles and tenantId (similar to employee login)
+        const tenantId = userInfoFromFirstCall?.tenantId || Digit.ULBService.getStateId();
+        const response = await axios.post(
+          "/user/_search",
+          {
+            tenantId,
+            uuid: [userInfoFromFirstCall.uuid || kc.tokenParsed?.sub],
+            pageSize: "100",
+            RequestInfo: {
+              apiId: "Rainmaker",
+              authToken: kc.token,
+              userInfo: userInfoFromFirstCall,
+              msgId: `${Date.now()}|en_IN`,
+            },
+          },
+          {
+            headers: { Authorization: `Bearer ${kc.token}` },
+          }
+        );
 
-  const selectMobileNumber = async (formData) => {
-    setCanSubmitNo(false);
-    const mobileNumber = params.mobileNumber || formData?.mobileNumber;
-    setParmas({ ...params, mobileNumber });
-    const data = {
-      mobileNumber,
-      tenantId: stateCode,
-      userType: "citizen",
+        const finalUser = response?.data?.user?.[0] || userInfoFromFirstCall;
+
+        setUser({
+          info: finalUser,
+        });
+      } catch (err) {
+        console.error("User details fetch failed:", err);
+        setError("Failed to load user details");
+      }
     };
-    if (isUserRegistered) {
-      const [res, err] = await sendOtp({ otp: { ...data, ...TYPE_LOGIN } });
-      if (!err) {
-        setCanSubmitNo(true);
-        navigate(`${path}/otp`, { state: { from: getFromLocation(location.state, searchParams), role: location.state?.role } });
-        return;
-      } else {
-        setCanSubmitNo(true);
-        if (!(location.state && location.state.role === "FSM_DSO")) {
-          navigate(`/upyog-ui/citizen/register/name`, { state: { from: getFromLocation(location.state, searchParams), data: data } });
-        }
-      }
-      if (location.state?.role) {
-        setCanSubmitNo(true);
-        setError(location.state?.role === "FSM_DSO" ? t("ES_ERROR_DSO_LOGIN") : "User not registered.");
-      }
-      if (location.state?.role) {
-        setCanSubmitNo(true);
-        setError(location.state?.role === "WT_VENDOR" ? t("ES_ERROR_WT_VENDOR_LOGIN") : "User not registered.");
-      }
-    } else {
-      const [res, err] = await sendOtp({ otp: { ...data, ...TYPE_REGISTER } });
-      if (!err) {
-        setCanSubmitNo(true);
-        navigate(`${path}/otp`, { state: { from: getFromLocation(location.state, searchParams) } });
-        return;
-      }
-      setCanSubmitNo(true);
-    }
-  };
-  function selectCommencementDate(value) {
-    const appDate = new Date();
-    const proposedDate = format(subYears(appDate, 18), "yyyy-MM-dd").toString();
 
-    if (convertDateToEpoch(proposedDate) <= convertDateToEpoch(value)) {
-      return true;
-    } else {
-      return false;
+    loadUser();
+  }, []);
+
+  // Step 3: Setup Digit session & redirect based on user type
+  useEffect(() => {
+    if (!user?.info) return;
+
+    try {
+      Digit.UserService.setUser(user);
+      Digit.UserService.setType("CITIZEN");
+
+      const tenantId = user.info.tenantId || Digit.ULBService.getCurrentTenantId();
+
+      if (user.info.roles?.length) {
+        user.info.roles = user.info.roles.filter((r) => r.tenantId === tenantId);
+      }
+
+      setUserDetail(user.info, user.info.type);
+
+      // Redirect based on user type from API response
+      const userType = (user.info.type || "").toUpperCase();
+      let redirectPath = userType === "CITIZEN" ? "/digit-ui/citizen" : "/digit-ui/employee";
+
+      // Override with location.state.from (passed by vendor/module login redirects)
+      if (location?.state?.from) {
+        redirectPath = location.state.from;
+      }
+      // Override with "from" query param if present (fallback)
+      else if (window.location.href.includes("from=")) {
+        redirectPath = decodeURIComponent(window.location.href.split("from=")[1]) || redirectPath;
+      }
+
+      // National Admin override
+      if (user.info.roles?.length && user.info.roles.every((r) => r.code === "NATADMIN")) {
+        redirectPath = "/digit-ui/employee/dss/landing/NURT_DASHBOARD";
+      }
+
+      // State Admin override
+      if (user.info.roles?.length && user.info.roles.every((r) => r.code === "STADMIN")) {
+        redirectPath = "/digit-ui/employee/dss/landing/home";
+      }
+
+      navigate(redirectPath);
+    } catch (err) {
+      console.error("Citizen session setup failed:", err);
+      setError("Failed to setup user session");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, history]);
+
+  if (error) {
+    return (
+      <div style={{ padding: 20, textAlign: "center", color: "red" }}>
+        <p>{error}</p>
+      </div>
+    );
   }
-  const selectName = async (name) => {
-    const data = {
-      ...params,
-      tenantId: stateCode,
-      userType: getUserType(),
-      ...name,
-    };
-    if (selectCommencementDate(name.dob)) {
-      setError("Minimum age should be 18 years");
-      setTimeout(() => {
-        setError(false);
-      }, 3000);
-    } else {
-      setParmas({ ...params, ...name });
-      setCanSubmitName(true);
-      const [res, err] = await sendOtp({ otp: { ...data, ...TYPE_REGISTER } });
-      if (res) {
-        setCanSubmitName(false);
-        navigate(`${path}/otp`, { state: { from: getFromLocation(location.state, searchParams) } });
-      } else {
-        setCanSubmitName(false);
-      }
-    }
-  };
 
-  const selectOtp = async () => {
-    try {
-      setIsOtpValid(true);
-      setCanSubmitOtp(false);
-      const { mobileNumber, otp, name } = params;
-      if (isUserRegistered) {
-        const requestData = {
-          username: mobileNumber ? mobileNumber : sessionStorage.getItem("userName"),
-          password: otp,
-          tenantId: stateCode,
-          userType: getUserType(),
-        };
-        const { ResponseInfo, UserRequest: info, ...tokens } = await Digit.UserService.authenticate(requestData);
+  if (!user) {
+    return (
+      <div style={{ padding: 20, textAlign: "center" }}>
+        <p>Loading user details...</p>
+      </div>
+    );
+  }
 
-        if (location.state?.role) {
-          const roleInfo = info.roles.find((userRole) => userRole.code === location.state.role);
-          if (!roleInfo || !roleInfo.code) {
-            setError(t("ES_ERROR_USER_NOT_PERMITTED"));
-            setTimeout(() => navigate(DEFAULT_REDIRECT_URL, { replace: true }), 5000);
-            return;
-          }
-        }
-        if (window?.globalConfigs?.getConfig("ENABLE_SINGLEINSTANCE")) {
-          info.tenantId = Digit.ULBService.getStateId();
-        }
-
-        setUser({ info, ...tokens });
-      } else if (!isUserRegistered) {
-        const requestData = {
-          name,
-          username: mobileNumber,
-          otpReference: otp,
-          tenantId: stateCode,
-        };
-
-        const { ResponseInfo, UserRequest: info, ...tokens } = await Digit.UserService.registerUser(requestData, stateCode);
-
-        if (window?.globalConfigs?.getConfig("ENABLE_SINGLEINSTANCE")) {
-          info.tenantId = Digit.ULBService.getStateId();
-        }
-
-        setUser({ info, ...tokens });
-      }
-    } catch (err) {
-      setCanSubmitOtp(true);
-      setIsOtpValid(false);
-    }
-  };
-
-  const resendOtp = async () => {
-    const { mobileNumber } = params;
-    const data = {
-      mobileNumber,
-      tenantId: stateCode,
-      userType: getUserType(),
-    };
-    if (!isUserRegistered) {
-      const [res, err] = await sendOtp({ otp: { ...data, ...TYPE_REGISTER } });
-    } else if (isUserRegistered) {
-      const [res, err] = await sendOtp({ otp: { ...data, ...TYPE_LOGIN } });
-    }
-  };
-
-  const sendOtp = async (data) => {
-    try {
-      const res = await Digit.UserService.sendOtp(data, stateCode);
-      return [res, null];
-    } catch (err) {
-      return [null, err];
-    }
-  };
-
-  const footer = error && <Toast error={true} label={error} onClose={() => setError(null)} />;
-
-  return (
-    <LoginLayout footer={footer} layout={layout}>
-      <Routes>
-        <Route
-          index
-          element={
-            <SelectMobileNumber
-              onSelect={selectMobileNumber}
-              config={stepItems[0]}
-              mobileNumber={params.mobileNumber || ""}
-              onMobileChange={handleMobileChange}
-              canSubmit={canSubmitNo}
-              showRegisterLink={isUserRegistered && !location.state?.role}
-              t={t}
-            />
-          }
-        />
-        <Route
-          path="otp"
-          element={
-            <SelectOtp
-              config={{
-                ...stepItems[1],
-                texts: {
-                  ...stepItems[1].texts,
-                  cardText: `${stepItems[1].texts.cardText} ${params.mobileNumber?.replace(/.(?=.{4})/g, "X") || ""}`,
-                },
-              }}
-              onOtpChange={handleOtpChange}
-              onResend={resendOtp}
-              onSelect={selectOtp}
-              otp={params.otp}
-              error={isOtpValid}
-              canSubmit={canSubmitOtp}
-              t={t}
-            />
-          }
-        />
-        <Route path="name" element={<SelectName config={stepItems[2]} onSelect={selectName} t={t} isDisabled={canSubmitName} />} />
-      </Routes>
-    </LoginLayout>
-  );
+  return null;
 };
 
 export default Login;
-export const convertDateToEpoch = (dateString, dayStartOrEnd = "dayend") => {
-  //example input format : "2018-10-02"
-  try {
-    const parts = dateString.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
-    const DateObj = new Date(Date.UTC(parts[1], parts[2] - 1, parts[3]));
-    DateObj.setMinutes(DateObj.getMinutes() + DateObj.getTimezoneOffset());
-    if (dayStartOrEnd === "dayend") {
-      DateObj.setHours(DateObj.getHours() + 24);
-      DateObj.setSeconds(DateObj.getSeconds() - 1);
-    }
-    return DateObj.getTime();
-  } catch (e) {
-    return dateString;
-  }
-};

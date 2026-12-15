@@ -20,7 +20,7 @@ const DesktopInbox = (props) => {
   };
 
   function goTo(id) {
-    // history.push("/upyog-ui/employee/fsm/complaint/details/" + id);
+    // navigate("/upyog-ui/employee/fsm/complaint/details/" + id);
   }
 
   const columns = React.useMemo(() => {

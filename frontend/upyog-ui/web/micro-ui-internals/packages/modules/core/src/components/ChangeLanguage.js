@@ -1,6 +1,19 @@
-import { ActionBar, Dropdown } from "@nudmcdgnpm/digit-ui-react-components";
+import { ActionBar, Button, Dropdown, ArrowDown } from "@nudmcdgnpm/digit-ui-react-components";
 import React, { useState } from "react";
 import { CustomButton, Menu } from "@nudmcdgnpm/digit-ui-react-components";
+
+const FlagIcon = () => (
+  <svg width="22" height="14" viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg" style={{ borderRadius: "2px", border: "0.5px solid #e2e8f0" }}>
+    <rect width="90" height="20" fill="#f4a523" />
+    <rect y="20" width="90" height="20" fill="#fff" />
+    <rect y="40" width="90" height="20" fill="#128807" />
+    <g transform="translate(45 30)">
+      <circle r="9" fill="none" stroke="#000080" strokeWidth="0.5" />
+      <circle r="1.5" fill="#000080" />
+      <path d="M0-9V9M-9 0h18M-6.36-6.36l12.72 12.72M-6.36 6.36L6.36-6.36" stroke="#000080" strokeWidth="0.5" />
+    </g>
+  </svg>
+);
 
 const ChangeLanguage = (prop) => {
   const isDropdown = prop.dropdown || false;
@@ -13,31 +26,27 @@ const ChangeLanguage = (prop) => {
     Digit.LocalizationService.changeLanguage(language.value, stateInfo.code);
   };
 
-  if (isLoading) return null;
+  if (isLoading || !languages) return null;
 
   if (isDropdown) {
-    const currentLangLabel = languages?.find((language) => language.value === selected)?.label || selected;
+    const languageCode = selected.toUpperCase().split("_")[0];
 
     return (
-      <div className={prop.classes || "nav-lang-change"}>
+      <div className="language-selector-container">
         <Dropdown
           option={languages}
-          selected={languages.find((language) => language.value === selectedLanguage)}
+          selected={languages?.find((language) => language.value === selectedLanguage)}
           optionKey={"label"}
           select={handleChangeLanguage}
-          showArrow={false}
           freeze={true}
+          showArrow={false}
           customSelector={
-            <div className="nav-lang-selector">
-              <svg className="nav-lang-globe-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-              </svg>
-              <span className="nav-lang-text">{currentLangLabel}</span>
-              <svg className="nav-dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M7 10l5 5 5-5z" />
-              </svg>
+            <div className="topbar-item-wrapper">
+              <div className="flag-container">
+                <FlagIcon />
+              </div>
+              <span className="language-code">{languageCode}</span>
+              <ArrowDown className="chevron-icon" />
             </div>
           }
         />
@@ -46,7 +55,7 @@ const ChangeLanguage = (prop) => {
   } else {
     return (
       <React.Fragment>
-        <div className="core-change-language-bottom-spacing">Language</div>
+        <div style={{ marginBottom: "5px" }}>Language</div>
         <div className="language-selector">
           {languages.map((language, index) => (
             <div className="language-button-container" key={index}>

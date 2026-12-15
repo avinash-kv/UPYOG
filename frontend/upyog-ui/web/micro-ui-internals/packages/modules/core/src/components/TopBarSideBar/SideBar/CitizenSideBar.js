@@ -1,13 +1,12 @@
-import {
-  Loader, NavBar
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, NavBar } from "@nudmcdgnpm/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-
+import { useLocation, useNavigate } from "react-router-dom";
 import SideBarMenu from "../../../config/sidebar-menu";
 import ChangeCity from "../../ChangeCity";
 import StaticCitizenSideBar from "./StaticCitizenSideBar";
 import { APPLICATION_PATH } from "../../../pages/citizen/Home/EDCR/utils";
+import ChangeRole from "../../ChangeRole";
 
 const defaultImage =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAO4AAADUCAMAAACs0e/bAAAAM1BMVEXK0eL" +
@@ -34,30 +33,46 @@ const defaultImage =
 const Profile = ({ info, stateName, t }) => {
   const [profilePic, setProfilePic] = React.useState(null);
   React.useEffect(() => {
-    const fetchProfilePic = async () => {
-      const tenant = Digit.ULBService.getCurrentTenantId();
-      const uuid = info?.uuid;
-      if (uuid) {
-        const usersResponse = await Digit.UserService.userSearch(tenant, { uuid: [uuid] }, {});
-        if (usersResponse && usersResponse.user && usersResponse.user.length) {
-          const userDetails = usersResponse.user[0];
-          const thumbs = userDetails?.photo?.split(",");
-          setProfilePic(thumbs?.at(0));
+    if (info?.photo) {
+      Digit.UploadServices.Filefetch([info.photo], Digit.ULBService.getStateId()).then((res) => {
+        if (res?.data?.fileStoreIds && res.data.fileStoreIds.length > 0) {
+          const url = res.data.fileStoreIds[0].url;
+          setProfilePic(url.split(",")[3] || Digit.Utils.getFileUrl(url));
         }
-      }
-    };
-    fetchProfilePic();
-  }, [profilePic !== null]);
+      }).catch(() => {
+        setProfilePic(info?.photo?.split(",")?.at(0));
+      });
+    } else {
+      setProfilePic(null);
+    }
+  }, [info?.photo]);
   return (
     <div className="profile-section">
       <div className="imageloader imageloader-loaded">
-        <img
-          className="img-responsive img-circle img-Profile"
-          src={profilePic ? profilePic : defaultImage}
-        />
-      </div>
-      <div id="profile-name" className="label-container name-Profile">
-        <div className="label-text"> {info?.name} </div>
+        {profilePic ? (
+          <img
+            className="img-responsive img-circle img-Profile"
+            src={profilePic}
+            style={{ objectFit: "cover", objectPosition: "center" }}
+            alt=""
+          />
+        ) : (
+          <div
+            className="img-responsive img-circle img-Profile"
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              backgroundColor: "#065297",
+              color: "#fff",
+              fontSize: "36px",
+              fontWeight: "bold",
+              margin: "0 auto",
+            }}
+          >
+            {info?.name ? info?.name?.[0]?.toUpperCase() : ""}
+          </div>
+        )}
       </div>
       <div id="profile-location" className="label-container loc-Profile">
         <div className="label-text"> {info?.mobileNumber} </div>
@@ -71,25 +86,37 @@ const Profile = ({ info, stateName, t }) => {
       {window.location.href.includes("/employee") &&
         !window.location.href.includes("/employee/user/login") &&
         !window.location.href.includes("employee/user/language-selection") && <ChangeCity t={t} mobileView={true} />}
+      <div id="profile-location" className="label-container loc-Profile">
+        <div className="label-text">
+          <ChangeRole t={t} mobileView={true} />
+        </div>
+      </div>
     </div>
   );
 };
-const PoweredBy = () => (
-  <div className="digit-footer">
-  </div>
-);
+const PoweredBy = () => <div className="digit-footer" style={{ marginBottom: 0 }}></div>;
 
 /* 
 Feature :: Citizen Webview sidebar
 */
-export const CitizenSideBar = ({ isOpen, isMobile = false, toggleSidebar, onLogout, isEmployee = false, linkData, islinkDataLoading, isSideBarScroll }) => {
+export const CitizenSideBar = ({
+  isOpen,
+  isMobile = false,
+  toggleSidebar,
+  onLogout,
+  isEmployee = false,
+  linkData,
+  islinkDataLoading,
+  isSideBarScroll,
+}) => {
   const { data: storeData, isFetched } = Digit.Hooks.useStore.getInitData();
   const { stateInfo } = storeData || {};
   const user = Digit.UserService.getUser();
   const [search, setSearch] = useState("");
 
   const { t } = useTranslation();
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
+  const location = useLocation();
   const closeSidebar = () => {
     Digit.clikOusideFired = true;
     toggleSidebar(false);
@@ -108,30 +135,29 @@ export const CitizenSideBar = ({ isOpen, isMobile = false, toggleSidebar, onLogo
     navigate(`${APPLICATION_PATH}/citizen/login`);
     closeSidebar();
   };
+  const redirectToRegisterPage = () => {
+    navigate(`${APPLICATION_PATH}/citizen/register/mobile-number`);
+    closeSidebar();
+  };
   // Function to redirect the user to the EDCR scrutiny page
   const redirectToScrutinyPage = () => {
     // localStorage.clear();
     // sessionStorage.clear();
     navigate(`${APPLICATION_PATH}/citizen/core/edcr/scrutiny`);
-};
-  /**
-   * If the mobile/citizen drawer is closed, do not mount or render anything to the DOM.
-   * This prevents the <Loader /> from rendering in the background behind the fixed TopBar on page reload.
-   */
-  if (!isOpen && isMobile) {
-    return null;
-  }
-
+  };
   if (islinkDataLoading || isLoading || !isFetched) {
     return <Loader />;
   }
-  const filteredTenantContact = storeData?.tenants.filter((e) => e.code === tenantId)[0]?.contactNumber || storeData?.tenants[0]?.contactNumber;
+  const filteredTenantContact = storeData?.tenants?.filter((e) => e.code === tenantId)[0]?.contactNumber || storeData?.tenants?.[0]?.contactNumber;
 
-  let menuItems = [...SideBarMenu(t, closeSidebar, redirectToLoginPage, redirectToScrutinyPage, isEmployee, storeData, tenantId)];
+  let menuItems = [
+    ...SideBarMenu(t, closeSidebar, redirectToLoginPage, redirectToRegisterPage, redirectToScrutinyPage, isEmployee, storeData, tenantId),
+  ];
   let profileItem;
-  if (isFetched && user && user.access_token) {
+  const kc = window.keycloak;
+  if (isFetched && user && kc.authenticated) {
     profileItem = <Profile info={user?.info} stateName={stateInfo?.name} t={t} />;
-    menuItems = menuItems.filter((item) => item?.id !== "login-btn" && item?.id !== "help-line");
+    menuItems = menuItems.filter((item) => item?.id !== "login-btn" && item?.id !== "register-btn" && item?.id !== "help-line");
     menuItems = [
       ...menuItems,
       {
@@ -153,8 +179,8 @@ export const CitizenSideBar = ({ isOpen, isMobile = false, toggleSidebar, onLogo
       {
         text: (
           <React.Fragment>
-            <span className="sidebar-helpline-title">{t("CS_COMMON_HELPLINE")}</span>
-            <div className="telephone sidebar-helpline-telephone">
+            {t("CS_COMMON_HELPLINE")}
+            <div className="telephone">
               <div className="link">
                 <a href={`tel:${filteredTenantContact}`}>{filteredTenantContact}</a>
               </div>
@@ -170,37 +196,28 @@ export const CitizenSideBar = ({ isOpen, isMobile = false, toggleSidebar, onLogo
   let configEmployeeSideBar = {};
 
   if (!isEmployee) {
-    if(linkData && linkData.FSM){
-      let FSM = [];
-      linkData.FSM.map((ele)=>{
-        ele.id && ele.link && FSM.push(ele)
-      })
-      linkData.FSM = FSM;
+    if (linkData?.FSM) {
+      linkData.FSM = linkData.FSM.filter((ele) => ele.id && ele.link);
     }
-    const dynamicModuleItems = [];
-    Object.keys(linkData || {}).forEach((key) => {
-      if (linkData[key]?.[0]?.sidebar === "digit-ui-links" || linkData[key]?.[0]?.sidebar === "upyog-ui-links") {
-        dynamicModuleItems.push({
-          type: linkData[key][0]?.sidebarURL?.includes("upyog-ui") || linkData[key][0]?.sidebarURL?.includes("digit-ui") ? "link" : "external-link",
-          text: t(`ACTION_TEST_${Digit.Utils.locale.getTransformedLocale(key)}`),
-          links: linkData[key],
-          icon: linkData[key][0]?.leftIcon,
-          link: linkData[key][0]?.sidebarURL,
-          moduleKey: key,
-        });
-      }
-    });
-    dynamicModuleItems.sort((a, b) =>
-      String(a?.text || "").localeCompare(String(b?.text || ""), undefined, { sensitivity: "base" })
-    );
-    if (dynamicModuleItems.length > 0) {
-      menuItems.splice(1, 0, ...dynamicModuleItems);
-    }
+    Object.keys(linkData)
+      ?.filter((key) => !linkData[key][0]?.sidebarURL?.includes("wt-home"))
+      ?.sort((x, y) => y.localeCompare(x))
+      ?.forEach((key) => {
+        const item = linkData[key]?.[0];
+        if (item?.sidebar === "digit-ui-links")
+          menuItems.splice(1, 0, {
+            type: item.sidebarURL?.includes("digit-ui") ? "link" : "external-link",
+            text: t(`ACTION_TEST_${Digit.Utils.locale.getTransformedLocale(key)}`),
+            links: linkData[key],
+            icon: item.leftIcon,
+            link: item.sidebarURL,
+          });
+      });
   } else {
     data?.actions
       .filter((e) => e.url === "url" && e.displayName !== "Home")
       .forEach((item) => {
-        if (search == "" && item.path !== "") {
+        if (search === "" && item.path !== "") {
           let index = item.path.split(".")[0];
           if (index === "TradeLicense") index = "Trade License";
           if (!configEmployeeSideBar[index]) {
@@ -240,22 +257,24 @@ export const CitizenSideBar = ({ isOpen, isMobile = false, toggleSidebar, onLogo
         menuItems.splice(1, 0, {
           type: "dynamic",
           moduleName: t(`ACTION_TEST_${getParentDisplayName}`),
-          links: configEmployeeSideBar[keys[i]]?.map((ob) => {return {...ob, displayName: t(`ACTION_TEST_${ob?.displayName?.toUpperCase()?.replace(/[ -]/g, "_")}`)}}),
+          links: configEmployeeSideBar[keys[i]]?.map((ob) => {
+            return { ...ob, displayName: t(`ACTION_TEST_${ob?.displayName?.toUpperCase()?.replace(/[ -]/g, "_")}`) };
+          }),
           icon: configEmployeeSideBar[keys[i]][1]?.leftIcon,
         });
       }
     }
-     const indx = menuItems.findIndex(a => a.element === "HOME");
-     const home = menuItems.splice(indx,1);
-     const comp = menuItems.findIndex(a => a.element === "LANGUAGE");
-     const part = menuItems.splice(comp,menuItems?.length-comp);
-     menuItems.sort((a,b) => {
+    const indx = menuItems.findIndex((a) => a.element === "HOME");
+    const home = menuItems.splice(indx, 1);
+    const comp = menuItems.findIndex((a) => a.element === "LANGUAGE");
+    const part = menuItems.splice(comp, menuItems?.length - comp);
+    menuItems.sort((a, b) => {
       let c1 = a?.type === "dynamic" ? a?.moduleName : a?.text;
       let c2 = b?.type === "dynamic" ? b?.moduleName : b?.text;
-      return c1.localeCompare(c2)
-     } );
-     home?.[0] && menuItems.splice(0,0,home[0]);
-     menuItems =  part?.length > 0 ? menuItems.concat(part) : menuItems;
+      return c1.localeCompare(c2);
+    });
+    home?.[0] && menuItems.splice(0, 0, home[0]);
+    menuItems = part?.length > 0 ? menuItems.concat(part) : menuItems;
   }
 
   /*  URL with openlink wont have sidebar and actions    */
@@ -277,6 +296,6 @@ export const CitizenSideBar = ({ isOpen, isMobile = false, toggleSidebar, onLogo
       setSearch={setSearch}
     />
   ) : (
-    <StaticCitizenSideBar logout={onLogout} linkData={linkData} islinkDataLoading={islinkDataLoading} />
+    <StaticCitizenSideBar logout={onLogout} />
   );
 };

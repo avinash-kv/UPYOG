@@ -18,7 +18,7 @@ const files = walk(path.join(root, "packages")).filter((f) => !f.includes("node_
 function fix(content) {
   let c = content;
 
-  // redirectWithHistory = history.push / history.replace (after first migrate left broken refs)
+  // redirectWithHistory = navigate / navigate (after first migrate left broken refs)
   c = c.replace(
     /let redirectWithHistory = history\.push;\s*if \(skipStep\) \{\s*redirectWithHistory = history\.replace;\s*\}/g,
     `let redirectWithHistory = (to, state) => navigate(to, state != null ? { state } : undefined);
@@ -27,13 +27,13 @@ function fix(content) {
     }`
   );
 
-  // history.replace(url-only) — template or string literal single argument
+  // navigate(url-only) — template or string literal single argument
   c = c.replace(/history\.replace\(\s*(`[^`]*`|'[^']*'|"[^"]*")\s*\)/g, "navigate($1, { replace: true })");
 
-  // history.replace(url, { state object }) — non-nested braces (common case)
+  // navigate(url, { state object }) — non-nested braces (common case)
   c = c.replace(/history\.replace\(\s*([^,()]+)\s*,\s*(\{(?:[^{}]|\{[^{}]*\})*\})\s*\)/g, "navigate($1, { replace: true, state: $2 })");
 
-  // history.replace({ pathname, state }) — match balanced braces roughly
+  // navigate({ pathname, state }) — match balanced braces roughly
   c = c.replace(/history\.replace\(\s*\{\s*pathname:\s*([^,]+),\s*state:\s*(\{[\s\S]*?\})\s*\}\s*\)/g, (_, pathname, state) => {
     return `navigate(${pathname.trim()}, { replace: true, state: ${state} })`;
   });
@@ -41,7 +41,7 @@ function fix(content) {
   // history.location
   c = c.replace(/\bhistory\.location\b/g, "location");
 
-  // goToNext = skipStep ? history.replace : history.push
+  // goToNext = skipStep ? navigate : navigate
   c = c.replace(
     /const goToNext = skipStep \? history\.replace : history\.push/g,
     "const goToNext = skipStep ? ((u, s) => navigate(u, s != null ? { replace: true, state: s } : { replace: true })) : navigate"

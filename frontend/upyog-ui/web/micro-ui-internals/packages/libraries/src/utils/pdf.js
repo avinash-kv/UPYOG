@@ -592,7 +592,7 @@ const jsPdfGeneratorNDC = async ({
                         : -60;
   const baseUrl = window.location.origin;
   let qrCodeDataUrl = "";
-  qrCodeDataUrl = await generateQRCodeDataUrl(`${baseUrl}/upyog-ui/citizen/ndc/search/application-overview/${applicationNumber}`);
+  qrCodeDataUrl = await generateQRCodeDataUrl(`${baseUrl}/digit-ui/citizen/ndc/search/application-overview/${applicationNumber}`);
   const ulb = tenantId.split(".")[1].replace(/^./, (c) => c.toUpperCase());
   const dd = {
     background: [

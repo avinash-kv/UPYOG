@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Safe batch: useHistory + history.push/goBack/go (not replace — needs manual state/replace flags).
+ * Safe batch: useHistory + navigate/goBack/go (not replace — needs manual state/replace flags).
  */
 const fs = require("fs");
 const path = require("path");

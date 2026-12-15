@@ -52,7 +52,7 @@ const QRCode = ({ path }) => {
     );
     return (
         <React.Fragment>
-            <div className="core-assets-qrcode-fullwidth">
+            <div style={{ width: "100%" }}>
                 <Card>
                     <CardHeader>Receipt Summary</CardHeader>
                     {!recieptDataLoading ?

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { EditPencilIcon, LogoutIcon } from "@nudmcdgnpm/digit-ui-react-components";
 import TopBar from "./TopBar";
-
+import { useNavigate } from "react-router-dom";
 import SideBar from "./SideBar";
 import LogoutDialog from "../Dialog/LogoutDialog";
 const TopBarSideBar = ({
@@ -17,31 +17,46 @@ const TopBarSideBar = ({
   showLanguageChange,
   linkData,
   islinkDataLoading,
-  toggleSidebarWidth,
-  isSidebarCollapsed
 }) => {
   const [isSidebarOpen, toggleSidebar] = useState(false);
   const [isSideBarScroll, setSideBarScrollTop] = useState(false);
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
   const [showDialog, setShowDialog] = useState(false);
   const handleLogout = () => {
     toggleSidebar(false);
     setShowDialog(true);
   };
-  const handleOnSubmit = () => {
-    Digit.UserService.logout();
+  const handleOnSubmit = async () => {
+    try {
+      // await Digit.UserService.logoutUser();
+      const kc = window.keycloak;
+
+      // 🔥 Important: clear FIRST
+      sessionStorage.clear();
+      localStorage.clear();
+
+      if (kc) {
+        await kc.logout({
+          // redirectUri: window.location.origin + "/digit-ui",
+          idTokenHint: kc.idToken,
+        });
+      }
+    } catch (e) {
+      console.error("Logout failed", e);
+      window.location.replace("/digit-ui/employee/user/login");
+    }
+
     setShowDialog(false);
-  }
+  };
   const handleOnCancel = () => {
     setShowDialog(false);
-  }
+  };
   const userProfile = () => {
-    const isCitizen =
-      CITIZEN ||
-      userDetails?.info?.type === "CITIZEN" ||
-      Digit.UserService.getType?.() === "citizen" ||
-      window.location.pathname.includes("/citizen");
-    navigate(isCitizen ? "/upyog-ui/citizen/user/profile" : "/upyog-ui/employee/user/profile");
+    if (CITIZEN) {
+      navigate("/digit-ui/citizen/user/profile");
+    } else {
+      navigate("/digit-ui/employee/user/profile");
+    }
   };
   const userOptions = [
     { name: t("EDIT_PROFILE"), icon: <EditPencilIcon className="icon" />, func: userProfile },
@@ -65,13 +80,9 @@ const TopBarSideBar = ({
         handleUserDropdownSelection={handleUserDropdownSelection}
         logoUrl={logoUrl}
         showLanguageChange={showLanguageChange}
-        toggleSidebarWidth={toggleSidebarWidth}
-        isSidebarCollapsed={isSidebarCollapsed}
       />
-      {showDialog && (
-        <LogoutDialog onSelect={handleOnSubmit} onCancel={handleOnCancel} onDismiss={handleOnCancel}></LogoutDialog>
-      )}
-      {false && (
+      {showDialog && <LogoutDialog onSelect={handleOnSubmit} onCancel={handleOnCancel} onDismiss={handleOnCancel} />}
+      {showSidebar && (
         <SideBar
           t={t}
           CITIZEN={CITIZEN}

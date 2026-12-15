@@ -1,10 +1,11 @@
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { AppContainer } from "@nudmcdgnpm/digit-ui-react-components";
 import { Route, Routes } from "react-router-dom";
 import { config } from "./config";
 import ChangePasswordComponent from "./changePassword";
 
-const EmployeeChangePassword = ({layout}) => {
+const EmployeeChangePassword = () => {
   const { t } = useTranslation();
 
   const params = useMemo(() =>
@@ -22,7 +23,7 @@ const EmployeeChangePassword = ({layout}) => {
 
   return (
     <Routes>
-      <Route path={`*`} element={<ChangePasswordComponent layout={layout}  config={params[0]} t={t} />} />
+      <Route path="*" element={<ChangePasswordComponent config={params[0]} t={t} />} />
     </Routes>
   );
 };

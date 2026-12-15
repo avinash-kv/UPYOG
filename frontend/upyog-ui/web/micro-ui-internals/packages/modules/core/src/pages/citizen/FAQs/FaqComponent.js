@@ -10,7 +10,8 @@ const FaqComponent = props => {
 
   return (
     <div className="faqs border-none" onClick={() => toggleOpen(!isOpen)}>
-          <div className={`faq-question ${t(question).length > 30 && isOpen ? (Digit.Utils.browser.isMobile() ? "display-block" : "justify-revert") : "display-flex"}`}>
+          <div className="faq-question" style={{justifyContent: t(question).length > 30 && isOpen ? "revert" : "space-between", 
+          display: Digit.Utils.browser.isMobile() && t(question).length > 30 && isOpen ? "block" : "flex"}}>
         <span>
         {t(question)}
         </span>

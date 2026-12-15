@@ -1,82 +1,40 @@
-import React, { useState, Fragment, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { ButtonSelector, CardText, FormStep, LinkButton, OTPInput, CardLabelError } from "@nudmcdgnpm/digit-ui-react-components";
+import React, { useState, useEffect } from "react";
 import useInterval from "../../../hooks/useInterval";
+import { useNavigate } from "react-router-dom";
 
-const SelectOtp = ({ config, otp, onOtpChange, onResend, onSelect, t, error, userType = "citizen", canSubmit }) => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [timeLeft, setTimeLeft] = useState(30);
+const SelectOtp = ({ mobileNumber, inputRefs, timer, canResend, handleVerifyOtp, otp, handleEditNumber, onResend, setOtp, t }) => {
+  const [timeLeft, setTimeLeft] = useState(180);
   const TYPE_REGISTER = { type: "register" };
   const TYPE_LOGIN = { type: "login" };
-  const [errorRegister, setErrorRegister] = useState(false)
   const getUserType = () => Digit.UserService.getType();
-  const [digilockerAuthentication, setdigilockerAuthentication] = useState(false)
-  let newData = {}
+  const navigate = useNavigate();
+  const { path } = Digit.Hooks.useModuleBasePath();
   useInterval(
     () => {
       setTimeLeft(timeLeft - 1);
     },
     timeLeft > 0 ? 1000 : null
   );
+
   useEffect(() => {
-    const handleDigiLocker = async () => {
+    (async () => {
       if (window.location.href.includes("code")) {
         let code = window.location.href.split("=")[1].split("&")[0];
         let TokenReq = {
-          code_verifier: localStorage.getItem('code_verfier_register'),
-          code: code, module: "SSO",
-          redirect_uri: "https://upyog-test.niua.org/upyog-ui/citizen/login/otp",
+          code_verifier: sessionStorage.getItem("code_verfier_register"),
+          code: code,
+          module: "REGISTER",
+          redirect_uri: "https://upyog.niua.org/digit-ui/citizen/login/otp",
         };
-        console.log("token", code, TokenReq, localStorage.getItem("code_verfier_register"));
         const data = await Digit.DigiLockerService.token({ TokenReq });
-        console.log("data_token", data);
         registerUser(data);
-        function formatDate(dateStr) {
-          if (!dateStr || dateStr.length !== 8) return dateStr;
-          const day = dateStr.substring(0, 2);
-          const month = dateStr.substring(2, 4);
-          const year = dateStr.substring(4, 8);
-          return `${day}/${month}/${year} ⁠`;
-        }
-        const user = {
-          access_token: data?.TokenRes?.access_token,
-          tenantId: "pg",
-          digilockerid: data?.TokenRes?.digilockerid,
-          name: data?.TokenRes?.name,
-          dob: formatDate(data?.TokenRes?.dob),
-          gender: data?.TokenRes?.gender,
-          mobileNumber: data?.TokenRes.mobile,
-        };
-        const authData = await Digit.DigiLockerService.oauth(user);
-        console.log("authData", authData);
-        const setCitizenDetail = (authData) => {
-          let locale = JSON.parse(sessionStorage.getItem("Digit.initData"))?.value?.selectedLanguage;
-          localStorage.setItem("Citizen.tenant-id", authData?.UserRequest?.tenantId);
-          localStorage.setItem("tenant-id", authData?.UserRequest?.tenantId);
-          localStorage.setItem("citizen.userRequestObject", JSON.stringify(authData?.UserRequest));
-          localStorage.setItem("locale", locale);
-          localStorage.setItem("Citizen.locale", locale);
-          localStorage.setItem("token", authData?.access_token);
-          localStorage.setItem("user-info", JSON.stringify(authData?.UserRequest));
-          localStorage.setItem("Citizen.token", authData?.access_token);
-          localStorage.setItem("Citizen.user-info", JSON.stringify(authData?.UserRequest));
-        };
-        if (authData) {
-          setCitizenDetail(authData);
-          const userInfo = { ...authData, info: authData?.UserRequest };
-          Digit.UserService.setUser(userInfo);
-          window.location.href = "https://upyog-test.niua.org/upyog-ui/citizen";
-        }
       } else if (window.location.href.includes("error=")) {
         window.location.href = window.location.href.split("/otp")[0];
       }
+    })();
+  }, []);
 
-    };
-    handleDigiLocker();
-  }, [])
   const registerUser = async (response) => {
-    console.log("registerUser", response?.TokenRes?.mobile)
     const data = {
       dob: response?.TokenRes?.dob.substring(0, 2) + "/" + response?.TokenRes?.dob.substring(2, 4) + "/" + response?.TokenRes?.dob.substring(4, 8),
       mobileNumber: response?.TokenRes?.mobile,
@@ -84,22 +42,17 @@ const SelectOtp = ({ config, otp, onOtpChange, onResend, onSelect, t, error, use
       tenantId: "pg",
       userType: getUserType(),
     };
-    sessionStorage.setItem("userName", response?.TokenRes?.mobile)
-    console.log("datadatadata", data, sessionStorage.getItem("userName"))
+    sessionStorage.setItem("userName", response?.TokenRes?.mobile);
     const [res, err] = await sendOtp({ otp: { ...data, ...TYPE_REGISTER } });
     if (!err) {
-      navigate(`/otp`, { replace: true, state: { from: getFromLocation(location.state, searchParams) } });
+      navigate(`${path}/otp`, { from: getFromLocation(location.state, searchParams) });
       return;
-    }
-    else {
-      const [res, err] = await sendOtp({ otp: { ...data, ...TYPE_LOGIN } })
-      sessionStorage.setItem("userName", response?.TokenRes?.mobile)
+    } else {
+      await sendOtp({ otp: { ...data, ...TYPE_LOGIN } });
+      sessionStorage.setItem("userName", response?.TokenRes?.mobile);
     }
   };
-  const handleResendOtp = () => {
-    onResend();
-    setTimeLeft(2);
-  };
+
   const sendOtp = async (data) => {
     try {
       const res = await Digit.UserService.sendOtp(data, "pg");
@@ -108,71 +61,123 @@ const SelectOtp = ({ config, otp, onOtpChange, onResend, onSelect, t, error, use
       return [null, err];
     }
   };
-  if (userType === "employee") {
-    return (
-      <Fragment>
-        <OTPInput length={6} onChange={onOtpChange} value={otp} />
-        {timeLeft > 0 ? (
-          <CardText>{`${t("CS_RESEND_ANOTHER_OTP")} ${timeLeft} ${t("CS_RESEND_SECONDS")}`}</CardText>
-        ) : (
-          <p className="card-text-button" onClick={handleResendOtp}>
-            {t("CS_RESEND_OTP")}
-          </p>
-        )}
-        {!error && <CardLabelError>{t("CS_INVALID_OTP")}</CardLabelError>}
-      </Fragment>
-    );
-  }
 
-  const handleBack = () => {
-    const basePath = location.pathname.replace(/\/otp\/?$/, "");
-    navigate(basePath || "/upyog-ui/citizen/login", { state: location.state });
+  // if (userType === "employee") {
+  //   return (
+  //     <Fragment>
+  //       <div style={{ display: "flex", justifyContent: "center", margin: "20px 0" }}>
+  //         <OTPInput length={6} onChange={onOtpChange} value={otp} />
+  //       </div>
+  //       {timeLeft > 0 ? (
+  //         <CardText style={{ textAlign: "center", color: "#505A5F" }}>{`${t("CS_RESEND_ANOTHER_OTP")} ${timeLeft} ${t(
+  //           "CS_RESEND_SECONDS"
+  //         )}`}</CardText>
+  //       ) : (
+  //         <p
+  //           className="card-text-button"
+  //           onClick={handleResendOtp}
+  //           style={{ textAlign: "center", color: "#3A8DCC", cursor: "pointer", fontWeight: "bold" }}
+  //         >
+  //           {t("CS_RESEND_OTP")}
+  //         </p>
+  //       )}
+  //       {error && <CardLabelError style={{ textAlign: "center" }}>{t("CS_INVALID_OTP")}</CardLabelError>}
+  //     </Fragment>
+  //   );
+  // }
+
+  const handleContainerClick = () => {
+    const firstEmpty = otp.findIndex((d) => !d);
+    const index = firstEmpty !== -1 ? firstEmpty : otp.length - 1;
+    inputRefs.current[index]?.focus();
+  };
+
+  const handlePaste = (e) => {
+    const pasted = e.clipboardData.getData("text").slice(0, otp.length);
+
+    if (!/^\d+$/.test(pasted)) return;
+
+    const newOtp = pasted.split("");
+    setOtp(newOtp);
+
+    inputRefs.current[newOtp.length - 1]?.focus();
+  };
+
+  /* OTP HANDLERS */
+  const handleOtpChange = (index, value) => {
+    if (!/^\d*$/.test(value)) return;
+
+    const newOtp = [...otp];
+    newOtp[index] = value.slice(-1);
+    setOtp(newOtp);
+
+    if (value && index < otp.length - 1) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleKeyDown = (index, e) => {
+    if (e.key === "Backspace") {
+      e.preventDefault(); // ✅ always prevent
+
+      const newOtp = [...otp];
+
+      // Case 1: current has value → clear it
+      if (newOtp[index]) {
+        newOtp[index] = "";
+        setOtp(newOtp);
+        return;
+      }
+
+      // Case 2: empty → move back AND clear previous
+      if (index > 0) {
+        newOtp[index - 1] = "";
+        setOtp(newOtp);
+        inputRefs.current[index - 1]?.focus();
+      }
+    }
   };
 
   return (
-    <>
-      <button type="button" className="login-back-btn" onClick={handleBack}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <line x1="19" y1="12" x2="5" y2="12" />
-          <polyline points="12 19 5 12 12 5" />
-        </svg>
-        <span>{t("CS_COMMON_BACK")}</span>
-      </button>
-      <div className="login-form-header">
-        <h2>{t("OTP Verification")}</h2>
-        <p>
-          {config?.texts?.cardText}
-        </p>
-      </div>
-      <OTPInput length={6} onChange={onOtpChange} value={otp} />
-      {timeLeft > 0 ? (
-        <CardText>{`${t("CS_RESEND_ANOTHER_OTP")} ${timeLeft} ${t("CS_RESEND_SECONDS")}`}</CardText>
-      ) : (
-        <p className="card-text-button" onClick={handleResendOtp}>
-          {t("CS_RESEND_OTP")}
-        </p>
-      )}
-      {!error && <CardLabelError>{t("CS_INVALID_OTP")}</CardLabelError>}
-      {errorRegister && <CardLabelError>{t("CS_ALREADY_REGISTERED")}</CardLabelError>}
-      <div className="login-actions login-actions-spacer">
-        <button
-          type="button"
-          className="login-primary-button"
-          // disabled={checkDisbaled()}
-          disabled={false}
-          onClick={() => onSelect()}
-        >
-          {t("Submit")}
-        </button>
+    <React.Fragment>
+      <div className="registration__header">
+        <h1 className="registration__title">Step 2: Verify OTP</h1>
+        <span className="registration__step-count">2 of 3</span>
       </div>
 
-      <p className="login-security">
-        <span className="login-security-icon" aria-hidden="true">
-          <img src={"/upyog-ui/images/secure.svg"} alt="secure" />
+      <p className="registration__description">Enter the OTP sent to +91 {mobileNumber}</p>
+
+      <div className="registration__change-phone">
+        <button className="registration__change-phone-btn" onClick={handleEditNumber}>
+          Change phone number
+        </button>
+      </div>
+      <div className="registration__otp-group" onClick={handleContainerClick} onPaste={handlePaste}>
+        {otp.map((digit, index) => (
+          <input
+            key={index}
+            ref={(el) => (inputRefs.current[index] = el)}
+            className="registration__otp-input"
+            maxLength={1}
+            value={digit}
+            onKeyDown={(e) => handleKeyDown(index, e)}
+            onChange={(e) => handleOtpChange(index, e.target.value)}
+          />
+        ))}
+      </div>
+
+      <div className="registration__otp-footer">
+        <span>Resend in {timer}s</span>
+        <span onClick={onResend} className={`registration__resend ${canResend ? "registration__resend--active" : "registration__resend--disabled"}`}>
+          {t("CORE_OTP_RESEND")}
         </span>
-        {"Your information is safe and secure with us."}
-      </p>
-    </>)
+      </div>
+
+      <button className="registration__button" onClick={handleVerifyOtp} disabled={otp.some((d) => !d)}>
+        Verify
+      </button>
+    </React.Fragment>
+  );
 };
 
 export default SelectOtp;

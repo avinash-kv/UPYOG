@@ -15,7 +15,7 @@ const FAQsSection = ({module}) => {
 
   const { isLoading, data } = Digit.Hooks.useGetFAQsJSON(Digit.ULBService.getStateId());
 
-  const moduleFaqs = data?.MdmsRes?.["common-masters"]?.faqs?.[0]?.[`${module}`]?.faqs || [];
+  const moduleFaqs = data?.MdmsRes["common-masters"]?.faqs[0]?.[`${module}`].faqs;
 
   if(isLoading){
     return <Loader/>
@@ -23,8 +23,8 @@ const FAQsSection = ({module}) => {
   return (
     <Fragment>
     <div className="faq-page">
-      <BackButton className="core-faqs-action-btn"></BackButton>
-        <div className="core-faqs-bottom-spacing">
+      <BackButton style={{marginLeft : "unset"}}></BackButton>
+        <div style={{ marginBottom: "15px" }}>
           <Header styles={{ marginLeft: "0px", paddingTop: "10px", fontSize: "32px"}}>{t("FAQ_S")}</Header>
         </div>
         <div className="faq-list">

@@ -154,7 +154,7 @@ const CancelBills = ({ tenantId, onSubmit, data, count,isLoading,resultOk }) => 
                 reasonMessage: t(_data?.reason?.message)
              }
         }
-        //here do history.push to the response page and send filters there
+        //here do navigate to the response page and send filters there
         navigate("/upyog-ui/employee/bills/response-cancelBill", {filters,currentBill});
         //call the cancel bill api from response page and show appropriate response
     }

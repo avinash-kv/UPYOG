@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link,  } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { RatingAndFeedBack } from "../config/RatingAndFeedback";
 
@@ -7,7 +8,7 @@ import { Card, CardHeader, CardLabel, CheckBox, TextArea, SubmitBar, Rating, Clo
 
 const CitizenFeedback = ({popup = false, onClose, setShowToast, data}) => {
   const { t } = useTranslation();
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
   const user = Digit.UserService.getUser();
   let {redirectedFrom, propertyId, acknowldgementNumber, creationReason, tenantId, locality} = Digit.Hooks.useQueryParams();
   const isMobile = window.Digit.Utils.browser.isMobile();
@@ -91,7 +92,7 @@ const CitizenFeedback = ({popup = false, onClose, setShowToast, data}) => {
                 setShowToast({ key: false, label: "PT_FEEDBACK_SUBMITTED_SUCCESSFULLY" });
             }
             else
-            navigate({pathname:"/upyog-ui/citizen/feedback-acknowledgement",
+            navigate({pathname:"/digit-ui/citizen/feedback-acknowledgement",
                 state: {rating,comment,result}})
 
         }
@@ -140,7 +141,7 @@ const CitizenFeedback = ({popup = false, onClose, setShowToast, data}) => {
         <Card>
           <div style={popup ? {display:"flex", justifyContent: "space-between"} : {}}>
           <CardHeader>{t(getCardHeaderAndText("Header")) || t(`PT_RATE_HELP_TEXT`)}</CardHeader>
-          {popup && <span className="core-citizen-feedback-top-spacing" onClick={() => onClose(false)}>
+          {popup && <span style={{marginTop:"8px"}} onClick={() => onClose(false)}>
                   <CloseSvg />
             </span>}
           </div>
@@ -152,11 +153,11 @@ const CitizenFeedback = ({popup = false, onClose, setShowToast, data}) => {
              name="" 
              minLength = "64"
              onChange={onComments}></TextArea>
-             {comment && comment?.length < 64 && <CardLabelError className="core-citizen-feedback-card">{t("CS_MIN_LENGTH_64")}</CardLabelError>}
+             {comment && comment?.length < 64 && <CardLabelError style={{marginTop:"-20px", marginBottom:"25px"}}>{t("CS_MIN_LENGTH_64")}</CardLabelError>}
           </div>}
           <SubmitBar label={t(`${"PT"}_SUBMIT`)} onSubmit={onSubmit} disabled={getCommentCheck()} />
           {!popup && <div className="link" style={isMobile ? { marginTop: "8px", width: "100%", textAlign: "center" } : {marginTop:"8px"}}>
-              <Link to={`/upyog-ui/citizen`}>{t("CS_GO_BACK_HOME")}</Link>
+              <Link to={`/digit-ui/citizen`}>{t("CS_GO_BACK_HOME")}</Link>
           </div>}
         </Card>
         </form>

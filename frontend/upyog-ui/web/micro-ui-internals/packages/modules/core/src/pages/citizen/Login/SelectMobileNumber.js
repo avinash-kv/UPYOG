@@ -1,233 +1,163 @@
 import React, { useState, useEffect } from "react";
-import { Dropdown, FormStep, CitizenConsentForm, Loader, CheckBox, Modal, Card, CardHeader } from "@nudmcdgnpm/digit-ui-react-components";
-import { Link } from "react-router-dom";
+import { CitizenConsentForm, Loader, CheckBox } from "@nudmcdgnpm/digit-ui-react-components";
 
-const SelectMobileNumber = ({ t, onSelect, showRegisterLink, mobileNumber, onMobileChange, config, canSubmit }) => {
+const SelectMobileNumber = ({ t, handleMobileNumberSelect, mobileNumber, setMobileNumber }) => {
   const [isCheckBox, setIsCheckBox] = useState(false);
-  const [isCCFEnabled, setisCCFEnabled] = useState(false);
   const [mdmsConfig, setMdmsConfig] = useState("");
-  const [error, setError] = useState("");
+  const [countryCode, setCountryCode] = useState("+91");
+  const [isCCFEnabled, setisCCFEnabled] = useState(false);
   const { isLoading, data } = Digit.Hooks.useCustomMDMS(Digit.ULBService.getStateId(), "common-masters", [{ name: "CitizenConsentForm" }]);
-  const { data: cities } = Digit.Hooks.useTenants();
-  const { data: { languages, stateInfo } = {} } = Digit.Hooks.useStore.getInitData();
-  const [selectedLanguage, setSelectedLanguage] = useState(Digit.StoreData.getCurrentLanguage() || "en_IN");
-  const [selectedCity, setSelectedCity] = useState(() => {
-    const homeCity = Digit.ULBService.getCitizenCurrentTenant(true);
-    return homeCity ? { code: homeCity } : null;
-  });
-  const [showToast, setShowToast] = useState(null);
-
-  const checkDisbaled = () => !(mobileNumber.length === 10 && canSubmit)
 
   useEffect(() => {
     if (data?.["common-masters"]?.CitizenConsentForm?.[0]?.isCitizenConsentFormEnabled) {
-      setisCCFEnabled(data?.["common-masters"]?.CitizenConsentForm?.[0])
+      setisCCFEnabled(data?.["common-masters"]?.CitizenConsentForm?.[0]);
     }
   }, [data]);
-
-  const onLinkClick = (e) => {
-    setMdmsConfig(e.target.id)
-  }
 
   const checkLabels = () => {
     return (
       <span>
         {isCCFEnabled?.checkBoxLabels?.map((data, index) => {
-          return <span key={data?.linkId || index}>
-            {/* {index == 0 && "CCF"} */}
-            {data?.linkPrefix && <span>{t(`${data?.linkPrefix}_`)}</span>}
-            {data?.link && <span id={data?.linkId} onClick={(e) => { onLinkClick(e) }} className="login-link-highlight">{t(`${data?.link}_`)}</span>}
-            {data?.linkPostfix && <span>{t(`${data?.linkPostfix}_`)}</span>}
-            {(index == isCCFEnabled?.checkBoxLabels?.length - 1) && t("LABEL")}
-          </span>
+          return (
+            <span key={index}>
+              {data?.linkPrefix && <span>{t(`${data?.linkPrefix}`, "I agree to the ")}</span>}
+              {data?.link && (
+                <span
+                  id={data?.linkId}
+                  className="privacy-link"
+                  onClick={(e) => {
+                    setMdmsConfig(e.target.id);
+                  }}
+                >
+                  {t(`${data?.link}`, "Privacy Policy")}
+                </span>
+              )}
+              {data?.linkPostfix && <span>{t(`${data?.linkPostfix}`, "")}</span>}
+              {index === isCCFEnabled?.checkBoxLabels?.length - 1 && t("LABEL", "")}
+            </span>
+          );
         })}
       </span>
     );
   };
-  const validateMobileNumber = () => {
-    if (/^\d{0,10}$/.test(mobileNumber)) {
-      setError("")
-    }
-  };
-  const handleMobileChange = (e) => {
-    const value = e.target.value;
-    if (/^\d{0,10}$/.test(value) || value === "") {
-      onMobileChange(e);
-      validateMobileNumber();
-    }
-    else {
-      setError(t("CORE_COMMON_PROFILE_MOBILE_NUMBER_INVALID"));
-    }
-  };
-  if (isLoading) return <Loader />
+
+  if (isLoading) return <Loader />;
+
   const register = async (e) => {
-    e?.preventDefault?.();
-    const data = await Digit.DigiLockerService.register({ module: "SSO" });
-    const redirectUrl = data.redirectURL
-    console.log("data", data)
-    localStorage.setItem("code_verfier_register", data?.dlReqRef)
-    window.location.href = redirectUrl
-  }
-
-  const Heading = (props) => {
-    return <h1 className="heading-m">{props.label}</h1>;
+    e.preventDefault();
+    const tenantId = Digit.ULBService.getStateId();
+    const data = await Digit.DigiLockerService.register({ module: "REGISTER", tenantId });
+    const redirectUrl = data.redirectURL;
+    sessionStorage.setItem("code_verfier_register", data?.codeverifier);
+    window.location.href = redirectUrl;
   };
-  const Close = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#FFFFFF">
-      <path d="M0 0h24v24H0V0z" fill="none" />
-      <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z" />
-    </svg>
-  );
-  const CloseBtn = (props) => {
-    return (
-      <div className="icon-bg-secondary" onClick={props.onClick}>
-        <Close />
-      </div>
-    );
+
+  const isValidIndianMobile = (num) => {
+    return /^[6-9]\d{9}$/.test(num);
   };
-  const set = (e) => {
-    setShowToast(true)
-    register()
-  }
-  const closeModal = () => {
-    setShowToast(false)
-  }
-  const setModal = (e) => {
-    setShowToast(false)
-    register(e)
-  }
 
-  const handleLanguageSelection = (language) => {
-    Digit.LocalizationService.changeLanguage(language.value, stateInfo.code)
-    setSelectedLanguage(language.value)
-  }
-
-  const handleCitySelection = (city) => {
-    Digit.SessionStorage.set("CITIZEN.COMMON.HOME.CITY", city);
-    setSelectedCity(city)
-  }
+  const getErrorMessage = () => {
+    if (!mobileNumber) return "Enter mobile number";
+    if (mobileNumber.length < 10) return "Must be 10 digits";
+    if (!/^[6-9]/.test(mobileNumber)) return "Must start with 6-9";
+    if (!isCheckBox) return "Please Agree to Privacy Policy";
+    return "";
+  };
 
   return (
-    <div className="login-mobile-step">
-      <div className="login-form-header">
-        <h2>{t("Login to UPYOG")}</h2>
-        <p>
-          {t("All the communications regarding the application will be sent to this mobile number.")}
-        </p>
+    <form onSubmit={(e) => { e.preventDefault(); handleMobileNumberSelect(); }}>
+      <div className="registration__header">
+        <h1 className="registration__title">Step 1: Enter Mobile Number</h1>
+        <span className="registration__step-count">1 of 3</span>
       </div>
 
-      <div className="login-form-body">
-        <div className="login-field-group">
-          <label className="login-label">{t("Select Language")}</label>
-          <div className="login-language">
-            <ul className="login-language-list">
-              {languages?.map((language) => (
-                <li
-                  key={language.label}
-                  className={selectedLanguage === language.value ? "is-selected" : ""}
-                  onClick={() => handleLanguageSelection(language)}
-                >
-                  {selectedLanguage === language.value ? (
-                    <img src={"/upyog-ui/images/check.svg"} alt="check icon" />
-                  ) : null}&nbsp;{language.label}
-                </li>
-              ))}
-              <li><img src={"/upyog-ui/images/search.svg"} alt="search icon" /></li>
-            </ul>
-          </div>
-        </div>
+      <p className="registration__description">Enter your mobile number to receive OTP.</p>
 
-        <div className="login-field-group">
-          <label className="login-label">{t("Select City")}</label>
-          <div className="city-selection">
-            <span className="login-input-icon" aria-hidden="true">
-              <img src={"/upyog-ui/images/search.svg"} alt="search icon" />
-            </span>
-            <Dropdown
-              className="city-selection-dropdown"
-              selected={selectedCity}
-              select={handleCitySelection}
-              option={cities}
-              optionKey="i18nKey"
-              t={t}
-              placeholder={t("Search your city")}
-            />
-          </div>
-        </div>
+      <div className="registration__field">
+        <label name="mobile-number" for="mobile-number" className="registration__label">
+          {t("BPA_HOME_SEARCH_RESULTS_OWN_MOB_LABEL")}
+        </label>
 
-        <div className="login-field-group">
-          <label className="login-label">{t("Mobile Number")}</label>
-          <div className="login-input-wrap">
-            <span className="login-prefix">+91</span>
+        <div className="registration__input-group">
+          <select
+            id="mobile-number"
+            name="mobile-number"
+            className="registration__select"
+            value={countryCode}
+            onChange={(e) => setCountryCode(e.target.value)}
+            disabled
+          >
+            <option>+91</option>
+            <option>+1</option>
+          </select>
+          <div className="registration__input">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#90a1b9"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="lucide lucide-phone-icon lucide-phone"
+            >
+              <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+            </svg>
             <input
-              type="tel"
+              name="mobileNumber"
+              className="phone"
+              value={mobileNumber}
+              onChange={(e) => {
+                let value = e.target.value.replace(/\D/g, ""); // remove non-digits
+                if (value.length > 10) value = value.slice(0, 10); // limit to 10
+                setMobileNumber(value);
+              }}
+              placeholder="Enter mobile number"
               inputMode="numeric"
-              pattern="[0-9]*"
-              maxLength={10}
-              value={mobileNumber || ""}
-              placeholder={t("Enter 10 digit mobile number")}
-              onChange={handleMobileChange}
             />
           </div>
-
-          <p className="login-helper">
-
-            <span className="login-helper-icon" aria-hidden="true">
-              <img src={"/upyog-ui/images/secure.svg"} alt="secure" />
-            </span>
-            {t("We will send an OTP for verification")}
-          </p>
-          {error && <p className="login-error">{error}</p>}
         </div>
+        <p className="registration__hint">We will send a 6-digit code</p>
       </div>
 
-      <div className="login-actions">
-        <button
-          type="button"
-          className="login-primary-button"
-          disabled={checkDisbaled()}
-          onClick={() => onSelect({ mobileNumber })}
-        >
-          {t("CORE_COMMON_CONTINUE")}
-        </button>
+      {isCCFEnabled?.isCitizenConsentFormEnabled && (
+        <div className="consent-form-wrapper">
+          <CheckBox
+            label={checkLabels()}
+            value={isCheckBox}
+            checked={isCheckBox}
+            onChange={(e) => setIsCheckBox(e.target.checked)}
+            styles={{ marginBottom: "20px" }}
+          />
 
-        <div className="login-divider">{t("OR")}</div>
-
-        <button
-          className="login-secondary-button"
-          type="button"
-          onClick={(e) => setShowToast(true)}
-        >
-          <span className="login-secondary-button__content">
-            <img src={"/upyog-ui/images/digilocker.svg"} alt="digilocker" />
-            {t("CORE_COMMON_DGILOCKER_REGISTER")}
-          </span>
-        </button>
-      </div>
-
-      <p className="login-security">
-        <span className="login-security-icon" aria-hidden="true">
-          <img src={"/upyog-ui/images/secure.svg"} alt="secure" />
-        </span>
-        {t("Your information is safe and secure with us.")}
-      </p>
-
-      {showToast && <Modal
-        headerBarMain={<Heading label={t("Consent")} />}
-        headerBarEnd={<CloseBtn onClick={closeModal} />}
-        actionCancelLabel={t("Cancel")}
-        actionCancelOnSubmit={closeModal}
-        actionSaveLabel={t("Ok")}
-        actionSaveOnSubmit={(e) => setModal(e)}
-        formId="modal-action"
-      >
-        <div className="w-full">
-          <Card>
-            <p>{t("By selecting this option, I am providing my consent to associate my Upyog account with my DigiLocker ID")}</p>
-          </Card>
+          <CitizenConsentForm
+            t={t}
+            isCheckBoxChecked={(e) => setIsCheckBox(e.target.checked)}
+            labels={isCCFEnabled?.checkBoxLabels}
+            mdmsConfig={mdmsConfig}
+            setMdmsConfig={setMdmsConfig}
+          />
         </div>
-      </Modal>}
-    </div>
+      )}
+      {/* 
+      <div className="or-separator-container">
+        <div className="or-text">{t("OR_CONTINUE_WITH", "OR CONTINUE WITH")}</div>
+        <button className="digilocker-btn" type="button" onClick={(e) => register(e)}>
+          <img src="https://meripehchaan.gov.in/assets/img/icon/digi.png" alt="DigiLocker" />
+          {t("CS_REGISTER_WITH_DIGILOCKER", "Register with DigiLocker")}
+        </button>
+      </div> */}
+
+      <div className="btn-tooltip-wrapper">
+        <button className="registration__button" disabled={!isValidIndianMobile(mobileNumber) || !isCheckBox} type="submit">
+          {t("PTUPNO_SENDOTP")}
+        </button>
+
+        {(!isValidIndianMobile(mobileNumber) || !isCheckBox) && <div className="btn-tooltip">{getErrorMessage()}</div>}
+      </div>
+    </form>
   );
 };
 

@@ -163,6 +163,8 @@
 
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import postcss from "postcss";
+import postcssConfig from "./postcss.config.mjs";
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
@@ -268,8 +270,78 @@ export default defineConfig(({ mode }) => {
   proxy["/pb-egov-assets"] = { target: assetsTarget, changeOrigin: true };
   proxy["/pg-egov-assets"] = { target: assetsTarget, changeOrigin: true };
 
+  const cssSrcRoot = path.resolve(__dirname, "micro-ui-internals/packages/css/src");
+  const virtualCssSuffix = ".postcss-scss.css";
+  const cssCache = new Map();
+  let postcssScssParser;
+
   return {
     plugins: [
+      {
+        name: "upyog-css-postcss",
+        enforce: "pre",
+        resolveId(source) {
+          if (source.endsWith(virtualCssSuffix)) {
+            const clean = source.startsWith("/digit-ui/") ? source.slice("/digit-ui".length) : source;
+            const candidate = clean.startsWith("/") ? path.resolve(__dirname, "." + clean) : path.resolve(__dirname, clean);
+            if (fs.existsSync(candidate.slice(0, -virtualCssSuffix.length))) {
+              return candidate;
+            }
+          }
+          if (source.startsWith("@nudmcdgnpm/upyog-css/src/") && source.endsWith(".scss")) {
+            const rel = source.slice("@nudmcdgnpm/upyog-css/src/".length);
+            const target = path.resolve(cssSrcRoot, rel);
+            if (fs.existsSync(target)) {
+              return target + virtualCssSuffix;
+            }
+          }
+          return null;
+        },
+        async load(id) {
+          if (id.endsWith(virtualCssSuffix)) {
+            const realPath = id.slice(0, -virtualCssSuffix.length);
+            if (fs.existsSync(realPath)) {
+              const cached = cssCache.get(realPath);
+              if (cached) {
+                for (const dep of cached.deps) this.addWatchFile(dep);
+                return cached.css;
+              }
+              if (!postcssScssParser) {
+                postcssScssParser = (await import("postcss-scss")).default;
+              }
+              const source = fs.readFileSync(realPath, "utf8");
+              const result = await postcss(postcssConfig.plugins).process(source, {
+                from: realPath,
+                parser: postcssScssParser,
+              });
+              const deps = [];
+              for (const msg of result.messages) {
+                if (msg.type === "dependency" && msg.file) {
+                  deps.push(msg.file);
+                  this.addWatchFile(msg.file);
+                }
+              }
+              cssCache.set(realPath, { css: result.css, deps });
+              return result.css;
+            }
+          }
+          return null;
+        },
+        handleHotUpdate({ file, server }) {
+          if (
+            file.startsWith(cssSrcRoot) ||
+            file.endsWith("tailwind.config.js") ||
+            file.endsWith("tailwind.semantic.js") ||
+            file.endsWith("postcss.config.mjs")
+          ) {
+            cssCache.clear();
+            for (const realPath of [path.join(cssSrcRoot, "index.scss")]) {
+              const mod = server.moduleGraph.getModuleById(realPath + virtualCssSuffix);
+              if (mod) server.moduleGraph.invalidateModule(mod);
+            }
+          }
+        },
+      },
       react(),
       {
         name: "serve-public-assets",
@@ -278,8 +350,8 @@ export default defineConfig(({ mode }) => {
           server.middlewares.use((req, res, next) => {
             const rawUrl = req.originalUrl || req.url;
             let reqPath = rawUrl.split("?")[0];
-            if (reqPath.startsWith("/upyog-ui/")) {
-              reqPath = reqPath.slice("/upyog-ui".length);
+            if (reqPath.startsWith("/digit-ui/")) {
+              reqPath = reqPath.slice("/digit-ui".length);
             }
             const filePath = path.join(publicDir, reqPath);
             if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
@@ -308,9 +380,22 @@ export default defineConfig(({ mode }) => {
 
     root: __dirname,
 
+    css: {
+      // upyog-css-postcss already compiles packages/css/src via postcss.config.mjs;
+      // skipping global postcss.config.mjs avoids running Tailwind twice and on non-Tailwind CSS.
+      postcss: {
+        plugins: [],
+      },
+      preprocessorOptions: {
+        scss: {
+          silenceDeprecations: ["import"],
+        },
+      },
+    },
+
     cacheDir: path.resolve(__dirname, "node_modules/.vite"),
 
-    base: "/upyog-ui/",
+    base: "/digit-ui/",
 
     define: {
       "process.env": JSON.stringify({
@@ -337,17 +422,16 @@ export default defineConfig(({ mode }) => {
       fs: {
         allow: [".."],
       },
+      warmup: {
+        clientFiles: ["./src/index.js", "./src/App.js"],
+      },
       watch: {
-        usePolling: true,
-        interval: 300,
+        usePolling: process.env.VITE_USE_POLLING === "true",
+        ignored: ["**/node_modules/**", "**/dist/**", "**/build/**", "**/.git/**"],
         include: [
           path.resolve(__dirname, "micro-ui-internals/packages/**"),
           path.resolve(__dirname, "src/**"),
         ],
-        awaitWriteFinish: {
-          stabilityThreshold: 100,
-          pollInterval: 100,
-        },
       },
       hmr: true,
     },
@@ -366,7 +450,45 @@ export default defineConfig(({ mode }) => {
 
 
     optimizeDeps: {
-      include: ["react", "react-dom", "react-router-dom", "@tanstack/react-query", "i18next", "react-i18next"],
+      include: [
+        "react",
+        "react-dom",
+        "react-router-dom",
+        "@tanstack/react-query",
+        "i18next",
+        "react-i18next",
+        "i18next-react-postprocessor",
+        "react-redux",
+        "redux",
+        "redux-thunk",
+        "axios",
+        "keycloak-js",
+        "react-hook-form",
+        "lodash",
+        "date-fns",
+        "recharts",
+        "leaflet",
+        "leaflet-draw",
+        "react-date-range",
+        "react-time-picker",
+        "react-table",
+        "react-tooltip",
+        "react-simple-maps",
+        "react-google-recaptcha",
+        "html2canvas",
+        "jspdf",
+        "jspdf-autotable",
+        "xlsx",
+        "dom-to-image",
+        "exifr",
+        "jquery",
+        "qrcode",
+        "uuid",
+        "prop-types",
+        "pdfmake/build/pdfmake.js",
+        "@turf/turf",
+        "@googlemaps/js-api-loader",
+      ],
       exclude: Object.keys(moduleAliases), // prevents double-bundling of local workspace packages
       esbuildOptions: {
         loader: { ".js": "jsx" },
