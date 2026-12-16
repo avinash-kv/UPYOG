@@ -4,27 +4,24 @@ const semanticPlugin = require("./tailwind.semantic");
 module.exports = {
   content: [
     "./src/**/*.{js,jsx,ts,tsx}",
-
     "./micro-ui-internals/packages/css/src/**/*.{scss,css}",
-
     "./micro-ui-internals/packages/react-components/src/**/*.{js,jsx,ts,tsx}",
-
     "./micro-ui-internals/packages/modules/*/src/**/*.{js,jsx,ts,tsx}",
   ],
 
   theme: {
-    screens: {
-      dt: "780px",
-      sm: { max: "425px" },
-    },
-
     extend: {
+      screens: {
+        dt: "780px",
+        sm: { max: "425px" },
+      },
+
       spacing: {
         xs: "4px",
         sm: "8px",
         md: "16px",
         lg: "24px",
-        xl: "32px",
+        xl: "36px",
         "2xl": "40px",
 
         "1/2": "50%",
@@ -33,10 +30,25 @@ module.exports = {
         "3/4": "75%",
       },
 
+      padding: {
+        sm: "8px",
+        md: "16px",
+        lg: "24px",
+        xl: "36px",
+      },
+
+      margin: {
+        xs: "4px",
+        sm: "8px",
+        md: "16px",
+        lg: "24px",
+        xl: "64px",
+      },
+
       colors: {
         primary: {
-          light: "#F18F5E",
-          main: "#a82227",
+          light: "#0B2E5B",
+          main: "#667eea",
           dark: "#C8602B",
         },
 
@@ -55,9 +67,9 @@ module.exports = {
         border: "#D6D5D4",
         inputBorder: "#464646",
         "input-border": "#464646",
-        focus: "#a82227",
-        error: "#D4351C",
-        success: "#00703C",
+        focus: "#667eea",
+        error: "#D83A2F",
+        success: "#2E9E8F",
         black: "#000000",
 
         grey: {
@@ -140,7 +152,7 @@ module.exports = {
 
       digitv2: {
         lightTheme: {
-          primary: "#a82227",
+          primary: "#667eea",
           "text-color-primary": "#0B0C0C",
           "text-color-secondary": "#505A5F",
           "text-color-disabled": "#B1B4B6",
@@ -152,14 +164,16 @@ module.exports = {
           "input-border": "#505A5F",
           "primary-bg": "#FEEFE7",
         },
+
         alert: {
-          error: "#D4351C",
+          error: "#D83A2F",
           "error-bg": "#EFC7C1",
-          success: "#00703C",
+          success: "#2E9E8F",
           "success-bg": "#BAD6C9",
           info: "#3498DB",
           "info-bg": "#C7E0F1",
         },
+
         chart: {
           "chart-1": "#048BD0",
           "chart-1-gradient": "#048BD0",
@@ -169,44 +183,129 @@ module.exports = {
           "chart-4": "#EA8A3B",
           "chart-5": "#0BABDE",
         },
+
         fontSize: {
-          "heading-xl": { mobile: "2rem", tablet: "2.25rem", desktop: "2.5rem" },
-          "heading-l": { mobile: "1.5rem", tablet: "1.75rem", desktop: "2rem" },
+          "heading-xl": {
+            mobile: "2rem",
+            tablet: "2.25rem",
+            desktop: "2.5rem",
+          },
+
+          "heading-l": {
+            mobile: "1.5rem",
+            tablet: "1.75rem",
+            desktop: "2rem",
+          },
+
           "heading-l-dt": "2.25rem",
-          "heading-m": { mobile: "1.25rem", tablet: "1.375rem", desktop: "1.5rem" },
-          "heading-s": { mobile: "1rem", tablet: "1rem", desktop: "1rem" },
-          "heading-xs": { mobile: "0.75rem" },
-          "caption-l": { mobile: "1.5rem", tablet: "1.75rem", desktop: "1.75rem" },
-          "caption-m": { mobile: "1.25rem", tablet: "1.5rem", desktop: "1.5rem" },
-          "caption-s": { mobile: "1rem", tablet: "1.25rem", desktop: "1.25rem" },
-          "body-l": { mobile: "1rem", tablet: "1.25rem", desktop: "1.25rem" },
-          "body-s": { mobile: "0.875rem", tablet: "1rem", desktop: "1rem" },
-          "body-xs": { mobile: "0.75rem", tablet: "0.875rem", desktop: "0.875rem" },
-          label: { mobile: "1rem", tablet: "1rem", desktop: "1rem" },
-          link: { mobile: "1rem", tablet: "1rem", desktop: "1rem" },
+
+          "heading-m": {
+            mobile: "1.25rem",
+            tablet: "1.375rem",
+            desktop: "1.5rem",
+          },
+
+          "heading-s": {
+            mobile: "1rem",
+            tablet: "1rem",
+            desktop: "1rem",
+          },
+
+          "heading-xs": {
+            mobile: "0.75rem",
+          },
+
+          "caption-l": {
+            mobile: "1.5rem",
+            tablet: "1.75rem",
+            desktop: "1.75rem",
+          },
+
+          "caption-m": {
+            mobile: "1.25rem",
+            tablet: "1.5rem",
+            desktop: "1.5rem",
+          },
+
+          "caption-s": {
+            mobile: "1rem",
+            tablet: "1.25rem",
+            desktop: "1.25rem",
+          },
+
+          "body-l": {
+            mobile: "1rem",
+            tablet: "1.25rem",
+            desktop: "1.25rem",
+          },
+
+          "body-s": {
+            mobile: "0.875rem",
+            tablet: "1rem",
+            desktop: "1rem",
+          },
+
+          "body-xs": {
+            mobile: "0.75rem",
+            tablet: "0.875rem",
+            desktop: "0.875rem",
+          },
+
+          label: {
+            mobile: "1rem",
+            tablet: "1rem",
+            desktop: "1rem",
+          },
+
+          link: {
+            mobile: "1rem",
+            tablet: "1rem",
+            desktop: "1rem",
+          },
         },
+
         fontFamily: {
           sans: ["Roboto"],
           rc: ['"Roboto Condensed"'],
         },
+
         fontStyle: {
           normal: "normal",
           italic: "italic",
         },
+
         textDecorationLine: {
           underline: "underline",
         },
+
         fontWeight: {
           regular: 400,
           medium: 500,
           bold: 700,
         },
+
         lineHeight: {
-          "line-height-body-l": { mobile: "1.5rem", tablet: "1.75rem", desktop: "1.75rem" },
-          "line-height-body-s": { mobile: "1.0938rem", tablet: "1.5rem", desktop: "1.5rem" },
-          "line-height-body-xs": { mobile: "1.125rem", tablet: "1.5rem", desktop: "1.5rem" },
+          "line-height-body-l": {
+            mobile: "1.5rem",
+            tablet: "1.75rem",
+            desktop: "1.75rem",
+          },
+
+          "line-height-body-s": {
+            mobile: "1.0938rem",
+            tablet: "1.5rem",
+            desktop: "1.5rem",
+          },
+
+          "line-height-body-xs": {
+            mobile: "1.125rem",
+            tablet: "1.5rem",
+            desktop: "1.5rem",
+          },
+
           normal: "normal",
         },
+
         screens: {
           mobile: "400px",
           tablet: "768px",

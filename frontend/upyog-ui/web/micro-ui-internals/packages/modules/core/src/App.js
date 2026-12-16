@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   Navigate,
   Route,
@@ -20,6 +20,47 @@ import PrivacyPolicy from "./pages/LandingPage/PrivacyPolicy";
 import UserGuide from "./pages/LandingPage/UserGuide";
 
 import useInitializeUser from "./hooks/useInitializeUser";
+
+const KeycloakCallback = ({
+  keycloakAuthenticated,
+  userLoading,
+  sessionReady,
+  userType,
+  renderUserInitialization,
+}) => {
+  const navigate = useNavigate();
+  const redirectTargetRef = useRef(null);
+
+  useEffect(() => {
+    if (!keycloakAuthenticated) {
+      navigate("/digit-ui/home", { replace: true });
+      return;
+    }
+
+    if (userLoading || !sessionReady) {
+      return;
+    }
+
+    if (!redirectTargetRef.current) {
+      const redirectPath = sessionStorage.getItem("post_keycloak_redirect");
+      if (redirectPath) {
+        sessionStorage.removeItem("post_keycloak_redirect");
+        redirectTargetRef.current = redirectPath;
+      } else {
+        redirectTargetRef.current =
+          userType === "CITIZEN" ? "/digit-ui/citizen" : "/digit-ui/employee";
+      }
+    }
+
+    navigate(redirectTargetRef.current, { replace: true });
+  }, [keycloakAuthenticated, userLoading, sessionReady, userType, navigate]);
+
+  if (keycloakAuthenticated && (userLoading || !sessionReady)) {
+    return renderUserInitialization();
+  }
+
+  return null;
+};
 
 export const DigitApp = ({
   stateCode,
@@ -220,51 +261,6 @@ export const DigitApp = ({
   };
 
   // --------------------------------------------------
-  // KEYCLOAK CALLBACK
-  // --------------------------------------------------
-
-  const renderKeycloakCallback = () => {
-    if (!keycloakAuthenticated) {
-      return (
-        <Navigate
-          to="/digit-ui/home"
-          replace
-        />
-      );
-    }
-
-    if (userLoading || !sessionReady) {
-      return renderUserInitialization();
-    }
-
-    const redirectPath = sessionStorage.getItem(
-      "post_keycloak_redirect"
-    );
-
-    if (redirectPath) {
-      sessionStorage.removeItem("post_keycloak_redirect");
-
-      return (
-        <Navigate
-          to={redirectPath}
-          replace
-        />
-      );
-    }
-
-    return (
-      <Navigate
-        to={
-          userType === "CITIZEN"
-            ? "/digit-ui/citizen"
-            : "/digit-ui/employee"
-        }
-        replace
-      />
-    );
-  };
-
-  // --------------------------------------------------
   // ROUTES
   // --------------------------------------------------
 
@@ -311,7 +307,15 @@ export const DigitApp = ({
         {/* Keycloak callback */}
         <Route
           path="/digit-ui/citizen/home"
-          element={renderKeycloakCallback()}
+          element={
+            <KeycloakCallback
+              keycloakAuthenticated={keycloakAuthenticated}
+              userLoading={userLoading}
+              sessionReady={sessionReady}
+              userType={userType}
+              renderUserInitialization={renderUserInitialization}
+            />
+          }
         />
 
         {/* Citizen public pages */}

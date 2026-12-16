@@ -1,14 +1,14 @@
-import { CardLabel, Dropdown, LabelFieldPair, Loader, RemoveableTag ,MultiSelectDropdown} from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, Dropdown, LabelFieldPair, Loader, RemoveableTag, MultiSelectDropdown, CloseSvg } from "@nudmcdgnpm/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import cleanup from "../Utils/cleanup";
 // import MultiSelectDropdown from "./Multiselect";
 
-const Jurisdictions = ({ t, config, onSelect, userType, formData }) => {
+const Jurisdictions = ({ t, config, onSelect, userType, formData, style }) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const [inactiveJurisdictions, setInactiveJurisdictions] = useState([]);
-  const { data: data = {}, isLoading } = Digit.Hooks.hrms.useHrmsMDMS(tenantId, "egov-hrms", "HRMSRolesandDesignation") || {};
-  const [jurisdictions, setjurisdictions] = useState(
-    formData?.Jurisdictions || [
+  const { data = {}, isLoading } = Digit.Hooks.hrms.useHrmsMDMS(tenantId, "egov-hrms", "HRMSRolesandDesignation") || {};
+  const [jurisdictions, setjurisdictions] = useState(() => {
+    let initialData = formData?.Jurisdictions || [
       {
         id: undefined,
         key: 1,
@@ -17,8 +17,20 @@ const Jurisdictions = ({ t, config, onSelect, userType, formData }) => {
         boundary: null,
         roles: [],
       },
-    ]
-  );
+    ];
+    return initialData.map((j) => {
+      if (j.roles && Array.isArray(j.roles)) {
+        j.roles = j.roles.map(r => ({
+          ...r,
+          labelKey: r.labelKey || "ACCESSCONTROL_ROLES_ROLES_" + r.code
+        }));
+      }
+      if (!j.zones && j.zone) {
+        j.zones = Array.isArray(j.zone) ? j.zone : [j.zone];
+      }
+      return j;
+    });
+  });
 
   useEffect(() => {
     const jurisdictionsData = jurisdictions?.map((jurisdiction) => {
@@ -36,6 +48,15 @@ const Jurisdictions = ({ t, config, onSelect, userType, formData }) => {
           delete ele.description;
           return ele;
         });
+      }
+      if (jurisdiction?.zones) {
+        const extracted = (Array.isArray(jurisdiction.zones) ? jurisdiction.zones : [jurisdiction.zones])
+          .map((z) => (typeof z === "object" ? z?.code || z?.name : z))
+          .filter(Boolean);
+        if (extracted.length > 0) {
+          res["zone"] = extracted[0];
+          res["zones"] = extracted;
+        }
       }
       return res;
     });
@@ -84,8 +105,8 @@ const Jurisdictions = ({ t, config, onSelect, userType, formData }) => {
       setInactiveJurisdictions([...inactiveJurisdictions, res]);
     }
     setjurisdictions((prev) => prev.filter((el) => el.key !== unit.key));
-    if (FormData.errors?.Jurisdictions?.type == unit.key) {
-      clearErrors("Jurisdictions");
+    if (FormData.errors?.Jurisdictions?.type === unit.key) {
+      // clearErrors("Jurisdictions");
     }
     reviseIndexKeys();
   };
@@ -102,14 +123,16 @@ const Jurisdictions = ({ t, config, onSelect, userType, formData }) => {
   }
 
   function getroledata() {
-    return data?.MdmsRes?.["ACCESSCONTROL-ROLES"].roles.map(role => { return { code: role.code, name: role?.name ? role?.name : " " , labelKey: 'ACCESSCONTROL_ROLES_ROLES_' + role.code } });
+    return data?.MdmsRes?.["ACCESSCONTROL-ROLES"].roles.map((role) => {
+      return { code: role.code, name: role?.name ? role?.name : " ", labelKey: "ACCESSCONTROL_ROLES_ROLES_" + role.code };
+    });
   }
 
   if (isLoading) {
     return <Loader />;
   }
   return (
-    <div>
+    <div className="juridictions-wrapper" style={style}>
       {jurisdictions?.map((jurisdiction, index) => (
         <Jurisdiction
           t={t}
@@ -131,7 +154,7 @@ const Jurisdictions = ({ t, config, onSelect, userType, formData }) => {
           handleRemoveUnit={handleRemoveUnit}
         />
       ))}
-      <label onClick={handleAddUnit} className="link-label hrms-assignment-wrapper">
+      <label onClick={handleAddUnit} className="link-label" style={{ width: "12rem" }}>
         {t("HR_ADD_JURISDICTION")}
       </label>
     </div>
@@ -152,23 +175,46 @@ function Jurisdiction({
 }) {
   const [BoundaryType, selectBoundaryType] = useState([]);
   const [Boundary, selectboundary] = useState([]);
+
+  const { data: zroData } = Digit.Hooks.useCommonMDMS("dl", "common-masters", ["ZroOfficeList"]);
+  const zoneOptions = React.useMemo(() => {
+    const zroOfficeList = zroData?.["common-masters"]?.ZroOfficeList || zroData?.MdmsRes?.["common-masters"]?.ZroOfficeList || [];
+    if (Array.isArray(zroOfficeList)) {
+      return zroOfficeList
+        .filter((zro) => zro && zro.active)
+        .map((zro) => ({
+          ...zro,
+          i18text: t(zro.code) || zro.code,
+        }));
+    }
+    return [];
+  }, [zroData, t]);
+
   useEffect(() => {
     selectBoundaryType(
       data?.MdmsRes?.["egov-location"]["TenantBoundary"]
         .filter((ele) => {
-          return ele?.hierarchyType?.code == jurisdiction?.hierarchy?.code;
+          return ele?.hierarchyType?.code === jurisdiction?.hierarchy?.code;
         })
-        .map((item) => { return { ...item.boundary, i18text: Digit.Utils.locale.convertToLocale(item.boundary.label, 'EGOV_LOCATION_BOUNDARYTYPE') } })
+        .map((item) => {
+          return { ...item.boundary, i18text: Digit.Utils.locale.convertToLocale(item.boundary.label, "EGOV_LOCATION_BOUNDARYTYPE") };
+        })
     );
   }, [jurisdiction?.hierarchy, data?.MdmsRes]);
-  const tenant = Digit.ULBService.getCurrentTenantId();
+  // const tenant = Digit.ULBService.getCurrentTenantId();
   useEffect(() => {
-    selectboundary(data?.MdmsRes?.tenant?.tenants.filter(city => city.code != Digit.ULBService.getStateId()).map(city => { return { ...city, i18text: Digit.Utils.locale.getCityLocale(city.code) } }));
+    selectboundary(
+      data?.MdmsRes?.tenant?.tenants
+        .filter((city) => city.code !== Digit.ULBService.getStateId())
+        .map((city) => {
+          return { ...city, i18text: Digit.Utils.locale.getCityLocale(city.code) };
+        })
+    );
   }, [jurisdiction?.boundaryType, data?.MdmsRes]);
 
   useEffect(() => {
     if (Boundary?.length > 0) {
-      selectedboundary(Boundary?.filter((ele) => ele.code == jurisdiction?.boundary?.code)[0]);
+      selectedboundary(Boundary?.filter((ele) => ele.code === jurisdiction?.boundary?.code)[0]);
     }
   }, [Boundary]);
 
@@ -194,41 +240,52 @@ function Jurisdiction({
     //   res = [{ ...data }, ...jurisdiction?.roles];
     // }
     let res = [];
-    e && e?.map((ob) => {
-      res.push(ob?.[1]);
-    });
+    e && e?.map((ob) => res.push(ob?.[1]));
 
-    res?.forEach(resData => {resData.labelKey = 'ACCESSCONTROL_ROLES_ROLES_' + resData.code})
+    res?.forEach((resData) => {
+      resData.labelKey = "ACCESSCONTROL_ROLES_ROLES_" + resData.code;
+    });
 
     setjurisdictions((pre) => pre.map((item) => (item.key === jurisdiction.key ? { ...item, roles: res } : item)));
   };
 
+  const selectzone = (e, data) => {
+    let res = [];
+    e && e?.map((ob) => res.push(ob?.[1]));
+    setjurisdictions((pre) => pre.map((item) => (item.key === jurisdiction.key ? { ...item, zones: res } : item)));
+  };
 
   const onRemove = (index, key) => {
     let afterRemove = jurisdiction?.roles.filter((value, i) => {
       return i !== index;
     });
     setjurisdictions((pre) => pre.map((item) => (item.key === jurisdiction.key ? { ...item, roles: afterRemove } : item)));
-
   };
+
+  const onRemoveZone = (index) => {
+    let afterRemove = (jurisdiction?.zones || []).filter((value, i) => {
+      return i !== index;
+    });
+    setjurisdictions((pre) => pre.map((item) => (item.key === jurisdiction.key ? { ...item, zones: afterRemove } : item)));
+  };
+
+  const SelectEkycZonesComponent = Digit.ComponentRegistryService.getComponent("SelectEkycZones");
+
   return (
-    <div key={jurisdiction?.keys} className="hrms-assignment-bottom-spacing">
-      <div className="hrms-assignment-top-spacing">
-        <LabelFieldPair>
-          <div className="label-field-pair hrms-search-fullwidth">
-            <h2 className="card-label card-label-smaller hrms-assignment-header">
-              {t("HR_JURISDICTION")} {index + 1}
-            </h2>
+    <div key={jurisdiction?.keys} style={{ border: "1px solid #E3E3E3", borderRadius: "6px" }}>
+      <div className="" style={{ display: "flex", justifyContent: "space-between", padding: "16px" }}>
+        <div className="label-field-pair" style={{ width: "100%" }}>
+          <h2 className="card-label card-label-smaller" style={{ color: "#505A5F" }}>
+            {t("HR_JURISDICTION")} {index + 1}
+          </h2>
+        </div>
+        {jurisdictions.length > 1 ? (
+          <div onClick={() => handleRemoveUnit(jurisdiction)} style={{ padding: "5px", cursor: "pointer", textAlign: "right" }}>
+            <CloseSvg />
           </div>
-          {jurisdictions.length > 1 ? (
-            <div
-              onClick={() => handleRemoveUnit(jurisdiction)}
-              className="hrms-assignment-clickable"
-            >
-              X
-            </div>
-          ) : null}
-        </LabelFieldPair>
+        ) : null}
+      </div>
+      <div className="juridiction-form">
         <LabelFieldPair>
           <CardLabel isMandatory={true} className="card-label-smaller">{`${t("HR_HIERARCHY_LABEL")} * `}</CardLabel>
           <Dropdown
@@ -269,6 +326,46 @@ function Jurisdiction({
           />
         </LabelFieldPair>
 
+        {SelectEkycZonesComponent ? (
+          <SelectEkycZonesComponent
+            config={{ key: "zones", label: "HR_COMMON_ZONE", isMandatory: true }}
+            onSelect={(key, selected) => {
+              setjurisdictions((pre) => pre.map((item) => (item.key === jurisdiction.key ? { ...item, zones: selected } : item)));
+            }}
+            formData={{ zoneIds: jurisdiction?.zones }}
+            t={t}
+            isMultiSelect={true}
+          />
+        ) : (
+          <LabelFieldPair>
+            <CardLabel className="card-label-smaller">{t("HR_COMMON_ZONE")}</CardLabel>
+            <div className="form-field">
+              <MultiSelectDropdown
+                className="form-field"
+                defaultUnit="Selected"
+                selected={jurisdiction?.zones || []}
+                options={zoneOptions}
+                onSelect={selectzone}
+                optionsKey="i18text"
+                t={t}
+              />
+              <div className="tag-container">
+                {jurisdiction?.zones?.length > 0 &&
+                  jurisdiction?.zones.map((value, idx) => {
+                    const label = value?.i18text || value?.name || value?.code || "";
+                    return (
+                      <RemoveableTag
+                        key={idx}
+                        text={label.length > 22 ? `${label.slice(0, 22)}...` : label}
+                        onClick={() => onRemoveZone(idx)}
+                      />
+                    );
+                  })}
+              </div>
+            </div>
+          </LabelFieldPair>
+        )}
+
         <LabelFieldPair>
           <CardLabel className="card-label-smaller">{t("HR_COMMON_TABLE_COL_ROLE")} *</CardLabel>
           <div className="form-field">
@@ -285,7 +382,14 @@ function Jurisdiction({
             <div className="tag-container">
               {jurisdiction?.roles.length > 0 &&
                 jurisdiction?.roles.map((value, index) => {
-                  return <RemoveableTag key={index} text={`${t(value["labelKey"]).slice(0, 22)} ...`} onClick={() => onRemove(index, value)} />;
+                  const translatedCode = t("ACCESSCONTROL_ROLES_ROLES_" + value.code);
+                  return (
+                    <RemoveableTag
+                      key={index}
+                      text={translatedCode.length > 22 ? `${translatedCode.slice(0, 22)}...` : translatedCode}
+                      onClick={() => onRemove(index, value)}
+                    />
+                  );
                 })}
             </div>
           </div>

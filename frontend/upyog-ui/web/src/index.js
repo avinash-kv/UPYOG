@@ -75,7 +75,6 @@ import { initLibraries } from "@upyog/digit-ui-libraries";
 import { initKeycloak } from "@upyog/digit-ui-module-core";
 
 import "@nudmcdgnpm/upyog-css/src/index.scss";
-import "./styles/employee-module-cards.scss";
 
 import App from "./App";
 

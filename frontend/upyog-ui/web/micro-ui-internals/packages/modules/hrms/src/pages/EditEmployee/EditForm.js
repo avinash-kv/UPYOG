@@ -1,28 +1,27 @@
-import { FormComposer, Toast,Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Toast, Loader } from "@nudmcdgnpm/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-
+import { useNavigate } from "react-router-dom";
 import { newConfig } from "../../components/config/config";
 import { convertEpochToDate } from "../../components/Utils";
 
 const EditForm = ({ tenantId, data }) => {
   const { t } = useTranslation();
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
   const [canSubmit, setSubmitValve] = useState(false);
   const [showToast, setShowToast] = useState(null);
   const [mobileNumber, setMobileNumber] = useState(null);
   const [phonecheck, setPhonecheck] = useState(false);
   const [checkfield, setcheck] = useState(false);
-   const { data: mdmsData,isLoading } = Digit.Hooks.useCommonMDMS(Digit.ULBService.getStateId(), "egov-hrms", ["CommonFieldsConfig"], {
+  const { data: mdmsData, isLoading } = Digit.Hooks.useCommonMDMS(Digit.ULBService.getStateId(), "egov-hrms", ["CommonFieldsConfig"], {
     select: (data) => {
-       return {
-        config: data?.MdmsRes?.['egov-hrms']?.CommonFieldsConfig
+      return {
+        config: data?.MdmsRes?.["egov-hrms"]?.CommonFieldsConfig,
       };
     },
     retry: false,
     enable: false,
   });
-  const mutation = Digit.Hooks.hrms.useHRMSUpdate(tenantId);
   const [errorInfo, setErrorInfo, clearError] = Digit.Hooks.useSessionStorage("EMPLOYEE_HRMS_ERROR_DATA", false);
   const [mutationHappened, setMutationHappened, clear] = Digit.Hooks.useSessionStorage("EMPLOYEE_HRMS_MUTATION_HAPPENED", false);
   const [successData, setsuccessData, clearSuccessData] = Digit.Hooks.useSessionStorage("EMPLOYEE_HRMS_MUTATION_SUCCESS_DATA", false);
@@ -34,7 +33,7 @@ const EditForm = ({ tenantId, data }) => {
   }, []);
 
   useEffect(() => {
-    if (mobileNumber && mobileNumber.length == 10 && mobileNumber.match(Digit.Utils.getPattern('MobileNo'))) {
+    if (mobileNumber && mobileNumber.length == 10 && mobileNumber.match(Digit.Utils.getPattern("MobileNo"))) {
       setShowToast(null);
       if (data.user.mobileNumber == mobileNumber) {
         setPhonecheck(true);
@@ -79,7 +78,7 @@ const EditForm = ({ tenantId, data }) => {
           code: ele.hierarchy,
           name: ele.hierarchy,
         },
-        boundaryType: { label: ele.boundaryType, i18text:`EGOV_LOCATION_BOUNDARYTYPE_${ele.boundaryType.toUpperCase()}` },
+        boundaryType: { label: ele.boundaryType, i18text: `EGOV_LOCATION_BOUNDARYTYPE_${ele.boundaryType.toUpperCase()}` },
         boundary: { code: ele.boundary },
         roles: data?.user?.roles.filter((item) => item.tenantId == ele.boundary),
       });
@@ -103,13 +102,12 @@ const EditForm = ({ tenantId, data }) => {
   };
 
   const checkMailNameNum = (formData) => {
-
-    const email = formData?.SelectEmployeeEmailId?.emailId || '';
-    const name = formData?.SelectEmployeeName?.employeeName || '';
-    const address = formData?.SelectEmployeeCorrespondenceAddress?.correspondenceAddress || '';
-    const validEmail = email.length == 0 ? true : email.match(Digit.Utils.getPattern('Email'));
-    return validEmail && name.match(Digit.Utils.getPattern('Name')) && address.match(Digit.Utils.getPattern('Address'));
-  }
+    const email = formData?.SelectEmployeeEmailId?.emailId || "";
+    const name = formData?.SelectEmployeeName?.employeeName || "";
+    const address = formData?.SelectEmployeeCorrespondenceAddress?.correspondenceAddress || "";
+    const validEmail = email.length == 0 ? true : email.match(Digit.Utils.getPattern("Email"));
+    return validEmail && name.match(Digit.Utils.getPattern("Name")) && address.match(Digit.Utils.getPattern("Address"));
+  };
 
   const onFormValueChange = (setValue = true, formData) => {
     if (formData?.SelectEmployeePhoneNumber?.mobileNumber) {
@@ -161,16 +159,20 @@ const EditForm = ({ tenantId, data }) => {
   };
 
   const onSubmit = (input) => {
-    if (input.Jurisdictions.filter(juris => juris.tenantId == tenantId && juris.isActive !== false).length == 0) {
+    if (input.Jurisdictions.filter((juris) => juris.tenantId == tenantId && juris.isActive !== false).length == 0) {
       setShowToast({ key: true, label: "ERR_BASE_TENANT_MANDATORY" });
       return;
     }
-    if (!Object.values(input.Jurisdictions.reduce((acc, sum) => {
-      if (sum && sum?.tenantId) {
-        acc[sum.tenantId] = acc[sum.tenantId] ? acc[sum.tenantId] + 1 : 1;
-      }
-      return acc;
-    }, {})).every(s => s == 1)) {
+    if (
+      !Object.values(
+        input.Jurisdictions.reduce((acc, sum) => {
+          if (sum && sum?.tenantId) {
+            acc[sum.tenantId] = acc[sum.tenantId] ? acc[sum.tenantId] + 1 : 1;
+          }
+          return acc;
+        }, {})
+      ).every((s) => s == 1)
+    ) {
       setShowToast({ key: true, label: "ERR_INVALID_JURISDICTION" });
       return;
     }
@@ -192,38 +194,24 @@ const EditForm = ({ tenantId, data }) => {
     requestdata.user.mobileNumber = input?.SelectEmployeePhoneNumber?.mobileNumber;
     requestdata["user"]["name"] = input?.SelectEmployeeName?.employeeName;
     requestdata.user.correspondenceAddress = input?.SelectEmployeeCorrespondenceAddress?.correspondenceAddress;
-    requestdata.user.roles = roles.filter(role=>role&&role.name);
+    requestdata.user.roles = roles.filter((role) => role && role.name);
     let Employees = [requestdata];
 
     /* use customiseUpdateFormData hook to make some chnages to the Employee object */
-    Employees=Digit?.Customizations?.HRMS?.customiseUpdateFormData?Digit.Customizations.HRMS.customiseUpdateFormData(data,Employees):Employees;
+    Employees = Digit?.Customizations?.HRMS?.customiseUpdateFormData ? Digit.Customizations.HRMS.customiseUpdateFormData(data, Employees) : Employees;
 
-
-    mutation.mutate(
-      { Employees },
-      {
-        onError: (error, variables) => {
-          setErrorInfo(error?.response?.data?.Errors[0]?.code || 'ERROR');
-          setMutationHappened(true);
-          navigate("/upyog-ui/employee/hrms/response", { replace: true, state: { Employees, key: "UPDATE", action: "UPDATE", error: true } });
-        },
-        onSuccess: (data) => {
-          setsuccessData(data);
-          setMutationHappened(true);
-          navigate("/upyog-ui/employee/hrms/response", { replace: true, state: { Employees, key: "UPDATE", action: "UPDATE", success: true } });
-        },
-      }
-    );
+    navigate("/digit-ui/employee/hrms/response", { replace: true, state: { Employees, key: "UPDATE", action: "UPDATE" } });
   };
-  if (isLoading || mutation.isPending) {
+  if (isLoading) {
     return <Loader />;
   }
 
-  const config =mdmsData?.config?mdmsData.config: newConfig;
+  const config = mdmsData?.config ? mdmsData.config : newConfig;
+
   return (
-    <div>
+    <React.Fragment>
       <FormComposer
-        heading={t("HR_COMMON_EDIT_EMPLOYEE_HEADER")}
+        // heading={t("HR_COMMON_EDIT_EMPLOYEE_HEADER")}
         isDisabled={!canSubmit}
         label={t("HR_COMMON_BUTTON_SUBMIT")}
         config={config.map((config) => {
@@ -236,7 +224,8 @@ const EditForm = ({ tenantId, data }) => {
         onSubmit={onSubmit}
         defaultValues={defaultValues}
         onFormValueChange={onFormValueChange}
-      /> {showToast && (
+      />{" "}
+      {showToast && (
         <Toast
           error={showToast.key}
           label={t(showToast.label)}
@@ -245,7 +234,7 @@ const EditForm = ({ tenantId, data }) => {
           }}
         />
       )}
-    </div>
+    </React.Fragment>
   );
 };
 export default EditForm;
