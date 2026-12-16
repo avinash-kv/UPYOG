@@ -1,11 +1,15 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { ASSETService } from"../../services/elements/ASSET"
 
 
-export const useAssignCreateAPI = (tenantId, type = true) => {
-  const mutationFn = (data) => ASSETService.assign(data, tenantId);
 
-  return mutationTemplate({ mutationFn });
+export const useAssignCreateAPI = (tenantId, type = true) => {
+  if (type) {
+    return useMutation((data) => ASSETService.assign(data, tenantId));
+  } 
+  else {
+    return useMutation((data) => ASSETService.update(data, tenantId));
+  }
 };
 
 export default useAssignCreateAPI;

@@ -1,18 +1,8 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import VehicleDetails from "../../services/molecules/FSM/VehicleDetails";
 
 const useVehicleDetails = (tenantId, filters, config = {}) => {
-  const queryKey = [
-    "FSM_VEHICLE_DETAILS",
-    tenantId,
-    JSON.stringify(filters),
-  ];
-
-  return queryTemplate({
-    queryKey,
-    queryFn: () => VehicleDetails(tenantId, filters),
-    config,
-  });
+  return useQuery({ queryKey: ["VEHICLE_SEARCH", filters], queryFn: () => VehicleDetails(tenantId, filters), ...config });
 };
 
 export default useVehicleDetails;

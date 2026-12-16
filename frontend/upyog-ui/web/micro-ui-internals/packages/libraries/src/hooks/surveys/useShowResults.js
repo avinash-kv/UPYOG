@@ -1,8 +1,8 @@
 import { Surveys } from "../../services/elements/Surveys";
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 
 const useShowResults = (filters, config) => {
-  return mutationTemplate({ mutationFn: (filters) => Surveys.showResults(filters) });
+  return useMutation((filters) => Surveys.showResults(filters));
 };
 
 export default useShowResults;

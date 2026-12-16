@@ -1,34 +1,19 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import { MdmsService } from "../../services/elements/MDMS";
 
 const useMCollectMDMS = (tenantId, moduleCode, type, filter, config = {}) => {
+  const useMCollectBillingService = () => {
+    return useQuery({ queryKey: "MCOLLECT_BILLING_SERVICE", queryFn: () => MdmsService.getMCollectBillingService(tenantId, moduleCode, type, filter), ...config });
+  };
+  const useMCollectApplcationStatus = () => {
+    return useQuery({ queryKey: "MCOLLECT_APPLICATION_STATUS", queryFn: () => MdmsService.getMCollectApplcationStatus(tenantId, moduleCode, type, filter), ...config });
+  };
+
   switch (type) {
     case "BusinessService":
-      return queryTemplate({
-        queryKey: ["MCOLLECT_BILLING_SERVICE", tenantId],
-        queryFn: () =>
-          MdmsService.getMCollectBillingService(
-            tenantId,
-            moduleCode,
-            type,
-            filter
-          ),
-        config,
-      });
-
+      return useMCollectBillingService();
     case "applicationStatus":
-      return queryTemplate({
-        queryKey: ["MCOLLECT_APPLICATION_STATUS", tenantId],
-        queryFn: () =>
-          MdmsService.getMCollectApplcationStatus(
-            tenantId,
-            moduleCode,
-            type,
-            filter
-          ),
-        config,
-      });
-
+      return useMCollectApplcationStatus();
     default:
       return null;
   }

@@ -1,12 +1,7 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 
-const useBPADetailsPage = (tenantId, filters, config = {}) => {
-  return queryTemplate({
-    queryKey: ["OBPS_BPA_DETAILS_PAGE", tenantId, JSON.stringify(filters)],
-    queryFn: () =>
-      Digit.OBPSService.BPADetailsPage(tenantId, filters),
-    config,
-  });
+const useBPADetailsPage = (tenantId, filters, config) => {
+  return useQuery({ queryKey: ['BPA_DETAILS_PAGE', filters, tenantId], queryFn: () => Digit.OBPSService.BPADetailsPage(tenantId, filters), ...config });
 };
 
 export default useBPADetailsPage;

@@ -149,8 +149,8 @@ const getBillsGenieKey = (tenantId, moduleCode) => ({
         masterDetails: [{ name: "tenants" }, { name: "citymodule" }],
       },
       {
-      moduleName: "common-masters",
-      masterDetails: [{name: "uiCommonPay"}]
+        moduleName: "common-masters",
+        masterDetails: [{ name: "uiCommonPay" }]
       }
     ],
   },
@@ -559,6 +559,7 @@ const getUsageCategoryList = (tenantId, moduleCode, type) => ({
   },
 });
 
+
 const getPTPropertyTypeList = (tenantId, moduleCode, type) => ({
   type,
   details: {
@@ -567,6 +568,19 @@ const getPTPropertyTypeList = (tenantId, moduleCode, type) => ({
       {
         moduleName: moduleCode,
         masterDetails: [{ name: "PropertyType" }],
+      },
+    ],
+  },
+});
+
+const getPropertyCategoryCriteria = (tenantId, moduleCode, type) => ({
+  type,
+  details: {
+    tenantId: tenantId,
+    moduleDetails: [
+      {
+        moduleName: moduleCode,
+        masterDetails: [{ name: "PropertyCategory" }],
       },
     ],
   },
@@ -723,32 +737,43 @@ const getGenderTypeList = (tenantId, moduleCode, type) => ({
 });
 
 const getMeterStatusTypeList = (tenantId) => ({
-    moduleDetails: [
-      {
-        moduleName: "ws-services-calculation",
-        masterDetails: [
-          {
-            name: "MeterStatus",
-            filter: `$.*.name`
-          },
-        ],
-      },
-    ],
+  moduleDetails: [
+    {
+      moduleName: "ws-services-calculation",
+      masterDetails: [
+        {
+          name: "MeterStatus",
+        },
+      ],
+    },
+  ],
+});
 
+const getDJBReadingQualityCode = (tenantId) => ({
+  moduleDetails: [
+    {
+      moduleName: "ws-services-calculation",
+      masterDetails: [
+        {
+          name: "DJBReadingQualityCode",
+        },
+      ],
+    },
+  ],
 });
 
 const getBillingPeriodValidation = (tenantId) => ({
-    moduleDetails: [
-      {
-        moduleName: "ws-services-masters",
-        masterDetails: [
-          {
-            name: "billingPeriod",
-            filter: "*"
-          },
-        ],
-      },
-    ],
+  moduleDetails: [
+    {
+      moduleName: "ws-services-masters",
+      masterDetails: [
+        {
+          name: "billingPeriod",
+          filter: "*",
+        },
+      ],
+    },
+  ],
 });
 
 const getDssDashboardCriteria = (tenantId, moduleCode) => ({
@@ -807,22 +832,6 @@ const getMCollectApplicationStatusCriteria = (tenantId, moduleCode, type) => ({
 });
 
 const getSVDocumentsCategory = (tenantId, moduleCode) => ({
-  details: {
-    tenantId: tenantId,
-    moduleDetails: [
-      {
-        moduleName: moduleCode,
-        masterDetails: [
-          {
-            name: "Documents",
-          },
-        ],
-      },
-    ],
-  },
-});
-// for ndc document fetch hook
-const getNDCDocumentsCategory = (tenantId, moduleCode) => ({
   details: {
     tenantId: tenantId,
     moduleDetails: [
@@ -1039,18 +1048,9 @@ const getChbPurpose = (MdmsRes) => {
     };
   });
   //return MdmsRes;
-};   
+};
 const getSVDocuments = (MdmsRes) => {
   MdmsRes["StreetVending"].Documents.filter((Documents) => Documents.active).map((dropdownData) => {
-    return {
-      ...Documents,
-      i18nKey: `${dropdownData.code}`,
-    };
-  });
-};
-// for ndc document fetch
-const getNDCDocuments = (MdmsRes) => {
-  MdmsRes["NDC"].Documents.filter((Documents) => Documents.active).map((dropdownData) => {
     return {
       ...Documents,
       i18nKey: `${dropdownData.code}`,
@@ -1075,7 +1075,7 @@ const getProductPrice = (MdmsRes) => {
     };
   });
   //return MdmsRes;
-};   
+};
 
 const getVendorDetails = (MdmsRes) => {
   return MdmsRes["Ewaste"].VendorName.filter((VendorName) => VendorName.active).map((vendorDetails) => {
@@ -1085,7 +1085,7 @@ const getVendorDetails = (MdmsRes) => {
     };
   });
   //return MdmsRes;
-}; 
+};
 
 
 
@@ -1227,22 +1227,7 @@ const getTradeTypeRoleCriteria = (tenantId, moduleCode, type) => ({
     ],
   },
 });
-const getDisclaimerCriteria = (tenantId, moduleCode, type) => ({
-  type,
-  details: {
-    tenantId,
-    moduleDetails: [
-      {
-        moduleName: moduleCode,
-        masterDetails: [
-          {
-            name: "Disclaimer",
-          },
-        ],
-      },
-    ],
-  },
-});
+
 const getFSTPORejectionReasonCriteria = (tenantId, moduleCode, type) => ({
   type,
   details: {
@@ -1334,53 +1319,53 @@ const getWSTaxHeadMasterCritera = (tenantId, moduleCode, type) => ({
 });
 
 const getHowItWorksJSON = (tenantId) => ({
-      moduleDetails: [
-      {
-        moduleName: "common-masters",
-        masterDetails: [
-          {
-            name: "howItWorks",
-          },
-        ],
-      },
-    ],
+  moduleDetails: [
+    {
+      moduleName: "common-masters",
+      masterDetails: [
+        {
+          name: "howItWorks",
+        },
+      ],
+    },
+  ],
 });
 
 const getFAQsJSON = (tenantId) => ({
   moduleDetails: [
-  {
-    moduleName: "common-masters",
-    masterDetails: [
-      {
-        name: "faqs",
-      },
-    ],
-  },
-],
+    {
+      moduleName: "common-masters",
+      masterDetails: [
+        {
+          name: "faqs",
+        },
+      ],
+    },
+  ],
 });
 const getDSSFAQsJSON = (tenantId) => ({
   moduleDetails: [
-  {
-    moduleName: "dss-dashboard",
-    masterDetails: [
-      {
-        name: "FAQs",
-      },
-    ],
-  },
-],
+    {
+      moduleName: "dss-dashboard",
+      masterDetails: [
+        {
+          name: "FAQs",
+        },
+      ],
+    },
+  ],
 });
 const getDSSAboutJSON = (tenantId) => ({
   moduleDetails: [
-  {
-    moduleName: "dss-dashboard",
-    masterDetails: [
-      {
-        name: "About",
-      },
-    ],
-  },
-],
+    {
+      moduleName: "dss-dashboard",
+      masterDetails: [
+        {
+          name: "About",
+        },
+      ],
+    },
+  ],
 });
 
 const getStaticData = () => ({
@@ -1420,7 +1405,7 @@ const getAssetClassification = (MdmsRes) => {
   });
   //return MdmsRes;
 };
-const getAssetparentsubcategory= (MdmsRes) => {
+const getAssetparentsubcategory = (MdmsRes) => {
   return MdmsRes["ASSET"].assetSubCategory.filter((assetSubCategory) => assetSubCategory.active).map((assetparentDetails) => {
     return {
       ...assetparentDetails,
@@ -1446,7 +1431,7 @@ const getAssetSubParent = (MdmsRes) => {
     };
   });
   //return MdmsRes;
-};   
+};
 const getAssetcommon = (MdmsRes) => {
   return MdmsRes["ASSET"].AssetCommonDetail.filter((AssetCommonDetail) => AssetCommonDetail.active).map((assetcommonDetails) => {
     return {
@@ -1455,7 +1440,7 @@ const getAssetcommon = (MdmsRes) => {
     };
   });
   //return MdmsRes;
-};   
+};
 const Asset_Classification = (MdmsRes) => {
   MdmsRes["ASSET"].assetClassification.filter((assetClassification) => assetClassification.active).map((asset_mdms) => {
     return {
@@ -1464,7 +1449,7 @@ const Asset_Classification = (MdmsRes) => {
     };
   });
 };
-const AST_PARENT= (MdmsRes) => {
+const AST_PARENT = (MdmsRes) => {
   MdmsRes["ASSET"].assetSubCategory.filter((assetSubCategory) => assetSubCategory.active).map((asset_parent_mdms) => {
     return {
       ...asset_parent_mdms,
@@ -1645,30 +1630,30 @@ const GetVehicleMakeModel = (MdmsRes) =>
         ...vehicleDetails,
         i18nKey: `COMMON_MASTER_VEHICLE_${vehicleDetails.code}`,
       };
-  });
+    });
 
 const GetSlumLocalityMapping = (MdmsRes, tenantId) =>
   MdmsRes["FSM"].Slum.filter((type) => type.active).reduce((prev, curr) => {
     return prev[curr.locality]
       ? {
-          ...prev,
-          [curr.locality]: [
-            ...prev[curr.locality],
-            {
-              ...curr,
-              i18nKey: `${tenantId.toUpperCase().replace(".", "_")}_${curr.locality}_${curr.code}`,
-            },
-          ],
-        }
+        ...prev,
+        [curr.locality]: [
+          ...prev[curr.locality],
+          {
+            ...curr,
+            i18nKey: `${tenantId.toUpperCase().replace(".", "_")}_${curr.locality}_${curr.code}`,
+          },
+        ],
+      }
       : {
-          ...prev,
-          [curr.locality]: [
-            {
-              ...curr,
-              i18nKey: `${tenantId.toUpperCase().replace(".", "_")}_${curr.locality}_${curr.code}`,
-            },
-          ],
-        };
+        ...prev,
+        [curr.locality]: [
+          {
+            ...curr,
+            i18nKey: `${tenantId.toUpperCase().replace(".", "_")}_${curr.locality}_${curr.code}`,
+          },
+        ],
+      };
   }, {});
 
 const GetPropertyOwnerShipCategory = (MdmsRes) =>
@@ -1679,55 +1664,55 @@ const GetPropertyOwnerShipCategory = (MdmsRes) =>
     };
   });
 
-  const getPetType = (MdmsRes) => {
-    return MdmsRes["PetService"].PetType.filter((PetType) => PetType.active).map((petDetails) => {
-      return {
-        ...petDetails,
-        i18nKey: `PTR_PET_TYPE_${petDetails.code}`,
-      };
-    });
-    //return MdmsRes;
-  };
-  
-  const getBreedType = (MdmsRes) => {
-    return MdmsRes["PetService"].BreedType.filter((BreedType) => BreedType.active).map((breedDetails) => {
-      return {
-        ...breedDetails,
-        i18nKey: `PTR_BREED_TYPE_${breedDetails.code}`,
-      };
-    });
-    //return MdmsRes;
-  };
-  
-  const PTRGenderType = (MdmsRes) => {
-    MdmsRes["common-masters"].GenderType.filter((GenderType) => GenderType.active).map((ptrgenders) => {
-      return {
-        ...ptrgenders,
-        i18nKey: `PTR_GENDER_${ptrgenders.code}`,
-      };
-    });
-  };
-  /////////////////
-  
-  ///////////
-  const PTRPetType = (MdmsRes) => {
-    MdmsRes["PetService"].PetType.filter((PetType) => PetType.active).map((petone) => {
-      return {
-        ...petone,
-        i18nKey: `PTR_PET_${petone.code}`,
-      };
-    });
-  };
-  
-  const PTRBreedType = (MdmsRes) => {
-    MdmsRes["PetService"].BreedType.filter((BreedType) => BreedType.active).map((breedone) => {
-      return {
-        ...breedone,
-        i18nKey:  `PTR_PET_TYPE_${breedone.code}`,
-      };
-    });
-  };
-  ///////////
+const getPetType = (MdmsRes) => {
+  return MdmsRes["PetService"].PetType.filter((PetType) => PetType.active).map((petDetails) => {
+    return {
+      ...petDetails,
+      i18nKey: `PTR_PET_TYPE_${petDetails.code}`,
+    };
+  });
+  //return MdmsRes;
+};
+
+const getBreedType = (MdmsRes) => {
+  return MdmsRes["PetService"].BreedType.filter((BreedType) => BreedType.active).map((breedDetails) => {
+    return {
+      ...breedDetails,
+      i18nKey: `PTR_BREED_TYPE_${breedDetails.code}`,
+    };
+  });
+  //return MdmsRes;
+};
+
+const PTRGenderType = (MdmsRes) => {
+  MdmsRes["common-masters"].GenderType.filter((GenderType) => GenderType.active).map((ptrgenders) => {
+    return {
+      ...ptrgenders,
+      i18nKey: `PTR_GENDER_${ptrgenders.code}`,
+    };
+  });
+};
+/////////////////
+
+///////////
+const PTRPetType = (MdmsRes) => {
+  MdmsRes["PetService"].PetType.filter((PetType) => PetType.active).map((petone) => {
+    return {
+      ...petone,
+      i18nKey: `PTR_PET_${petone.code}`,
+    };
+  });
+};
+
+const PTRBreedType = (MdmsRes) => {
+  MdmsRes["PetService"].BreedType.filter((BreedType) => BreedType.active).map((breedone) => {
+    return {
+      ...breedone,
+      i18nKey: `PTR_PET_TYPE_${breedone.code}`,
+    };
+  });
+};
+///////////
 
 const GetTradeOwnerShipCategory = (MdmsRes) =>
   MdmsRes["common-masters"].OwnerShipCategory.filter((ownerShip) => ownerShip.active).map((ownerShipDetails) => {
@@ -1791,9 +1776,9 @@ const getUsageCategory = (MdmsRes) =>
   });
 
 const getPTPropertyType = (MdmsRes) =>
-  MdmsRes["PropertyTax"].UsageCategory.filter((PropertyType) => PropertyType.active).map((PTPropertyTypelist) => {
+  MdmsRes["PropertyTax"].PropertyType.filter((PropertyType) => PropertyType.active).map((PTPropertyTypelist) => {
     return {
-      ...UsageCategorylist,
+      ...PTPropertyTypelist,
       i18nKey: `COMMON_PROPTYPE_${stringReplaceAll(PTPropertyTypelist.code, ".", "_")}`,
     };
   });
@@ -1888,7 +1873,7 @@ const PTGenderType = (MdmsRes) => {
 };
 
 const HRGenderType = (MdmsRes) => {
-  MdmsRes["common-masters"].GenderType.filter((GenderType) => GenderType.active).map((comGender) => {
+  return MdmsRes["common-masters"].GenderType.filter((GenderType) => GenderType.active).map((comGender) => {
     return {
       ...comGender,
       i18nKey: `COMMON_GENDER_${comGender.code}`,
@@ -1913,7 +1898,7 @@ const GetMCollectApplicationStatus = (MdmsRes) =>
   });
 
 const getFSMGenderType = (MdmsRes) => {
-  return MdmsRes["common-masters"].GenderType.map((genderDetails) => {
+  return MdmsRes["common-masters"].GenderType.filter((genderDetails) => genderDetails.active).map((genderDetails) => {
     return {
       ...genderDetails,
       i18nKey: `COMMON_GENDER_${genderDetails.code}`,
@@ -2069,12 +2054,12 @@ const transformResponse = (type, MdmsRes, moduleCode, moduleName, tenantId, mast
       return GetReceivedPaymentType(MdmsRes);
     case "UrcConfig":
       return getUrcConfig(MdmsRes);
-    // case "Documents":
-    //   return getPetDocumentsRequiredScreen(MdmsRes);
+    case "Documents":
+      return getPetDocumentsRequiredScreen(MdmsRes);
     case "PetType":
-      return getPetType(MdmsRes); 
+      return getPetType(MdmsRes);
     case "BreedType":
-      return getBreedType(MdmsRes); 
+      return getBreedType(MdmsRes);
     case "PTRGendertype":
       return PTRGenderType(MdmsRes);
 
@@ -2083,40 +2068,42 @@ const transformResponse = (type, MdmsRes, moduleCode, moduleName, tenantId, mast
 
     case "PTRBreedType":
       return PTRBreedType(MdmsRes);
-    
+
     case "assetClassification":
-      return getAssetClassification(MdmsRes); 
+      return getAssetClassification(MdmsRes);
 
     case "assetSubCategory":
-        return getAssetparentsubcategory(MdmsRes);
-    
+      return getAssetparentsubcategory(MdmsRes);
+
+    case "Asset_Classification":
+      return Asset_Classification(MdmsRes);
     case "Asset_Classification":
       return Asset_Classification(MdmsRes);
     case "assetParentCategory":
-          return getAssetParent(MdmsRes);
-    
+      return getAssetParent(MdmsRes);
+
     case "assetCategory":
-          return getAssetSubParent(MdmsRes);
-    
+      return getAssetSubParent(MdmsRes);
+
     case "AssetCommonDetail":
-          return getAssetcommon(MdmsRes);
-    
+      return getAssetcommon(MdmsRes);
+
     case "AssetTypeParent":
-          return AssetTypeParent(MdmsRes);
-    
-    // case "Documents":
-    //       return getAssetDocuments(MdmsRes);
+      return AssetTypeParent(MdmsRes);
+
+    case "Documents":
+      return getAssetDocuments(MdmsRes);
     case "AssetSubTypeParent":
-            return AssetSubTypeParent(MdmsRes);
-      
+      return AssetSubTypeParent(MdmsRes);
+
     case "Assetcommondetail":
-            return Assetcommondetail(MdmsRes);
+      return Assetcommondetail(MdmsRes);
     case "AST_PARENT":
-              return AST_PARENT(MdmsRes);
-    // case "Documents":
-    //   return getSVDocuments(MdmsRes);
-    // case "Documents":
-    //   return getADSDocuments(MdmsRes);
+      return AST_PARENT(MdmsRes);
+    case "Documents":
+      return getSVDocuments(MdmsRes);
+    case "Documents":
+      return getADSDocuments(MdmsRes);
     case "ProductName":
       return getProductPrice(MdmsRes);
     case "VendorName":
@@ -2135,9 +2122,9 @@ const transformResponse = (type, MdmsRes, moduleCode, moduleName, tenantId, mast
 
     case "ChbCommunityHalls":
       return getChbCommunityHalls(MdmsRes);
-    
-    // case "Documents":
-    //   return getChbDocuments(MdmsRes);
+
+    case "Documents":
+      return getChbDocuments(MdmsRes);
 
     case "i18nKey":
       return getDataWithi18nkey(MdmsRes, moduleName, masterName, i18nKeyString);
@@ -2241,7 +2228,7 @@ export const MdmsService = {
     const moduleName = moduleCode; // moduleName is used here to pass unchanged modulecode
     const key = `MDMS.${tenantId}.${moduleCode}.${mdmsDetails.type}.${JSON.stringify(mdmsDetails.details)}`;
     const inStoreValue = PersistantStorage.get(key);
-    if (inStoreValue) {
+    if (inStoreValue && mdmsDetails.type !== "FSMGenderType" && mdmsDetails.type !== "GenderType" && mdmsDetails.type !== "HRGenderType") {
       return inStoreValue;
     }
     const { MdmsRes } = await MdmsService.call(tenantId, mdmsDetails.details);
@@ -2284,7 +2271,7 @@ export const MdmsService = {
   Asset_Classification: (tenantId, moduleCode, type) => {
     return MdmsService.getDataByCriteria(tenantId, getAssetClassificationList(tenantId, moduleCode, type), moduleCode);
   },
-  
+
   AssetSubTypeParent: (tenantId, moduleCode, type) => {
     return MdmsService.getDataByCriteria(tenantId, getAssetSubParentList(tenantId, moduleCode, type), moduleCode);
   },
@@ -2301,7 +2288,7 @@ export const MdmsService = {
   getAssetDocuments: (tenantId, moduleCode) => {
     return MdmsService.getDataByCriteria(tenantId, getAssetDocumentsCategory(tenantId, moduleCode), moduleCode);
   },
-  
+
   Assetcommondetail: (tenantId, moduleCode, type) => {
     return MdmsService.getDataByCriteria(tenantId, getAssetcommonList(tenantId, moduleCode, type), moduleCode);
   },
@@ -2388,6 +2375,9 @@ export const MdmsService = {
   },
   getPTPropertyType: (tenantId, moduleCode, type) => {
     return MdmsService.getDataByCriteria(tenantId, getPTPropertyTypeList(tenantId, moduleCode), moduleCode);
+  },
+  getPropertyCategory: (tenantId, moduleCode, type) => {
+    return MdmsService.getDataByCriteria(tenantId, getPropertyCategoryCriteria(tenantId, moduleCode), moduleCode);
   },
   getTLStructureType: (tenantId, moduleCode, type) => {
     return MdmsService.getDataByCriteria(tenantId, getTLStructureTypeList(tenantId, moduleCode), moduleCode);
@@ -2476,9 +2466,6 @@ export const MdmsService = {
   getTradeTypeRoleTypes: (tenantId, moduleCode, type) => {
     return MdmsService.getDataByCriteria(tenantId, getTradeTypeRoleCriteria(tenantId, moduleCode, type), moduleCode);
   },
-  getDisclaimer : (tenantId, moduleCode, type) => {
-    return MdmsService.getDataByCriteria(tenantId, getDisclaimerCriteria(tenantId, moduleCode, type), moduleCode);
-  },
 
   getFSMGenderType: (tenantId, moduleCode, type) => {
     return MdmsService.getDataByCriteria(tenantId, getGenderTypeList(tenantId, moduleCode, type), moduleCode);
@@ -2510,6 +2497,10 @@ export const MdmsService = {
     return MdmsService.call(tenantId, getMeterStatusTypeList(tenantId));
   },
 
+  getDJBReadingQualityCodeType: (tenantId) => {
+    return MdmsService.call(tenantId, getDJBReadingQualityCode(tenantId));
+  },
+
   getBillingPeriod: (tenantId) => {
     return MdmsService.call(tenantId, getBillingPeriodValidation(tenantId));
   },
@@ -2522,7 +2513,7 @@ export const MdmsService = {
   getDSSFAQsJSONData: (tenantId) => {
     return MdmsService.call(tenantId, getDSSFAQsJSON(tenantId));
   },
-  
+
   getDSSAboutJSONData: (tenantId) => {
     return MdmsService.call(tenantId, getDSSAboutJSON(tenantId));
   },
@@ -2531,9 +2522,6 @@ export const MdmsService = {
   },
   getSVDocuments: (tenantId, moduleCode) => {
     return MdmsService.getDataByCriteria(tenantId, getSVDocumentsCategory(tenantId, moduleCode), moduleCode);
-  },
-  getNDCDocuments: (tenantId, moduleCode) => {
-    return MdmsService.getDataByCriteria(tenantId, getNDCDocumentsCategory(tenantId, moduleCode), moduleCode);
   },
   getADSDocuments: (tenantId, moduleCode) => {
     return MdmsService.getDataByCriteria(tenantId, getADSDocumentsCategory(tenantId, moduleCode), moduleCode);
@@ -2564,7 +2552,10 @@ export const MdmsService = {
   getChbDocuments: (tenantId, moduleCode) => {
     return MdmsService.getDataByCriteria(tenantId, getChbDocumentsCategory(tenantId, moduleCode), moduleCode);
   },
-   /**
+
+
+
+  /**
    * getMasterData - Fetches master data based on the provided criteria.
    * 
    * @param {string} tenantId - The ID of the tenant for which the data is being fetched.

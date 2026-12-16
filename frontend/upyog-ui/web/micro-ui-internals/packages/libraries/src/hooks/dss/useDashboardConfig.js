@@ -1,18 +1,8 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import { DSSService } from "../../services/elements/DSS";
 
-/**
- * Fetch dashboard config for a module.
- */
 const useDashoardConfig = (moduleCode) => {
-  const queryKey = ["DSS_DASHBOARD_CONFIG", moduleCode];
-
-  const queryFn = () => DSSService.getDashboardConfig(moduleCode);
-
-  return queryTemplate({
-    queryKey,
-    queryFn,
-  });
+  return useQuery({ queryKey: `DSS_DASHBOARD_CONFIG_${moduleCode}`, queryFn: () => DSSService.getDashboardConfig(moduleCode) });
 };
 
 export default useDashoardConfig;

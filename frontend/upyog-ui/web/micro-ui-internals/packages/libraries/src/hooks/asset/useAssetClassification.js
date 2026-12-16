@@ -1,25 +1,20 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import { MdmsService } from "../../services/elements/MDMS";
 
-const useAssetClassification = (
-  tenantId,
-  moduleCode,
-  type,
-  config = {}
-) => {
-  if (type !== "assetClassification") return null;
+const useAssetClassification = (tenantId, moduleCode, type, config = {}) => {
+  const useAsset = () => {
+    return useQuery({ queryKey: "A_CLASSIFICATION_TYPE", queryFn: () => MdmsService.Asset_Classification(tenantId, moduleCode, type), ...config });
+  };
 
-  const queryKey = [
-    "ASSET_CLASSIFICATION",
-    tenantId,
-    moduleCode,
-    type,
-  ];
 
-  const queryFn = () =>
-    MdmsService.Asset_Classification(tenantId, moduleCode, type);
-
-  return queryTemplate({ queryKey, queryFn, config });
+  switch (type) {
+    case "assetClassification":
+      return useAsset();
+    default:
+      return null;
+  }
 };
+
+
 
 export default useAssetClassification;

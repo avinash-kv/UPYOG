@@ -1,44 +1,52 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import { OBPSService } from "../../services/elements/OBPS";
 
-const useEDCRInbox = ({
-  tenantId,
-  filters,
-  config = { retry: false, staleTime: Infinity },
-}) => {
-  const { filterForm, searchForm, tableForm } = filters;
+const useInbox = ({ tenantId, filters, config }) =>
+useQuery({ queryKey: ["INBOX_DATA", tenantId, ...Object.keys(filters)?.map((e) => filters?.[e])], queryFn: () => OBPSService.scrutinyDetails(tenantId, { ...filters }),
+  ...config }
+);
 
-  const finalFilters = {
+const useEDCRInbox = ({ tenantId, filters, config = { retry: false, retryOnMount: false, staleTime: Infinity } }) => {
+  const { filterForm, searchForm, tableForm } = filters;
+  let { status, appliactionType } = filterForm;
+  const { applicationNumber, edcrNumber } = searchForm;
+  const { sortBy, limit, offset, sortOrder } = tableForm;
+  let _filters = {
     tenantId,
-    ...(searchForm?.edcrNumber && { edcrNumber: searchForm.edcrNumber }),
-    ...(searchForm?.applicationNumber && { applicationNumber: searchForm.applicationNumber }),
-    ...(filterForm?.status && { status: filterForm.status }),
-    ...(filterForm?.appliactionType && { appliactionType: filterForm.appliactionType }),
-    ...(tableForm?.sortOrder && { orderBy: tableForm.sortOrder }),
-    limit: tableForm?.limit,
-    offset: tableForm?.offset,
+    ...(edcrNumber ? { edcrNumber } : {}),
+    ...(applicationNumber ? { applicationNumber } : {}),
+    ...(status ? { status } : {}),
+    ...(sortOrder ? { orderBy: sortOrder } : {}),
+    // ...(sortBy ? { sortBy } : {}),
+    ...(appliactionType ? { appliactionType } : {}),
+    limit,
+    offset
   };
 
-  return queryTemplate({
-    queryKey: [
-      "OBPS_EDCR_INBOX",
-      tenantId,
-      JSON.stringify(finalFilters),
-    ],
-    queryFn: () =>
-      OBPSService.scrutinyDetails(tenantId, finalFilters),
-    select: (data) => ({
-      table:
-        data?.edcrDetail?.map((app) => ({
-          applicationId: app.applicationNumber,
-          edcrNumber: app.edcrNumber,
-          date: app.applicationDate,
-          status: app.status,
-          owner: app.planDetail?.planInformation?.applicantName,
+
+  return useInbox({
+    tenantId,
+    filters: _filters,
+    config: {
+      select: (data) => ({
+        table: data?.edcrDetail?.map((application) => ({
+          applicationId: application?.applicationNumber,
+          edcrNumber: application?.edcrNumber,
+          date: application?.applicationDate,
+          businessService: application?.applicationSubType,
+          applicationType: application?.appliactionType,
+          locality: application?.tenantId,
+          status: application?.status,
+          state: application?.status,
+          owner: application?.planDetail?.planInformation?.applicantName,
+          planReportUrl: application?.planReport,
+          dxfFileurl: application?.updatedDxfFile,
+          sla: "NA"
         })) || [],
-      totalCount: data?.count || 0,
-    }),
-    config,
+        totalCount: data?.count || 0
+      }),
+      ...config
+    }
   });
 };
 

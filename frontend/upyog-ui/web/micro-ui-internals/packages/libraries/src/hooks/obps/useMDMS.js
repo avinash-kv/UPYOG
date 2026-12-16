@@ -1,41 +1,25 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import { MdmsService } from "../../services/elements/MDMS";
 
 const useMDMS = (tenantId, moduleCode, type, config = {}, payload = []) => {
-  const baseConfig = { staleTime: Infinity, ...config };
+  const queryConfig = { staleTime: Infinity, ...config };
+  const useDocumentMapping = () => {
+    return useQuery({ queryKey: "DOCUMENT_MAPPING", queryFn: () => MdmsService.getDocumentTypes(tenantId, moduleCode, type), ...queryConfig });
+  };
+  const useTradeTypetoRoleMapping = () => {
+    return useQuery({ queryKey: "ROLE_DOCUMENT_MAPPING", queryFn: () => MdmsService.getTradeTypeRoleTypes(tenantId, moduleCode, type), ...queryConfig });
+  };
+  const _default = () => {
+    return useQuery({ queryKey: [tenantId, moduleCode, type], queryFn: () => MdmsService.getMultipleTypes(tenantId, moduleCode, type), ...config });
+  };
 
   switch (type) {
     case "DocumentTypes":
-      return queryTemplate({
-        queryKey: ["OBPS_DOC_TYPES", tenantId],
-        queryFn: () =>
-          MdmsService.getDocumentTypes(tenantId, moduleCode, type),
-        config: baseConfig,
-      });
-
+      return useDocumentMapping();
     case "TradeTypetoRoleMapping":
-      return queryTemplate({
-        queryKey: ["OBPS_ROLE_DOC", tenantId],
-        queryFn: () =>
-          MdmsService.getTradeTypeRoleTypes(tenantId, moduleCode, type),
-        config: baseConfig,
-      });
-
-    case "Disclaimer":
-      return queryTemplate({
-        queryKey: ["OBPS_DISCLAIMER", tenantId],
-        queryFn: () =>
-          MdmsService.getDisclaimer(tenantId, moduleCode, type),
-        config,
-      });
-
+      return useTradeTypetoRoleMapping();
     default:
-      return queryTemplate({
-        queryKey: ["OBPS_MDMS", tenantId, moduleCode, type],
-        queryFn: () =>
-          MdmsService.getMultipleTypes(tenantId, moduleCode, type),
-        config,
-      });
+      return _default();
   }
 };
 

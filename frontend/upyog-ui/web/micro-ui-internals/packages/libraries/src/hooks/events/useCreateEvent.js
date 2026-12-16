@@ -1,10 +1,7 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 
 const useCreateEvent = () => {
-  const mutationFn = (eventData) =>
-    Digit.EventsServices.Create(eventData);
+  return useMutation(eventData => Digit.EventsServices.Create(eventData))
+}
 
-  return mutationTemplate({ mutationFn });
-};
-
-export default useCreateEvent;
+export default useCreateEvent; 

@@ -1,8 +1,8 @@
 import { Surveys } from "../../services/elements/Surveys";
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 
 const useUpdateSurvey = (filters, config) => {
-  return mutationTemplate({ mutationFn: (filters) => Surveys.update(filters) });
+  return useMutation((filters) => Surveys.update(filters));
 };
 
 export default useUpdateSurvey;

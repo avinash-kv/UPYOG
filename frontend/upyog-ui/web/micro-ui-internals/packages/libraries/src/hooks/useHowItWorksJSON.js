@@ -1,7 +1,7 @@
-import { queryTemplate } from "../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 
 const useGetHowItWorksJSON = (tenantId) => {
-    return queryTemplate({ queryKey: ["HOW_IT_WORKS", tenantId], queryFn: () => Digit.MDMSService.getHowItWorksJSONData(tenantId) });
-  };
+  return useQuery({ queryKey: ["HOW_IT_WORKS", tenantId], queryFn: () => Digit.MDMSService.getHowItWorksJSONData(tenantId) });
+};
 
 export default useGetHowItWorksJSON;

@@ -25,24 +25,20 @@ import useCommonMDMS from "./useMDMS";
 import useCommonMDMSV2 from "./useMDMSV2";
 import useCustomMDMS from "./useCustomMDMS";
 import useCustomMDMSV2 from "./useCustomMDMSV2";
+import useEnabledMDMS from "./useEnabledMDMS";
 import useCustomAPIHook from "./useCustomAPIHook";
 import useInboxGeneral from "./useInboxGeneral/useInboxGeneral";
 import useApplicationStatusGeneral from "./useStatusGeneral";
 import useModuleTenants from "./useModuleTenants";
-import useStore from "./useStore";
+import { useStore } from "./store";
 import { useTenants } from "./useTenants";
-import useInbox from "./useInbox";
 import { useEvents, useClearNotifications, useNotificationCount } from "./events";
 import useCreateEvent from "./events/useCreateEvent";
 import useUpdateEvent from "./events/useUpdateEvent";
 import useNewInboxGeneral from "./useInboxGeneral/useNewInbox";
+import useAddress from "./useAddress";
 import useDynamicData from "./useDynamicData";
-import useCitizenAggregate from "./useCitizenAggregate";
 
-import useCreate from "./pgrAi/useCreate";
-import useSearchPGRAI from "./pgrAi/useSearchPGRAI";
-import useFilterEmployee from "./pgrAi/useFilterEmployee";
-import useApplicationDetails from "./pgrAi/useApplicationDetails";
 import useComplaintDetails from "./pgr/useComplaintDetails";
 import { useComplaintsList, useComplaintsListByMobile } from "./pgr/useComplaintList";
 import useComplaintStatus from "./pgr/useComplaintStatus";
@@ -56,7 +52,6 @@ import usePGRTenants from "./pgr/useTenants";
 import usePGRMDMS from "./pgr/useMDMS";
 import useComplaintSubType from "./pgr/useComplaintSubType";
 import useComplaintStatusCount from "./pgr/useComplaintStatusWithCount";
-import useWorkerSearch from "./fsm/useWorkerSearch";
 
 import useTenantsFSM from "./fsm/useTenants";
 import useDesludging from "./fsm/useDesludging";
@@ -67,10 +62,10 @@ import useSearchAll from "./fsm/useSearchAll";
 import useVehicleSearch from "./fsm/useVehicleSearch";
 import useVehicleUpdate from "./fsm/useVehicleUpdate";
 import useVehicleTripCreate from "./fsm/useVehicleTripCreate";
-import { useChallanGenerationRecieptSearch } from "./challanGeneration/challanGeneration";
 import useFSMInbox from "./fsm/useInbox";
 import useApplicationUpdate from "./fsm/useApplicationUpdate";
 import useWorkflowData from "./fsm/useWorkflowData";
+import useRouteSubscription from "./useRouteSubscription";
 import useDsoSearch from "./fsm/useDsoSearch";
 import usePropertySearch from "./pt/usePropertySearch";
 import usePropertySearchNew from "./pt/usePropertySearchNew";
@@ -96,6 +91,13 @@ import useDriverUpdate from "./fsm/useDriverUpdate";
 import useDriverDetails from "./fsm/useDriverDetails";
 import useVendorSearch from "./fsm/useVendorSearch";
 import useAdvanceBalanceCalulation from "./fsm/useAdvanceBalanceCalculation";
+import useSupervisorSearch from "./fsm/useSupervisorSearch";
+import useSurveyorSearch from "./fsm/useSurveyorSearch";
+import useWorkerSearch from "./fsm/useWorkerSearch";
+import useSupervisorCreate from "./fsm/useSupervisorCreate";
+import useSupervisorUpdate from "./fsm/useSupervisorUpdate";
+import useSurveyorCreate from "./fsm/useSurveyorCreate";
+import useSurveyorUpdate from "./fsm/useSurveyorUpdate";
 
 import useEmployeeSearch from "./useEmployeeSearch";
 
@@ -165,7 +167,6 @@ import SearchMdmsTypes from "./obps/SearchMdmsTypes";
 import useOBPSMDMS from "./obps/useMDMS";
 import useOBPSSearch from "./obps/useOBPSSearch";
 import useScrutinyDetails from "./obps/useScrutinyDetails";
-import usePreApprovedSearch from "./obps/usePreApprovedSearch";
 import useTenantsOBPS from "./obps/useTenants";
 import useNocDetails from "./obps/useNocDetails";
 import useNOCApplicationActions from "./noc/useNOCApplicationActions";
@@ -215,12 +216,11 @@ import useUpdateSurvey from "./surveys/useSurveyUpdate";
 import useNOCDetails from "./noc/useNOCDetails";
 import useNOCInbox from "./noc/useInbox";
 import useNOCSearchApplication from "./noc/useSearchApplications";
-import useFireNOCSearch from "./noc/useFireNOCSearch";
-import useFireNOCAPI from "./noc/useFireNOCAPI";
 
 import WSSearchMdmsTypes from "./ws/WSSearchMdmsTypes";
 import usewsTenants from "./ws/useTenants";
 import useWaterSearch from "./ws/useWaterSearch";
+import useWSZROVerification from "./ws/useWSZROVerification";
 import useSewarageSearch from "./ws/useSewarageSearch";
 import useMyBillsWaterSearch from "./ws/useMyBillsWaterSearch";
 import useMyBillsSewarageSearch from "./ws/useMyBillsSewarageSearch";
@@ -237,6 +237,7 @@ import useWSDetailsPage from "./ws/useWSDetailsPage";
 import useWSApplicationActions from "./ws/useApplicationActions";
 import useApplicationActionsBillAmendUpdate from "./ws/useApplicationActionsBillAmendUpdate";
 import useWSConsumptionSearch from "./ws/useConsumptionSearch";
+import useWSBillingStatement from "./ws/useWSBillingStatement";
 import useWSMDMS from "./ws/useWSMDMS";
 import useAccessControl from "./useAccessControl";
 import useConnectionDetail from "./ws/useConnectionDetail";
@@ -245,12 +246,14 @@ import useCancelBill from "./bills/useCancelBill";
 import useWaterCreateAPI from "./ws/useWaterCreateAPI";
 import useSewerageCreateAPI from "./ws/useSewerageCreateAPI";
 import useWSUpdateAPI from "./ws/useWSUpdateAPI";
+import useWSCalculater from "./ws/useWSCalculater";
 import useCreateBillAmendment from "./ws/useCreateBillAmendment";
 import useWSApplicationDetailsBillAmendment from "./ws/useWSApplicationDetailsBillAmendment";
 import useWSInbox from "./ws/useInbox";
 import useTenantsBills from "./bills/useTenants";
 import useMeterReadingCreateAPI from "./ws/useMeterConnectionCreateAPI";
 import useGetMeterStatusList from "./ws/useGetMeterStatusList";
+import useDjbReadingQualityCodeList from "./ws/useDjbReadingQualityCode";
 import useGetBillingPeriodValidation from "./ws/useBillingPeriodValidation";
 import useReportMeta from "./reports/useReport";
 import useWaterPropertySearch from "./ws/useWaterPropertySearch";
@@ -258,6 +261,7 @@ import useDisconnectionWorkflow from "./ws/useDisconnectionWorkflow";
 import useDisConnectionDetails from "./ws/useDisConnectionDetails";
 import useWSModifyDetailsPage from "./ws/useWSModifyDetailsPage";
 import useBulkMeterReadingCreateAPI from "./ws/useBulkMeterCreate";
+import useDueVerification from "./ws/useDueVerification";
 
 import useGetHowItWorksJSON from "./useHowItWorksJSON";
 import useGetFAQsJSON from "./useGetFAQsJSON";
@@ -271,9 +275,9 @@ import useWSConfigMDMS from "./ws/useWSConfigMDMS";
 import useFeedBackSearch from "./useFeedBackSearch";
 
 import usePetMDMS from "./ptr/usePetMDMS";
-import useBreedTypeMDMS from "./ptr/useBreedTypeMDMS";
+// import useBreedTypeMDMS from "./ptr/useBreedTypeMDMS";
 import usePTRCreateAPI from "./ptr/usePTRCreateAPI";
-import usePTRPetMDMS from "./ptr/usePTRPetMDMS";
+// import usePTRPetMDMS from "./ptr/usePTRPetMDMS";
 import usePTRGenderMDMS from "./ptr/usePTRGenderMDMS";
 import usePTRSearch from "./ptr/usePTRSearch";
 import usePtrApplicationDetail from "./ptr/usePtrApplicationDetail";
@@ -282,7 +286,6 @@ import useServiceSearchPTR from "./ptr/useServiceSearchPTR";
 import usePetDocumentSearch from "./ptr/usePetDocumentSearch";
 import useMyPetPayments from "./ptr/useMyPetPayments";
 import useTenantsPTR from "./ptr/useTenants";
-import { usePetColors } from "./ptr/usePetColors";
 //adding asset hooks here
 import useAssetClassification from "./asset/useAssetClassification";
 import useAssetType from "./asset/useAssetType";
@@ -292,18 +295,29 @@ import useAssetdetail from "./asset/useAssetdetail";
 import useAssetCreateAPI from "./asset/useAssetCreateAPI";
 import useAssetApplicationDetail from "./asset/useAssetApplicationDetail";
 import useASSETSearch from "./asset/useASSETSearch";
-import useTenantsASSET from "./asset/useTenants"
+import useTenantsASSET from "./asset/useTenants";
 import useASSETApplicationAction from "./asset/useASSETApplicationAction";
 import useAssetparentSubType from "./asset/useAssetparentSubType";
 import useAssignCreateAPI from "./asset/useAssignCreateAPI";
+import useMaintenanceAPI from "./asset/useMaintenanceAPI";
 import useReturnAPI from "./asset/useReturnAPI";
 import useEditUpdateAPI from "./asset/useEditUpdateAPI";
-import useMaintenanceAPI from "./asset/useMaintenanceAPI";
+
 import createTokenAPI from "./digiLockerApi/createTokenAPI";
 
+import useSVDoc from "./sv/useSVDoc";
+import useSvCreateApi from "./sv/useSvCreateApi";
+import useTenantsSV from "./sv/useTenants";
 import useADSSlotSearch from "./ads/useADSSlotSearch";
 import useADSSearch from "./ads/useADSSearch";
+import useSVApplicationDetail from "./sv/useSVApplicationDetail";
+import useSvSearchApplication from "./sv/useSvSearchApplication";
+import useSVApplicationAction from "./sv/useSVApplicationAction";
 import useADSApplicationDetail from "./ads/useADSApplicationDetail";
+// import useProductPriceMDMS from "./ew/useProductPriceMDMS";
+// import useSpecialCategory from "./chb/useSpecialCategory";
+// import useResidentType from "./chb/useResidentType";
+// import usePurpose from "./chb/usePurpose";
 import useChbCreateAPI from "./chb/useChbCreateAPI";
 import useADSCreateAPI from "./ads/useADSCreateAPI";
 import useChbDocumentsMDMS from "./chb/useChbDocumentsMDMS";
@@ -319,6 +333,8 @@ import useChbSearch from "./chb/useChbSearch";
 import useTenantsCHB from "./chb/useTenants";
 import useChbApplicationAction from "./chb/useChbApplicationAction";
 import useServiceSearchCHB from "./chb/useServiceSearchCHB";
+// import useChbCommunityHalls from "./chb/useChbCommunityHalls";
+// import useChbHallCode from "./chb/useChbHallCode"
 import useChbSlotSearch from "./chb/useChbSlotSearch";
 import useDemandEstimation from "./chb/useDemandEstimation";
 import useTenantsADS from "./ads/useTenants";
@@ -326,61 +342,94 @@ import useADSDocumentsMDMS from "./ads/useADSDocumentsMDMS";
 import useADSDocumentSearch from "./ads/useADSDocumentSearch";
 import useADSDemandEstimation from "./ads/useADSDemandEstimation";
 import useCMSearch from "./cm/useCMSearch";
-
-import useChallanGenerationMDMS from "./challanGeneration/useChallanGenerationMDMS";
-import useChallanGenerationSearch from "./challanGeneration/useChallanGenerationSearch";
-import useChallanGenerationSearchBill from "./challanGeneration/useChallanGenerationSearchBill";
-import useChallanGenerationTenants from "./challanGeneration/useTenants";
-import useChallanGenerationCount from "./challanGeneration/useChallanGenerationCount";
-import useChallanGenerationCategory from "./challanGeneration/useChallanGenerationCategory";
-import useChallanGenerationCategoryTypes from "./challanGeneration/useChallanGenerationCategoryTypes";
-import useChallanGenerationTaxHeads from "./challanGeneration/useChallanGenerationTaxHeads";
-import useChallanGenerationFormConfig from "./challanGeneration/useChallanGenerationFormConfig";
-import useChallanInbox from "./challanGeneration/useInbox";
-
+import { useCustomBackNavigation } from "./UseCustomBackNavigationProps";
 import useTankerCreateAPI from "./wt/useTankerCreateAPI";
 import useTankerSearchAPI from "./wt/useTankerSearchAPI";
 import useMobileToiletCreateAPI from "./wt/useMobileToiletCreateAPI";
 import useMobileToiletSearchAPI from "./wt/useMobileToiletSearchAPI";
+import useTreePruningCreateAPI from "./wt/useTreePruningCreateAPI";
+import useTreePruningSearchAPI from "./wt/useTreePruningSearchAPI";
+import useTPApplicationAction from "./wt/useTPApplicationAction";
+import useTPApplicationDetail from "./wt/useTPApplicationDetail";
 import useWTApplicationAction from "./wt/useWTApplicationAction";
 import useWTApplicationDetail from "./wt/useWTApplicationDetail";
 import useMTApplicationDetail from "./wt/useMTApplicationDetail";
 import useMTApplicationAction from "./wt/useMTApplicationAction";
-import useTreePruningCreateAPI from "./wt/useTreePruningCreateAPI";
-import useTreePruningSearchAPI from "./wt/useTreePruningSearchAPI";
-import useTPApplicationDetail from "./wt/useTPApplicationDetail";
-import useTPApplicationAction from "./wt/useTPApplicationAction";
-
-
+import useWTMDMS from "./wt/useMDMS";
 import useTenantsVENDOR from "./vendor/useTenants";
 import useEmpvendorCreate from "./vendor/useEmpvendorCreate";
 import useEmpvendorSearch from "./vendor/useEmpvendorSearch";
-import useVendorAdditionaldetailsAPI from "./vendor/useVendorAdditionaldetailsAPI";
-import useEmpvendorCommonSearch from "./vendor/useEmpvendorCommonSearch";
-import useEnabledMDMS from "./useEnabledMDMS";
 import useSelectedMDMS from "./useSelectedMDMS";
-import useRouteSubscription from "./useRouteSubscription";
-import { useCustomBackNavigation } from "./UseCustomBackNavigationProps";
-import useESTCreateAPI from "./estate/useESTCreateAPI";
-import useESTAssetSearch from "./estate/useESTAssetSearch";
-import useESTApplicationSearch from "./estate/useESTApplicationSearch";
-import useESTAssetsAllotment from "./estate/useESTAssetsAllotment";
-import { useNDCSearchApplication, useNDCSearchApplicationEmployee } from "./ndc/useNDCSearchApplication";
-import useNDCDocumentSearch from "./ndc/useNDCDocumentSearch";
-import useNDCInbox from "./ndc/useInbox";
-import useNDCDoc from "./ndc/useNDCDoc";
+import useVendorAdditionaldetailsAPI from "./vendor/useVendorAdditionaldetailsAPI";
+import useCreateDemand from "./sv/useCreateDemand";
+import useEmpvendorCommonSearch from "./vendor/useEmpvendorCommonSearch";
+import {
+  useInboxRouting,
+  useSearchConnection,
+  useGetConnectionTypeV2,
+  useGetUserType,
+  useGetFloorCount,
+  useGetPropertyType,
+  useEkycSurveyorDashboard,
+  useEkycApplicationReview,
+  useEkycSearchReview,
+  useEkycApplicationUpdate,
+  useEkycWorkflow,
+  useEkycUpdate,
+  useEkycApplicationList,
+  useEkycAssignmentCreate,
+  useEkycAssignmentProgress,
+  useEkycAssignmentReassign,
+} from "./ekyc/useEkyc";
+import { useCreateFixedPoint } from "./wt/createFixedPoint";
+import { useCreateFixedPointSchedule } from "./wt/useCreateFixedPointSchedule";
+import { useUpdateFixedPoint } from "./wt/updateFixedPoint";
+import useFixedPointSearchAPI from "./wt/useFixedPointSearchAPI";
+import useFillPointSearch from "./wt/useFillPointSearch";
+import { useCreateFillPoint } from "./wt/createFillPoint";
+import useFixedPointScheduleSearch from "./wt/useFixedPointScheduleSearch";
+import useVendorFillingMapping from "./wt/useVendorFillingMapping";
+import useUpdateFillPoint from "./wt/updateFillPoint";
+import useVendorWorkOrderCreate from "./wt/useVendorWorkOrderCreate";
+import useLinkFillingPointLocality from "./wt/useLinkFillingPointLocality";
+import useUpdateFillingPointLocality from "./wt/useUpdateFillingPointLocality";
+import { useUpdateFixedPointSchedule } from "./wt/useUpdateFixedPointSchedule";
+import useVendorFillingMap from "./wt/useVendorFillingMap";
+import useDriverTripReportSearch from "./wt/useDriverTripReportSearch";
+import useUpdateEmergencyBooking from "./wt/useUpdateEmergencyBooking";
+import useToast from "./useToast";
 
-import useModuleBasePath from "./useModuleBasePath";
-import useCustomNavigate from "./useCustomNavigate";
-
-import useGCCreateAPI from "./gc/useGCCreateAPI";
-import useGCSearch from "./gc/useGCSearch";
-import useGCApplicationDetail from "./gc/useGCApplicationDetail";
-import useTenantsGC from "./gc/useTenants";
-import useGCDocumentSearch from "./gc/useGCDocumentSearch";
-import useGCApplicationAction from "./gc/useGCApplicationAction";
-import useFireNocDetails from "./noc/useFireNocDetails";
-import useFireNocApplicationAction from "./noc/useFireNocApplicationAction";
+const wt = {
+  useTreePruningCreateAPI,
+  useTreePruningSearchAPI,
+  useTPApplicationAction,
+  useTPApplicationDetail,
+  useTankerCreateAPI,
+  useTankerSearchAPI,
+  useWTApplicationAction,
+  useWTApplicationDetail,
+  useMobileToiletCreateAPI,
+  useMobileToiletSearchAPI,
+  useMTApplicationDetail,
+  useMTApplicationAction,
+  useWTMDMS,
+  useCreateFixedPoint,
+  useCreateFixedPointSchedule,
+  useUpdateFixedPoint,
+  useFixedPointSearchAPI,
+  useFillPointSearch,
+  useCreateFillPoint,
+  useUpdateFillPoint,
+  useFixedPointScheduleSearch,
+  useVendorFillingMapping,
+  useVendorWorkOrderCreate,
+  useLinkFillingPointLocality,
+  useUpdateFillingPointLocality,
+  useUpdateFixedPointSchedule,
+  useVendorFillingMap,
+  useDriverTripReportSearch,
+  useUpdateEmergencyBooking,
+};
 
 const pgr = {
   useComplaintDetails,
@@ -400,13 +449,6 @@ const pgr = {
   useTradeLicenseBillingslab,
   useMDMS: usePGRMDMS,
 };
-const pgrAi = {
-  useCreate,
-  useSearchPGRAI,
-  useFilterEmployee,
-  useApplicationDetails
-}
-
 
 const fsm = {
   useTenants: useTenantsFSM,
@@ -430,9 +472,9 @@ const fsm = {
   useConfig,
   useSlum,
   usePaymentHistory,
+  useVendorCreate,
   useVendorUpdate,
   useVehicleDetails,
-  useVendorCreate,
   useVehicleCreate,
   useUpdateVehicle,
   useDriverSearch,
@@ -442,12 +484,18 @@ const fsm = {
   useVehicleTripCreate,
   useVendorSearch,
   useAdvanceBalanceCalulation,
-  useWorkerSearch
+  useSupervisorSearch,
+  useSurveyorSearch,
+  useWorkerSearch,
+  useSupervisorCreate,
+  useSupervisorUpdate,
+  useSurveyorCreate,
+  useSurveyorUpdate,
 };
 const ptr = {
   usePetMDMS,
-  usePTRPetMDMS,
-  useBreedTypeMDMS,
+  // usePTRPetMDMS,
+  // useBreedTypeMDMS,
   usePTRCreateAPI,
   usePTRApplicationAction,
   usePTRGenderMDMS,
@@ -458,8 +506,6 @@ const ptr = {
   usePetDocumentSearch,
   useMyPetPayments,
   useTenants: useTenantsPTR,
-  usePetColors
-
 };
 
 const pt = {
@@ -492,6 +538,13 @@ const dss = {
   useGetChart,
 };
 
+const vendor = {
+  useTenants: useTenantsVENDOR,
+  useEmpvendorCreate,
+  useEmpvendorSearch,
+  useVendorAdditionaldetailsAPI,
+  useEmpvendorCommonSearch,
+};
 const mcollect = {
   useCommonMDMS,
   useMCollectMDMS,
@@ -503,6 +556,25 @@ const mcollect = {
   useMCollectCategoryTypes,
   useMCollectTaxHeads,
   useMcollectFormConfig,
+};
+
+const ekyc = {
+  useSearchConnection,
+  useGetPropertyType,
+  useGetConnectionTypeV2,
+  useGetUserType,
+  useGetFloorCount,
+  useEkycSurveyorDashboard,
+  useEkycApplicationList,
+  useEkycApplicationReview,
+  useEkycSearchReview,
+  useEkycApplicationUpdate,
+  useEkycWorkflow,
+  useEkycUpdate,
+  useInboxRouting,
+  useEkycAssignmentCreate,
+  useEkycAssignmentProgress,
+  useEkycAssignmentReassign,
 };
 
 const hrms = {
@@ -542,7 +614,6 @@ const receipts = {
 const obps = {
   useMDMS: useOBPSMDMS,
   useScrutinyDetails,
-  usePreApprovedSearch,
   useTenants: useTenantsOBPS,
   useNocDetails: useNocDetails,
   useOBPSDocumentSearch,
@@ -605,30 +676,13 @@ const noc = {
   useNOCApplicationActions,
   useInbox: useNOCInbox,
   useNOCSearchApplication,
-  useFireNOCSearch,
-  useFireNOCAPI,
-  useFireNocDetails,
-  useFireNocApplicationAction
-};
-
-const challangeneration = {
-  useChallanGenerationRecieptSearch,
-  useChallanGenerationMDMS,
-  useChallanGenerationSearch,
-  useChallanGenerationSearchBill,
-  useChallanGenerationTenants,
-  useChallanGenerationCount,
-  useChallanGenerationCategory,
-  useChallanGenerationCategoryTypes,
-  useChallanGenerationTaxHeads,
-  useChallanGenerationFormConfig,
-  useInbox: useChallanInbox,
 };
 
 const ws = {
   WSSearchMdmsTypes,
   usewsTenants,
   useWaterSearch,
+  useWSZROVerification,
   useSewarageSearch,
   useMyBillsWaterSearch,
   useMyBillsSewarageSearch,
@@ -643,11 +697,13 @@ const ws = {
   useWSApplicationActions,
   useApplicationActionsBillAmendUpdate,
   useWSConsumptionSearch,
+  useWSBillingStatement,
   useConnectionDetail,
   useMDMS: useWSMDMS,
   useWaterCreateAPI,
   useSewerageCreateAPI,
   useWSUpdateAPI,
+  useWSCalculater,
   useMypaymentWS,
   useCreateBillAmendment,
   useWSApplicationDetailsBillAmendment,
@@ -655,6 +711,7 @@ const ws = {
   useOldValue,
   useMeterReadingCreateAPI,
   useGetMeterStatusList,
+  useDjbReadingQualityCodeList,
   useGetBillingPeriodValidation,
   useWaterPropertySearch,
   useDisconnectionWorkflow,
@@ -663,12 +720,12 @@ const ws = {
   useToCheckPrivacyEnablement,
   useBulkMeterReadingCreateAPI,
   useWSConfigMDMS: useWSConfigMDMS,
+  useDueVerification,
 };
 
 const reports = {
   useReportMeta,
 };
-
 const asset = {
   useAssetClassification,
   useAssetType,
@@ -684,12 +741,21 @@ const asset = {
   useAssignCreateAPI,
   useMaintenanceAPI,
   useReturnAPI,
-  useEditUpdateAPI
+  useEditUpdateAPI,
 };
 
-
+const sv = {
+  useSVDoc,
+  useSvCreateApi,
+  useTenants: useTenantsSV,
+  useSvSearchApplication,
+  useSVApplicationDetail,
+  useSVApplicationAction,
+  useCreateDemand,
+};
 
 const ew = {
+  // useProductPriceMDMS,
   useEWCreateAPI,
   useTenants: useTenantsEW,
   useEWSearch,
@@ -698,6 +764,9 @@ const ew = {
 };
 
 const chb = {
+  // useSpecialCategory,
+  // useResidentType,
+  // usePurpose,
   useChbCreateAPI,
   useChbDocumentsMDMS,
   useChbDocumentSearch,
@@ -706,10 +775,12 @@ const chb = {
   useTenants: useTenantsCHB,
   useChbApplicationAction,
   useServiceSearchCHB,
+  // useChbCommunityHalls,
+  // useChbHallCode,
   useChbSlotSearch,
-  useDemandEstimation
-}
-// for using tenant for city and document and search 
+  useDemandEstimation,
+};
+// for using tenant for city and document and search
 const ads = {
   useTenants: useTenantsADS,
   useADSDocumentsMDMS,
@@ -718,58 +789,12 @@ const ads = {
   useADSSlotSearch,
   useADSSearch,
   useADSDemandEstimation,
-  useADSApplicationDetail
-}
+  useADSApplicationDetail,
+};
 
 const cm = {
-  useCMSearch
-}
-
-const wt = {
-  useTankerCreateAPI,
-  useTankerSearchAPI,
-  useWTApplicationAction,
-  useWTApplicationDetail,
-  useMobileToiletCreateAPI,
-  useMobileToiletSearchAPI,
-  useMTApplicationDetail,
-  useMTApplicationAction,
-  useTreePruningCreateAPI,
-  useTreePruningSearchAPI,
-  useTPApplicationDetail,
-  useTPApplicationAction
+  useCMSearch,
 };
-
-const vendor = {
-  useTenants: useTenantsVENDOR,
-  useEmpvendorCreate,
-  useEmpvendorSearch,
-  useVendorAdditionaldetailsAPI,
-  useEmpvendorCommonSearch,
-};
-
-const estate = {
-  useESTCreateAPI,
-  useESTAssetSearch,
-  useESTApplicationSearch,
-  useESTAssetsAllotment,
-};
-const ndc = {
-  useInbox: useNDCInbox,
-  useSearchApplication: useNDCSearchApplication,
-  useSearchEmployeeApplication: useNDCSearchApplicationEmployee,
-  useNDCDocumentSearch,
-  useNDCDoc
-};
-
-const gc = {
-  useGCCreateAPI,
-  useGCSearch,
-  useGCApplicationDetail,
-  useTenants: useTenantsGC,
-  useGCDocumentSearch,
-  useGCApplicationAction,
-}
 
 const Hooks = {
   useSessionStorage,
@@ -803,6 +828,7 @@ const Hooks = {
   useStore,
   useDocumentSearch,
   useTenants,
+  useInbox: useTLInbox,
   useFeedBackSearch,
   useAccessControl,
   useBillSearch,
@@ -826,6 +852,8 @@ const Hooks = {
   ws,
   useCustomMDMS,
   useCustomMDMSV2,
+  useEnabledMDMS,
+  useSelectedMDMS,
   useCustomAPIHook,
   reports,
   useGetHowItWorksJSON,
@@ -839,26 +867,18 @@ const Hooks = {
   useAudit,
   createTokenAPI,
   asset,
+  sv,
   chb,
   ads,
   ew,
   cm,
+  useCustomBackNavigation,
   wt,
   vendor,
-  gc,
-  estate,
-  useEnabledMDMS,
-  useSelectedMDMS,
+  ekyc,
   useRouteSubscription,
-  useCustomBackNavigation,
-  challangeneration,
-  pgrAi,
-  useInbox,
-  ndc,
-  useCustomNavigate,
-  useModuleBasePath,
-  useCitizenAggregate
+  useAddress,
+  useToast,
 };
-
 
 export default Hooks;

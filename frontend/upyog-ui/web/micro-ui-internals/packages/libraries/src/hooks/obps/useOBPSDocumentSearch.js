@@ -1,37 +1,27 @@
-import { queryTemplate } from "../../common/queryTemplate";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-const useOBPSDocumentSearch = (
-  { application },
-  config = {},
-  Code,
-  index,
-  isNOC = false
-) => {
+const useOBPSDocumentSearch = ({ application }, config = {}, Code, index, isNOC = false) => {
   const client = useQueryClient();
-
-  const tenant =
-    Digit.ULBService.getStateId();
-
-  const filesArray =
-    config?.value?.documents?.documents
-      ?.filter((doc) => doc.documentType === Code)
-      ?.map((d) => d.fileStoreId) || [];
-
-  const queryKey = ["OBPS_DOCS", JSON.stringify(filesArray)];
-
-  const query = queryTemplate({
-    queryKey,
-    queryFn: () =>
-      Digit.UploadServices.Filefetch(filesArray, tenant),
-  });
-
-  return {
-    ...query,
-    data: { pdfFiles: query?.data?.data },
-    revalidate: () =>
-      client.invalidateQueries({ queryKey }),
-  };
+  const tenantId = application?.tenantId || Digit.ULBService.getCurrentTenantId();
+  const tenant = Digit.ULBService.getStateId();
+  let newDocs = [];
+  if (isNOC) {
+    config?.value?.nocDocuments ? config?.value?.nocDocuments?.nocDocuments.length > 0 && config?.value?.nocDocuments?.nocDocuments.filter((ob) => ob?.documentType?.includes(Code)).map((ob) => {
+      newDocs.push(ob);
+    }) : config?.value.length > 0 && config?.value.filter((ob) => ob?.documentType?.includes(Code)).map((ob) => {
+      newDocs.push(ob);
+    });
+  } else
+  {
+    config?.value?.documents ? config?.value?.documents?.documents.filter((doc) => doc?.documentType === Code /* || doc?.documentType?.includes(Code.split(".")[1]) */).map((ob) => {
+      newDocs.push(ob);
+    }) : config?.value.filter((doc) => doc?.documentType === Code /* || doc?.documentType?.includes(Code.split(".")[1]) */).map((ob) => {
+      newDocs.push(ob);
+    });
+  }
+  const filesArray = newDocs.map((value) => value?.fileStoreId);
+  const { isLoading, error, data } = useQuery({ queryKey: [`obpsDocuments-1`, filesArray], queryFn: () => Digit.UploadServices.Filefetch(filesArray, tenant) });
+  return { isLoading, error, data: { pdfFiles: data?.data }, revalidate: () => client.invalidateQueries([`obpsDocuments-1`, filesArray]) };
 };
 
 export default useOBPSDocumentSearch;

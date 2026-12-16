@@ -1,9 +1,9 @@
 import { PTService } from "../../services/elements/PT";
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 
 const UseAssessmentCreateUlb = (tenantId, config = {}) => {
-  const mutationFn = (data) => PTService.assessmentCreateUlb(data, tenantId);
-  return mutationTemplate({ mutationFn });
+  console.log("Using AssessmentCreateUlb",tenantId)
+  return useMutation((data) => PTService.assessmentCreateUlb(data, tenantId));
 };
 
 export default UseAssessmentCreateUlb;

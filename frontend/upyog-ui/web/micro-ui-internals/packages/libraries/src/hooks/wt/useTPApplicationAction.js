@@ -1,4 +1,4 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 import ApplicationUpdateActionsTP from "../../services/molecules/WT/ApplicationUpdateActionTP";
 
 /* Hook for Tree Pruning (TP) application updates.  
@@ -6,7 +6,7 @@ import ApplicationUpdateActionsTP from "../../services/molecules/WT/ApplicationU
  * Returns a object for triggering and managing the update process.  
  */
 const useTPApplicationAction = (tenantId) => {
-  return mutationTemplate({ mutationFn: (applicationData) => ApplicationUpdateActionsTP(applicationData, tenantId) });
+  return useMutation((applicationData) => ApplicationUpdateActionsTP(applicationData, tenantId));
 };
 
 export default useTPApplicationAction;

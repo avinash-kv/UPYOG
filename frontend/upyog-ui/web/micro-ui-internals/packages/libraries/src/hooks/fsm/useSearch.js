@@ -1,20 +1,8 @@
-import { queryTemplate } from "../../common/queryTemplate";
 import { Search } from "../../services/molecules/FSM/Search";
+import { useQuery } from "@tanstack/react-query";
 
 const useSearch = (tenantId, filters, config = {}) => {
-  const queryKey = [
-    "FSM_SEARCH",
-    tenantId,
-    JSON.stringify(filters),
-  ];
-
-  const queryFn = () => Search.application(tenantId, filters);
-
-  return queryTemplate({
-    queryKey,
-    queryFn,
-    config,
-  });
+  return useQuery({ queryKey: ["FSM_CITIZEN_SEARCH", filters], queryFn: () => Search.application(tenantId, filters), ...config });
 };
 
 export default useSearch;

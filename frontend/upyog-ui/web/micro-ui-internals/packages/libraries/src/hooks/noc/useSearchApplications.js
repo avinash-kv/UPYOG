@@ -1,21 +1,12 @@
-import { queryTemplate } from "../../common/queryTemplate";
 import { NOCSearch } from "../../services/molecules/NOC/Search";
+import { useQuery } from "@tanstack/react-query";
 
 const useNOCSearchApplication = (tenantId, filters, config = {}) => {
-  const queryKey = [
-    "NOC_SEARCH",
-    tenantId,
-    JSON.stringify(filters),
-  ];
-
-  const queryFn = () =>
-    NOCSearch.all(tenantId, filters);
-
-  return queryTemplate({
-    queryKey,
-    queryFn,
-    config,
-  });
+  return useQuery({ queryKey:
+    ["APPLICATION_SEARCH", "NOC_SEARCH", tenantId, ...Object.entries(filters)], queryFn:
+    () => NOCSearch.all(tenantId, filters), ...
+    config }
+  );
 };
 
 export default useNOCSearchApplication;

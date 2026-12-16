@@ -1,25 +1,20 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import { MdmsService } from "../../services/elements/MDMS";
 
-const useAssetdetail = (
-  tenantId,
-  moduleCode,
-  type,
-  config = {}
-) => {
-  if (type !== "assetCommonDetail") return null;
+const useAssetdetail = (tenantId, moduleCode, type, config = {}) => {
+  const useAssetfour = () => {
+    return useQuery({ queryKey: "ASSET_COMMON", queryFn: () => MdmsService.Assetcommondetail(tenantId, moduleCode, type), ...config });
+  };
 
-  const queryKey = [
-    "ASSET_COMMON_DETAIL",
-    tenantId,
-    moduleCode,
-    type,
-  ];
 
-  const queryFn = () =>
-    MdmsService.Assetcommondetail(tenantId, moduleCode, type);
-
-  return queryTemplate({ queryKey, queryFn, config });
+  switch (type) {
+    case "assetCommonDetail":
+      return useAssetfour();
+    default:
+      return null;
+  }
 };
+
+
 
 export default useAssetdetail;

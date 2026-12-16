@@ -1,11 +1,8 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 import BPAREGApplicationUpdateActions from "../../services/molecules/OBPS/BPAREGApplicationUpdateActions";
 
 const useBPAREGApplicationActions = (tenantId) => {
-  return mutationTemplate({
-    mutationFn: (data) =>
-      BPAREGApplicationUpdateActions(data, tenantId),
-  });
+  return useMutation((applicationData) => BPAREGApplicationUpdateActions(applicationData, tenantId));
 };
 
 export default useBPAREGApplicationActions;

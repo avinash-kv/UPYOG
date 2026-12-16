@@ -1,9 +1,12 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
-import ApplicationUpdateActionsPTR from "../../services/molecules/PTR/ApplicationUpdateActionsPTR";
+import { useMutation } from "@tanstack/react-query";
+// import ApplicationUpdateActionsPTR from "../../services/molecules/PTR/ApplicationUpdateActionsPTR";
+import ApplicationUpdateActionsPTR from "../../services/molecules/PTR/ApplicationUpdateActionsPTR"
 
 const usePTRApplicationAction = (tenantId) => {
-  const mutationFn = (applicationData) => ApplicationUpdateActionsPTR(applicationData, tenantId);
-  return mutationTemplate({ mutationFn });
+  
+  return useMutation((applicationData) => ApplicationUpdateActionsPTR(applicationData, tenantId));
 };
+
+// console.log("hjdfhj", applicationData)
 
 export default usePTRApplicationAction;

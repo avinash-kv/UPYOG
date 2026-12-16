@@ -1,12 +1,15 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import { WSService } from "../../services/elements/WS";
 
 const useOldValue = ({ tenantId, filters, businessService }, config = {}) => {
-  return queryTemplate({
-    queryKey: ["WS_WATER_SEARCH", tenantId, filters, businessService],
-    queryFn: async () => await WSService.search({ tenantId, filters, businessService: businessService === "WATER" ? "WS" : "SW" }),
-    config,
-  });
+  const bService = businessService === "WATER" || businessService === "WS" ? "WS" : "SW";
+  return useQuery({ queryKey:
+    ["WS_WATER_SEARCH", tenantId, filters, bService], queryFn:
+    async () => await WSService.search({ tenantId, filters, businessService: bService }),
+
+    ...config }
+
+  );
 };
 
 export default useOldValue;

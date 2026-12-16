@@ -1,5 +1,5 @@
 import { PTSearch } from "../../services/molecules/PT/Search";
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 
 const useApplicationDetail = (t, tenantId, propertyIds, config = {}, userType, args) => {
   const defaultSelect = (data) => {
@@ -13,23 +13,16 @@ const useApplicationDetail = (t, tenantId, propertyIds, config = {}, userType, a
       }
       return obj;
     });
-    data.applicationData.units=data?.applicationData?.units?.filter(unit=>unit?.active)||[];
+    data.applicationData.units = data?.applicationData?.units?.filter((unit) => unit?.active) || [];
     return { ...data, applicationDetails };
   };
 
-  const queryKey = ["APPLICATION_SEARCH", "PT_SEARCH", propertyIds, userType, args];
+  return useQuery({ queryKey:
+    ["APPLICATION_SEARCH", "PT_SEARCH", propertyIds, userType, args], queryFn:
+    () => PTSearch.applicationDetails(t, tenantId, propertyIds, userType, args),
+    select: defaultSelect, ...config }
 
-  const queryFn = () => PTSearch.applicationDetails(t, tenantId, propertyIds, userType, args);
-
-  const select = defaultSelect;
-
-  return queryTemplate({
-    queryKey,
-    queryFn,
-    select,
-    config,
-  });
-  // config
+  );
 };
 
 export default useApplicationDetail;

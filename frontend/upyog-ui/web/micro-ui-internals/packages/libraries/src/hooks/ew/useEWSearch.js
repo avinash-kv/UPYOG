@@ -1,45 +1,53 @@
-import { queryTemplate } from "../../common/queryTemplate";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-const useEWSearch = (
-  { tenantId, filters, auth, searchedFrom = "" },
-  config = {}
-) => {
+/**
+ * Custom hook for searching and filtering E-Waste applications.
+ * Provides data fetching, caching, and revalidation capabilities.
+ *
+ * @param {Object} params Search parameters and configuration
+ * @param {string} params.tenantId Tenant/city identifier
+ * @param {Object} params.filters Search filters (status, date range, etc.)
+ * @param {Object} params.auth Authentication details
+ * @param {string} params.searchedFrom Source of search request
+ * @param {Object} config Additional react-query configuration options
+ * @returns {Object} Query result with data, loading state, and revalidation function
+ *
+ * @example
+ * const { data, isLoading, revalidate } = useEWSearch({
+ *   tenantId: "pb.amritsar",
+ *   filters: { status: "PENDING" }
+ * });
+ */
+const useEWSearch = ({ tenantId, filters, auth, searchedFrom = "" }, config = {}) => {
   const client = useQueryClient();
 
-  const args = tenantId
-    ? { tenantId, filters, auth }
-    : { filters, auth };
+  const args = tenantId ? { tenantId, filters, auth } : { filters, auth };
 
-  // ⚠️ FIXED: removed config from key, stabilized filters
-  const queryKey = [
-    "EW_SEARCH",
-    tenantId,
-    JSON.stringify(filters),
-    auth,
-  ];
-
-  const queryFn = () => Digit.EwService.search(args);
-
-  const select = (data) => {
-    if (data?.EwasteApplication?.length > 0) {
-      data.EwasteApplication[0] =
-        data.EwasteApplication[0] || [];
-    }
+  /**
+   * Transforms raw API response data into required format
+   * @param {Object} data Raw response data
+   * @returns {Object} Processed application data
+   */
+  const defaultSelect = (data) => {
+    if (data.EwasteApplication.length > 0) data.EwasteApplication[0] = data.EwasteApplication[0] || [];
     return data;
   };
 
-  const query = queryTemplate({
-    queryKey,
-    queryFn,
-    select,
-    config,
-  });
+  const { isLoading, error, data, isSuccess } = useQuery({ queryKey:
+    ["ewSearchList", tenantId, filters, auth, config], queryFn:
+    () => Digit.EwService.search(args),
+
+    select: defaultSelect,
+    ...config }
+
+  );
 
   return {
-    ...query,
-    revalidate: () =>
-      client.invalidateQueries({ queryKey }),
+    isLoading,
+    error,
+    data,
+    isSuccess,
+    revalidate: () => client.invalidateQueries(["ewSearchList", tenantId, filters, auth])
   };
 };
 

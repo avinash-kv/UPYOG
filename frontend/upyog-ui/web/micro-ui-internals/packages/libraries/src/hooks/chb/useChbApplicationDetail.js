@@ -1,5 +1,5 @@
 import { CHBSearch } from "../../services/molecules/CHB/Search";
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 
 
 /**
@@ -38,36 +38,26 @@ import { queryTemplate } from "../../common/queryTemplate";
  * - Example:
  *    const { data, isLoading, isError } = useChbApplicationDetail(t, tenantId, applicationNo, config, userType, args);
  */
-const useChbApplicationDetail = (
-  t,
-  tenantId,
-  applicationNo,
-  config = {},
-  userType,
-  args
-) => {
-  const queryKey = [
-    "CHB_APPLICATION_DETAIL",
-    tenantId,
-    applicationNo,
-    userType,
-    JSON.stringify(args),
-  ];
+const useChbApplicationDetail = (t, tenantId, applicationNo, config = {}, userType, args) => {
 
-  const queryFn = () =>
-    CHBSearch.applicationDetails(t, tenantId, applicationNo, userType, args);
 
-  const select = (data) => ({
-    applicationData: data,
-    applicationDetails: data?.applicationDetails?.map((obj) => obj),
-  });
+  const defaultSelect = (data) => {
+    let applicationDetails = data.applicationDetails.map((obj) => {
+      return obj;
+    });
 
-  return queryTemplate({
-    queryKey,
-    queryFn,
-    select,
-    config,
-  });
+    return {
+      applicationData: data,
+      applicationDetails
+    };
+  };
+
+  return useQuery({ queryKey:
+    ["APPLICATION_SEARCH", "CHB_SEARCH", applicationNo, userType, args], queryFn:
+    () => CHBSearch.applicationDetails(t, tenantId, applicationNo, userType, args),
+    select: defaultSelect, ...config }
+
+  );
 };
 
 export default useChbApplicationDetail;

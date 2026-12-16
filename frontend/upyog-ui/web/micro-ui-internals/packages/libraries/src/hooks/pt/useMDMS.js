@@ -1,17 +1,17 @@
 import { MdmsService, getGeneralCriteria } from "../../services/elements/MDMS";
 import { MdmsServiceV2 } from "../../services/elements/MDMSV2";
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 
-const useMDMS = (tenantId, moduleCode, type, config = { }, payload = []) => {
+const useMDMS = (tenantId, moduleCode, type, config = {}, payload = []) => {
   const useFinancialYears = () => {
-    return queryTemplate({ queryKey: ["PT_FINANCIAL_YEARLS"], queryFn: () => MdmsServiceV2.getDataByCriteria(tenantId, payload, moduleCode) });
+    return useQuery({ queryKey: "PT_FINANCIAL_YEARLS", queryFn: () => MdmsServiceV2.getDataByCriteria(tenantId, payload, moduleCode) });
   };
   const useCommonFieldsConfig = () => {
-    return queryTemplate({ queryKey: ["COMMON_FIELDS"], queryFn: () => MdmsService.getCommonFieldsConfig(tenantId, moduleCode, type, payload) });
+    return useQuery({ queryKey: "COMMON_FIELDS", queryFn: () => MdmsService.getCommonFieldsConfig(tenantId, moduleCode, type, payload) });
   };
 
   const usePropertyTaxDocuments = () => {
-    return queryTemplate({ queryKey: ["PT_PROPERTY_TAX_DOCUMENTS"], queryFn: () => MdmsServiceV2.getDataByCriteria(tenantId, payload, moduleCode) });
+    return useQuery({ queryKey: "PT_PROPERTY_TAX_DOCUMENTS", queryFn: () => MdmsServiceV2.getDataByCriteria(tenantId, payload, moduleCode) });
   };
 
   /*const useGenderDetails = () => {
@@ -29,7 +29,7 @@ const useMDMS = (tenantId, moduleCode, type, config = { }, payload = []) => {
       return useGenderDetails();*/
 
     default:
-      return queryTemplate({ queryKey: [type], queryFn: () => MdmsServiceV2.getDataByCriteria(tenantId, getGeneralCriteria(tenantId, moduleCode, type), moduleCode), config });
+      return useQuery({ queryKey: type, queryFn: () => MdmsServiceV2.getDataByCriteria(tenantId, getGeneralCriteria(tenantId, moduleCode, type), moduleCode), ...config });
   }
 };
 

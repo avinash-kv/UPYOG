@@ -14,16 +14,7 @@ const convertTimestampToDate = (timestamp) => {
   return `${year}-${month}-${day}`;
 };
 
-
 const getData = (res, combinedData) => {
-
-  const extractValue = (key) => {
-  if (typeof key === 'object') {
-    return key['code']
-  }
-    return key
-  }
-
 
   let formJson = combinedData
     .filter((category) => {
@@ -37,11 +28,32 @@ const getData = (res, combinedData) => {
 
   let rows = []
   formJson.map((row, index) => (
-    rows.push({ title: row.code, value: extractValue(res?.[row.name] || res?.additionalDetails?.[row.name]) })
+    // rows.push({ title: row.code, value: res?.additionalDetails[row.name]) })
+    rows.push({ title: row.code, value: extractValue(res?.additionalDetails[row.name]) })
   ));
 
+  // Add more rows to the rows array for Static 
+  rows.push({ title: "AST_MODE_OF_POSSESSION_OR_ACQUISITION", value: res?.modeOfPossessionOrAcquisition });
+  rows.push({ title: "AST_INVOICE_DATE", value: convertTimestampToDate(res?.invoiceDate) });
+  rows.push({ title: "AST_INVOICE_NUMBER", value: res?.invoiceNumber });
+  rows.push({ title: "AST_PURCHASE_DATE", value: convertTimestampToDate(res?.purchaseDate) });
+  rows.push({ title: "AST_PURCHASE_ORDER", value: res?.purchaseOrderNumber });
+  rows.push({ title: "AST_LIFE", value: res?.lifeOfAsset });
+  rows.push({ title: "AST_LOCATION_DETAILS", value: res?.location });
+  rows.push({ title: "AST_PURCHASE_COST", value: res?.purchaseCost });
+  rows.push({ title: "AST_ACQUISITION_COST", value: res?.acquisitionCost });
+  rows.push({ title: "AST_BOOK_VALUE", value: res?.bookValue });
+  rows.push({ title: "AST_ORIGINAL_VALUE", value: res?.originalBookValue });
   return rows
 }
+const extractValue = (key) => {
+
+  if (typeof key === 'object') {
+    return key['code']
+  }
+  return key
+}
+
 
 export const ASSETSearch = {
   all: async (tenantId, filters = {}) => {
@@ -54,6 +66,7 @@ export const ASSETSearch = {
     return response.Assets[0];
   },
   RegistrationDetails: ({ Assets: response, combinedData, t, applicationDetails, maintenanceList, disposalList, getAssignAsset }) => {
+
     const formatDate = (epochTime) => {
       if (!epochTime) return '';
       const date = new Date(epochTime);
@@ -82,8 +95,8 @@ export const ASSETSearch = {
         row.warrantyStatus,
         row.costOfMaintenance,
         row.maintenanceCycle,
-        row.documents
-        // {editButton: true, data: row}
+        row.documents,
+        {editButton: true, data: row}
       ]
     )) || [];
 
@@ -100,8 +113,8 @@ export const ASSETSearch = {
     const assignListRows = getAssignAsset?.assetAssignments?.map((row) => (
       [
         row.assignedUserName,
-        `${t("COMMON_MASTERS_DEPARTMENT_"+row.department)}`,
-        `${t("COMMON_MASTERS_DESIGNATION_"+row.designation)}`,
+        `${t(row.department)}`,
+        row.designation,
         row.employeeCode,
         convertTimestampToDate(row.returnDate),
         convertTimestampToDate(row.assignedDate)
@@ -117,11 +130,17 @@ export const ASSETSearch = {
           { title: "AST_FINANCIAL_YEAR", value: response?.financialYear },
           { title: "AST_SOURCE_FINANCE", value: response?.sourceOfFinance },
           { title: "AST_APPLICATION_NUMBER", value: response?.applicationNo },
+          { title: "AST_BOOK_REF_SERIAL_NUM", value: response?.assetBookRefNo },
           { title: "AST_CATEGORY", value: response?.assetClassification },
           { title: "AST_PARENT_CATEGORY", value: response?.assetParentCategory },
           { title: "AST_SUB_CATEGORY", value: response?.assetCategory },
+          { title: "AST_CATEGORY_SUB_CATEGORY", value: response?.assetSubCategory },
           { title: "AST_NAME", value: response?.assetName },
+          { title: "ASSET_DESCRIPTION", value: response?.description },
           { title: "AST_DEPARTMENT", value: 'COMMON_MASTERS_DEPARTMENT_' + response?.department },
+          { title: "AST_USAGE", value: response?.assetUsage },
+          { title: "AST_STATUS_ASSIGNABLE", value: response?.assetAssignable },
+          { title: "AST_TYPE", value: response?.assetType },
 
         ],
       },
@@ -129,11 +148,7 @@ export const ASSETSearch = {
         title: "AST_ADDRESS_DETAILS",
         asSectionHeader: true,
         values: [
-          { title: "AST_PLOT_NO", value: response?.addressDetails?.doorNo },
-          { title: "AST_ADDRESS_LINE_ONE", value: response?.addressDetails?.addressLine1 },
-          { title: "AST_ADDRESS_LINE_TWO", value: response?.addressDetails?.addressLine2 },
           { title: "MYCITY_CODE_LABEL", value: response?.addressDetails?.city },
-          { title: "AST_PINCODE", value: response?.addressDetails?.pincode },
         ],
       },
       {
@@ -152,7 +167,7 @@ export const ASSETSearch = {
             values: [
               // { title: "AST_EMP_CODE", value: response?.assetAssignment?.employeeCode },
               { title: "AST_ASSIGNED_USER", value: response?.assetAssignment?.assignedUserName },
-              { title: "AST_DEPARTMENT", value: "COMMON_MASTERS_DEPARTMENT_" + response?.assetAssignment?.department },
+              { title: "AST_DEPARTMENT", value: response?.assetAssignment?.department },
               { title: "AST_ASSIGNED_DATE", value: formatDate(response?.assetAssignment?.assignedDate) },
               // { title: "AST_DESIGNATION", value: response?.assetAssignment?.designation },
             ],
@@ -163,17 +178,22 @@ export const ASSETSearch = {
       {
         title: "AST_DOCUMENT_DETAILS",
         additionalDetails: {
+
           documents: [
             {
+
               values: response?.documents
-                ?.filter((document) => document?.fileStoreId !== null)
-                ?.map((document) => ({
-                  title: `ASSET_${document?.documentType}`,
-                  documentType: document?.documentType,
-                  documentUid: document?.documentUid,
-                  fileStoreId: document?.fileStoreId,
-                  status: document?.status,
-                })),
+                ?.map((document) => {
+                  // console.log("documnet", document);
+
+                  return {
+                    title: `ASSET_${document?.documentType}`,
+                    documentType: document?.documentType,
+                    documentUid: document?.documentUid,
+                    fileStoreId: document?.fileStoreId,
+                    status: document.status,
+                  };
+                }),
             },
           ],
         },
@@ -207,8 +227,8 @@ export const ASSETSearch = {
             `${t("AST_WARRANTY_STATUS")}`,
             `${t("AST_COST_OF_MAINTENANCE")}`,
             `${t("AST_MAINTENANCE_CYCLE")}`,
-            `${t("AST_MAINTENANCE_DOCUMENT")}`
-            // `${t("AST_MAINTENANCE_ACTION")}`
+            `${t("AST_MAINTENANCE_DOCUMENT")}`,
+            `${t("AST_MAINTENANCE_ACTION")}`
           ]
           : [`${t("AST_NO_MAINTENANCE_DATA")}`],
         tableRows: maintenanceListRows,
@@ -268,6 +288,8 @@ export const ASSETSearch = {
       }
     });
 
+    // console.log('maintenanceList :- ',maintenanceList?.AssetMaintenance[0]?. documents)
+
     const disposalList = await Digit.ASSETService.disposalList({
       searchCriteria: {
         tenantId,
@@ -285,6 +307,8 @@ export const ASSETSearch = {
         offset: 0
       }
     });
+
+    console.log('Get Assign Asset data is comming :- ', getAssignAsset?.assetAssignments);
     
     return {
       tenantId: response.tenantId,

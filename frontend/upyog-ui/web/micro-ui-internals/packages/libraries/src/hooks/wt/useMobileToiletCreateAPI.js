@@ -1,11 +1,12 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 import { MTService } from "../../services/elements/MT";
-
 export const useMobileToiletCreateAPI = (tenantId, type = true) => {
+ 
   if (type) {
-    return mutationTemplate({ mutationFn: (data) => MTService.create(data, tenantId) });
-  } else {
-    return mutationTemplate({ mutationFn: (data) => MTService.update(data, tenantId) });
+    return useMutation((data) => MTService.create(data, tenantId));
+  } 
+  else {
+    return useMutation((data) => MTService.update(data, tenantId));
   }
 };
 

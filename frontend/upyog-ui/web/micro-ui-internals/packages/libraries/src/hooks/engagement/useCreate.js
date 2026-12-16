@@ -1,14 +1,8 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
 import { Engagement } from "../../services/elements/Engagement";
+import { useMutation } from "@tanstack/react-query";
 
-/**
- * Create engagement document.
- */
-const useCreateDocument = () => {
-  const mutationFn = (filters) =>
-    Engagement.create(filters);
-
-  return mutationTemplate({ mutationFn });
+const useCreateDocument = (filters, config) => {
+  return useMutation((filters) => Engagement.create(filters));
 };
 
 export default useCreateDocument;

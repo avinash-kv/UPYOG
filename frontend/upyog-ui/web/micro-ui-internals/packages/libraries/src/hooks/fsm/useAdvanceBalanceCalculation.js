@@ -1,20 +1,7 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import { FSMService } from "../../services/elements/FSM";
 
 const useAdvanceBalanceCalulation = ({ tenantId, filters }) => {
-  const queryKey = [
-    "FSM_ADVANCE_BALANCE",
-    tenantId,
-    JSON.stringify(filters),
-  ];
-
-  const queryFn = () =>
-    FSMService.advanceBalanceCalculate({ tenantId, filters });
-
-  return queryTemplate({
-    queryKey,
-    queryFn,
-  });
+  return useQuery({ queryKey: ["ADVANCE_BALANCE_CALCULATION", tenantId, filters], queryFn: async () => await FSMService.advanceBalanceCalculate({ tenantId, filters }) });
 };
-
 export default useAdvanceBalanceCalulation;

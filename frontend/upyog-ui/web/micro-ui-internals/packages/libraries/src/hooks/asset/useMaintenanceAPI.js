@@ -1,15 +1,21 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
-import { ASSETService } from "../../services/elements/ASSET";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { ASSETService } from"../../services/elements/ASSET"
+
+
 
 export const useMaintenanceAPI = (tenantId, type = true) => {
-  const mutationFn = (data) => {
-    if (type) {
-      return ASSETService.maintenance(data, tenantId);
-    }
-    return ASSETService.edit_maintenance(data, tenantId);
-  };
-
-  return mutationTemplate({ mutationFn });
+  if (type) {
+    return useMutation((data)  => { 
+      console.log('true -->' , data)
+      return ASSETService.maintenance(data, tenantId)
+    });
+  } 
+  else {
+    return useMutation((data)  => {
+      console.log('false -->' , data)
+      return ASSETService.edit_maintenance(data, tenantId)
+    });
+  }
 };
 
 export default useMaintenanceAPI;

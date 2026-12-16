@@ -1,28 +1,9 @@
-import { queryTemplate } from "../../common/queryTemplate";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 const useBPAREGSearch = (tenantId, filters, params, config = {}) => {
   const client = useQueryClient();
 
-  const queryKey = [
-    "OBPS_BPA_REG_SEARCH",
-    tenantId,
-    JSON.stringify(filters),
-    JSON.stringify(params),
-  ];
-
-  const query = queryTemplate({
-    queryKey,
-    queryFn: () =>
-      Digit.OBPSService.BPAREGSearch(tenantId, filters, params),
-    config,
-  });
-
-  return {
-    ...query,
-    revalidate: () =>
-      client.invalidateQueries({ queryKey }),
-  };
+  return { ...useQuery({ queryKey: ['BPA_REG_SEARCH', tenantId, filters, params], queryFn: () => Digit.OBPSService.BPAREGSearch(tenantId, filters, params), ...config }), revalidate: () => client.removeQueries(['BPA_REG_SEARCH', tenantId, filters]) };
 };
 
 export default useBPAREGSearch;

@@ -1,16 +1,8 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import React from "react";
+import { useQuery } from "@tanstack/react-query";
 
-const useLicenseDetails = (tenantId, filters, config = {}) => {
-  return queryTemplate({
-    queryKey: [
-      "OBPS_LICENSE_DETAIL",
-      tenantId,
-      JSON.stringify(filters),
-    ],
-    queryFn: () =>
-      Digit.OBPSService.LicenseDetails(tenantId, filters),
-    config,
-  });
+const useLicenseDetails = (tenantId, filters, config) => {
+  return useQuery({ queryKey: ['LICENSE_DETAIL', filters, tenantId], queryFn: () => Digit.OBPSService.LicenseDetails(tenantId, filters), ...config });
 };
 
 export default useLicenseDetails;

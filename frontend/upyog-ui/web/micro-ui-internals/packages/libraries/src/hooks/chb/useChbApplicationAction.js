@@ -1,5 +1,5 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
-import ApplicationUpdateActionsCHB from "../../services/molecules/CHB/ApplicationUpdateActionsCHB";
+import { useMutation } from "@tanstack/react-query";
+
 /**
  * useChbApplicationAction Hook
  * 
@@ -27,13 +27,11 @@ import ApplicationUpdateActionsCHB from "../../services/molecules/CHB/Applicatio
  *    const { mutate, isLoading, isError } = useChbApplicationAction(tenantId);
  *    mutate(applicationData);
  */
-
+import ApplicationUpdateActionsCHB from "../../services/molecules/CHB/ApplicationUpdateActionsCHB";
 
 const useChbApplicationAction = (tenantId) => {
-  const mutationFn = (applicationData) =>
-    ApplicationUpdateActionsCHB(applicationData, tenantId);
-
-  return mutationTemplate({ mutationFn });
+  
+  return useMutation((applicationData) => ApplicationUpdateActionsCHB(applicationData, tenantId));
 };
 
 export default useChbApplicationAction;

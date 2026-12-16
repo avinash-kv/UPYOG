@@ -8,27 +8,14 @@ export const PaymentService = {
       useCache: false,
       method: "POST",
       auth: false,
-      userService: true,
+      userService: false,
       params: { tenantId, ...filters },
     })
       .then((d) => {
         return d;
       })
       .catch((err) => {
-        const errorCode =
-          err?.response?.data?.Errors?.[0]?.code ||
-          err?.Errors?.[0]?.code ||
-          "";
-        const status = err?.response?.status;
-        // No active demand / client bill errors → treat as no amount due.
-        if (
-          status === 400 ||
-          errorCode === "EG_BS_BILL_NO_DEMANDS_FOUND" ||
-          errorCode === "EMPTY_DEMANDS" ||
-          String(errorCode).includes("NO_DEMAND")
-        ) {
-          return { Bill: [] };
-        }
+        if (err?.response?.data?.Errors?.[0]?.code === "EG_BS_BILL_NO_DEMANDS_FOUND") return { Bill: [] };
         else throw err;
       }),
   searchBill: (tenantId, filters = {}) =>
@@ -65,14 +52,14 @@ export const PaymentService = {
   getReciept: (tenantId, businessservice, filters = {}) =>
     Request({
       url:
-        businessservice && businessservice !== "BPAREG" || businessservice && businessservice !== "TL"
+        (businessservice && businessservice !== "BPAREG" && businessservice !== "TL" && !businessservice.includes("WS") && !businessservice.includes("SW"))
           ? `${Urls.payment.print_reciept}/${businessservice}/_search`
           : `${Urls.payment.print_reciept}/_search`,
       useCache: false,
       method: "POST",
       auth: true,
       userService: true,
-      params: { tenantId, ...filters },
+      params: { tenantId, businessServices: businessservice, ...filters },
     }),
 
   generatePdf: (tenantId, data = {}, key) =>
@@ -102,20 +89,20 @@ export const PaymentService = {
       url: Urls.payment.create_citizen_reciept,
       useCache: false,
       method: "POST",
-      auth: false,
+      auth: true,
       userService: true,
       params: { tenantId },
       data: { ...details },
     }),
 
-  updateCitizenReciept: (transactionId) =>
+  updateCitizenReciept: (transactionId, tenantId) =>
     Request({
       url: Urls.payment.update_citizen_reciept,
       useCache: false,
       method: "POST",
       auth: true,
       userService: true,
-      params: { transactionId },
+      params: { transactionId, tenantId },
     }),
 
   demandSearch: (tenantId, consumerCode, businessService) =>
@@ -131,17 +118,17 @@ export const PaymentService = {
   recieptSearch: (tenantId, businessService, params) =>
     Request({
       url:
-        businessService === "BPAREG" && !params?.isEmployee /* || businessService.includes("BPA.") && !params?.isEmployee ) */
+        (businessService === "BPAREG" && !params?.isEmployee) || businessService?.includes("WS") || businessService?.includes("SW")
           ? Urls.payment.obps_Reciept_Search
           : Urls.payment.reciept_search,
       urlParams:
-        businessService === "BPAREG" && !params?.isEmployee /* || businessService.includes("BPA.") && !params?.isEmployee) */
+        (businessService === "BPAREG" && !params?.isEmployee) || businessService?.includes("WS") || businessService?.includes("SW")
           ? {}
           : { buisnessService: businessService },
       method: "POST",
       // do not change this directly add a param if needed
       auth: true,
-      params: { tenantId, ...params },
+      params: { tenantId, businessServices: businessService, ...params },
     }),
     recieptSearchNew: (tenantId, params) =>
     Request({

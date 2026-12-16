@@ -28,5 +28,5 @@ export const EDCRService = {
         params: { tenantId },
         auth: false,
         multipartFormData: true
-    })
+      })
 };

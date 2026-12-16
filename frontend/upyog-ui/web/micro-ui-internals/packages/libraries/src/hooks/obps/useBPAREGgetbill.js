@@ -1,32 +1,27 @@
-import { queryTemplate } from "../../common/queryTemplate";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const useBPAREGgetbill = ({ tenantId, businessService, ...filters }, config = {}) => {
-  const client = useQueryClient();
+  const queryClient = useQueryClient();
+  const params = { businessService, ...filters };
 
-  const _tenantId =
-    tenantId || Digit.UserService.getUser()?.info?.tenantId;
+  const _tenantId = tenantId || Digit.UserService.getUser()?.info?.tenantId;
 
-  const queryKey = [
-    "OBPS_BPA_REG_BILL",
-    _tenantId,
-    businessService,
-    JSON.stringify(filters),
-  ];
+  const { isLoading, error, isError, data, status } = useQuery({ queryKey:
+    ["billsForBuisnessService", businessService, { ...filters }, config], queryFn:
+    () => Digit.OBPSService.BPAREGGetBill(_tenantId, params),
 
-  const query = queryTemplate({
-    queryKey,
-    queryFn: () =>
-      Digit.OBPSService.BPAREGGetBill(_tenantId, {
-        businessService,
-        ...filters,
-      }),
-    config: { retry: false, ...config },
-  });
+    retry: (count, err) => {
+      return false;
+    },
+    ...config }
 
+  );
   return {
-    ...query,
-    revalidate: () =>
-      client.invalidateQueries({ queryKey }),
+    isLoading,
+    error,
+    isError,
+    data,
+    status,
+    revalidate: () => queryClient.invalidateQueries(["billsForBuisnessService", businessService])
   };
 };

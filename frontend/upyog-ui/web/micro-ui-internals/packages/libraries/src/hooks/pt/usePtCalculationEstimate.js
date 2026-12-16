@@ -1,8 +1,8 @@
 import { PTService } from "../../services/elements/PT";
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 
 const usePtCalculationEstimate = (tenantId, config = {}) => {
-  return mutationTemplate({ mutationFn: (data) => PTService.ptCalculationEstimate(data, tenantId) });
+  return useMutation((data) => PTService.ptCalculationEstimate(data, tenantId));
 };
 
 export default usePtCalculationEstimate;

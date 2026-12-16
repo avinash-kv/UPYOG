@@ -1,45 +1,24 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-const useASSETSearch = (
-  { tenantId, filters, auth },
-  config = {}
-) => {
+const useASSETSearch = ({ tenantId, filters, auth, searchedFrom = "" }, config = {}) => {
   const client = useQueryClient();
 
-  const args = tenantId
-    ? { tenantId, filters, auth }
-    : { filters, auth };
+  const args = tenantId ? { tenantId, filters, auth } : { filters, auth };
 
-  const queryKey = [
-    "ASSET_SEARCH",
-    tenantId,
-    JSON.stringify(filters),
-    auth,
-  ];
+  const defaultSelect = (data) => {
+    console.log("assethook", data);
+    if (data.Assets.length > 0) data.Assets[0].applicationNo = data.Assets[0].applicationNo || [];
 
-  const queryFn = () => Digit.ASSETService.search(args);
-
-  const select = (data) => {
-    if (data?.Assets?.length > 0) {
-      data.Assets[0].applicationNo =
-        data.Assets[0].applicationNo || [];
-    }
     return data;
   };
 
-  const query = queryTemplate({
-    queryKey,
-    queryFn,
-    select,
-    config,
-  });
+  const { isLoading, error, data, isSuccess } = useQuery({ queryKey: ["assetSearchList", tenantId, filters, auth, config], queryFn: () => Digit.ASSETService.search(args),
 
-  return {
-    ...query,
-    revalidate: () =>
-      client.invalidateQueries({ queryKey }),
-  };
+    select: defaultSelect,
+    ...config }
+  );
+
+  return { isLoading, error, data, isSuccess, revalidate: () => client.invalidateQueries(["assetSearchList", tenantId, filters, auth]) };
 };
 
 export default useASSETSearch;

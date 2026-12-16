@@ -1,18 +1,9 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import { FSMService } from "../../services/elements/FSM";
 
-const useVehiclesSearch = ({ tenantId, filters, config = {} }) => {
-  const queryKey = [
-    "FSM_VEHICLES_SEARCH",
-    tenantId,
-    JSON.stringify(filters),
-  ];
-
-  return queryTemplate({
-    queryKey,
-    queryFn: () => FSMService.vehiclesSearch(tenantId, filters),
-    config,
-  });
+const useVehiclesSearch = (args) => {
+  const { tenantId, filters, config } = args;
+  return useQuery({ queryKey: ["FSM_VEICLES_SEARCH", filters], queryFn: () => FSMService.vehiclesSearch(tenantId, filters), ...config });
 };
 
 export default useVehiclesSearch;

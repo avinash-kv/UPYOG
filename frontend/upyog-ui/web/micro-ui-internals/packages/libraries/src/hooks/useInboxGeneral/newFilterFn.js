@@ -57,18 +57,13 @@ export const filterFunctions = {
     const searchFilters = {};
     const workflowFilters = {};
 
-    const { applicationNumbers, mobileNumber, limit, offset, sortBy, sortOrder, total, applicationStatus, services, petType } = filtersArg || {};
-
+    const { applicationNumbers, mobileNumber, limit, offset, sortBy, sortOrder, total, applicationStatus, services } = filtersArg || {};
 
     if (filtersArg?.applicationNumber) {
       searchFilters.applicationNumber = filtersArg?.applicationNumber;
     }
     if (filtersArg?.applicationNumbers) {
       searchFilters.applicationNumber = applicationNumbers;
-    }
-
-    if(petType){
-      searchFilters.petType=petType;
     }
     
     if (applicationStatus && applicationStatus?.[0]?.applicationStatus) {
@@ -100,53 +95,57 @@ export const filterFunctions = {
     return { searchFilters, workflowFilters, limit, offset, sortBy, sortOrder };
   },
   ASSET: (filtersArg) => {
-    let { uuid } = Digit.UserService.getUser()?.info || {};
-    const searchFilters = {};
-    const workflowFilters = {};
-    const { applicationNo, assetParentCategory,assetClassification, limit, offset, sortBy, sortOrder, total, applicationStatus, services } = filtersArg || {};
-
-    if (filtersArg?.applicationNo) {
-      searchFilters.applicationNo = filtersArg?.applicationNo;
-    }
-    if (filtersArg?.assetParentCategory) {
-      searchFilters.assetParentCategory = filtersArg?.assetParentCategory;
-    }
-    if (filtersArg?.assetClassification) {
-      searchFilters.assetClassification = filtersArg?.assetClassification;
-    }
+        let { uuid } = Digit.UserService.getUser()?.info || {};
     
-
-    if (applicationStatus && applicationStatus?.[0]?.applicationStatus) {
-      workflowFilters.status = applicationStatus.map((status) => status.uuid);
-      if (applicationStatus?.some((e) => e.nonActionableRole)) {
-        searchFilters.fetchNonActionableRecords = true;
-      }
-    }
-    if (filtersArg?.locality?.length) {
-      searchFilters.locality = filtersArg?.locality.map((item) => item.code.split("_").pop());
-    }
-    if (filtersArg?.uuid && filtersArg?.uuid.code === "ASSIGNED_TO_ME") {
-      workflowFilters.assignee = uuid;
-    }
-    if (applicationNo) {
-      searchFilters.applicationNo = applicationNo;
-    }
-    if (assetClassification) {
-      searchFilters.assetClassification = assetClassification.code;
-    }
-
-    if (assetParentCategory) {
-      searchFilters.assetParentCategory = assetParentCategory;
-    }
-
-    if (services) {
-      workflowFilters.businessService = services;
-    }
-    searchFilters["isInboxSearch"] = true;
-    searchFilters["creationReason"] = ["asset-create"];
-    workflowFilters["moduleName"] = "asset-services";
-
-    return { searchFilters, workflowFilters, limit, offset, sortBy, sortOrder };
+        const searchFilters = {};
+        const workflowFilters = {};
+    
+        const { applicationNo, assetParentCategory,assetclassification, limit, offset, sortBy, sortOrder, total, applicationStatus, services } = filtersArg || {};
+    
+        if (filtersArg?.applicationNo) {
+          searchFilters.applicationNo = filtersArg?.applicationNo;
+        }
+        if (filtersArg?.assetParentCategory) {
+          searchFilters.assetParentCategory = filtersArg?.assetParentCategory;
+        }
+        if (filtersArg?.assetclassification) {
+          searchFilters.assetclassification = filtersArg?.assetclassification;
+        }
+        
+        
+        if (applicationStatus && applicationStatus?.[0]?.applicationStatus) {
+          workflowFilters.status = applicationStatus.map((status) => status.uuid);
+          if (applicationStatus?.some((e) => e.nonActionableRole)) {
+            searchFilters.fetchNonActionableRecords = true;
+          }
+        }
+        if (filtersArg?.locality?.length) {
+          searchFilters.locality = filtersArg?.locality.map((item) => item.code.split("_").pop());
+        }
+        if (filtersArg?.uuid && filtersArg?.uuid.code === "ASSIGNED_TO_ME") {
+          workflowFilters.assignee = uuid;
+        }
+        if (applicationNo) {
+          searchFilters.applicationNo = applicationNo;
+        }
+        if (assetclassification) {
+          searchFilters.assetclassification = assetclassification;
+        }
+        if (assetParentCategory) {
+          searchFilters.assetParentCategory = assetParentCategory;
+        }
+    
+    
+        if (services) {
+          workflowFilters.businessService = services;
+        }
+        searchFilters["isInboxSearch"] = true;
+        searchFilters["creationReason"] = ["asset-create"];
+        workflowFilters["moduleName"] = "asset-services";
+    
+    
+       
+        return { searchFilters, workflowFilters, limit, offset, sortBy, sortOrder };
   },
 
   EW: (filtersArg) => {
@@ -217,7 +216,7 @@ export const filterFunctions = {
     const workflowFilters = {};
 
 
-    const { bookingNo, mobileNumber,venueType, limit, offset, sortBy, sortOrder, total, services } = filtersArg || {};
+    const { bookingNo, mobileNumber,communityHallCode, limit, offset, sortBy, sortOrder, total, services } = filtersArg || {};
 
     if (filtersArg?.uuid && filtersArg?.uuid.code === "ASSIGNED_TO_ME") {
       workflowFilters.assignee = uuid;
@@ -228,8 +227,8 @@ export const filterFunctions = {
     if(bookingNo) {   
       searchFilters.bookingNo = bookingNo;
     }
-    if(venueType){
-      searchFilters.venueType = venueType.code;
+    if(communityHallCode){
+      searchFilters.communityHallCode = communityHallCode.code;
     }
 
     if (services) {
@@ -239,12 +238,11 @@ export const filterFunctions = {
     searchFilters["creationReason"] = [""];
     workflowFilters["moduleName"] = "chb-services";
 
-
+    
     
     return { searchFilters, workflowFilters, limit, offset, sortBy, sortOrder };
   },
 
-  
   WT: (filtersArg) => {
     /*
   This function generates filters for querying Water Tanker applications.
@@ -267,7 +265,7 @@ export const filterFunctions = {
     const workflowFilters = {};
 
 
-    const { bookingNo, mobileNumber,limit, offset, sortBy, sortOrder, total, services, locality } = filtersArg || {};
+    const { bookingNo, mobileNumber, fillingPointId, vendorName, vehicleName, driverName, limit, offset, sortBy, sortOrder, total, services, applicationStatus, fromDate, toDate } = filtersArg || {};
 
     if (filtersArg?.uuid && filtersArg?.uuid.code === "ASSIGNED_TO_ME") {
       workflowFilters.assignee = uuid;
@@ -275,18 +273,42 @@ export const filterFunctions = {
     if (mobileNumber) {
       searchFilters.mobileNumber = mobileNumber;
     }
-    if(bookingNo) {   
+    if (bookingNo) {
       searchFilters.bookingNo = bookingNo;
+    }
+    if (fillingPointId) {
+      searchFilters.fillingPointId = fillingPointId;
+    }
+    if (vendorName) {
+      searchFilters.vendorName = vendorName;
+    }
+    if (vehicleName) {
+      searchFilters.vehicleName = vehicleName;
+    }
+    if (driverName) {
+      searchFilters.driverName = driverName;
+    }
+    if (filtersArg?.locality?.length) {
+      searchFilters.locality = filtersArg?.locality.map((item) => item.code.split("_").pop());
+    }
+    if (applicationStatus && applicationStatus?.[0]) {
+      workflowFilters.status = applicationStatus.map((status) => status.uuid || status.code).filter(Boolean);
+      if (applicationStatus?.some((e) => e.nonActionableRole)) {
+        searchFilters.fetchNonActionableRecords = true;
+      }
+    }
+    if (fromDate) {
+      searchFilters.fromDate = new Date(fromDate).getTime();
+    }
+    if (toDate) {
+      searchFilters.toDate = new Date(toDate).getTime();
     }
     if (services) {
       workflowFilters.businessService = services;
     }
-    if(locality?.length) {
-      searchFilters.localityCode = locality.map((item) => item.code.split("_").pop());
-    }
     searchFilters["isInboxSearch"] = true;
     searchFilters["creationReason"] = [""];
-    workflowFilters["moduleName"] = "request-service.water_tanker";    
+    workflowFilters["moduleName"] = "request-service.water_tanker";
     return { searchFilters, workflowFilters, limit, offset, sortBy, sortOrder };
   },
   MT: (filtersArg) => {
@@ -311,7 +333,7 @@ export const filterFunctions = {
     const workflowFilters = {};
 
 
-    const { bookingNo, mobileNumber,limit, offset, sortBy, sortOrder, total, services, locality } = filtersArg || {};
+    const { bookingNo, mobileNumber,limit, offset, sortBy, sortOrder, total, services, applicationStatus, fromDate } = filtersArg || {};
 
     if (filtersArg?.uuid && filtersArg?.uuid.code === "ASSIGNED_TO_ME") {
       workflowFilters.assignee = uuid;
@@ -322,11 +344,20 @@ export const filterFunctions = {
     if(bookingNo) {   
       searchFilters.bookingNo = bookingNo;
     }
+    if (filtersArg?.locality?.length) {
+      searchFilters.locality = filtersArg?.locality.map((item) => item.code.split("_").pop());
+    }
+    if (applicationStatus && applicationStatus?.[0]) {
+      workflowFilters.status = applicationStatus.map((status) => status.uuid || status.code).filter(Boolean);
+      if (applicationStatus?.some((e) => e.nonActionableRole)) {
+        searchFilters.fetchNonActionableRecords = true;
+      }
+    }
+    if (fromDate) {
+      searchFilters.fromDate = new Date(fromDate).getTime();
+    }
     if (services) {
       workflowFilters.businessService = services;
-    }
-    if(locality?.length) {
-      searchFilters.localityCode = locality.map((item) => item.code.split("_").pop());
     }
 
     searchFilters["isInboxSearch"] = true;
@@ -335,234 +366,53 @@ export const filterFunctions = {
     
     return { searchFilters, workflowFilters, limit, offset, sortBy, sortOrder };
   },
-  TP: (filtersArg) => {
-    /*
-  This function generates filters for querying Tree Pruning applications.
 
-  - `searchFilters` is used to filter the application data based on various criteria such as:
-    - `mobileNumber`: Filters by the user's mobile number.
-    - `bookingNo`: Filters by the booking number.
-    - `creationReason`: A fixed filter set to an empty array.
-  
-  The function also accepts parameters for pagination and sorting:
-    - `limit`: The number of results to return.
-    - `offset`: The starting point for pagination.
-    - `sortBy`: The field to sort by.
-    - `sortOrder`: The direction of the sort (ascending or descending).
-*/
-
-    let { uuid } = Digit.UserService.getUser()?.info || {};
-
-    const searchFilters = {};
-    const workflowFilters = {};
-
-
-    const { bookingNo, mobileNumber,limit, offset, sortBy, sortOrder, total, services, locality } = filtersArg || {};
-
-    if (filtersArg?.uuid && filtersArg?.uuid.code === "ASSIGNED_TO_ME") {
-      workflowFilters.assignee = uuid;
-    }
-    if (mobileNumber) {
-      searchFilters.mobileNumber = mobileNumber;
-    }
-    if(bookingNo) {   
-      searchFilters.bookingNo = bookingNo;
-    }
-    if (services) {
-      workflowFilters.businessService = services;
-    }
-    if(locality?.length) {
-      searchFilters.localityCode = locality.map((item) => item.code.split("_").pop());
-    }
-
-    searchFilters["isInboxSearch"] = true;
-    searchFilters["creationReason"] = [""];
-    workflowFilters["moduleName"] = "request-service.tree_pruning";
+  SV: (filtersArg) => {
+        let { uuid } = Digit.UserService.getUser()?.info || {};
     
-    return { searchFilters, workflowFilters, limit, offset, sortBy, sortOrder };
-  },
-
-   GC: (filtersArg) => {
-
-    let { uuid } = Digit.UserService.getUser()?.info || {};
-
-    const searchFilters = {};
-    const workflowFilters = {};
-
-
-    const { applicationNumber, mobileNumber, limit, offset, sortBy, sortOrder, total, applicationStatus, services, locality } = filtersArg || {};
-
-    if (filtersArg?.uuid && filtersArg?.uuid.code === "ASSIGNED_TO_ME") {
-      workflowFilters.assignee = uuid;
-    }
-    if (mobileNumber) {
-      searchFilters.mobileNumber = mobileNumber;
-    }
-    if(applicationNumber) {   
-      searchFilters.applicationNumber = applicationNumber;
-    }
-    if (applicationStatus && applicationStatus?.[0]?.applicationStatus) {
-      workflowFilters.status = applicationStatus.map((status) => status.uuid);
-      if (applicationStatus?.some((e) => e.nonActionableRole)) {
-        searchFilters.fetchNonActionableRecords = true;
-      }
-    }
-    if (services) {
-      workflowFilters.businessService = services;
-    }
-    if(locality?.length) {
-      searchFilters.localityCode = locality.map((item) => item.code.split("_").pop());
-    }
-
-    searchFilters["isInboxSearch"] = true;
-    searchFilters["creationReason"] = [""];
-    workflowFilters["moduleName"] = "garbage-service";
+        const searchFilters = {};
+        const workflowFilters = {};
     
-    return { searchFilters, workflowFilters, limit, offset, sortBy, sortOrder };
-  },
-  /**
+        const { applicationNumber, services, mobileNumber, limit, offset, sortBy, sortOrder, vendingType, vendingZone, applicationStatus, status } = filtersArg || {};
 
- * PGRAI Inbox Filter Builder
+        if (applicationStatus && applicationStatus?.[0]?.applicationStatus) {
+          workflowFilters.status = applicationStatus.map((status) => status.uuid);
+          if (applicationStatus?.some((e) => e.nonActionableRole)) {
+            searchFilters.fetchNonActionableRecords = true;
+          }
+        }
+        if (status && status?.[0]?.status) {
+          workflowFilters.status = status.map((status) => status.uuid);
+          if (status?.some((e) => e.nonActionableRole)) {
+            searchFilters.fetchNonActionableRecords = true;
+          }
+        }
 
- *
-
- * Builds the `searchFilters` and `workflowFilters` for fetching complaints in the PGRAI inbox view.
-
- * Supports filtering by application status, mobile number, assignment, and other workflow criteria.
-
- * Handles non-actionable role checks and pagination.
-
- *
-
- * @param {Object} filtersArg - Incoming filters from the UI or API request
-
- * @returns {Object} An object containing `searchFilters`, `workflowFilters`, `limit`, `offset`, and `sortOrder`
-
- */
-
-  PGRAI: (filtersArg) => {
-
-    let { uuid } = Digit.UserService.getUser()?.info || {};
-
-
-
-    const searchFilters = {};
-
-    const workflowFilters = {};
-
-
-
-    const { serviceRequestId, services, mobileNumber, limit, offset, sortOrder, applicationStatus, status, assignee , locality, serviceCode} = filtersArg || {};
-
-    if (applicationStatus && applicationStatus?.[0]?.applicationStatus) {
-
-      workflowFilters.status = applicationStatus.map((status) => status.uuid);
-
-      if (applicationStatus?.some((e) => e.nonActionableRole)) {
-
-        searchFilters.fetchNonActionableRecords = true;
-
-      }
-
-    }
-
-    if (status && status?.[0]?.status) {
-
-      workflowFilters.status = status.map((status) => status.uuid);
-
-      if (status?.some((e) => e.nonActionableRole)) {
-
-        searchFilters.fetchNonActionableRecords = true;
-
-      }
-
-    }
-
-    if(assignee && assignee !==undefined){
-
-      searchFilters.assignee = assignee;
-
-    }
-
-    if (mobileNumber) {
-
-      searchFilters.mobileNumber = mobileNumber;
-
-    }
-
-    if (status) {
-
-      searchFilters.applicationStatus = status;
-
-    }
-
-    if (locality) {
-
-      searchFilters.locality = locality;
-
-    }
-
-    if (serviceCode) {
-
-      searchFilters.serviceCode = serviceCode;
-
-    }
-
-    if (serviceRequestId) {
-
-      searchFilters.serviceRequestId = serviceRequestId;
-
-    }
-
-    if (services) {
-
-      workflowFilters.businessService = services;
-
-    }
-
-    searchFilters["isInboxSearch"] = true;
-
-    workflowFilters["moduleName"] = "pgr-ai-services";
-
-    
-
-    return { searchFilters, workflowFilters, limit, offset, sortOrder };
-
-},
-
-// payload it will send beloe details in the inbox api whichever condition gets true
-FireNoc: (filtersArg) => {
-
-    let { uuid } = Digit.UserService.getUser()?.info || {};
-
-    const searchFilters = {};
-    const workflowFilters = {};
-
-
-    const { applicationNumber, mobileNumber, limit, offset, total, applicationStatus, services,sortOrder,assignee } = filtersArg || {};
-
-    if (filtersArg?.uuid && filtersArg?.uuid.code === "ASSIGNED_TO_ME") {
-      workflowFilters.assignee = uuid;
-    }
-    if (assignee === "ASSIGNED_TO_ME") {
-    workflowFilters.assignee = uuid;
-  }
-    if (mobileNumber) {
-      searchFilters.mobileNumber = mobileNumber;
-    }
-    if(applicationNumber) {   
-      searchFilters.applicationNumber = applicationNumber;
-    }
-    if (applicationStatus?.length) {
-      workflowFilters.status = applicationStatus;
-    }
-    if (services) {
-      workflowFilters.businessService = services;
-    }
-
-    searchFilters["sortOrder"] = ["DESC"];
-    workflowFilters["moduleName"] = "fireNoc";
-    
-    return { searchFilters, workflowFilters, limit, offset, sortOrder };
+        if (filtersArg?.uuid && filtersArg?.uuid.code === "ASSIGNED_TO_ME") {
+          workflowFilters.assignee = uuid;
+        }
+        if (mobileNumber) {
+          searchFilters.mobileNumber = mobileNumber;
+        }
+        if (vendingType) {
+          searchFilters.vendingType = vendingType;
+        }
+        if (vendingZone) {
+          searchFilters.vendingZone = vendingZone;
+        }
+        if (status) {
+          searchFilters.status = status;
+        }
+        if (applicationNumber) {
+          searchFilters.applicationNumber = applicationNumber;
+        }
+        if (services) {
+          workflowFilters.businessService = services;
+        }
+        searchFilters["isInboxSearch"] = true;
+        searchFilters["creationReason"] = [""];
+        workflowFilters["moduleName"] = "sv-services";
+        
+        return { searchFilters, workflowFilters, limit, offset, sortBy, sortOrder, isDraftApplication:false };
   },
 };

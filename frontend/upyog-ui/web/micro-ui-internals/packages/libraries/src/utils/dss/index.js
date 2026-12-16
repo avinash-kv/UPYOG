@@ -19,8 +19,7 @@ const amountFormatter = (value, denomination, t) => {
   }
 };
 
-export const formatter = (value, symbol, unit, commaSeparated = true, t, data,isDecimal,code) => {
-
+export const formatter = (value, symbol, unit, commaSeparated = true, t, isDecimal) => {
   if (!value && value !== 0) return "";
   switch (symbol) {
     case "amount":
@@ -39,18 +38,8 @@ export const formatter = (value, symbol, unit, commaSeparated = true, t, data,is
       return Nformatter.format(Math.round(value));
       case "percentage":
         const Pformatter = new Intl.NumberFormat("en-IN", { maximumSignificantDigits: 3 });
-        const formatValue = (val) => {
-          const cappedValue = data && data.headerName.includes("SLA") 
-            ? Math.min(100, Math.max(0, val)) // Cap value between 0 and 100 for SLA
-            : Math.max(0, val); // Ensure non-negative value for others
-          return Pformatter.format(cappedValue.toFixed(2));
-        };
-      
-        return `${formatValue(value)} %`;
-      
-      case "date":
-        return Digit.DateUtils.ConvertEpochToDate(value);
-       
+        const formattedValue = Pformatter.format(Math.max(0, value).toFixed(2)); // Ensures value is non-negative
+        return `${formattedValue} %`;
       
     default:
       return "";

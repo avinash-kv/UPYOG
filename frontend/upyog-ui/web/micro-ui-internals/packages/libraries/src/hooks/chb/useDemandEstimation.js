@@ -1,5 +1,6 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
-import { CHBServices } from "../../services/elements/CHB";
+import { useQuery, useMutation } from "@tanstack/react-query";
+
+import { CHBServices } from "../../services/elements/CHB"
 
 /**
  * useDemandEstimation Hook
@@ -18,13 +19,16 @@ import { CHBServices } from "../../services/elements/CHB";
  * Returns:
  * - A mutation object from `react-query` for performing the create or update operation.
  */
-const useDemandEstimation = (tenantId, type = true) => {
-  const mutationFn = (data) =>
-    type
-      ? CHBServices.estimateCreate(data, tenantId)
-      : CHBServices.update(data, tenantId);
-
-  return mutationTemplate({ mutationFn });
+const useDemandEstimation =  (tenantId, type = true) => {
+  
+  if (type) {
+   
+    return useMutation((data) => 
+      CHBServices.estimateCreate(data, tenantId));
+    
+  } 
+  else {
+    return useMutation((data) => CHBServices.update(data, tenantId));
+  }
 };
-
 export default useDemandEstimation;

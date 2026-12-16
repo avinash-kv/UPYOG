@@ -1,8 +1,10 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
+
 import ApplicationUpdateActionsWT from "../../services/molecules/WT/ApplicationUpdateActionsWT";
 
 const useWTApplicationAction = (tenantId) => {
-  return mutationTemplate({ mutationFn: (applicationData) => ApplicationUpdateActionsWT(applicationData, tenantId) });
+  
+  return useMutation((applicationData) => ApplicationUpdateActionsWT(applicationData, tenantId));
 };
 
 export default useWTApplicationAction;

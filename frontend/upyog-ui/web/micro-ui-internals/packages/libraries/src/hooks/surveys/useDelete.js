@@ -1,8 +1,8 @@
 import { Surveys } from "../../services/elements/Surveys";
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 
 const useDeleteSurveys = (filters, config) => {
-  return mutationTemplate({ mutationFn: (filters) => Surveys.delete(filters) });
+  return useMutation((filters) => Surveys.delete(filters));
 };
 
 export default useDeleteSurveys;

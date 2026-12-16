@@ -1,5 +1,4 @@
-import { queryTemplate } from "../../common/queryTemplate";
-import { useQueryClient } from "../../common/queryClientTemplate";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 /**
  * Custom hook for executing an water Tanker search using React Query.
@@ -10,6 +9,7 @@ import { useQueryClient } from "../../common/queryClientTemplate";
  */
 const useMobileToiletSearchAPI = ({ tenantId, filters, auth }, config = {}) => {
   const client = useQueryClient();
+
   const args = tenantId ? { tenantId, filters, auth } : { filters, auth };
 
   const defaultSelect = (data) => {
@@ -17,9 +17,13 @@ const useMobileToiletSearchAPI = ({ tenantId, filters, auth }, config = {}) => {
     return data;
   };
 
-  const { isLoading, error, data, isSuccess, refetch } = queryTemplate({ queryKey: [tenantId, filters, auth, config], queryFn: () => Digit.MTService.search(args), select: defaultSelect, config });
+  const { isLoading, error, data, isSuccess, refetch } = useQuery({ queryKey: [tenantId, filters, auth, config], queryFn: () => Digit.MTService.search(args),
 
-  return { isLoading, error, data, isSuccess, refetch, revalidate: () => client.invalidateQueries({ queryKey: [tenantId, filters, auth] }) };
+    select: defaultSelect,
+    ...config }
+  );
+
+  return { isLoading, error, data, isSuccess, refetch, revalidate: () => client.invalidateQueries([tenantId, filters, auth]) };
 };
 
 export default useMobileToiletSearchAPI;

@@ -1,8 +1,8 @@
-import { mutationTemplate } from "../../common/mutationTemplate"
+import { useMutation } from "@tanstack/react-query"
 import Create from "../../services/molecules/WS/Create"
 
 const useCreateBillAmendment = () => {
-    return mutationTemplate({ mutationFn: (data) => Create.BillAmendment(data) })
+    return useMutation((data) => Create.BillAmendment(data))
 }
 
 export default useCreateBillAmendment

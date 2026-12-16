@@ -1,8 +1,8 @@
 import { WSService } from "../../services/elements/WS";
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 
 const useWaterCreateAPI = (businessService = "WATER") => {
-    return mutationTemplate({ mutationFn: (data) => WSService.create(data, businessService) });
+    return useMutation((data) => WSService.create(data, businessService));
 };
 
 export default useWaterCreateAPI;

@@ -1,24 +1,14 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import { Search } from "../../services/molecules/FSM/Search";
 
-const useVehicleSearch = ({ tenantId, filters, config = {}, options }) => {
-  const queryKey = [
-    "FSM_VEHICLE_SEARCH",
-    tenantId,
-    JSON.stringify(filters),
-    options?.searchWithDSO,
-  ];
-
-  const queryFn = () =>
-    options?.searchWithDSO
-      ? Search.allVehiclesWithDSO(tenantId, filters)
-      : Search.allVehicles(tenantId, filters);
-
-  return queryTemplate({
-    queryKey,
-    queryFn,
-    config,
-  });
+const useVehicleSearch = (args) => {
+  const { tenantId, filters, config, options } = args;
+  const searchWithDSO = options?.searchWithDSO;
+  return useQuery({ queryKey:
+    ["FSM_VEHICLE_DATA", args], queryFn:
+    () => searchWithDSO ? Search.allVehiclesWithDSO(tenantId, filters) : Search.allVehicles(tenantId, filters), ...
+    config }
+  );
 };
 
 export default useVehicleSearch;

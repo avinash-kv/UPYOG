@@ -1,5 +1,4 @@
-import { queryTemplate } from "../common/queryTemplate";
-import { useQueryClient } from "../common/queryClientTemplate";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CustomService } from "../services/elements/CustomService";
 
 /**
@@ -17,17 +16,17 @@ import { CustomService } from "../services/elements/CustomService";
 const useCustomAPIHook = (url, params, body, plainAccessRequest, options = {}) => {
   const client = useQueryClient();
   //api name, querystr, reqbody
-  const { isLoading, data } = queryTemplate({
-    queryKey: ["CUSTOM", { ...params, ...body, ...plainAccessRequest }].filter((e) => e),
-    queryFn: () => CustomService.getResponse({ url, params, ...body, plainAccessRequest }),
-    config: options,
-  });
+  const { isLoading, data } = useQuery({ queryKey:
+    ["CUSTOM", { ...params, ...body, ...plainAccessRequest }].filter((e) => e), queryFn:
+    () => CustomService.getResponse({ url, params, ...body, plainAccessRequest }), ...
+    options }
+  );
   return {
     isLoading,
     data,
     revalidate: () => {
-      data && client.invalidateQueries(["CUSTOM", { ...params, ...body, ...plainAccessRequest }]);
-    },
+      data && client.invalidateQueries({ queryKey: ["CUSTOM", { ...params, ...body, ...plainAccessRequest }] });
+    }
   };
 };
 

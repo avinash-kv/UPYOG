@@ -1,8 +1,8 @@
 import { WSService } from "../../services/elements/WS";
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 
 const useBulkMeterReadingCreateAPI = (businessService = "WS") => {
-    return mutationTemplate({ mutationFn: (data) => WSService.bulkMeterConnectioncreate(data, businessService) });
+    return useMutation((data) => WSService.bulkMeterConnectioncreate(data, businessService));
 };
 
 export default useBulkMeterReadingCreateAPI; 

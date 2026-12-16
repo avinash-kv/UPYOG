@@ -1,7 +1,7 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 
 const useGetBillingPeriodValidation = (tenantId) => {
-    return queryTemplate({ queryKey: ["getBillingPeriod", tenantId], queryFn: () => Digit.MDMSService.getBillingPeriod(tenantId) });
-  };
+  return useQuery({ queryKey: ["getBillingPeriod", tenantId], queryFn: () => Digit.MDMSService.getBillingPeriod(tenantId) });
+};
 
 export default useGetBillingPeriodValidation;

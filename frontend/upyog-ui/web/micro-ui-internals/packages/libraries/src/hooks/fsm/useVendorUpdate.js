@@ -1,18 +1,18 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 import { FSMService } from "../../services/elements/FSM";
 
-const VendorUpdateActions = async (vendorData, tenantId) => {
-  try {
-    return await FSMService.updateVendor(vendorData, tenantId);
-  } catch (error) {
-    throw new Error(error?.response?.data?.Errors?.[0]?.message);
-  }
+const useVendorUpdate = (tenantId) => {
+  return useMutation((vendorData) => VendorUpdateActions(vendorData, tenantId));
 };
 
-const useVendorUpdate = (tenantId) => {
-  return mutationTemplate({
-    mutationFn: (data) => VendorUpdateActions(data, tenantId),
-  });
+const VendorUpdateActions = async (vendorData, tenantId) => {
+  const response = await FSMService.updateVendor(vendorData, tenantId);
+  if (response instanceof Error || response?.error || response?.Errors || response?.response?.data?.Errors) {
+    const apiError = response?.response?.data || response?.data || response;
+    const message = apiError?.Errors?.[0]?.message || apiError?.error?.message || response?.message || "Something went wrong";
+    throw new Error(message);
+  }
+  return response;
 };
 
 export default useVendorUpdate;

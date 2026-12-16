@@ -1,20 +1,8 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import DriverDetails from "../../services/molecules/FSM/DriverDetails";
 
 const useDriverDetails = (tenantId, filters, config = {}) => {
-  const queryKey = [
-    "FSM_DRIVER_DETAILS",
-    tenantId,
-    JSON.stringify(filters),
-  ];
-
-  const queryFn = () => DriverDetails(tenantId, filters);
-
-  return queryTemplate({
-    queryKey,
-    queryFn,
-    config,
-  });
+  return useQuery({ queryKey: ["DRIVER_SEARCH", filters], queryFn: () => DriverDetails(tenantId, filters), ...config });
 };
 
 export default useDriverDetails;

@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query"
 import useEmpBPAREGSearch from "./useEmpBPAREGSearch";
 import useBPASearch from "./useBPASearch";
 

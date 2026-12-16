@@ -1,18 +1,17 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 import { FSMService } from "../../services/elements/FSM";
+
+const useVehicleCreate = (tenantId) => {
+  return useMutation((vendorData) => VehicleCreateActions(vendorData, tenantId));
+};
 
 const VehicleCreateActions = async (vendorData, tenantId) => {
   try {
-    return await FSMService.createVehicle(vendorData, tenantId);
+    const response = await FSMService.createVehicle(vendorData, tenantId);
+    return response;
   } catch (error) {
-    throw new Error(error?.response?.data?.Errors?.[0]?.message);
+    throw new Error(error?.response?.data?.Errors[0].message);
   }
-};
-
-const useVehicleCreate = (tenantId) => {
-  return mutationTemplate({
-    mutationFn: (data) => VehicleCreateActions(data, tenantId),
-  });
 };
 
 export default useVehicleCreate;

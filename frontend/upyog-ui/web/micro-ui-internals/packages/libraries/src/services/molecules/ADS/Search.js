@@ -1,5 +1,13 @@
 import { ADSServices } from "../../elements/ADS";
 
+/*
+  ADSSearch object defines several methods for searching and processing booking applications:
+  all: Fetches all booking applications for a specific tenant, with optional filters.
+  application: Retrieves the first booking application for the tenant based on filters.
+  BookingDetails: Transforms the booking data (such as applicant details, address, cart details, and documents) into a structured format for display.
+  applicationDetails: Combines the application data with the transformed booking details, returning both the raw data and the processed version for employee usage.
+*/
+
 export const ADSSearch = {
   
   all: async (tenantId, filters = {}) => {
@@ -19,7 +27,6 @@ export const ADSSearch = {
     const adslistRows =
     response?.cartDetails?.map((slot) => (
       [`${t(slot.addType)}`,
-      `${t(slot.location)}`,
       `${t(slot.faceArea)}`,
       `${t(slot.nightLight===true?"Yes":"No")}`,
       `${t(slot.bookingDate)}`,
@@ -60,7 +67,7 @@ export const ADSSearch = {
         title:"ADS_CART_DETAILS",
         asSectionHeader: true,
         isTable: true,
-        headers: ["ADS_TYPE", "ADS_LOCATION", "ADS_FACE_AREA","ADS_NIGHT_LIGHT" ,"ADS_BOOKING_DATE","PT_COMMON_TABLE_COL_STATUS_LABEL"],
+        headers: ["ADS_TYPE", "ADS_FACE_AREA","ADS_NIGHT_LIGHT" ,"ADS_BOOKING_DATE","PT_COMMON_TABLE_COL_STATUS_LABEL"],
         tableRows: adslistRows,
       },
 

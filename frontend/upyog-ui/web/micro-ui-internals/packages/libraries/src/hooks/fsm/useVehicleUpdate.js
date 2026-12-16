@@ -1,10 +1,8 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 import { FSMService } from "../../services/elements/FSM";
 
 const useVehicleUpdate = () => {
-  return mutationTemplate({
-    mutationFn: (details) => FSMService.vehicleUpdate(details),
-  });
+  return useMutation((details) => FSMService.vehicleUpdate(details));
 };
 
 export default useVehicleUpdate;

@@ -16,31 +16,32 @@ const Urls = {
   FileStore: "/filestore/v1/files",
 
   FileFetch: "/filestore/v1/files/url",
+  FileFetchById: "/filestore/v1/files/id",
   PGR_Create: `/pgr-services/v2/request/_create`,
   pgr_count: `/pgr-services/v2/request/_count`,
 
   OTP_Send: "/user-otp/v1/_send",
+  OTP_Validate: "/otp/v1/_validate",
   Authenticate: "/user/oauth/token",
   RegisterUser: "/user/citizen/_create",
   ChangePassword: "/user/password/nologin/_update",
   ChangePassword1: "/user/password/_update",
   UserProfileUpdate: "/user/profile/_update",
+  UserCreateAddressV2: "/user/_createAddress", //create address in user profile
+  UserUpdateAddressV2: "/user/_updateAddress",
+  UserSearchNewV2: "/user/users/v2/_search", // search  user address
   EmployeeSearch: "/egov-hrms/employees/_search",
 
   InboxSearch: "/inbox/v1/_search",
 
   UserSearch: "/user/_search",
   UserLogout: "/user/_logout",
-  UserDetails:"/user/_details",
-  UserCreate: "/user/users/_createnovalidate",
-  UserUpdateAddressV2: "/user/_updateAddress",
-  UserSearchNewV2: "/user/users/v2/_search",
+  UserCaptcha: "/user/api/captcha/image",
+  UserDetails: "/user/_details",
+
   Shortener: "/egov-url-shortening/shortener",
-  UserCreateAddressV2: "/user/_createAddress",
   employeeDashboardSearch: "/employee-dashboard/_search",
-  employeeRoleBaseDashboardSearch: "/employee-dashboard/v2/_search",
-  employeeAggregate: "/upyog-aggregation-service/api/v1/employee/aggregate",
-  citizenAggregate: "/upyog-aggregation-service/api/v1/aggregate",
+
   fsm: {
     search: "/fsm/v1/_search",
     create: "/fsm/v1/_create",
@@ -58,9 +59,15 @@ const Urls = {
     driverSearch: "/vendor/driver/v1/_search",
     createDriver: "/vendor/driver/v1/_create",
     updateDriver: "/vendor/driver/v1/_update",
+    workerSearch: "/vendor/worker/v1/_search",
     vehicleTripCreate: "/vehicle/trip/v1/_create",
     advanceBalanceCalculate: "/fsm-calculator/v1/_advancebalancecalculate",
-    workerSearch: "/individual/v1/_search",
+    createSupervisor: "/vendor/supervisor/v1/_create",
+    updateSupervisor: "/vendor/supervisor/v1/_update",
+    supervisorSearch: "/vendor/supervisor/v1/_search",
+    createSurveyor: "/vendor/surveyor/v1/_create",
+    updateSurveyor: "/vendor/surveyor/v1/_update",
+    surveyorSearch: "/vendor/surveyor/v1/_search",
   },
 
   payment: {
@@ -94,19 +101,17 @@ const Urls = {
     cfdefinitionsearch: "/service-request/service/definition/v1/_search",
     cfsearch: "/service-request/service/v1/_search",
     defaulterNotice: "/egov-pdf/download/PT/ptdefaulternotice",
-    getDefaulterNoticeStatus: "/pdf-service/v1/_getBulkDefaulterNoticeRecordsDetails"
-
+    getDefaulterNoticeStatus: "/pdf-service/v1/_getBulkDefaulterNoticeRecordsDetails",
   },
 
   ptr: {
-
     create: "/pet-services/pet-registration/_create",
     search: "/pet-services/pet-registration/_search",
     update: "/pet-services/pet-registration/_update",
     fetch_payment_details: "/billing-service/bill/v2/_fetchbill",
     payment_search: "/collection-services/payments/pet-services/_search",
-
   },
+
   dss: {
     dashboardConfig: "/dashboard-analytics/dashboard/getDashboardConfig",
     getCharts: "/dashboard-analytics/dashboard/getChartV2",
@@ -124,26 +129,6 @@ const Urls = {
     bill_download: "/egov-pdf/download/BILL/consolidatedbill",
     count: "/echallan-services/eChallan/v1/_count",
   },
-
-  challangeneration: {
-    search: "/echallan-services/eChallan/v1/_search",
-    create: "/challan-services/Challan/v1/_create",
-    fetch_bill: "/billing-service/bill/v2/_fetchbill?",
-    search_bill: "/egov-searcher/bill-genie/mcollectbills/_get",
-    search_bill_pt: "/egov-searcher/bill-genie/billswithaddranduser/_get",
-    update: "/echallan-services/eChallan/v1/_update",
-    download_pdf: "/egov-pdf/download/UC/mcollect-challan",
-    receipt_download: "/egov-pdf/download/PAYMENT/consolidatedreceipt",
-    bill_download: "/egov-pdf/download/BILL/consolidatedbill",
-    count: "/echallan-services/eChallan/v1/_count",
-    reciept_search: "/collection-services/payments/:businessService/_search",
-    generate_pdf: "/pdf-service/v1/_create",
-    file_fetch: "/filestore/v1/files/url",
-    create_new: "/challan-generation/challan/_create",
-    search_new: "/challan-generation/challan/_search",
-    update_new: "/challan-generation/challan/_update",
-  },
-
   hrms: {
     search: "/egov-hrms/employees/_search",
     count: "/egov-hrms/employees/_count",
@@ -164,7 +149,7 @@ const Urls = {
     count: "/egov-hrms/employees/_count",
   },
   obps: {
-    scrutinyDetails: "/edcr/rest/dcr/edcrdetails",
+    scrutinyDetails: "/edcr/rest/dcr/scrutinydetails",
     comparisionReport: "/edcr/rest/dcr/occomparison",
     create: "/bpa-services/v1/bpa/_create",
     nocSearch: "/noc-services/v1/noc/_search",
@@ -181,12 +166,9 @@ const Urls = {
   },
   edcr: {
     create: "/edcr/rest/dcr/scrutinize",
-    anonymousCreate: "/edcr/rest/dcr/anonymousScrutinize"
+    anonymousCreate: "/edcr/rest/dcr/anonymousScrutinize",
   },
-  preApproved: {
-    search: "/bpa-services/v1/preapprovedplan/_search",
-    estimate: "/bpa-calculator/_estimate",
-  },
+
   events: {
     search: "/egov-user-event/v1/events/_search",
     update: "/egov-user-event/v1/events/lat/_update",
@@ -224,7 +206,14 @@ const Urls = {
     sewerage_applyAdhocTax: "/sw-calculator/sewerageCalculator/_applyAdhocTax",
     getSearchDetails: "/inbox/v1/dss/_search",
     disconnection_notice: "/pdf-service/v1/_createnosave",
-    meter_search: "/ws-calculator/meterConnection/_search"
+    meter_search: "/ws-calculator/meterConnection/_search",
+    calculatercharges: "/ws-calculator/waterCalculator/_calculator",
+    ws_monthly_billing_search: "/ws-calculator/monthly-billing/_search",
+    sw_monthly_billing_search: "/sw-calculator/monthly-billing/_search",
+    due_verification: "/ws-services/wc/due-verification/_search",
+    zro_verification_search: "/ws-calculator/zro-verification/_search",
+    zro_verification_update: "/ws-calculator/zro-verification/_update",
+    site_inspection_submit: "/ws-services/wc/site-inspection/_submit",
   },
 
   asset: {
@@ -249,36 +238,66 @@ const Urls = {
     update: "/ewaste-services/ewaste-request/_update",
   },
 
+  sv: {
+    create: "/sv-services/street-vending/_create",
+    search: "/sv-services/street-vending/_search",
+    update: "/sv-services/street-vending/_update",
+    deleteDraft: "/sv-services/street-vending/_deletedraft",
+    demandCreate: "/sv-services/street-vending/_createdemand",
+  },
 
   chb: {
     create: "/chb-services/booking/v1/_create",
     search: "/chb-services/booking/v1/_search",
     update: "/chb-services/booking/v1/_update",
     slot_search: "/chb-services/booking/v1/_slot-search",
-    estimateCreate: "/chb-services/booking/v1/_estimate"
+    estimateCreate: "/chb-services/booking/v1/_estimate",
   },
+  // urls for making api calls for advertisement module
   ads: {
     create: "/adv-services/booking/v1/_create",
     search: "/adv-services/booking/v1/_search",
     update: "/adv-services/booking/v1/_update",
     slot_search: "/adv-services/booking/v1/_slot-search",
-    estimateCreate: "/adv-services/booking/v1/_estimate"
-
+    estimateCreate: "/adv-services/booking/v1/_estimate",
   },
 
   cm: {
-    search: "/verification-service/validity/_search"
-  },
-  // urls for making api calls for pgr-ai module
-  pgrAi: {
-    PGR_Create_AI: "/pgr-ai-services/v1/request/_create",
-    PGR_Search_AI: "/pgr-ai-services/v1/request/_search",
-    PGR_Update_AI: "/pgr-ai-services/v1/request/_update"
+    search: "/verification-service/validity/_search",
   },
 
-  gis: {
-    gis_dx_PT: "/gis-dx-service/gis-dx/v1/_search/PT",
-    gis_dx_ASSET: "/gis-dx-service/gis-dx/v1/_search/ASSET",
+  wt: {
+    create: "/request-service/water-tanker/v1/_create",
+    update: "/request-service/water-tanker/v1/_update",
+    search: "/request-service/water-tanker/v1/_search",
+    updateEmergency: "/request-service/water-tanker/v1/emergency/_update",
+    createfixedpoint: "/request-service/water-tanker/fixed-point/v1/_create",
+    updatefixedpoint: "/request-service/water-tanker/fixed-point/v1/_update",
+    searchfixedpoint: "/request-service/water-tanker/fixed-point/v1/_search",
+    createfixedpointschedule: "/request-service/water-tanked/fixed/time/v1/_create",
+    updatefixedpointschedule: "/request-service/water-tanked/fixed/time/v1/_update",
+    searchfixedpointschedule: "/request-service/water-tanked/fixed/time/v1/_search",
+    createfillpoint: "/request-service/wt/filling-point/_create",
+    updatefillpoint: "/request-service/wt/filling-point/_update",
+    searchfillpoint: "/request-service/wt/filling-point/_search",
+    createfillpointlocality: "/request-service/filling-point/locality/v1/_create",
+    updatefillpointlocality: "/request-service/filling-point/locality/v1/_update",
+    mapping: "/request-service/water-tanker/fixed-filling/v1/_mapping",
+    workOrderCreate: "/vendor-management/api/v1/work-order/_create",
+    vendorMapping: "/request-service/wt/filling-point/vendor/_map",
+    driverTripReportSearch: "/request-service/v1/driver-trip-report/_search",
+  },
+  mt: {
+    create: "/request-service/mobile-toilet/v1/_create",
+    update: "/request-service/mobile-toilet/v1/_update",
+    search: "/request-service/mobile-toilet/v1/_search",
+  },
+
+  vendor: {
+    create: "/vendor-services/vendor/_create",
+    search: "/vendor-services/vendor/_search",
+    additionaldetailsCreate: "/vendor-management/api/v1/_create",
+    vendorcommonSearch: "/vendor-management/api/v1/vendorPlusAdditional/_search",
   },
 
   digiLocker: {
@@ -287,11 +306,6 @@ const Urls = {
     token: "/requester-services-dx/digilocker/token/citizen",
     issueDoc: "/requester-services-dx/digilocker/issuedfiles",
     uri: "/requester-services-dx/digilocker/file",
-    oauth: "/user/digilocker/oauth/token"
-  },
-  eSign: {
-    pdfUrl: "/requester-services-dx/eSign/process",
-    fileStoreSearch: "/requester-services-dx/eSign/filestoreId/v1/_search"
   },
   engagement: {
     document: {
@@ -318,11 +332,6 @@ const Urls = {
   noc: {
     nocSearch: "/noc-services/v1/noc/_search",
   },
-  firenoc: {
-    create: "/firenoc-services/v1/_create",
-    update: "/firenoc-services/v1/_update",
-    search: "/firenoc-services/v1/_search",
-  },
   reports: {
     reportSearch: "/report/",
   },
@@ -331,55 +340,24 @@ const Urls = {
   },
   access_control: "/access/v1/actions/mdms/_get",
   billgenie: "/egov-searcher",
+  ekyc: {
+    create: "/ekyc-services/ekyc/v1/_create",
+    application_search: "/ekyc-service/user/application/_search",
+    application_list: "/ekyc-service/user/application/_list",
+    application_update: "/ekyc-service/user/application/_update",
+    connection_type: "/egov-mdms-service/v1/_search",
+    dashboard: "/ekyc-service/user/surveyor/_dashboard",
+    application_review: "/ekyc-service/user/_application-review",
+    application_approve: "/ekyc-service/user/application/_approve",
+    // dashboard_summary: "/analytics-service/v1/_summary",
+    // agency_search: "/analytics-service/v1/agency/_search",
+    // cluster_heatmap: "/analytics-service/v1/cluster/_heatmap",
+    // workflow_tracking: "/analytics-service/v1/workflow/_tracking",
+    assignment_create: "/ekyc-service/assignment/_assign",
+    assignment_progress: "/ekyc-service/assignment/_progress",
+    assignment_reassign: "/ekyc-service/assignment/_reassign",
+  },
   audit: "/inbox/v1/elastic/_search",
-
-  wt: {
-    create: "/request-service/water-tanker/v1/_create",
-    update: "/request-service/water-tanker/v1/_update",
-    search: "/request-service/water-tanker/v1/_search",
-  },
-  mt: {
-    create: "/request-service/mobile-toilet/v1/_create",
-    update: "/request-service/mobile-toilet/v1/_update",
-    search: "/request-service/mobile-toilet/v1/_search",
-  },
-
-  est: {
-    create: "/estate-management/estate/asset/v1/_create", // create first call - for creation 
-    search: "/estate-management/estate/asset/v1/_search", // table  - second screen post call = only tenant id
-    allotment: "/estate-management/estate/allotment/v1/_create", //crate allotment first call - for creation 
-    allotmentSearch: "/estate-management/estate/allotment/v1/_search", // table - second screen post call = only tenant id
-  },
-
-  tp: {
-    create: "/tp-services/tree-pruning/v1/_create",
-    update: "/tp-services/tree-pruning/v1/_update",
-    search: "/tp-services/tree-pruning/v1/_search",
-    generateDigipin: "/requester-services-dx/digipin/v1/_generate",
-  },
-
-  vendor: {
-    create: "/vendor-services/vendor/_create",
-    search: "/vendor-services/vendor/_search",
-    additionaldetailsCreate: "/vendor-management/api/v1/_create",
-    vendorcommonSearch: "/vendor-management/api/v1/vendorPlusAdditional/_search"
-  },
-  ndc: {
-    create: "/ndc-services/ndc/_create",
-    search: "/ndc-services/ndc/_search",
-    update: "/ndc-services/ndc/_update",
-    billingCalculate: "/ndc-calculator/v1/_calculate",
-  },
-
-  upyogBot: {
-    iframeUrl: "/upyog-voice-bot",
-  },
-
-  gc: {
-    create: "/gc-services/garbage-accounts/_create",
-    search: "/gc-services/garbage-accounts/_search",
-    update: "/gc-services/garbage-accounts/_update",
-  }
 };
 
 export default Urls;

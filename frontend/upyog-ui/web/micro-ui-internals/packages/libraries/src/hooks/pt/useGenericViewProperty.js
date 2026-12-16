@@ -1,4 +1,4 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import { PTSearch } from "../../services/molecules/PT/Search";
 
 /**
@@ -6,6 +6,7 @@ import { PTSearch } from "../../services/molecules/PT/Search";
  * get the property search using property id and tenant id 
  * and return the property generic template to show employee and citizen view
  * 
+ * @author jagankumar-egov
  * 
  * @example
  *  Digit.Hooks.pt.useGenericViewProperty(t,
@@ -25,12 +26,10 @@ const useGenericViewProperty = (t, tenantId, propertyIds, config = {}, userType)
     return { ...data };
   };
 
-  return queryTemplate({
-    queryKey: ["VIEW_GENERIC_PROPERTY", propertyIds, tenantId],
-    queryFn: () => PTSearch.genericPropertyDetails(t, tenantId, propertyIds),
+  return useQuery({ queryKey: ["VIEW_GENERIC_PROPERTY", propertyIds, tenantId], queryFn: () => PTSearch.genericPropertyDetails(t, tenantId, propertyIds),
     select: defaultSelect,
-    config,
-  });
+    ...config }
+  );
 };
 
 export default useGenericViewProperty;

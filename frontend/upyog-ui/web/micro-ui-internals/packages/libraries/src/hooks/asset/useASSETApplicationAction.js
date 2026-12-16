@@ -1,13 +1,12 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
+
 import ApplicationUpdateActionsASSET from "../../services/molecules/ASSET/ApplicationUpdateActionsASSET";
 
 const useASSETApplicationAction = (tenantId) => {
-  const mutationFn = (applicationData) => ApplicationUpdateActionsASSET(applicationData, tenantId);
-
-  return mutationTemplate({mutationFn});
   
-  // return useMutation((applicationData) =>{
-  //   ApplicationUpdateActionsASSET(applicationData, tenantId)} );
+  return useMutation((applicationData) =>{
+    console.log("applicationData in hook",applicationData);
+    ApplicationUpdateActionsASSET(applicationData, tenantId)} );
 };
 
 

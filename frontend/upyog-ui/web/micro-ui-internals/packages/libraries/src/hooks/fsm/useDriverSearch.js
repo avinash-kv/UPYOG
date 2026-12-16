@@ -1,21 +1,9 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import { FSMService } from "../../services/elements/FSM";
 
-const useDriverSearch = ({ tenantId, filters, config = {} }) => {
-  const queryKey = [
-    "FSM_DRIVER_SEARCH",
-    tenantId,
-    JSON.stringify(filters),
-  ];
-
-  const queryFn = () =>
-    FSMService.driverSearch(tenantId, filters);
-
-  return queryTemplate({
-    queryKey,
-    queryFn,
-    config,
-  });
+const useDriverSearch = (args) => {
+  const { tenantId, filters, config } = args;
+  return useQuery({ queryKey: ["FSM_DRIVER_SEARCH", filters], queryFn: () => FSMService.driverSearch(tenantId, filters), ...config });
 };
 
 export default useDriverSearch;

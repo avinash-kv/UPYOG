@@ -1,11 +1,20 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
-import { ADSServices } from "../../services/elements/ADS";
+import { useQuery, useMutation } from "@tanstack/react-query";
 
-const useADSDemandEstimation = (tenantId) => {
-  const mutationFn = (data) =>
-    ADSServices.estimateCreate(data, tenantId);
+import { ADSServices } from "../../services/elements/ADS"
 
-  return mutationTemplate({ mutationFn });
+/*Custom hook  for managing demand estimation actions
+ * (either creation or updating) through ADS services*/
+
+const useADSDemandEstimation =  (tenantId, type = true) => {
+  
+  if (type) {
+   
+    return useMutation((data) => 
+      ADSServices.estimateCreate(data, tenantId));
+    
+  } 
+  else {
+    return useMutation((data) => ADSServices.update(data, tenantId));
+  }
 };
-
 export default useADSDemandEstimation;

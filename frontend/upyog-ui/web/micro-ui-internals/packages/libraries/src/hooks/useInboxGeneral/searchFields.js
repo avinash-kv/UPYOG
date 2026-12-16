@@ -35,7 +35,7 @@ const inboxSearchFields = {
     {
       label: "PTR_PET_TYPE",
       name: "petType",
-      type: "dropdown",
+      // minLength: "10",
       roles: [],
     },
     {
@@ -61,8 +61,8 @@ const inboxSearchFields = {
     },
     {
       label: "AST_ASSET_CATEGORY_LABEL",
-      name: "assetClassification",
-      type: "Dropdown",
+      name: "assetclassification",
+      // minLength: "10",
       roles: [],
     },
     {
@@ -93,34 +93,33 @@ const inboxSearchFields = {
       },
     },
   ],
-  CHB: [
-    {
-      label: "CHB_BOOKING_NO",
-      name: "bookingNo",
-      roles: [],
-    },
-    {
-      label: "CHB_VENUE_TYPE_LABEL",
-      name: "venueType",
-      type: "Dropdown",
-      roles: [],
-    },
-    {
-      label: "CHB_MOBILE_NUMBER",
-      name: "mobileNumber",
-      type: "mobileNumber",
-      maxLength: 10,
-      minLength: 0,
-      roles: [],
-      pattern: "^$|[6-9][0-9]{9}",
-      errorMessages: {
-        pattern: "",
-        minLength: "",
-        maxLength: "",
+    CHB: [
+      {
+        label: "CHB_BOOKING_NO",
+        name: "bookingNo",
+        roles: [],
       },
-    },
-  ],
-   
+      {
+        label: "CHB_COMMUNITY_HALL_NAME",
+        name: "communityHallCode",
+        type: "Dropdown",
+        roles: [],
+      },
+      {
+        label: "CHB_MOBILE_NUMBER",
+        name: "mobileNumber",
+        type: "mobileNumber",
+        maxLength: 10,
+        minLength: 0,
+        roles: [],
+        pattern: "^$|[6-9][0-9]{9}",
+        errorMessages: {
+          pattern: "",
+          minLength: "",
+          maxLength: "",
+        },
+      },
+    ],
     WT: [
       {
         label: "WT_BOOKING_NO",
@@ -163,35 +162,14 @@ const inboxSearchFields = {
         },
       },
     ],
-    TP: [
+    SV: [
       {
-        label: "TP_BOOKING_NO",
-        name: "bookingNo",
-        roles: [],
-      },
-      {
-        label: "TP_MOBILE_NUMBER",
-        name: "mobileNumber",
-        type: "mobileNumber",
-        maxLength: 10,
-        minLength: 0,
-        roles: [],
-        pattern: "^$|[6-9][0-9]{9}",
-        errorMessages: {
-          pattern: "",
-          minLength: "",
-          maxLength: "",
-        },
-      },
-    ],
-    GC: [
-      {
-        label: "GC_APPLICATION_NUMBER_LABEL",
+        label: "SV_APPLICATION_NUMBER",
         name: "applicationNumber",
         roles: [],
       },
       {
-        label: "GC_MOBILE_NUMBER",
+        label: "SV_REGISTERED_MOB_NUMBER",
         name: "mobileNumber",
         type: "mobileNumber",
         maxLength: 10,
@@ -203,29 +181,8 @@ const inboxSearchFields = {
           minLength: "",
           maxLength: "",
         },
-      },
+      }
     ],
-    FIRENOC: [
-      {
-        label: "FN_APPLICATION_NUMBER_LABEL",
-        name: "applicationNumber",
-        roles: [],
-      },
-      {
-        label: "FN_MOBILE_NUMBER",
-        name: "mobileNumber",
-        type: "mobileNumber",
-        maxLength: 10,
-        minLength: 0,
-        roles: [],
-        pattern: "^$|[6-9][0-9]{9}",
-        errorMessages: {
-          pattern: "",
-          minLength: "",
-          maxLength: "",
-        },
-      },
-    ]
 };
 
 const searchFieldsForSearch = {

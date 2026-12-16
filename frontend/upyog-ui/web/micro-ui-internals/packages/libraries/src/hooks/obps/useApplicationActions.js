@@ -1,11 +1,8 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 import ApplicationUpdateActions from "../../services/molecules/OBPS/ApplicationUpdateActions";
 
 const useApplicationActions = (tenantId) => {
-  return mutationTemplate({
-    mutationFn: (data) =>
-      ApplicationUpdateActions(data, tenantId),
-  });
+  return useMutation((applicationData) => ApplicationUpdateActions(applicationData, tenantId));
 };
 
 export default useApplicationActions;

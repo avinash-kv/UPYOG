@@ -1,11 +1,7 @@
-import { queryTemplate } from "../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 
-const useGetDSSFAQsJSON = (tenantId, config = {}) => {
-  return queryTemplate({
-    queryKey: ["DSS_FAQS", tenantId],
-    queryFn: () => Digit.MDMSService.getDSSFAQsJSONData(tenantId),
-    config,
-  });
+const useGetDSSFAQsJSON = (tenantId) => {
+  return useQuery({ queryKey: ["FAQS", tenantId], queryFn: () => Digit.MDMSService.getDSSFAQsJSONData(tenantId) });
 };
 
 export default useGetDSSFAQsJSON;

@@ -1,9 +1,10 @@
 import { Surveys } from "../../services/elements/Surveys";
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 
 const useCreateSurveysDef = (filters, config) => {
+  console.log("useCreateSurveysDef");
 
-  return mutationTemplate({ mutationFn: (filters) => Surveys.createSurvey(filters) });
+  return useMutation((filters) => Surveys.createSurvey(filters));
 };
 
 export default useCreateSurveysDef;

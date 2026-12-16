@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useState, useEffect } from "react";
+import {useState, useEffect} from 'react';
 
 const useServiceDefs = (tenantId, moduleCode) => {
   const [localMenu, setLocalMenu] = useState([]);

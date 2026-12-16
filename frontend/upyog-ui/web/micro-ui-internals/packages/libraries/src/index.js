@@ -1,4 +1,3 @@
-import i18next from "i18next";
 import Enums from "./enums/index";
 import mergeConfig from "./config/mergeConfig";
 import { useStore } from "./services/index";
@@ -54,26 +53,17 @@ import { PTRService } from "./services/elements/PTR";
 import { ASSETService } from "./services/elements/ASSET";
 import { CHBServices } from "./services/elements/CHB";
 import { ADSServices } from "./services/elements/ADS";
+import { SVService } from "./services/elements/SV";
 import { EwService } from "./services/elements/EW";
 import { EmployeeDashboardService } from "./services/elements/EMPDASHBOARD";
-import { GIS } from "./services/elements/GIS";
 import { CustomService } from "./services/elements/CustomService";
 import { CMServices } from "./services/elements/CM";
 import { WTService } from "./services/elements/WT";
 import { VendorService } from "./services/elements/EmpVendor";
 import { MTService } from "./services/elements/MT";
-import { TPService } from "./services/elements/TP";
-
-import { PGRAIService } from "./services/elements/PGRAI";
-import { PGRAIUpdate } from "./services/elements/PGRAIUpdate";
-import { ESTService } from "./services/elements/EST";
-import { NDCService } from "./services/elements/NDC";
-import { ChallanGenerationService } from "./services/elements/ChallanGeneration";
-import { UpyogBotService } from "./services/elements/UpyogBot";
-import { GCServices } from "./services/elements/GC";
-import { AggregationService } from "./services/elements/Aggregation";
-
-
+import { EkycService } from "./services/elements/Ekyc";
+import { AddressService } from "./services/address";
+import useAddress from "./hooks/useAddress";
 
 const setupLibraries = (Library, props) => {
   window.Digit = window.Digit || {};
@@ -99,12 +89,12 @@ const initLibraries = () => {
   setupLibraries("CFService", CFService);
   setupLibraries("CustomService", CustomService);
   setupLibraries("TLService", TLService);
-  setupLibraries("DigiLockerService", DigiLockerService)
+  setupLibraries("DigiLockerService", DigiLockerService);
   setupLibraries("Surveys", Surveys);
   setupLibraries("HRMSService", HrmsService);
   setupLibraries("ReceiptsService", ReceiptsService);
   setupLibraries("MCollectService", MCollectService);
-  setupLibraries("ReportsService", ReportsService)
+  setupLibraries("ReportsService", ReportsService);
   setupLibraries("PaymentService", PaymentService);
   setupLibraries("EDCRService", EDCRService);
   setupLibraries("OBPSService", OBPSService);
@@ -120,11 +110,13 @@ const initLibraries = () => {
   setupLibraries("StoreData", StoreData);
   setupLibraries("EventsServices", EventsServices);
   setupLibraries("WSService", WSService);
+  setupLibraries("EkycService", EkycService);
+  setupLibraries("AddressService", AddressService);
 
   setupLibraries("InboxGeneral", InboxGeneral);
   setupLibraries("ShareFiles", ShareFiles);
   setupLibraries("Contexts", Contexts);
-  setupLibraries("Hooks", Hooks);
+  setupLibraries("Hooks", { ...Hooks, useAddress });
   setupLibraries("Customizations", {});
   setupLibraries("Utils", Utils);
   setupLibraries("Download", Download);
@@ -139,21 +131,12 @@ const initLibraries = () => {
   setupLibraries("CHBServices", CHBServices);
   setupLibraries("ADSServices", ADSServices);
   setupLibraries("EwService", EwService);
+  setupLibraries("SVService", SVService);
   setupLibraries("CMServices", CMServices);
   setupLibraries("EmployeeDashboardService", EmployeeDashboardService);
-  setupLibraries("GIS", GIS);
   setupLibraries("WTService", WTService);
   setupLibraries("VendorService", VendorService);
   setupLibraries("MTService", MTService);
-  setupLibraries("TPService", TPService);
-  setupLibraries("PGRAIService", PGRAIService);
-  setupLibraries("PGRAIUpdate", PGRAIUpdate);
-  setupLibraries("ESTService", ESTService);
-  setupLibraries("NDCService", NDCService);
-  setupLibraries("ChallanGenerationService", ChallanGenerationService);
-  setupLibraries("UpyogBotService", UpyogBotService);
-  setupLibraries("GCServices", GCServices);
-  setupLibraries("AggregationService", AggregationService);
 
   return new Promise((resolve) => {
     initI18n(resolve);
@@ -161,4 +144,3 @@ const initLibraries = () => {
 };
 
 export { initLibraries, Enums, Hooks, subFormRegistry };
-export { default as useModuleBasePath } from "./hooks/useModuleBasePath";

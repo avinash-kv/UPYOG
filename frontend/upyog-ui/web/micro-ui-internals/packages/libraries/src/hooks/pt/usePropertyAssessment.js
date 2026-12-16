@@ -1,8 +1,8 @@
 import { PTService } from "../../services/elements/PT";
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 
 const usePropertyAssessment = (tenantId, config = {}) => {
-  return mutationTemplate({ mutationFn: (data) => PTService.assessmentCreate(data, tenantId) });
+  return useMutation((data) => PTService.assessmentCreate(data, tenantId));
 };
 
 export default usePropertyAssessment;

@@ -1,18 +1,9 @@
-import { queryTemplate } from "../../common/queryTemplate";
+import { useQuery } from "@tanstack/react-query";
 import { FSMService } from "../../services/elements/FSM";
 
-const useVendorSearch = ({ tenantId, filters, config = {} }) => {
-  const queryKey = [
-    "FSM_VENDOR_SEARCH",
-    tenantId,
-    JSON.stringify(filters),
-  ];
-
-  return queryTemplate({
-    queryKey,
-    queryFn: () => FSMService.vendorSearch(tenantId, filters),
-    config,
-  });
+const useVendorSearch = (args) => {
+  const { tenantId, filters, config } = args;
+  return useQuery({ queryKey: ["FSM_VENDOR_SEARCH", filters], queryFn: () => FSMService.vendorSearch(tenantId, filters), ...config });
 };
 
 export default useVendorSearch;

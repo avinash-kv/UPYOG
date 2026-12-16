@@ -1,11 +1,8 @@
-import { mutationTemplate } from "../../common/mutationTemplate";
+import { useMutation } from "@tanstack/react-query";
 import ApplicationUpdateActions from "../../services/molecules/NOC/ApplicationUpdateActions";
 
 const useNOCApplicationActions = (tenantId) => {
-  return mutationTemplate({
-    mutationFn: (applicationData) =>
-      ApplicationUpdateActions(applicationData, tenantId),
-  });
+  return useMutation((applicationData) => ApplicationUpdateActions(applicationData, tenantId));
 };
 
 export default useNOCApplicationActions;

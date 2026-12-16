@@ -1,5 +1,4 @@
-import { queryTemplate } from "../../common/queryTemplate";
-import { useQueryClient } from "../../common/queryClientTemplate";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 /**
  * Custom hook for executing an water Tanker search using React Query.
@@ -10,16 +9,22 @@ import { useQueryClient } from "../../common/queryClientTemplate";
  */
 const useTankerSearchAPI = ({ tenantId, filters, auth }, config = {}) => {
   const client = useQueryClient();
+
   const args = tenantId ? { tenantId, filters, auth } : { filters, auth };
 
   const defaultSelect = (data) => {
     if (data.waterTankerBookingDetail.length > 0) data.waterTankerBookingDetail[0].bookingNo = data.waterTankerBookingDetail[0].bookingNo || [];
+
     return data;
   };
 
-  const { isLoading, error, data, isSuccess, refetch } = queryTemplate({ queryKey: ["wtSearchList", tenantId, filters, auth, config], queryFn: () => Digit.WTService.search(args), select: defaultSelect, config });
+  const { isLoading, error, data, isSuccess, refetch } = useQuery({ queryKey: ["wtSearchList", tenantId, filters, auth, config], queryFn: () => Digit.WTService.search(args),
 
-  return { isLoading, error, data, isSuccess, refetch, revalidate: () => client.invalidateQueries({ queryKey: ["wtSearchList", tenantId, filters, auth] }) };
+    select: defaultSelect,
+    ...config }
+  );
+
+  return { isLoading, error, data, isSuccess, refetch, revalidate: () => client.invalidateQueries(["wtSearchList", tenantId, filters, auth]) };
 };
 
 export default useTankerSearchAPI;
