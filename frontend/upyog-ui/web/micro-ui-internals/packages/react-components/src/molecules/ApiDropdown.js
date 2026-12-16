@@ -24,9 +24,9 @@ const ApiDropdown = ({ populators, formData, props, inputRef, errors }) => {
   if (isApiLoading) return <Loader />;
 
   return (
-    <Fragment>
+    <>
       {populators.allowMultiSelect && (
-        <div className="rc-api-dropdown-grid-container">
+        <div style={{ display: "grid", gridAutoFlow: "row" }}>
           <MultiSelectDropdown
             options={options}
             optionsKey={populators?.optionsKey}
@@ -51,7 +51,7 @@ const ApiDropdown = ({ populators, formData, props, inputRef, errors }) => {
       {!populators.allowMultiSelect && (
         <Dropdown
           inputRef={inputRef}
-          className="rc-advertisement-module-card-flex-row"
+          style={{ display: "flex", justifyContent: "space-between" }}
           option={options}
           key={populators.name}
           optionKey={populators?.optionsKey}
@@ -66,7 +66,7 @@ const ApiDropdown = ({ populators, formData, props, inputRef, errors }) => {
           optionCardStyles={populators?.optionsCustomStyle}
         />
       )}
-    </Fragment>
+    </>
   );
 };
 

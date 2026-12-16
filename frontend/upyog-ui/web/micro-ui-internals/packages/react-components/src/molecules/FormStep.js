@@ -6,11 +6,12 @@ import CardLabel from "../atoms/CardLabel";
 import CardLabelError from "../atoms/CardLabelError";
 import TextInput from "../atoms/TextInput";
 import InputCard from "./InputCard";
+import CollapsibleCardPage from "../hoc/CollapsibleCardPage";
 
 const FormStep = ({
   t,
   children,
-  config = {},
+  config,
   onSelect,
   onSkip,
   value,
@@ -25,146 +26,125 @@ const FormStep = ({
   showErrorBelowChildren = false,
   childrenAtTheBottom = true,
   textInputStyle,
-  isMandatory
+  className,
+  isCollapsible = true,
+  defaultOpen = true,
+  formClassName,
 }) => {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm({
+  const { register, errors, handleSubmit } = useForm({
     defaultValues: _defaultValues,
   });
-// console.log("_defaultValues", _defaultValues);
+
   const goNext = (data) => {
-    if (isDisable) return;
-      onSelect(data); 
+    onSelect(data);
   };
 
-  const isDisable =
-    isDisabled ? true : config?.canDisable && Object.keys(errors).length;
+  var isDisable = isDisabled ? true : config.canDisable && Object.keys(errors).filter((i) => errors[i]).length;
 
-  const inputs = config?.inputs?.map((input, index) => {
+  const inputs = config.inputs?.map((input, index) => {
     if (input.type === "text") {
-      const registeredField =
-      input?.name
-        ? register(input.name, input.validation)
-        : {};
-    
-    const {
-      ref,
-      onChange: rhfOnChange = () => {},
-      ...registerRest
-    } = registeredField || {};      return (
+      return (
         <React.Fragment key={index}>
           <CardLabel>{t(input.label)}</CardLabel>
-          {errors[input.name] && (
-            <CardLabelError>{t(input.error)}</CardLabelError>
-          )}
-          <div className="field-container rc-form-step-wrapper">
-            {componentInFront && (
-              <span className="citizen-card-input citizen-card-input--front">
-                {componentInFront}
-              </span>
-            )}
+          {errors[input.name] && <CardLabelError>{t(input.error)}</CardLabelError>}
+          <div className="field-container" style={{ justifyContent: "left" }}>
+            {componentInFront ? <span className="citizen-card-input citizen-card-input--front">{componentInFront}</span> : null}
             <TextInput
-              {...registerRest}
-              inputRef={ref}
-              placeholder={input.placeholder}
+              key={index}
+              name={input.name}
               value={value}
-              onChange={(e) => {
-                rhfOnChange(e);
-                onChange && onChange(e);
-              }}
-              isMandatory={!!errors[input.name]}
-              disable={input.disable || false}
+              onChange={onChange}
+              minlength={input.validation.minlength}
+              maxlength={input.validation.maxlength}
+              pattern={input.validation?.pattern}
+              title={input.validation?.title}
+              placeholder={input.placeholder}
+              inputRef={register(input.validation)}
+              isMandatory={errors[input.name]}
+              disable={input.disable ? input.disable : false}
               textInputStyle={textInputStyle}
             />
           </div>
         </React.Fragment>
       );
     }
-
-    if (input.type === "textarea") {
+    if (input.type === "textarea")
       return (
         <React.Fragment key={index}>
           <CardLabel>{t(input.label)}</CardLabel>
-          <TextArea
-            {...register(input.name, input.validation)}
-            value={value}
-            onChange={onChange}
-            maxLength="1024"
-          />
+          <TextArea key={index} name={input.name} value={value} onChange={onChange} inputRef={register(input.validation)} maxLength="1024"></TextArea>
         </React.Fragment>
       );
-    }
-
     if (input.type === "date") {
-      const registeredField =
-      input?.name
-        ? register(input.name, input.validation)
-        : {};
-    
-    const {
-      ref,
-      onChange: rhfOnChange = () => {},
-      ...registerRest
-    } = registeredField || {};      return (
+      return (
         <React.Fragment key={index}>
           <CardLabel>
             {t(input.label)} {input.labelChildren && input.labelChildren}
           </CardLabel>
-          {errors[input.name] && (
-            <CardLabelError>{t(input.error)}</CardLabelError>
-          )}
-          <div className="field-container rc-form-step-wrapper">
+          {errors[input.name] && <CardLabelError>{t(input.error)}</CardLabelError>}
+          <div className="field-container" style={{ justifyContent: "left" }}>
             <TextInput
-              {...registerRest}
-              inputRef={ref}
+              key={index}
+              name={input.name}
               value={value}
-              onChange={(e) => {
-                rhfOnChange(e);
-                onChange && onChange(e);
-              }}
-              isMandatory={!!errors[input.name]}
-              disable={input.disable || false}
+              onChange={onChange}
+              pattern={input.validation?.pattern}
+              title={input.validation?.title}
+              inputRef={register(input.validation)}
+              isMandatory={errors[input.name]}
+              disable={input.disable ? input.disable : false}
               textInputStyle={textInputStyle}
-              type="date"
+              type={input.type}
             />
           </div>
         </React.Fragment>
       );
     }
-
     return null;
   });
 
-  const { key, ...inputCardProps } = config || {};
+  const _isCollapsible = config.isCollapsible !== undefined ? config.isCollapsible : isCollapsible;
+  const _defaultOpen = config.defaultOpen !== undefined ? config.defaultOpen : defaultOpen;
 
   return (
-    <form onSubmit={handleSubmit(goNext)}>
-      <InputCard
-        key={key}
-        {...{
-          isDisable,
-          isMultipleAllow,
-          isMandatory,
-        }}
-        {...inputCardProps}
-        cardStyle={cardStyle}
-        submit
-        {...{ onSkip, onAdd }}
-        t={t}
-      >
-        {!childrenAtTheBottom && children}
-        {inputs}
-        {forcedError && !showErrorBelowChildren && (
-          <CardLabelError>{t(forcedError)}</CardLabelError>
-        )}
-        {childrenAtTheBottom && children}
-        {forcedError && showErrorBelowChildren && (
-          <CardLabelError>{t(forcedError)}</CardLabelError>
-        )}
-      </InputCard>
+    <form className={`${formClassName} no-scrollbar`} style={{ flex: "1" }} onSubmit={handleSubmit(goNext)}>
+      {_isCollapsible ? (
+        <CollapsibleCardPage title={t(config?.texts?.header)} defaultOpen={_defaultOpen}>
+          <InputCard
+            {...{ isDisable: isDisable, isMultipleAllow: isMultipleAllow }}
+            {...config}
+            texts={{ ...config.texts, header: null }}
+            cardStyle={cardStyle}
+            submit
+            {...{ onSkip: onSkip, onAdd: onAdd }}
+            t={t}
+            className={className || ""}
+            noGrid={config.noGrid || false}
+          >
+            {!childrenAtTheBottom && children}
+            {inputs}
+            {forcedError && !showErrorBelowChildren && <CardLabelError>{t(forcedError)}</CardLabelError>}
+            {childrenAtTheBottom && children}
+            {forcedError && showErrorBelowChildren && <CardLabelError>{t(forcedError)}</CardLabelError>}
+          </InputCard>
+        </CollapsibleCardPage>
+      ) : (
+        <InputCard
+          {...{ isDisable: isDisable, isMultipleAllow: isMultipleAllow }}
+          {...config}
+          cardStyle={cardStyle}
+          submit
+          {...{ onSkip: onSkip, onAdd: onAdd }}
+          t={t}
+          className={className || ""}
+        >
+          {!childrenAtTheBottom && children}
+          {inputs}
+          {forcedError && !showErrorBelowChildren && <CardLabelError>{t(forcedError)}</CardLabelError>}
+          {childrenAtTheBottom && children}
+          {forcedError && showErrorBelowChildren && <CardLabelError>{t(forcedError)}</CardLabelError>}
+        </InputCard>
+      )}
     </form>
   );
 };

@@ -17,14 +17,12 @@ const RadioOrSelect = ({
   isPTFlow=false,
   isDropDown = false,
   innerStyles = {},
-  inputStyle = {},
-  name
+  inputStyle = {}
 }) => {
   return (
     <React.Fragment>
       {options?.length < 5 && !isDropDown ? (
         <RadioButtons
-          name={name}
           selectedOption={selectedOption}
           options={options}
           optionsKey={optionKey}

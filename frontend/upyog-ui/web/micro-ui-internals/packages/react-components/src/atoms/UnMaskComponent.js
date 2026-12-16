@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { PrivacyMaskIcon } from "..";
+import { PrivacyMaskIcon } from "./svgindex";
 
 /**
  * Custom Component to demask the masked values.
@@ -42,7 +42,13 @@ const UnMaskComponent = React.memo(({ iseyevisible = true, privacy = {}, style =
         <div className={`tooltip`}>
           <PrivacyMaskIcon className="privacy-icon" style={style}></PrivacyMaskIcon>
           <span
-            className="tooltiptext rc-un-mask-component-spacing"
+            className="tooltiptext"
+            style={{
+              fontSize: "medium",
+              width: "unset",
+              display: "block",
+              marginRight: "-60px",
+            }}
           >
             {t("CORE_UNMASK_DATA")}
           </span>

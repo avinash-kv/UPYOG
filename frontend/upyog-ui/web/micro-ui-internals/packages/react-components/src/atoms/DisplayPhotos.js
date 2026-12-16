@@ -1,82 +1,43 @@
-import React, { useState } from "react";
+import React from "react";
 import PropTypes from "prop-types";
-import { PDFSvg } from "./svgindex";
+import {PDFSvg} from "./svgindex"
 
-const ImageOrPDFIcon = ({ source, index, last = false, onClick, selectedIndex, drawingNo }) => {
-  const isSelected = selectedIndex === index;
-
-  const isPDF = Digit.Utils.getFileTypeFromFileStoreURL(source) === "pdf";
-
-  if (isPDF) {
-    return (
-      <div className="rc-display-photos-flex-row">
-        <a
-          target="_blank"
-          rel="noopener noreferrer"
-          href={source}
-          className="rc-display-photos-spacing"
-        >
-          <div className="rc-display-photos-flex-row-2">
-            <PDFSvg className="rc-display-photos-icon" width="100px" height="100px" />
-          </div>
-        </a>
+const ImageOrPDFIcon = ({source, index, last=false, onClick}) => {
+  return Digit.Utils.getFileTypeFromFileStoreURL(source) === "pdf" ?
+  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-start", alignContent: "center" }}>
+    <a target="_blank" href={source} style={{ minWidth: "100px", marginRight: "10px", maxWidth: "100px", height: "auto" }} key={index}>
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <PDFSvg style={{ background: "#f6f6f6", padding: "8px", width:"100px" }} width="100px" height="100px" minWidth="100px" />
       </div>
-    );
-  }
+    </a>
+  </div>
+  :
+  <img key={index} src={source} {...last ? {className:"last"} : {}} alt="issue thumbnail" onClick={() => onClick(source, index)}></img>
+}
 
+const DisplayPhotos = (props) => {
   return (
-    <div>
-      <img
-        className={`display-photo-item ${isSelected ? "border-selected-black" : "border-none"} ${last ? "last" : ""}`}
-        src={source}
-        alt="issue thumbnail"
-        onClick={() => onClick(source, index)}
-      />
-      {drawingNo && (
-        <div className="rc-display-photos-top-spacing">
-          {drawingNo}
-        </div>
-      )}
-    </div>
-  );
-};
-
-const DisplayPhotos = ({ srcs, drawingNos = [], onClick }) => {
-  const [selectedIndex, setSelectedIndex] = useState(null);
-
-  const handleImageClick = (source, index) => {
-    setSelectedIndex(index);
-    if (onClick) onClick(source, index);
-  };
-
-  return (
-    <div
-      className="photos-wrap rc-display-photos-grid-container"
-    >
-      {srcs.map((source, index) => (
-        <ImageOrPDFIcon
-          key={index}
-          source={source}
-          index={index}
-          last={index === srcs.length - 1}
-          selectedIndex={selectedIndex}
-          onClick={handleImageClick}
-          drawingNo={drawingNos[index]}
-        />
-      ))}
+    <div className="photos-wrap">
+      {props.srcs.map((source, index) => {
+        return <ImageOrPDFIcon {...{source, index, ...props}} last={++index !== props.srcs.length ? false : true}/>
+      })}
     </div>
   );
 };
 
 DisplayPhotos.propTypes = {
-  srcs: PropTypes.arrayOf(PropTypes.string),
-  drawingNos: PropTypes.arrayOf(PropTypes.string),
+  /**
+   * images
+   */
+  srcs: PropTypes.array,
+  /**
+   * optional click handler
+   */
   onClick: PropTypes.func,
 };
 
 DisplayPhotos.defaultProps = {
   srcs: [],
-  drawingNos: [],
 };
 
 export default DisplayPhotos;

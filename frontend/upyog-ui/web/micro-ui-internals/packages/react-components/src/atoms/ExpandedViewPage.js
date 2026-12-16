@@ -19,7 +19,7 @@ const engagementModuleCodes = [
 
 const ExpandedViewPage = ({ modules = [] }) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const history = useNavigate();
   const location = useLocation();
 
   const sessionData = Digit.SessionStorage.get("MODULE_DETAILS") || null;
@@ -45,7 +45,7 @@ const ExpandedViewPage = ({ modules = [] }) => {
 
   useEffect(() => {
     if (!moduleName && !location.state) {
-      navigate("/digit-ui/employee");
+      history.push("/digit-ui/employee");
       return;
     }
 

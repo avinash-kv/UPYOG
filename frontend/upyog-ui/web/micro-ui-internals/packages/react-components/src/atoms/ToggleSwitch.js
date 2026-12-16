@@ -12,10 +12,11 @@ const ToggleSwitch = ({ value, onChange, label, name, ref, style, ...props }) =>
         type="checkbox"
       />
       <label
-        className={`react-switch-label ${value ? "react-switch-label-active" : ""}`}
+        style={{ background: value && '#fcefe7' }}
+        className="react-switch-label"
         htmlFor={name}
       >
-        <span className={`react-switch-button ${!value ? "react-switch-btn-inactive" : ""}`} />
+        <span className={`react-switch-button`} style={{ background: !value && '#bbb' }} />
       </label>
     </div>
   );

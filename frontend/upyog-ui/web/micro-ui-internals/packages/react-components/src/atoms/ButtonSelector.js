@@ -13,14 +13,14 @@ const ButtonSelector = (props) => {
   }
   return (
     <button
-      className={props.isDisabled ? "selector-button-primary-disabled" : theme}
+      className={`${props.isDisabled ? "selector-button-primary-disabled" : theme}${props.className ? " " + props.className : ""}`}
       type={props.type || "submit"}
       form={props.formId}
       onClick={props.onSubmit}
       disabled={props.isDisabled}
       style={props.style ? props.style : null}
     >
-      <h2 className="width-full" style={props?.textStyles}>{props.label}</h2>
+      <h2 style={{ ...props?.textStyles, ...{ width: "100%" } }}>{props.label}</h2>
     </button>
   );
 };

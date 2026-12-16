@@ -1,38 +1,51 @@
-import React, { useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import useInitializeUser from "../../../hooks/useInitializeUser";
+import React, { useEffect, useState } from "react";
 
 const Login = () => {
-  const history = useNavigate();
-  const location = useLocation();
-
-  const {
-    user,
-    loading,
-    error,
-  } = useInitializeUser();
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!user?.info) return;
+    const initiateLogin = async () => {
+      try {
+        const keycloak = window.keycloak;
 
-    const params = new URLSearchParams(location.search);
-    const redirectPath = params.get("from");
+        if (!keycloak) {
+          throw new Error("Keycloak is not initialized.");
+        }
 
-    const defaultPath =
-      user.info.type?.toUpperCase() === "CITIZEN"
-        ? "/digit-ui/citizen"
-        : "/digit-ui/employee";
+        // Already authenticated: let App.js initialize the user.
+        if (keycloak.authenticated) {
+          return;
+        }
 
-    history.replace(redirectPath || defaultPath);
-  }, [user, history, location.search]);
+        // Open Keycloak login page.
+        await keycloak.login({
+          redirectUri:
+            window.location.origin + "/digit-ui/citizen/home",
+        });
+
+      } catch (err) {
+        console.error("Keycloak login failed:", err);
+        setError(err.message || "Unable to initiate login.");
+      }
+    };
+
+    initiateLogin();
+  }, []);
 
   if (error) {
-    return <div style={{ padding: 20 }}>{error.message}</div>;
+    return (
+      <div style={{ padding: 20, textAlign: "center" }}>
+        <p>{error}</p>
+        <button onClick={() => window.location.reload()}>
+          Retry
+        </button>
+      </div>
+    );
   }
 
   return (
     <div style={{ padding: 20, textAlign: "center" }}>
-      <p>{loading ? "Initializing user session..." : "Loading..."}</p>
+      <p>Redirecting to login...</p>
     </div>
   );
 };

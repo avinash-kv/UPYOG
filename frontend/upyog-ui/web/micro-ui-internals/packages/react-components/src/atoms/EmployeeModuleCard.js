@@ -1,271 +1,369 @@
-import React, { useMemo } from "react";
-import { ArrowRightInbox } from "./svgindex";
-import { Link } from "react-router-dom";
+import React, { Fragment, useContext, useCallback, useEffect, useRef } from "react";
+import { useNavigate, Link, useLocation } from "react-router-dom";
+import {
+  ADSIconComp,
+  AssetIcon,
+  BillsIconComp,
+  CHBIconComp,
+  DSSIconComp,
+  EngagementIconComp,
+  EventsIconComp,
+  FsmIconComp,
+  HrmsIcon,
+  KycIcon,
+  MCollectIconComp,
+  OBPSIconComp,
+  PGRIconComp,
+  PTIconComp,
+  PTRIconComp,
+  ReceiptsIconComp,
+  TankerIcon,
+  TLIconComp,
+  VendorIcon,
+  WaterIcon,
+  SurveyIconComp,
+  ArrowForward,
+} from "./svgindex";
+import ExpandedViewContext from "./ExpandedViewContext";
+import ModuleLinksView from "./ModuleLinksView";
+import CollapsibleModuleSidebar from "./CollapsibleModuleSidebar";
+import { useTranslation } from "react-i18next";
 
-const CARD_ACCENTS = [
-  "#1d4ed8", // Royal Blue (PT)
-  "#059669", // Emerald Green (TL)
-  "#7c3aed", // Royal Purple (WS)
-  "#d97706", // Amber Gold (MC)
-  "#dc2626", // Crimson Red (PGR)
-  "#db2777", // Hot Pink (PTR)
-  "#0f766e", // Deep Teal (BND)
-  "#86198f", // Plum (BPA)
-  "#ea580c", // Burnt Orange (NOC)
-  "#334155", // Charcoal Slate (FSM)
-];
-
-const KNOWN_MODULE_STYLES = [
-  { match: /property\s*tax|\bpt\b/i, code: "PT", color: "#1d4ed8" }, // Blue
-  { match: /trade\s*licen[cs]e|\btl\b/i, code: "TL", color: "#059669" }, // Green
-  { match: /water\s*&\s*sewerage|water and sewerage|^water$|sewerage|\bws\b|\bsw\b/i, code: "WS", color: "#7c3aed" }, // Purple
-  { match: /miscellaneous|mcollect|m.?collect|\bmc\b/i, code: "MC", color: "#d97706" }, // Amber Gold
-  { match: /grievance|\bpgr\b|complaint/i, code: "PGR", color: "#dc2626" }, // Crimson Red
-  { match: /pet\s*reg|\bptr\b/i, code: "PTR", color: "#db2777" }, // Pink
-  { match: /birth|death|\bbnd\b/i, code: "BND", color: "#0f766e" }, // Teal
-  { match: /building|obps|bpa/i, code: "BPA", color: "#86198f" }, // Plum
-  { match: /\bnoc\b|objection|fire/i, code: "NOC", color: "#ea580c" }, // Orange
-  { match: /faecal|fsm|desludg|vehicle\s*log/i, code: "FSM", color: "#334155" }, // Slate
-  { match: /community\s*hall|\bchb\b|venue/i, code: "CHB", color: "#b45309" }, // Bronze
-  { match: /hrms|hr management/i, code: "HR", color: "#475569" },
-  { match: /advertisement|\bads\b/i, code: "ADS", color: "#9333ea" },
-  { match: /e.?waste/i, code: "EW", color: "#9a3412" },
-  { match: /vendor/i, code: "VM", color: "#0d9488" },
-  { match: /receipt/i, code: "RC", color: "#2563eb" },
-  { match: /bill\s*amend|bill\s*genie|\bbill\b/i, code: "BL", color: "#c2410c" },
-  { match: /dashboard|dss/i, code: "DSS", color: "#4f46e5" },
-  { match: /survey|engagement/i, code: "ENG", color: "#0284c7" },
-  { match: /water\s*tanker|\bwt\b/i, code: "WT", color: "#0284c7" },
-  { match: /mobile\s*toilet|\bmt\b/i, code: "MT", color: "#78350f" },
-  { match: /tree\s*prun|\btp\b/i, code: "TP", color: "#16a34a" },
-  { match: /\bgis\b/i, code: "GIS", color: "#64748b" },
-  { match: /\btqm\b|quality/i, code: "TQM", color: "#6366f1" },
-  { match: /no\s*dues|\bndc\b/i, code: "NDC", color: "#9f1239" },
-];
-
-const extractText = (value) => {
-  if (value == null) return "";
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  if (Array.isArray(value)) return value.map(extractText).join(" ");
-  if (React.isValidElement(value)) return extractText(value.props?.children);
-  return "";
-};
-
-const findKnownModuleStyle = (moduleName) => {
-  const text = extractText(moduleName).trim();
-  if (!text) return null;
-  return KNOWN_MODULE_STYLES.find(({ match }) => match.test(text)) || null;
-};
-
-const detectModuleFromLinks = (links = [], kpis = []) => {
-  const allUrls = [
-    ...(links || []).map((l) => String(l?.link || "")),
-    ...(kpis || []).map((k) => String(k?.link || "")),
-  ].join(" ").toLowerCase();
-
-  if (allUrls.includes("/pt/") || allUrls.includes("property")) return { code: "PT", color: "#1d4ed8" };
-  if (allUrls.includes("/tl/") || allUrls.includes("trade")) return { code: "TL", color: "#059669" };
-  if (allUrls.includes("/ws/") || allUrls.includes("water") || allUrls.includes("/sw/")) return { code: "WS", color: "#7c3aed" };
-  if (allUrls.includes("/mcollect/") || allUrls.includes("challan") || allUrls.includes("uc")) return { code: "MC", color: "#d97706" };
-  if (allUrls.includes("/pgr/") || allUrls.includes("complaint")) return { code: "PGR", color: "#dc2626" };
-  if (allUrls.includes("/ptr/") || allUrls.includes("pet")) return { code: "PTR", color: "#db2777" };
-  if (allUrls.includes("/bnd/") || allUrls.includes("birth") || allUrls.includes("death")) return { code: "BND", color: "#0f766e" };
-  if (allUrls.includes("/obps/") || allUrls.includes("/bpa/") || allUrls.includes("building")) return { code: "BPA", color: "#86198f" };
-  if (allUrls.includes("/noc/") || allUrls.includes("fire")) return { code: "NOC", color: "#ea580c" };
-  if (allUrls.includes("/fsm/") || allUrls.includes("faecal") || allUrls.includes("desludg")) return { code: "FSM", color: "#334155" };
-  if (allUrls.includes("/hrms/")) return { code: "HR", color: "#475569" };
-  if (allUrls.includes("/chb/")) return { code: "CHB", color: "#b45309" };
-  if (allUrls.includes("/receipts/")) return { code: "RC", color: "#2563eb" };
-  if (allUrls.includes("/bills/")) return { code: "BL", color: "#c2410c" };
-  if (allUrls.includes("/dss/") || allUrls.includes("dashboard")) return { code: "DSS", color: "#4f46e5" };
-  return null;
-};
-
-const getModuleAbbreviation = (moduleCode, moduleName, links = [], kpis = []) => {
-  if (moduleCode) return String(moduleCode).replace(/[^a-zA-Z0-9]/g, "").slice(0, 3).toUpperCase();
-
-  const detected = detectModuleFromLinks(links, kpis);
-  if (detected?.code) return detected.code;
-
-  const known = findKnownModuleStyle(moduleName);
-  if (known) return known.code;
-
-  const text = extractText(moduleName).trim();
-  if (!text) return "MD";
-
-  const words = text.replace(/[^a-zA-Z0-9\s&]/g, " ").split(/\s+/).filter(Boolean);
-  if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
-  return words
-    .slice(0, 3)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
-};
-
-const getAccentColor = (moduleCode, moduleName, abbreviation, links = [], kpis = []) => {
-  const code = String(moduleCode || abbreviation || "").toUpperCase();
-  const knownByCode = KNOWN_MODULE_STYLES.find((k) => k.code === code);
-  if (knownByCode?.color) return knownByCode.color;
-
-  const detected = detectModuleFromLinks(links, kpis);
-  if (detected?.color) return detected.color;
-
-  const known = findKnownModuleStyle(moduleName);
-  if (known?.color) return known.color;
-
-  const allUrls = [
-    ...(links || []).map((l) => String(l?.link || "")),
-    ...(kpis || []).map((k) => String(k?.link || "")),
-  ].join(" ");
-
-  const text = String(moduleCode || extractText(moduleName) || abbreviation || allUrls || "");
-  let hash = 0;
-  for (let i = 0; i < text.length; i += 1) {
-    hash = (hash << 5) - hash + text.charCodeAt(i);
-    hash |= 0;
+const getNewButtonText = (moduleName, kpis, links) => {
+  let path = "";
+  if (kpis && kpis.length > 0 && kpis[0].link) {
+    path = kpis[0].link;
+  } else if (links && links.length > 0 && links[0].link) {
+    path = links[0].link;
   }
-  return CARD_ACCENTS[Math.abs(hash) % CARD_ACCENTS.length];
+
+  path = path.toLowerCase();
+  const name = String(moduleName || "").toLowerCase();
+
+  if (path.includes("/ws/") || path.includes("/sw/") || (name.includes("water") && (name.includes("sew") || name.includes("sw"))))
+    return "New connection";
+  if (path.includes("/wt/") || (name.includes("water") && name.includes("tanker"))) return "New application";
+  if (path.includes("/ekyc/") || name.includes("kyc")) return "New Kyc";
+  if (path.includes("/fsm/") || name.includes("fsm") || name.includes("sludge") || name.includes("faecal")) return "New";
+  if (path.includes("/vendor/") || name.includes("vendor")) return "New vendor";
+  if (path.includes("/hrms/") || name.includes("user management") || name.includes("employee")) return "New Employee";
+  if (path.includes("/asset/") || name.includes("asset")) return "New Asset";
+
+  return "New";
 };
 
-const formatCount = (count) => {
-  if (count === 0) return "0";
-  if (count === undefined || count === null || count === "") return "-";
-  return count;
-};
+const getLinkLabelText = (linkItem) => String(linkItem?.label || "");
 
-const EmployeeModuleCard = ({
-  Icon,
-  moduleName,
-  moduleCode,
-  kpis = [],
-  links = [],
-  isCitizen = false,
-  className,
-  styles,
-  FsmHideCount,
-}) => {
-  const abbreviation = useMemo(
-    () => getModuleAbbreviation(moduleCode, moduleName, links, kpis),
-    [moduleCode, moduleName, links, kpis]
-  );
-  const accentColor = useMemo(
-    () => getAccentColor(moduleCode, moduleName, abbreviation, links, kpis),
-    [moduleCode, moduleName, abbreviation, links, kpis]
-  );
+const shouldRenderLinkCount = (count) => count !== undefined && count !== null && count !== "";
 
-  const cardClassName = ["employeeCard", "card-home", "customEmployeeCard", className]
-    .filter(Boolean)
-    .join(" ");
+/* ─────────────────────────────────────────────────────────────
+   MOBILE TAB BAR — completely self-contained, position:fixed
+   so it lives OUTSIDE the flex/sidebar layout entirely
+───────────────────────────────────────────────────────────── */
+const MobileModuleTabBar = ({ links = [], moduleName = "" }) => {
+  const location = useLocation();
+  const activeRef = useRef(null);
+
+  /* Auto-scroll active tab into view on route change */
+  useEffect(() => {
+    if (activeRef.current) {
+      activeRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
+    }
+  }, [location.pathname]);
+
+  const renderTab = (linkItem, index) => {
+    const isActive = location.pathname === linkItem.link;
+    const labelText = getLinkLabelText(linkItem);
+    const initials = labelText.substring(0, 2).toUpperCase();
+
+    const tabInner = (
+      <span
+        className={`emtb-tab${isActive ? " emtb-tab--active" : ""}${!linkItem.link ? " emtb-tab--disabled" : ""}`}
+        ref={isActive ? activeRef : null}
+      >
+        <span className="emtb-tab__icon">{linkItem.icon ? linkItem.icon : <span className="emtb-tab__initials">{initials}</span>}</span>
+        <span className="emtb-tab__content">
+          <span className="emtb-tab__label">{labelText}</span>
+          {linkItem.subLabel ? <span className="emtb-tab__sublabel">{linkItem.subLabel}</span> : null}
+        </span>
+        {shouldRenderLinkCount(linkItem.count) ? <span className="emtb-tab__count">{linkItem.count}</span> : null}
+      </span>
+    );
+
+    if (!linkItem.link) {
+      return <div key={index}>{tabInner}</div>;
+    }
+
+    if (linkItem.link.includes("digit-ui")) {
+      return (
+        <Link key={index} to={linkItem.link} style={{ textDecoration: "none" }}>
+          {tabInner}
+        </Link>
+      );
+    }
+
+    return (
+      <a key={index} href={linkItem.link} style={{ textDecoration: "none" }}>
+        {tabInner}
+      </a>
+    );
+  };
 
   return (
-    <div
-      className={cardClassName}
-      style={styles || {}}
-    >
-      <div className="employeeCustomCard">
-        <div className="employee-card-header">
-          <div className="employee-card-top-row">
-            <div className="employee-card-brand">
-              <span className="employee-card-abbr" aria-hidden="true">
-                {abbreviation}
-              </span>
-              <div className="employee-card-title-group">
-                <h3 className="employee-card-title text-employee-card">{moduleName}</h3>
-                <span className="employee-card-subtext">Authorized Desk</span>
-              </div>
-            </div>
-            <span className="employee-card-live-dot" title="Active Municipal Service" />
-          </div>
+    <nav className="emtb-root" aria-label={`${moduleName} navigation`}>
+      {links.map((linkItem, index) => renderTab(linkItem, index))}
+    </nav>
+  );
+};
 
-          {kpis.length > 0 && (
-            <div className={`employee-card-kpis flex-fit${isCitizen ? " is-citizen" : ""}`}>
-              {kpis.map(({ count, label, link }, index) => {
-                const kpiContent = (
-                  <>
-                    <span className="employee-card-kpi-count">{formatCount(count)}</span>
-                    <span className="employee-card-kpi-label employeeTotalLink">{label}</span>
-                  </>
-                );
+const getModuleIcon = (moduleName, kpis, links, originalIcon) => {
+  let path = "";
+  if (kpis && kpis.length > 0 && kpis[0].link) path = kpis[0].link;
+  else if (links && links.length > 0 && links[0].link) path = links[0].link;
 
-                return (
-                  <div className="employee-card-kpi card-count" key={index}>
-                    {link ? (
-                      <Link to={link} className="employee-card-kpi-link">
-                        {kpiContent}
-                      </Link>
-                    ) : (
-                      <div className="employee-card-kpi-link">{kpiContent}</div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
+  path = path.toLowerCase();
+  const name = String(moduleName || "").toLowerCase();
+
+  if (path.includes("/ws/") || path.includes("/sw/") || (name.includes("water") && (name.includes("sew") || name.includes("sw"))))
+    return <WaterIcon />;
+  if (path.includes("/wt/") || (name.includes("water") && name.includes("tanker"))) return <TankerIcon />;
+  if (path.includes("/ekyc/") || name.includes("kyc")) return <KycIcon />;
+  if (path.includes("/vendor/") || name.includes("vendor")) return <VendorIcon />;
+  if (path.includes("/hrms/") || name.includes("user management") || name.includes("employee")) return <HrmsIcon />;
+  if (path.includes("/asset/") || name.includes("asset")) return <AssetIcon />;
+  if (path.includes("/pt/") || name.includes("property")) return <PTIconComp />;
+  if (path.includes("/bills/") || name.includes("bill") || name.includes("payment")) return <BillsIconComp />;
+  if (path.includes("/fsm/") || name.includes("fsm") || name.includes("sludge")) return <FsmIconComp />;
+  if (path.includes("/tl/") || name.includes("trade")) return <TLIconComp />;
+  if (path.includes("/mcollect/") || name.includes("collect")) return <MCollectIconComp />;
+  if (path.includes("/receipts/") || name.includes("receipt")) return <ReceiptsIconComp />;
+  if (path.includes("/obps/") || name.includes("obps") || name.includes("building")) return <OBPSIconComp />;
+  if (path.includes("/pgr/") || name.includes("pgr") || name.includes("complaint")) return <PGRIconComp />;
+  if (path.includes("/ptr/") || name.includes("ptr") || name.includes("pet")) return <PTRIconComp />;
+  if (path.includes("/chb/") || name.includes("chb") || name.includes("hall")) return <CHBIconComp />;
+  if (path.includes("/ads/") || name.includes("ads") || name.includes("advertisement")) return <ADSIconComp />;
+  if (path.includes("/dss/") || name.includes("dss") || name.includes("dashboard")) return <DSSIconComp />;
+  if (path.includes("/engagement/") || name.includes("engagement")) return <EngagementIconComp />;
+  if (name.includes("survey")) return <SurveyIconComp />;
+  if (name.includes("event")) return <EventsIconComp />;
+
+  return originalIcon;
+};
+
+const getIconColorClass = (moduleName, kpis, links) => {
+  let path = "";
+  if (kpis && kpis.length > 0 && kpis[0].link) path = kpis[0].link;
+  else if (links && links.length > 0 && links[0].link) path = links[0].link;
+
+  path = path.toLowerCase();
+  const name = String(moduleName || "").toLowerCase();
+
+  if (path.includes("/ws/") || path.includes("/sw/") || (name.includes("water") && (name.includes("sew") || name.includes("sw")))) return "icon-blue";
+  if (path.includes("/wt/") || (name.includes("water") && name.includes("tanker"))) return "icon-orange";
+  if (path.includes("/ekyc/") || name.includes("kyc")) return "icon-green";
+  if (path.includes("/fsm/") || name.includes("fsm") || name.includes("sludge") || name.includes("faecal")) return "icon-brown";
+  if (path.includes("/vendor/") || name.includes("vendor")) return "icon-violet";
+  if (path.includes("/hrms/") || name.includes("user management") || name.includes("employee")) return "icon-teal";
+  if (path.includes("/asset/") || name.includes("asset")) return "icon-purple";
+  if (path.includes("/pt/") || name.includes("property")) return "icon-purple";
+  if (path.includes("/tl/") || name.includes("trade")) return "icon-orange";
+  if (path.includes("/mcollect/") || name.includes("collect")) return "icon-violet";
+  if (path.includes("/receipts/") || name.includes("receipt")) return "icon-teal";
+  if (path.includes("/obps/") || name.includes("obps") || name.includes("building")) return "icon-blue";
+  if (path.includes("/pgr/") || name.includes("pgr") || name.includes("complaint")) return "icon-brown";
+  if (path.includes("/ptr/") || name.includes("ptr") || name.includes("pet")) return "icon-green";
+  if (path.includes("/bills/") || name.includes("bill") || name.includes("payment")) return "icon-orange";
+  if (path.includes("/chb/") || name.includes("chb") || name.includes("hall")) return "icon-violet";
+  if (path.includes("/ads/") || name.includes("ads") || name.includes("advertisement")) return "icon-teal";
+  if (path.includes("/dss/") || name.includes("dss") || name.includes("dashboard")) return "icon-purple";
+  if (path.includes("/engagement/") || name.includes("engagement")) return "icon-blue";
+
+  return "icon-default";
+};
+
+const EmployeeModuleCard = ({ Icon, moduleName, kpis = [], links = [], className, styles, onDetailsClick }) => {
+  const { t } = useTranslation();
+  const history = useNavigate();
+  const { isExpandedView, isModuleSidebar = false } = useContext(ExpandedViewContext) || {};
+
+  const handleDetailsClick = useCallback(() => {
+    if (onDetailsClick) {
+      onDetailsClick();
+      return;
+    }
+    const cleanLinks = (links || []).map((link) => {
+      const { icon, ...rest } = link || {};
+      return rest;
+    });
+
+    Digit.SessionStorage.set("MODULE_DETAILS", {
+      moduleName,
+      links: cleanLinks,
+    });
+
+    history.push(`/digit-ui/employee/module/details`, {
+      moduleName,
+      links: cleanLinks,
+    });
+  }, [history, moduleName, links, onDetailsClick]);
+
+  if (isExpandedView) {
+    return <ModuleLinksView links={links} moduleName={moduleName} />;
+  }
+
+  if (isModuleSidebar) {
+    return (
+      <Fragment>
+        {/*
+          MobileModuleTabBar uses position:fixed so it floats above the page.
+          It is completely invisible to the parent flex layout — cannot push
+          or affect the sidebar or the content area at all.
+          It only shows on screens ≤ 768px (enforced inside the component).
+        */}
+        <MobileModuleTabBar links={links} moduleName={moduleName} />
+
+        {/*
+          CollapsibleModuleSidebar already hides itself on mobile via its
+          own CSS (display:none on .premium-sidebar at max-width:768px).
+          On desktop it renders normally.
+        */}
+        <CollapsibleModuleSidebar links={links} moduleName={moduleName} Icon={Icon} />
+      </Fragment>
+    );
+  }
+
+  const iconColorClass = getIconColorClass(moduleName, kpis, links);
+
+  return (
+    <Fragment>
+      <div className={`new-employee-card card-home ${className || ""}`} onClick={handleDetailsClick} style={{ cursor: "pointer" }}>
+        <div className="card-header-row">
+          <div className={`module-icon-wrap ${iconColorClass}`}>{getModuleIcon(moduleName, kpis, links, Icon)}</div>
+          <h2 className="module-title">{moduleName}</h2>
         </div>
 
-        <div className="employee-card-banner employee-card-actions">
-          <div className="links-wrapper body">
-            {links.map(({ label, link }, index) => (
-              <React.Fragment key={index}>
-                {index > 0 && <span className="employee-card-link-sep" aria-hidden="true">|</span>}
-                <span className="link">
-                  {link ? <Link to={link}>{label}</Link> : <span>{label}</span>}
-                </span>
-              </React.Fragment>
-            ))}
+        {kpis.length > 0 && (
+          <div className="kpi-tiles-grid">
+            {kpis.map((kpi, index) => {
+              const kpiContent = (
+                <div key={index} className={`kpi-tile kpi-tile--${iconColorClass}`}>
+                  <div className="kpi-tile__accent" />
+                  <span className="kpi-tile__label">{kpi.label}</span>
+                  <span className="kpi-tile__count">{kpi.count ?? "0"}</span>
+                </div>
+              );
+
+              if (kpi.link) {
+                return kpi.link.includes("digit-ui/") ? (
+                  <Link key={index} to={kpi.link} style={{ textDecoration: "none" }} onClick={(e) => e.stopPropagation()}>
+                    {kpiContent}
+                  </Link>
+                ) : (
+                  <a key={index} href={kpi.link} style={{ textDecoration: "none" }} onClick={(e) => e.stopPropagation()}>
+                    {kpiContent}
+                  </a>
+                );
+              }
+              return kpiContent;
+            })}
           </div>
+        )}
+
+        <div className="card-footer-row">
+          <div className="footer-links">
+            <span className="pill-link" style={{ cursor: "pointer" }} onClick={(e) => e.stopPropagation()}>
+              {t("View Reports")}
+              <ArrowForward />
+            </span>
+            <span className="pill-link" style={{ cursor: "pointer" }} onClick={(e) => e.stopPropagation()}>
+              +
+            </span>
+          </div>
+          <button
+            className="details-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDetailsClick();
+            }}
+          >
+            {t("Details")}
+          </button>
         </div>
       </div>
-      {/* Keep Icon prop accepted for backwards compatibility with module cards */}
-      {Icon ? <span className="employee-card-icon-legacy" hidden>{Icon}</span> : null}
-    </div>
+    </Fragment>
   );
 };
 
-const ModuleCardFullWidth = ({
-  moduleName,
-  links = [],
-  isCitizen = false,
-  className,
-  styles,
-  headerStyle,
-  subHeader,
-  subHeaderLink,
-}) => {
+/* ─────────────────────────────────────────────────────────────
+   MODULE CARD FULL WIDTH
+───────────────────────────────────────────────────────────── */
+const ModuleCardFullWidth = ({ Icon, moduleName, kpis = [], links = [], className, styles }) => {
+  const { t } = useTranslation();
+  const history = useNavigate();
+
+  const handleDetailsClick = () => {
+    const cleanLinks = (links || []).map((link) => {
+      const { icon, ...rest } = link || {};
+      return rest;
+    });
+    history.push("/digit-ui/employee/module/details", { moduleName, links: cleanLinks });
+  };
+
+  const iconColorClass = getIconColorClass(moduleName, kpis, links);
+
   return (
-    <div
-      className={className ? className : "employeeCard card-home customEmployeeCard home-action-cards"}
-      style={styles ? styles : {}}
-    >
-      <div className="complaint-links-container employee-module-card-links">
-        <div className={`header ${isCitizen ? "header--citizen" : ""}`} style={!isCitizen && headerStyle ? headerStyle : {}}>
-          <span className="text removeHeight">{moduleName}</span>
-          <span className="link">
-            <a href={subHeaderLink}>
-              <span className="inbox-total inbox-total-flex">
-                {subHeader || "-"}
-                <span className="inbox-arrow-wrap">
-                  <ArrowRightInbox />
-                </span>
-              </span>
-            </a>
+    <div className={`new-employee-card ${className || ""}`} style={styles || {}}>
+      <div className="card-header-row">
+        {Icon && (
+          <div className={`module-icon-wrap ${iconColorClass}`}>{getModuleIcon(moduleName, kpis, links, Icon)}</div>
+        )}
+        <h2 className="module-title">{moduleName}</h2>
+      </div>
+
+      {kpis.length > 0 && (
+        <div className="kpi-tiles-grid">
+          {kpis.map((kpi, index) => {
+            const kpiContent = (
+              <div key={index} className={`kpi-tile kpi-tile--${iconColorClass}`}>
+                <div className="kpi-tile__accent" />
+                <span className="kpi-tile__label">{kpi.label}</span>
+                <span className="kpi-tile__count">{kpi.count ?? "0"}</span>
+              </div>
+            );
+
+            if (kpi.link) {
+              return kpi.link.includes("digit-ui/") ? (
+                <Link key={index} to={kpi.link} style={{ textDecoration: "none" }} onClick={(e) => e.stopPropagation()}>
+                  {kpiContent}
+                </Link>
+              ) : (
+                <a key={index} href={kpi.link} style={{ textDecoration: "none" }} onClick={(e) => e.stopPropagation()}>
+                  {kpiContent}
+                </a>
+              );
+            }
+            return kpiContent;
+          })}
+        </div>
+      )}
+
+      <div className="card-footer-row">
+        <div className="footer-links">
+          <span className="pill-link" style={{ cursor: "pointer" }}>
+            {t("View Reports")}
+            <ArrowForward />
+          </span>
+          <span className="pill-link" style={{ cursor: "pointer" }}>
+            + {getNewButtonText(moduleName, kpis, links)}
           </span>
         </div>
-        <div className="body body--compact">
-          <div className="links-wrapper links-wrapper--flex">
-            {links.map(({ count, label, link }, index) => (
-              <span className="link full-employee-card-link" key={index}>
-                {link ? (
-                  link?.includes("upyog-ui/") ? (
-                    <Link to={link}>{label}</Link>
-                  ) : (
-                    <a href={link}>{label}</a>
-                  )
-                ) : null}
-              </span>
-            ))}
-          </div>
-        </div>
+        <button className="details-btn" onClick={handleDetailsClick}>
+          {t("Details")}
+        </button>
       </div>
     </div>
   );

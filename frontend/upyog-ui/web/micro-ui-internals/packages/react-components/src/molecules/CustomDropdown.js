@@ -101,7 +101,7 @@ const CustomDropdown = ({ t, config, inputRef, label, onChange, value, errorStyl
       {type === "radio" ? (
         <RadioButtons
           inputRef={inputRef}
-          className="flex-gap-3rem" style={config.styles}
+          style={{ display: "flex", justifyContent: "flex-start", gap: "3rem", ...config.styles }}
           options={data || config?.options || []}
           key={config.name}
           optionsKey={config?.optionsKey}
@@ -120,7 +120,7 @@ const CustomDropdown = ({ t, config, inputRef, label, onChange, value, errorStyl
       ) : (
         <Dropdown
           inputRef={inputRef}
-          className="flex-space-between" style={config.styles}
+          style={{ display: "flex", justifyContent: "space-between", ...config.styles }}
           option={data || config?.options || []}
           key={config.name}
           optionKey={config?.optionsKey}

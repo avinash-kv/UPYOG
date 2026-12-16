@@ -1,5 +1,6 @@
 import React from "react";
-import { UnMaskComponent ,WrapUnMaskComponent} from "..";
+// import UnMaskComponent from "./UnMaskComponent";
+import WrapUnMaskComponent from "../molecules/WrapUnMaskComponent";
 
 export const LastRow = (props) => {
   return (
@@ -25,10 +26,9 @@ export const Row = (props) => {
               privacy object set to the Mask Component
              */}
             {props?.privacy && (
-              <span className="rc-status-table-wrapper">
+              <span style={{ display: "inline-flex", width: "fit-content" }}>
                 {/* <UnMaskComponent iseyevisible={val?.value?.includes("*")?true:false}></UnMaskComponent> */}
-                <WrapUnMaskComponent  value={val?.value} iseyevisible={val?.value?.includes("*")?true:false} privacy={props?.privacy?.[index]} />
-
+                <WrapUnMaskComponent value={val?.value} iseyevisible={val?.value?.includes("*") ? true : false} privacy={props?.privacy?.[index]} />
               </span>
             )}
           </p>
@@ -38,14 +38,17 @@ export const Row = (props) => {
         <p key={index}>
           {val}
           {props?.privacy && (
-            <span className="rc-status-table-spacing">
+            <span style={{ display: "inline-flex", width: "fit-content", marginLeft: "10px" }}>
               {/*  
                 Feature :: Privacy
                 privacy object set to the Mask Component
               */}
               {/* <UnMaskComponent iseyevisible={val?.includes("*")?true:false} privacy={props?.privacy}></UnMaskComponent> */}
-              <WrapUnMaskComponent   value={val} iseyevisible={val?.includes("*")?true:false} privacy={Array.isArray(props?.privacy) ? props?.privacy?.[index] : props?.privacy} />
-
+              <WrapUnMaskComponent
+                value={val}
+                iseyevisible={val?.includes("*") ? true : false}
+                privacy={Array.isArray(props?.privacy) ? props?.privacy?.[index] : props?.privacy}
+              />
             </span>
           )}
         </p>
@@ -57,49 +60,63 @@ export const Row = (props) => {
   // margin-left: 10px;
   // }
 
-  if(Array?.isArray(props?.privacy) && Array.isArray(props?.text))
-  {
-    return(    
-        <div style={props.rowContainerStyle} className={`${props.last ? "row last" : "row"} ${props?.className || ""}`}>
-          <h2 style={labelStyle}>{props.label}</h2>
-          {props?.text?.map((ob,index) => (
-          <div className="value" style={index == 0 ? {...valueStyle, wordBreak: "break-word",marginLeft:"28.5%",width:"20%"} : {...valueStyle, wordBreak: "break-word",color:"grey",display:"inline",fontSize:"13px",paddingLeft:"10px"}}>
-            <WrapUnMaskComponent   value={ob?.value} iseyevisible={ob?.value && ob?.value?.toString()?.includes("*")?true:false} privacy={props?.privacy?.[index]} />
+  if (Array?.isArray(props?.privacy) && Array.isArray(props?.text)) {
+    return (
+      <div style={props.rowContainerStyle} className={`${props.last ? "row last" : "row"} ${props?.className || ""}`}>
+        <h2 style={labelStyle}>{props.label}</h2>
+        {props?.text?.map((ob, index) => (
+          <div
+            className="value"
+            style={
+              index == 0
+                ? { ...valueStyle, wordBreak: "break-word", marginLeft: "28.5%", width: "20%" }
+                : { ...valueStyle, wordBreak: "break-word", color: "grey", display: "inline", fontSize: "13px", paddingLeft: "10px" }
+            }
+          >
+            <WrapUnMaskComponent
+              value={ob?.value}
+              iseyevisible={ob?.value && ob?.value?.toString()?.includes("*") ? true : false}
+              privacy={props?.privacy?.[index]}
+            />
             {props.caption && <div className="caption">{props.caption}</div>}
-          </div>))}
-          {props.actionButton ? (
-            <div style={props.actionButtonStyle} className="action-button">
-              {props.actionButton}
-            </div>
-          ) : null}
-        </div>
-     )  
-  }
-  else{
-  return (
-    <div style={props.rowContainerStyle} className={`${props.last ? "row last" : "row"} ${props?.className || ""}`}>
-      <h2 style={labelStyle}>
-        {props.label}
-        {props.labelChildren && props.labelChildren}
-      </h2>
-      <div className="value" style={valueStyle}>
-        {/* {value}////
+          </div>
+        ))}
+        {props.actionButton ? (
+          <div style={props.actionButtonStyle} className="action-button">
+            {props.actionButton}
+          </div>
+        ) : null}
+      </div>
+    );
+  } else {
+    return (
+      <div style={props.rowContainerStyle} className={`${props.last ? "row last" : "row"} ${props?.className || ""}`}>
+        <span className={props?.labelClassName || "row-content"} style={labelStyle}>
+          {props.label}
+          {props.labelChildren && props.labelChildren}
+        </span>
+        <div className={props?.valueClassName + " value"} style={{ ...valueStyle /*, wordBreak: "break-word"*/ }}>
+          {/* {value}////
         {props?.privacy && (
-          <span className="custom-style">
+          <span style={{ display: "inline-flex", width: "fit-content", marginLeft: "10px" }}>
             <UnMaskComponent iseyevisible={value?.includes("*")?true:false} privacy={Array.isArray(props?.privacy) ? props?.privacy?.[0] : props?.privacy}></UnMaskComponent>
           </span>
         )} */}
-        <WrapUnMaskComponent   value={value} iseyevisible={value && value?.toString()?.includes("*")?true:false} privacy={Array.isArray(props?.privacy)?props?.privacy?.[0]:props?.privacy} />
-        {props.caption && <div className="caption">{props.caption}</div>}
-      </div>
-      {props.actionButton ? (
-        <div style={props.actionButtonStyle} className="action-button">
-          {props.actionButton}
+          <WrapUnMaskComponent
+            value={value}
+            iseyevisible={value && value?.toString()?.includes("*") ? true : false}
+            privacy={Array.isArray(props?.privacy) ? props?.privacy?.[0] : props?.privacy}
+          />
+          {props.caption && <div className="caption">{props.caption}</div>}
         </div>
-      ) : null}
-    </div>
-  );
-      }
+        {props.actionButton ? (
+          <div style={props.actionButtonStyle} className="action-button">
+            {props.actionButton}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 };
 
 export const MediaRow = (props) => {

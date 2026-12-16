@@ -1,9 +1,87 @@
+// import React from "react";
+// import { useNavigate, Link } from "react-router-dom";
+// // import RecentActivity from "../../../modules/core/src/components/RecentActivity";
+
+// const ModuleHeader = ({
+//   leftContent,
+//   breadcrumbs = [],
+//   rightContent, // ✅ NEW PROP
+//   onLeftClick,
+//   wrapperClass = "",
+//   containerClass = "",
+// }) => {
+//   const history = useNavigate();
+
+//   return (
+//     <div className={`module-header ${wrapperClass}`}>
+
+//       <div className={`header-bottom-section ${containerClass}`}>
+//         {/* Left Section */}
+//         {leftContent && (
+//           <div className="left-section" onClick={onLeftClick} style={{ cursor: onLeftClick ? "pointer" : "default" }}>
+//             {leftContent}
+//           </div>
+//         )}
+
+//         {/* Right Section */}
+//         <div className="right-section">
+//           {/* Breadcrumbs */}
+//           <div className="breadcrumbs">
+//             {breadcrumbs.map((item, index) => {
+//               const Icon = item.icon;
+
+//               const handleClick = () => {
+//                 if (item.path) history.push(item.path);
+//                 else if (item.onClick) item.onClick();
+//               };
+
+//               return (
+//                 <React.Fragment key={index}>
+//                   {Icon && item.path ? (
+//                     <Link to={item.path} style={{ display: "inline-flex" }}>
+//                       <Icon className="icon home-icon" />
+//                     </Link>
+//                   ) : Icon ? (
+//                     <Icon className="icon home-icon" />
+//                   ) : null}
+
+//                   {item.label && (
+//                     <span
+//                       onClick={handleClick}
+//                       style={{
+//                         cursor: item.path || item.onClick ? "pointer" : "default",
+//                         marginLeft: "4px",
+//                       }}
+//                     >
+//                       {item.label}
+//                     </span>
+//                   )}
+
+//                   {index !== breadcrumbs.length - 1 && <span className="iconn"> &gt; </span>}
+//                 </React.Fragment>
+//               );
+//             })}
+//           </div>
+
+//           {/* ✅ Extra Right Side Content */}
+//           {rightContent && <div className="extra-right-content">
+//             {rightContent}
+
+//           </div>}
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default ModuleHeader;
+
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { ChevronForwardOutline, HomeIcon } from "./svgindex";
 
 const ModuleHeader = ({ leftContent, breadcrumbs = [], rightContent, onLeftClick, wrapperClass = "", containerClass = "" }) => {
-  const navigate = useNavigate();
+  const history = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleBackClick = () => {
@@ -19,7 +97,7 @@ const ModuleHeader = ({ leftContent, breadcrumbs = [], rightContent, onLeftClick
   return (
     <div className={`module-header ${wrapperClass}`}>
       <div className={`header-bottom-section ${containerClass}`}>
-        <button className="hamburger-btn" onClick={() => navigate("/digit-ui/employee")}>
+        <button className="hamburger-btn" onClick={() => history.push("/digit-ui/employee")}>
           <HomeIcon />
         </button>
         {/* Hamburger */}
@@ -43,10 +121,10 @@ const ModuleHeader = ({ leftContent, breadcrumbs = [], rightContent, onLeftClick
 
               const handleClick = () => {
                 if (item.path) {
-                  navigate(item.path);
+                  history.push(item.path);
                 } else if (index === 1) {
                   const moduleCode = window.location.pathname.split("/")[3];
-                  navigate("/digit-ui/employee/module/details", { moduleName: moduleCode ? moduleCode.toUpperCase() : "" });
+                  history.push("/digit-ui/employee/module/details", { moduleName: moduleCode ? moduleCode.toUpperCase() : "" });
                 } else if (item.onClick) {
                   item.onClick();
                 }
@@ -95,10 +173,10 @@ const ModuleHeader = ({ leftContent, breadcrumbs = [], rightContent, onLeftClick
 
               const handleClick = () => {
                 if (item.path) {
-                  navigate(item.path);
+                  history.push(item.path);
                 } else if (index === 1) {
                   const moduleCode = window.location.pathname.split("/")[3];
-                  navigate("/digit-ui/employee/module/details", { moduleName: moduleCode ? moduleCode.toUpperCase() : "" });
+                  history.push("/digit-ui/employee/module/details", { moduleName: moduleCode ? moduleCode.toUpperCase() : "" });
                 } else if (item.onClick) {
                   item.onClick();
                 }

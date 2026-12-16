@@ -31,15 +31,15 @@ const ResponseComposer = ({ data, template, actionButtonLabel, onSubmit }) => {
                 onSubmit={() => {
                   onSubmit(result);
                 }}
-                disabled={result?.AmountDue === "0"? true : false}
+                disabled={result?.AmountDue === "0" && !actionButtonLabel?.includes("VIEW") ? true : false}
               />
             )}
             {result.status === "INACTIVE" && (
-              <CitizenInfoLabel className="rc-response-composer-spacing" info={t("CS_FILE_APPLICATION_INFO_LABEL")} text={t("CS_INACTIVE_PROPERTY_NOT_ELIGIBLE")} 
+              <CitizenInfoLabel style={{margin:"0px"}} info={t("CS_FILE_APPLICATION_INFO_LABEL")} text={t("CS_INACTIVE_PROPERTY_NOT_ELIGIBLE")} 
               />
             )}
             {result.status === "INACTIVE" && (
-              <CitizenInfoLabel className="rc-response-composer-spacing" info={t("CS_FILE_APPLICATION_INFO_LABEL")} text={t("CS_INACTIVE_PROPERTY_NOT_ELIGIBLE")} 
+              <CitizenInfoLabel style={{margin:"0px"}} info={t("CS_FILE_APPLICATION_INFO_LABEL")} text={t("CS_INACTIVE_PROPERTY_NOT_ELIGIBLE")} 
               />
             )}
           </Card>

@@ -36,41 +36,56 @@ const AdvertisementModuleCard = ({ imageSrc, title, location, poleNo, price, pat
   };
   return (
     <div
-      className="rc-advertisement-module-card-spacing"
+      style={{
+        border: "1px solid #ccc",
+        backgroundColor: "white",
+        borderRadius: "8px",
+        overflow: "hidden",
+        maxWidth: "30%",
+        margin: "10px auto",
+        minWidth: "24%",
+      }}
     >
-      <div className="rc-advertisement-module-card-fullwidth">
+      <div style={{ width: "100%", height: "200px", position: "relative",padding: "10px"}}>
         <img
           src={imageSrc}
           alt="Advertisement"
-          className="rc-advertisement-module-card-fullwidth-2"
+          style={{
+            width: "100%",
+            height: "100%",
+            backgroundSize: "cover",
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "center",
+            minWidth: "0",
+          }}
         />
       </div>
-      <div className="rc-advertisement-module-card-container-padding">
-        <p className="rc-advertisement-module-card-spacing-2">{light}</p>
-        <h3 className="rc-advertisement-module-card-header">{title}</h3>
+      <div style={{ padding: "10px" }}>
+        <p style={{ margin: "0", color: "#a82227" }}>{light}</p>
+        <h3 style={{ margin: "5px 0", fontWeight: "bold" }}>{title}</h3>
         <p>
           {location} (
-          <button type="button" className="rc-advertisement-module-card-action-btn">
+          <button type="button" style={{ marginLeft: "5px", color: "#a82227" }}>
             View Map
           </button>
           )
         </p>
-        <div className="rc-advertisement-module-card-flex-row">
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
           <p>Pole No: {poleNo}</p>
           <p>₹ {price}</p>
         </div>
-        <div className="rc-advertisement-module-card-flex-row">
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
           <button
             type="button"
             onClick={handleViewAvailability}
-            className="rc-advertisement-module-card-action-btn-2"
+            style={{ backgroundColor: "green", color: "white", border: "1px solid #ccc", padding: "5px 10px", borderRadius: "4px" }}
           >
             View Availability
           </button>
           <button
             type="button"
             onClick={handleBookNow}
-            className="rc-advertisement-module-card-action-btn-3"
+            style={{ backgroundColor: "#a82227", color: "white", border: "1px solid #ccc", padding: "5px 10px", borderRadius: "4px" }}
           >
             Book Now
           </button>
