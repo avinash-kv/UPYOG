@@ -3,7 +3,7 @@ import { MdmsService } from "../../services/elements/MDMS";
 
 const useHRMSGenderMDMS = (tenantId, moduleCode, type, config = {}) => {
   const useHRGenders = () => {
-    return useQuery({ queryKey: "HR_GENDER_DETAILS", queryFn: () => MdmsService.HRGenderType(tenantId, moduleCode, type), ...config });
+    return useQuery({ queryKey: ["HR_GENDER_DETAILS", tenantId, moduleCode, type], queryFn: () => MdmsService.HRGenderType(tenantId, moduleCode, type), ...config });
   };
 
 

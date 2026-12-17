@@ -149,9 +149,11 @@ const Home = ({
   const appRoutes = allModules.map(({ code, tenants }, index) => {
     const Module = Digit.ComponentRegistryService.getComponent(`${code}Module`);
     return Module ? (
-      <Route key={index} path={`${path}/${code.toLowerCase()}`}>
-        <Module stateCode={stateCode} moduleCode={code} userType="citizen" tenants={getTenants(tenants, appTenants)} />
-      </Route>
+      <Route
+        key={index}
+        path={`${path}/${code.toLowerCase()}/*`}
+        element={<AppContainer><Module stateCode={stateCode} moduleCode={code} userType="citizen" tenants={getTenants(tenants, appTenants)} /></AppContainer>}
+      />
     ) : null;
   });
   // Fetches advertisement details (e.g., image, title, location, pole number, price)
@@ -219,8 +221,8 @@ const Home = ({
 
     return (
       <React.Fragment key={index}>
-        <Route key={index} path={`${path}/${code.toLowerCase()}-home`}>
-          <div className="moduleLinkHomePage">
+        <Route key={index} path={`${path}/${code.toLowerCase()}-home`} element={(
+          <AppContainer><div className="moduleLinkHomePage">
             <div style={{ position: "relative" }}>
               <img src={stateInfo?.bannerUrl} alt="noimagefound" />
               <BackButton className="moduleLinkHomePageBackButton" />
@@ -270,14 +272,10 @@ const Home = ({
               </div>
             )}
             <StaticDynamicCard moduleCode={code?.toUpperCase()} />
-          </div>
-        </Route>
-        <Route key={"faq" + index} path={`${path}/${code.toLowerCase()}-faq`}>
-          <FAQsSection module={code?.toUpperCase()} />
-        </Route>
-        <Route key={"hiw" + index} path={`${path}/${code.toLowerCase()}-how-it-works`}>
-          <HowItWorks module={code?.toUpperCase()} />
-        </Route>
+          </div></AppContainer>
+        )} />
+        <Route key={"faq" + index} path={`${path}/${code.toLowerCase()}-faq`} element={<AppContainer><FAQsSection module={code?.toUpperCase()} /></AppContainer>} />
+        <Route key={"hiw" + index} path={`${path}/${code.toLowerCase()}-how-it-works`} element={<AppContainer><HowItWorks module={code?.toUpperCase()} /></AppContainer>} />
       </React.Fragment>
     );
   });
@@ -306,93 +304,53 @@ const Home = ({
                 <StaticCitizenSideBar linkData={linkData} islinkDataLoading={islinkDataLoading} logout={handleLogout} />
               </div>
             )}
+            <ErrorBoundary
+              initData={initData}
+              goToHome={() => {
+                if (window.history.length > 1) window.history.back();
+                else window.location.href = "/digit-ui/citizen";
+              }}
+            >
             <Routes>
-              <Route exact path={path}>
-                <CitizenHome />
-              </Route>
+              <Route path={path} element={<CitizenHome />} />
 
-              <PrivateRoute path={`${path}/feedback`} component={CitizenFeedback} />
-              <PrivateRoute path={`${path}/feedback-acknowledgement`} component={AcknowledgementCF} />
+              <Route path={`${path}/feedback`} element={<PrivateRoute><CitizenFeedback /></PrivateRoute>} />
+              <Route path={`${path}/feedback-acknowledgement`} element={<PrivateRoute><AcknowledgementCF /></PrivateRoute>} />
 
-              <Route exact path={`${path}/select-language`}>
-                <LanguageSelection />
-              </Route>
+              <Route path={`${path}/select-language`} element={<LanguageSelection />} />
 
-              <Route exact path={`${path}/select-location`}>
-                <LocationSelection />
-              </Route>
-              <Route path={`${path}/error`}>
-                <ErrorComponent
+              <Route path={`${path}/select-location`} element={<LocationSelection />} />
+              <Route path={`${path}/error`} element={<ErrorComponent
                   initData={initData}
                   goToHome={() => {
                     navigate("/digit-ui/citizen");
                   }}
-                />
-              </Route>
-              <Route path={`${path}/all-services`}>
-                <AppHome
+                />} />
+              <Route path={`${path}/all-services`} element={<AppHome
                   userType="citizen"
                   modules={modules}
                   getCitizenMenu={linkData}
                   fetchedCitizen={isLinkDataFetched}
                   isLoading={islinkDataLoading}
-                />
-              </Route>
+                />} />
 
-              <Route path={`${path}/login`}>
-                <Login stateCode={stateCode} />
-              </Route>
+              <Route path={`${path}/login`} element={<Login stateCode={stateCode} />} />
 
-              <Route path={`${path}/register`}>
-                <Register stateCode={stateCode} />
-              </Route>
+              <Route path={`${path}/register/*`} element={<Register stateCode={stateCode} />} />
 
-              <PrivateRoute path={`${path}/user/profile`}>
-                <UserProfile stateCode={stateCode} userType={"citizen"} cityDetails={cityDetails} />
-              </PrivateRoute>
+              <Route path={`${path}/user/profile`} element={<PrivateRoute><UserProfile stateCode={stateCode} userType={"citizen"} cityDetails={cityDetails} /></PrivateRoute>} />
 
-              <Route path={`${path}/Audit`}>
-                <Search />
-              </Route>
-              <Route path={`${path}/payment/verification`}>
-                <QRCode></QRCode>
-              </Route>
-              <Route path={`${path}/assets/services`}>
-                <AssetsQRCode />
-              </Route>
-              <Route path={`${path}/verificationsearch-home`}>
-                <VSearchCertificate />
-              </Route>
-              <Route path={`${path}/challan/details`}>
-                <ChallanQRCode />
-              </Route>
-              <Route path={`${APPLICATION_PATH}/citizen/core/edcr/scrutiny`}>
-                {/* <EDCRScrutiny config={newConfigEDCR} isSubmitBtnDisable={false}/> */}
-                <CreateAnonymousEDCR />
-              </Route>
-              <Route path={`${APPLICATION_PATH}/citizen/core/edcr/scrutiny/acknowledgement`}>
-                <EDCRAcknowledgement />
-              </Route>
-
-              <ErrorBoundary
-                initData={initData}
-                goToHome={() => {
-                  if (window.history.length > 1) {
-                    window.history.back();
-                  } else {
-                    const path = "/digit-ui/citizen";
-                    window.location.href = path;
-                  }
-                }}
-              >
-                <div className="app-wrapper emtb-page-push">
-                  <AppContainer>
-                    {ModuleLevelLinkHomePages}
-                    {appRoutes}
-                  </AppContainer>
-                </div>
-              </ErrorBoundary>
+              <Route path={`${path}/Audit`} element={<Search />} />
+              <Route path={`${path}/payment/verification`} element={<QRCode />} />
+              <Route path={`${path}/assets/services`} element={<AssetsQRCode />} />
+              <Route path={`${path}/verificationsearch-home`} element={<VSearchCertificate />} />
+              <Route path={`${path}/challan/details`} element={<ChallanQRCode />} />
+              <Route path={`${APPLICATION_PATH}/citizen/core/edcr/scrutiny`} element={<CreateAnonymousEDCR />} />
+              <Route path={`${APPLICATION_PATH}/citizen/core/edcr/scrutiny/acknowledgement`} element={<EDCRAcknowledgement />} />
+              {ModuleLevelLinkHomePages}
+              {appRoutes}
             </Routes>
+            </ErrorBoundary>
           </div>
         </div>
         <div

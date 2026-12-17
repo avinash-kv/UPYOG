@@ -2,6 +2,7 @@ import { useInitStore } from "./store";
 import useWorkflowDetails from "./workflow";
 import useSessionStorage from "./useSessionStorage";
 import useQueryParams from "./useQueryParams";
+import useModuleBasePath from "./useModuleBasePath";
 import useDocumentSearch from "./useDocumentSearch";
 import useClickOutside from "./useClickOutside";
 import useAudit from "./core/useAudit";
@@ -799,6 +800,7 @@ const cm = {
 const Hooks = {
   useSessionStorage,
   useQueryParams,
+  useModuleBasePath,
   useFetchPayment,
   useAssetQrCode,
   usePaymentUpdate,

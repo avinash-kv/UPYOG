@@ -17,7 +17,6 @@ const HRMS_SORT_FIELD_MAP = {
 const Inbox = ({ parentRoute, businessService = "HRMS", initialStates = {}, filterComponent, isInbox }) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();
 
-  console.log("((((((((((((((((((((((")
   const { isLoading, data: res } = Digit.Hooks.hrms.useHRMSCount(tenantId);
 
   const { t } = useTranslation();

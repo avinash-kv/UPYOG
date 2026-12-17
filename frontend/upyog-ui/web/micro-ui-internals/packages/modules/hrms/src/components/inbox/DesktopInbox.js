@@ -86,7 +86,7 @@ const DesktopInbox = ({ tableConfig, filterComponent, getCSVExportData: getCSVEx
               {GetCell(`${row.original?.user?.roles.length}`)}
               <span className="tooltiptext" style={{ whiteSpace: "nowrap" }}>
                 {row.original?.user?.roles.map((ele, index) => (
-                  <span>
+                  <span key={ele.code || index}>
                     {`${index + 1}. ` + t(`ACCESSCONTROL_ROLES_ROLES_${ele.code}`)} <br />{" "}
                   </span>
                 ))}

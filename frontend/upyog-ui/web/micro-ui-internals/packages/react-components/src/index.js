@@ -128,7 +128,7 @@ import { EmployeeModuleCard, ModuleCardFullWidth } from "./atoms/EmployeeModuleC
 import DynamicForm from "./molecules/DynamicForm"
 import { ImageUploadHandler } from "./atoms/ImageUploadHandler";
 import { Loader } from "./atoms/Loader";
-import { PrivateRoute } from "./atoms/PrivateRoute";
+import PrivateRoute from "./atoms/PrivateRoute";
 import { LastRow, MediaRow, Row, StatusTable } from "./atoms/StatusTable";
 export { default as useDynamicRouteConfig } from "./utilities/useDynamicRouteConfig";
 export { default as useMergedRouteConfig } from "./utilities/useMergedRouteConfig";

@@ -1,27 +1,8 @@
-import { AppContainer, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper, PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import Inbox from "./Inbox";
-
-const HrmsPrivateRoute = ({ children }) => {
-  const location = useLocation();
-  const userInfo = Digit.SessionStorage.get("User");
-  const userType = userInfo?.info?.type?.toLowerCase();
-  const isEmployeeRoute = location.pathname.toLowerCase().includes("/employee");
-  const isCitizenRoute = location.pathname.toLowerCase().includes("/citizen");
-
-  if (!userInfo || window.keycloak?.authenticated !== true) {
-    const loginPath = isEmployeeRoute ? "/digit-ui/employee/user/login" : "/digit-ui/citizen/login";
-    return <Navigate to={loginPath} state={{ from: location.pathname + location.search }} replace />;
-  }
-
-  if ((isEmployeeRoute && userType === "citizen") || (isCitizenRoute && userType === "employee")) {
-    return <Navigate to="/digit-ui/access-denied" replace />;
-  }
-
-  return children;
-};
 
 const EmployeeApp = ({ path, url, userType }) => {
   const { t } = useTranslation();
@@ -92,67 +73,81 @@ const EmployeeApp = ({ path, url, userType }) => {
 
   return (
     <AppContainer>
-        <div className="ground-container employee-app-container form-container">
-          <ModuleHeader
-            leftContent={
-              <React.Fragment>
-                <ArrowLeft className="icon" />
-                Back
-              </React.Fragment>
-            }
-            onLeftClick={() => navigate(-1)}
-            breadcrumbs={getDynamicBreadcrumbs()} // Use the dynamic function here
-          />
+      <div className="ground-container employee-app-container form-container">
+        <ModuleHeader
+          leftContent={
+            <React.Fragment>
+              <ArrowLeft className="icon" />
+              Back
+            </React.Fragment>
+          }
+          onLeftClick={() => navigate(-1)}
+          breadcrumbs={getDynamicBreadcrumbs()} // Use the dynamic function here
+        />
 
-          <Routes>
+        <Routes>
           <Route
             path="inbox"
-            element={<HrmsPrivateRoute>{(
-              <LayoutWrapper layoutClass="normal">
-                <Inbox
-                  parentRoute={path}
-                  businessService="hrms"
-                  filterComponent="HRMS_INBOX_FILTER"
-                  initialStates={inboxInitialState}
-                  isInbox={true}
-                />
-              </LayoutWrapper>
-            )}</HrmsPrivateRoute>}
+            element={
+              <PrivateRoute>
+                <LayoutWrapper layoutClass="normal">
+                  <Inbox
+                    parentRoute={path}
+                    businessService="hrms"
+                    filterComponent="HRMS_INBOX_FILTER"
+                    initialStates={inboxInitialState}
+                    isInbox={true}
+                  />
+                </LayoutWrapper>
+              </PrivateRoute>
+            }
           />
+
           <Route
             path="create"
-            element={<HrmsPrivateRoute>{(
-              <LayoutWrapper layoutClass="action">
-                <CreateEmployee />
-              </LayoutWrapper>
-            )}</HrmsPrivateRoute>}
+            element={
+              <PrivateRoute>
+                <LayoutWrapper layoutClass="action">
+                  <CreateEmployee />
+                </LayoutWrapper>
+              </PrivateRoute>
+            }
           />
+
           <Route
             path="response"
-            element={<HrmsPrivateRoute>{(
-              <LayoutWrapper layoutClass="action">
-                <HRMSResponse parentRoute={path} />
-              </LayoutWrapper>
-            )}</HrmsPrivateRoute>}
+            element={
+              <PrivateRoute>
+                <LayoutWrapper layoutClass="action">
+                  <HRMSResponse parentRoute={path} />
+                </LayoutWrapper>
+              </PrivateRoute>
+            }
           />
+
           <Route
             path="details/:tenantId/:id"
-            element={<HrmsPrivateRoute>{(
-              <LayoutWrapper layoutClass="action">
-                <HRMSDetails />
-              </LayoutWrapper>
-            )}</HrmsPrivateRoute>}
+            element={
+              <PrivateRoute>
+                <LayoutWrapper layoutClass="action">
+                  <HRMSDetails />
+                </LayoutWrapper>
+              </PrivateRoute>
+            }
           />
+
           <Route
             path="edit/:tenantId/:id"
-            element={<HrmsPrivateRoute>{(
-              <LayoutWrapper layoutClass="action">
-                <EditEmpolyee />
-              </LayoutWrapper>
-            )}</HrmsPrivateRoute>}
+            element={
+              <PrivateRoute>
+                <LayoutWrapper layoutClass="action">
+                  <EditEmpolyee />
+                </LayoutWrapper>
+              </PrivateRoute>
+            }
           />
-          </Routes>
-        </div>
+        </Routes>
+      </div>
     </AppContainer>
   );
 };

@@ -202,6 +202,7 @@ const EditForm = ({ tenantId, data }) => {
 
     navigate("/digit-ui/employee/hrms/response", { replace: true, state: { Employees, key: "UPDATE", action: "UPDATE" } });
   };
+
   if (isLoading) {
     return <Loader />;
   }

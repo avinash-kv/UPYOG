@@ -58,10 +58,11 @@ import _ from "lodash";
  */
 
 export const FormComposer = (props) => {
-  const { register, handleSubmit, setValue, getValues, reset, watch, control, formState, errors, setError, clearErrors, className } = useForm({
+  const { register, handleSubmit, setValue, getValues, reset, watch, control, formState, setError, clearErrors, className } = useForm({
     defaultValues: props.defaultValues,
     mode: props.mode || "onSubmit",
   });
+  const errors = formState?.errors || {};
   const { t } = useTranslation();
   const formData = watch();
 
