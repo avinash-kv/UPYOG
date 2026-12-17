@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { Dropdown, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, Dropdown, LabelFieldPair, Loader } from "@nudmcdgnpm/digit-ui-react-components";
 
 const SelectServiceType = ({ config, onSelect, t, userType, formData }) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();
-  const stateId = Digit.ULBService.getStateId();
-  const [serviceTypes, setserviceTypes] = useState(formData?.[config?.key] || formData?.serviceType);
+  const [serviceTypes, setserviceTypes] = useState(formData?.serviceType);
   const [formattedServiceTypes, setFormattedServiceTypes] = useState([]);
 
   const { data: ServiceType, isLoading } = Digit.Hooks.useCustomMDMS(tenantId, "tenant", [{ name: "citymodule" }], {
@@ -20,21 +19,18 @@ const SelectServiceType = ({ config, onSelect, t, userType, formData }) => {
         value: `${services.name}`,
       }));
       setFormattedServiceTypes(transformedData);
-    }
-  }, [ServiceType]);
-
-  useEffect(() => {
-    if (formattedServiceTypes?.length > 0) {
-      const currentVal = formData?.[config?.key] || formData?.serviceType;
-      if (currentVal) {
-        const code = currentVal?.code || currentVal;
-        const matched = formattedServiceTypes.find((s) => s.code === code);
-        if (matched) {
-          setserviceTypes(matched);
+      // Ensure "WT" is selected by default if nothing is selected or if it's the target default
+      if (!serviceTypes || serviceTypes.code === "WT") {
+        const defaultWT = transformedData.find((item) => item.code === "WT");
+        if (defaultWT) {
+          setserviceTypes(defaultWT);
+          if (userType === "employee") {
+            onSelect(config.key, defaultWT);
+          }
         }
       }
     }
-  }, [formattedServiceTypes, formData]);
+  }, [ServiceType]);
 
   const selectServiceType = (value) => {
     setserviceTypes(value);
@@ -43,21 +39,14 @@ const SelectServiceType = ({ config, onSelect, t, userType, formData }) => {
     }
   };
 
-  const onSkip = () => {
-    onSelect();
-  };
-
-  const onSubmit = () => {
-    onSelect(config.key, serviceTypes);
-  };
-
   if (isLoading) {
     return <Loader />;
   }
 
   if (userType === "employee") {
     return (
-      <div>
+      <LabelFieldPair>
+        <CardLabel>{t(config.label)}</CardLabel>
         <Dropdown
           className="payment-form-text-input-correction"
           isMandatory={config.isMandatory}
@@ -68,7 +57,7 @@ const SelectServiceType = ({ config, onSelect, t, userType, formData }) => {
           disable={config.disable}
           t={t}
         />
-      </div>
+      </LabelFieldPair>
     );
   }
 };

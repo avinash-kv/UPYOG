@@ -144,7 +144,7 @@ const VendorSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count
             <Controller
               control={control}
               name="vendorName"
-              render={({ field }) => (
+              render={(field) => (
 
                   <Dropdown
                     selected={field.value || ""}
@@ -168,7 +168,8 @@ const VendorSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count
           <SearchField>
             <label>{t("VENDOR_MOBILE_NO")}</label>
             <MobileNumber
-              {...register("mobileNumber", {
+              name="mobileNumber"
+              inputRef={register({
                 minLength: {
                   value: 10,
                   message: t("CORE_COMMON_MOBILE_ERROR"),
@@ -190,7 +191,7 @@ const VendorSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count
           <SearchField>
             <label>{t("VENDOR_FROM_DATE")}</label>
             <Controller
-              render={({ field }) => <DatePicker date={field.value} disabled={false} onChange={field.onChange} />}
+              render={(props) => <DatePicker date={props.value} disabled={false} onChange={props.onChange} />}
               name="fromDate"
               control={control}
             />
@@ -198,7 +199,7 @@ const VendorSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count
           <SearchField>
             <label>{t("VENDOR_TO_DATE")}</label>
             <Controller
-              render={({ field }) => <DatePicker date={field.value} disabled={false} onChange={field.onChange} />}
+              render={(props) => <DatePicker date={props.value} disabled={false} onChange={props.onChange} />}
               name="toDate"
               control={control}
             />
@@ -206,7 +207,7 @@ const VendorSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count
           <SearchField className="submit">
             <SubmitBar label={t("ES_COMMON_SEARCH")} submit />
             <p
-              className="vnd-search-application-top-spacing"
+              style={{ marginTop: "10px" }}
               onClick={() => {
                 reset({
                   fromDate: fromDateFormatted,
@@ -227,11 +228,11 @@ const VendorSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count
           </SearchField>
         </SearchForm>
         {!isLoading && data?.display ? (
-          <Card className="vnd-search-application-card">
+          <Card style={{ marginTop: 20 }}>
             {t(data.display)
               .split("\\n")
               .map((text, index) => (
-                <p key={index} className="vnd-search-application-centered">
+                <p key={index} style={{ textAlign: "center" }}>
                   {text}
                 </p>
               ))}

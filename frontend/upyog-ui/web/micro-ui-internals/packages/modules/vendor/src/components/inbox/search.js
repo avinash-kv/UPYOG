@@ -54,7 +54,7 @@ const SearchApplication = ({ onSearch, type, onClose, isFstpOperator, searchFiel
   const clearAll = (mobileView) => {
     const mobileViewStyles = mobileView ? { margin: 0 } : {};
     return (
-      <LinkLabel className="search-clear-link" style={mobileViewStyles} onClick={clearSearch}>
+      <LinkLabel style={{ display: "inline", ...mobileViewStyles }} onClick={clearSearch}>
         {t("ES_COMMON_CLEAR_SEARCH")}
       </LinkLabel>
     );
@@ -72,7 +72,7 @@ const SearchApplication = ({ onSearch, type, onClose, isFstpOperator, searchFiel
       case "date":
         return (
           <Controller
-            render={({ field }) => <DatePicker date={field.value} onChange={field.onChange} />}
+            render={(props) => <DatePicker date={props.value} onChange={props.onChange} />}
             name={input.name}
             control={control}
             defaultValue={null}
@@ -81,10 +81,10 @@ const SearchApplication = ({ onSearch, type, onClose, isFstpOperator, searchFiel
       case "status":
         return (
           <Controller
-            render={({ field }) => (
+            render={(props) => (
               <DropdownStatus
-                onAssignmentChange={field.onChange}
-                value={field.value}
+                onAssignmentChange={props.onChange}
+                value={props.value}
                 applicationStatuses={applicationStatuses}
                 areApplicationStatus={areApplicationStatus}
               />
@@ -116,20 +116,24 @@ const SearchApplication = ({ onSearch, type, onClose, isFstpOperator, searchFiel
     <form onSubmit={handleSubmit(onSubmitInput)}>
       <React.Fragment>
         {!checkInboxLocation ? <Header styles={mobileView ? { marginTop: "10px" } : {}}>{t("ACTION_TEST_SEARCH_FSM_APPLICATION")}</Header> : ""}
-        <div className={`search-container width-auto ${FSTP ? "" : isInboxPage ? "margin-left-24" : "margin-left-revert"}`}>
+        <div className="search-container" style={{ width: "auto", marginLeft: FSTP ? "" : isInboxPage ? "24px" : "revert" }}>
           <div className="search-complaint-container">
             {(type === "mobile" || mobileView) && (
               <div className="complaint-header">
                 <h2>{t("ES_COMMON_SEARCH_BY")}</h2>
                 <span
-                  className="vnd-registered-vendor-search-wrapper-2"
+                  style={{
+                    position: "absolute",
+                    top: "2%",
+                    right: "8px",
+                  }}
                   onClick={onClose}
                 >
                   <CloseSvg />
                 </span>
               </div>
             )}
-            <div className={`${FSTP ? "complaint-input-container for-pt for-search" : "complaint-input-container"} vnd-search-fullwidth`}>
+            <div className={FSTP ? "complaint-input-container for-pt for-search" : "complaint-input-container"} style={{ width: "100%" }}>
               {searchFields?.map((input, index) => (
                 <span key={index} className={index === 0 ? "complaint-input" : "mobile-input"}>
                   <Label>
@@ -146,10 +150,10 @@ const SearchApplication = ({ onSearch, type, onClose, isFstpOperator, searchFiel
         </div>
         {(type === "mobile" || mobileView) && (
           <ActionBar className="clear-search-container">
-            <button className="clear-search vnd-filter-wrapper">
+            <button className="clear-search" style={{ flex: 1 }}>
               {clearAll(mobileView)}
             </button>
-            <SubmitBar label={t("ES_COMMON_SEARCH")} className="vnd-filter-wrapper" submit={true} />
+            <SubmitBar label={t("ES_COMMON_SEARCH")} style={{ flex: 1 }} submit={true} />
           </ActionBar>
         )}
       </React.Fragment>

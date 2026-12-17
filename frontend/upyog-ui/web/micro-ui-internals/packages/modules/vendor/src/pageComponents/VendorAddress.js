@@ -134,34 +134,34 @@ const VendorAddress = ({ t, config, onSelect, userType, formData, setError, clea
             name={"city"}
             defaultValue={cities?.length === 1 ? cities[0] : selectedCity}
             control={control}
-            render={({ field }) => (
+            render={(props) => (
               <Dropdown
                 className="form-field"
-                selected={field.value}
+                selected={props.value}
                 disable={isEditAddress ? isEditAddress : cities?.length === 1}
                 option={cities}
-                select={field.onChange}
+                select={props.onChange}
                 optionKey="code"
-                onBlur={field.onBlur}
+                onBlur={props.onBlur}
                 t={t}
               />
             )}
           />
         </LabelFieldPair>
-        <CardLabelError style={errorStyle}>{localFormState.touchedFields.city ? errors?.city?.message : ""}</CardLabelError>
+        <CardLabelError style={errorStyle}>{localFormState.touched.city ? errors?.city?.message : ""}</CardLabelError>
         <LabelFieldPair>
           <CardLabel className="card-label-smaller">{t("VENDOR_LOCALITY") + " *"}</CardLabel>
           <Controller
             name="locality"
             defaultValue={null}
             control={control}
-            render={({ field }) => (
+            render={(props) => (
               <Dropdown
                 className="form-field"
-                selected={field.value}
+                selected={props.value}
                 option={localities}
-                select={field.onChange}
-                onBlur={field.onBlur}
+                select={props.onChange}
+                onBlur={props.onBlur}
                 optionKey="i18nkey"
                 t={t}
                 disable={isEditAddress ? isEditAddress : false}
@@ -169,7 +169,7 @@ const VendorAddress = ({ t, config, onSelect, userType, formData, setError, clea
             )}
           />
         </LabelFieldPair>
-        <CardLabelError style={errorStyle}>{localFormState.touchedFields.locality ? errors?.locality?.message : ""}</CardLabelError>
+        <CardLabelError style={errorStyle}>{localFormState.touched.locality ? errors?.locality?.message : ""}</CardLabelError>
       </div>
     );
   }

@@ -1,35 +1,37 @@
 import React, { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import {
-  TextInput,
-  Label,
-  SubmitBar,
-  LinkLabel,
-  ActionBar,
-  CloseSvg,
-  DatePicker,
-  CardLabelError,
-  Menu,
-  AddIcon,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, SubmitBar, LinkLabel, CloseSvg, DatePicker, Menu, AddIcon, Dropdown } from "@nudmcdgnpm/digit-ui-react-components";
 import DropdownStatus from "./inbox/DropdownStatus";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { Toast } from "@nudmcdgnpm/digit-ui-react-components";
 
-
-const SearchApplication = ({ onSearch, type, onClose, onTabChange, isFstpOperator, searchFields, searchParams, isInboxPage, selectedTab }) => {
-  const storedSearchParams = isInboxPage ? Digit.SessionStorage.get("vendor/inbox/searchParams") : Digit.SessionStorage.get("vendor/search/searchParams");
-
+const RegisteredVendorSearch = ({
+  onSearch,
+  type,
+  onClose,
+  onTabChange,
+  searchFields,
+  searchParams,
+  isInboxPage,
+  selectedTab,
+  matchedRoles,
+  ekycVendorCount,
+}) => {
+  const storedSearchParams = isInboxPage
+    ? Digit.SessionStorage.get("vendor/inbox/searchParams")
+    : Digit.SessionStorage.get("vendor/search/searchParams");
 
   const { t } = useTranslation();
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
   const { register, handleSubmit, reset, watch, control } = useForm({
     defaultValues: storedSearchParams || searchParams,
   });
-  const [error, setError] = useState(false);
   const [showAddMenu, setShowAddMenu] = useState(false);
-  const mobileView = innerWidth <= 640;
+
+  const [showToast, setShowToast] = useState(null);
+  const mobileView = window.Digit.Utils.browser.isMobile();
   const FSTP = Digit.UserService.hasAccess("FSM_EMP_FSTPO") || false;
-  const watchSearch = watch(["applicationNos", "mobileNumber"]);
 
   const onSubmitInput = (data) => {
     if (!data.mobileNumber) {
@@ -53,18 +55,13 @@ const SearchApplication = ({ onSearch, type, onClose, onTabChange, isFstpOperato
   }
 
   const clearAll = (mobileView) => {
-    const mobileViewStyles = mobileView ? { margin: 0, display: "inline" } : { marginTop: "40px", marginLeft: "16px" };
+    const mobileViewStyles = mobileView ? { margin: 0, display: "inline" } : {};
     return (
-      <LinkLabel style={mobileViewStyles} onClick={clearSearch}>
+      <LinkLabel style={{ ...mobileViewStyles }} onClick={clearSearch}>
         {t("ES_COMMON_CLEAR_SEARCH")}
       </LinkLabel>
     );
   };
-
-  // const onAddClick = () => {
-  //   console.log("clickkkkkeeeddd")
-  //   return navigate("registry/new-vendor");
-  // };
 
   const onAddClick = () => {
     setShowAddMenu(!showAddMenu);
@@ -75,24 +72,34 @@ const SearchApplication = ({ onSearch, type, onClose, onTabChange, isFstpOperato
   };
 
   function onActionSelect(action) {
+    const userPath = userType?.toLowerCase();
+
     switch (action) {
       case "VENDOR":
-        return navigate("/upyog-ui/employee/vendor/registry/new-vendor");
+        return navigate(`/digit-ui/${userPath}/vendor/registry/new-vendor`);
       case "VEHICLE":
-        return navigate("/upyog-ui/employee/vendor/registry/new-vehicle");
+        return navigate(`/digit-ui/${userPath}/vendor/registry/new-vehicle`);
       case "DRIVER":
-        return navigate("/upyog-ui/employee/vendor/registry/new-driver");
+        return navigate(`/digit-ui/${userPath}/vendor/registry/new-driver`);
+      case "SUPERVISOR":
+        return navigate(`/digit-ui/${userPath}/vendor/registry/new-supervisor`);
+      case "SURVEYOR":
+        return navigate(`/digit-ui/${userPath}/vendor/registry/new-surveyor`);
       default:
         break;
     }
   }
+
+  const closeToast = () => {
+    setShowToast(null);
+  };
 
   const getFields = (input) => {
     switch (input.type) {
       case "date":
         return (
           <Controller
-            render={({ field }) => <DatePicker date={field.value} onChange={field.onChange} />}
+            render={(props) => <DatePicker date={props.value} onChange={props.onChange} />}
             name={input.name}
             control={control}
             defaultValue={null}
@@ -101,12 +108,31 @@ const SearchApplication = ({ onSearch, type, onClose, onTabChange, isFstpOperato
       case "status":
         return (
           <Controller
-            render={({ field }) => (
+            render={(props) => (
               <DropdownStatus
-                onAssignmentChange={field.onChange}
-                value={field.value}
-                applicationStatuses={applicationStatuses}
-                areApplicationStatus={areApplicationStatus}
+                onAssignmentChange={props.onChange}
+                value={props.value}
+                // applicationStatuses={applicationStatuses}
+                // areApplicationStatus={areApplicationStatus}
+              />
+            )}
+            name={input.name}
+            control={control}
+            defaultValue={null}
+          />
+        );
+      case "dropdown":
+        return (
+          <Controller
+            render={(props) => (
+              <Dropdown
+                option={input.options}
+                optionKey={input.optionsKey}
+                value={props.value}
+                selected={props.value}
+                select={props.onChange}
+                t={t}
+                placeholder={input.label}
               />
             )}
             name={input.name}
@@ -116,38 +142,42 @@ const SearchApplication = ({ onSearch, type, onClose, onTabChange, isFstpOperato
         );
       default:
         return (
-          <Controller
-            name={input.name}
-            control={control}
-            defaultValue=""
-            rules={{
+          <TextInput
+            {...input}
+            inputRef={register}
+            {...register(input.name, {
               validate: searchValidation,
-            }}
-            render={({ field }) => (
-              <TextInput
-                {...input}
-                value={field.value || ""}
-                onChange={(e) => field.onChange(e.target.value)}
-                ref={field.ref}
-                watch={watch}
-                shouldUpdate={true}
-              />
-            )}
+            })}
+            watch={watch}
+            shouldUpdate={true}
+            placeholder={input.label}
           />
         );
     }
   };
+  const userInfo = Digit.SessionStorage.get("User");
+  const userType = userInfo.info.type;
+  const vendorItems = [
+    ...(matchedRoles?.wt?.includes("WT_VENDOR") ? ["VENDOR"] : []),
+    ...(matchedRoles?.wt?.includes("WT_VENDOR") ? ["DRIVER", "VEHICLE"] : []),
+    ...(matchedRoles?.ekyc?.includes("EKYC_VENDOR") ? ["SUPERVISOR"] : []),
+    // ...(matchedRoles?.ekyc?.includes("EKYC_SUPERVISOR") || matchedRoles?.ekyc?.includes("EKYC_VENDOR") ? ["SURVEYOR"] : []),
+    ...(matchedRoles?.ekyc?.includes("EKYC_SUPERVISOR") ? ["SURVEYOR"] : []),
+  ];
 
   return (
-    
     <React.Fragment>
-      <div className="search-container vnd-registered-vendor-search-wrapper">
+      <div className="search-container">
         <div className="search-complaint-container">
           {(type === "mobile" || mobileView) && (
             <div className="complaint-header">
               <h2>{t("ES_COMMON_SEARCH_BY")}</h2>
               <span
-                className="vnd-registered-vendor-search-wrapper-2"
+                style={{
+                  position: "absolute",
+                  top: "2%",
+                  right: "8px",
+                }}
                 onClick={onClose}
               >
                 <CloseSvg />
@@ -156,33 +186,64 @@ const SearchApplication = ({ onSearch, type, onClose, onTabChange, isFstpOperato
           )}
           <div className="search-tabs-container">
             <div>
-              <button
-                className={selectedTab === "VENDOR" ? "search-tab-head-selected" : "search-tab-head"}
-                onClick={() => {
-                  clearSearch({});
-                  onTabChange("VENDOR");
-                }}
-              >
-                {t("ES_FSM_REGISTRY_INBOX_TAB_VENDOR")}
-              </button>
-              <button
-                className={selectedTab === "VEHICLE" ? "search-tab-head-selected" : "search-tab-head"}
-                onClick={() => {
-                  clearSearch({});
-                  onTabChange("VEHICLE");
-                }}
-              >
-                {t("ES_FSM_REGISTRY_INBOX_TAB_VEHICLE")}
-              </button>
-              <button
-                className={selectedTab === "DRIVER" ? "search-tab-head-selected" : "search-tab-head"}
-                onClick={() => {
-                  clearSearch({});
-                  onTabChange("DRIVER");
-                }}
-              >
-                {t("ES_FSM_REGISTRY_INBOX_TAB_DRIVER")}
-              </button>
+              {(matchedRoles?.wt?.includes("WT_VENDOR") || matchedRoles?.ekyc?.includes("EKYC_VENDOR")) && (
+                <button
+                  className={selectedTab === "VENDOR" ? "search-tab-head-selected" : "search-tab-head"}
+                  onClick={() => {
+                    clearSearch({});
+                    onTabChange("VENDOR");
+                  }}
+                >
+                  {t("ES_FSM_REGISTRY_INBOX_TAB_VENDOR")}
+                </button>
+              )}
+              {matchedRoles?.wt?.includes("WT_VENDOR") && (
+                <button
+                  className={selectedTab === "VEHICLE" ? "search-tab-head-selected" : "search-tab-head"}
+                  onClick={() => {
+                    clearSearch({});
+                    onTabChange("VEHICLE");
+                  }}
+                >
+                  {t("ES_FSM_REGISTRY_INBOX_TAB_VEHICLE")}
+                </button>
+              )}
+              {matchedRoles?.wt?.includes("WT_VENDOR") && (
+                <button
+                  className={selectedTab === "DRIVER" ? "search-tab-head-selected" : "search-tab-head"}
+                  onClick={() => {
+                    clearSearch({});
+                    onTabChange("DRIVER");
+                  }}
+                >
+                  {t("ES_FSM_REGISTRY_INBOX_TAB_DRIVER")}
+                </button>
+              )}
+              {(matchedRoles?.ekyc?.includes("EKYC_VENDOR") || matchedRoles?.ekyc?.includes("EMPLOYEE")) && (
+                <button
+                  className={selectedTab === "SUPERVISOR" ? "search-tab-head-selected" : "search-tab-head"}
+                  onClick={() => {
+                    clearSearch({});
+                    onTabChange("SUPERVISOR");
+                  }}
+                >
+                  {t("ES_FSM_REGISTRY_INBOX_TAB_SUPERVISOR")}
+                </button>
+              )}
+              {/* {(matchedRoles?.ekyc?.includes("EKYC_SUPERVISOR") || matchedRoles?.ekyc?.includes("EKYC_VENDOR")) && ( */}
+              {(matchedRoles?.ekyc?.includes("EKYC_SUPERVISOR") ||
+                matchedRoles?.ekyc?.includes("EKYC_VENDOR") ||
+                matchedRoles?.ekyc?.includes("EMPLOYEE")) && (
+                <button
+                  className={selectedTab === "SURVEYOR" ? "search-tab-head-selected" : "search-tab-head"}
+                  onClick={() => {
+                    clearSearch({});
+                    onTabChange("SURVEYOR");
+                  }}
+                >
+                  {t("ES_FSM_REGISTRY_INBOX_TAB_SURVEYOR")}
+                </button>
+              )}
             </div>
             <div className="action-bar-wrap-registry">
               <div className="search-add" onClick={onAddClick}>
@@ -191,43 +252,29 @@ const SearchApplication = ({ onSearch, type, onClose, onTabChange, isFstpOperato
                   <AddIcon className="" />
                 </div>
               </div>
-              {showAddMenu && (
-                <Menu localeKeyPrefix={"ES_FSM_ACTION_CREATE"} options={["VENDOR", "DRIVER", "VEHICLE"]} t={t} onSelect={onActionSelect} />
-              )}
+              {showAddMenu && <Menu localeKeyPrefix={"ES_FSM_ACTION_CREATE"} options={vendorItems} t={t} onSelect={onActionSelect} />}
             </div>
           </div>
 
-
-
-
           <form onSubmit={handleSubmit(onSubmitInput)}>
-            <div
-              className={`${FSTP ? "complaint-input-container for-pt for-search" : "complaint-input-container"} vnd-registered-vendor-search-fullwidth`}
-            >
+            <div className={FSTP ? "for-pt for-search flex-box" : "flex-box"} style={{ gap: "16px" }}>
               {searchFields?.map((input, index) => (
-                <span key={index} className={index === 0 ? "complaint-input" : "mobile-input"}>
-                  <Label>{input.label}</Label>
-                  {getFields(input)}{" "}
+                <span key={index} className={index === 0 ? "finance-mainlayout-col1 complaint-input" : "finance-mainlayout-col1 mobile-input"}>
+                  {getFields(input)}
                 </span>
               ))}
-              <div className="vnd-registered-vendor-search-flex-container">
+              <div style={{ display: "flex", justifyContent: "end", gap: "16px", alignItems: "center" }}>
+                {type === "desktop" && !mobileView && <span className="clear-search generic-button">{clearAll()}</span>}
                 {type === "desktop" && !mobileView && <SubmitBar className="submit-bar-search" label={t("ES_COMMON_SEARCH")} submit />}
-                {type === "desktop" && !mobileView && <span className="clear-search">{clearAll()}</span>}
               </div>
             </div>
-            {error ? <CardLabelError className="search-error-label">{t("ES_SEARCH_APPLICATION_ERROR")}</CardLabelError> : null}
+            {/* {error ? <CardLabelError className="search-error-label">{t("ES_SEARCH_APPLICATION_ERROR")}</CardLabelError> : null} */}
           </form>
-
-
-
-          
         </div>
       </div>
+      {showToast && <Toast error={showToast?.key === "error"} label={t(showToast?.action)} onClose={closeToast} duration={5000} />}
     </React.Fragment>
-
-
-
   );
 };
 
-export default SearchApplication;
+export default RegisteredVendorSearch;
