@@ -6,7 +6,6 @@ import WNSMyBillsComponent from "./wnsMyBills";
 
 const BillSearchResults = () => {
   const { t } = useTranslation();
-  const { path } = Digit.Hooks.useModuleBasePath();
 
   const params = useMemo(() =>
     config.map(
@@ -23,17 +22,12 @@ const BillSearchResults = () => {
 
   return (
     <Routes>
-      <Route
-        path="*"
-        element={
-          <WNSMyBillsComponent
-            template={params[0].labels}
-            header={params[0].texts.header}
-            actionButtonLabel={params[0].texts.actionButtonLabel}
-            t={t}
-          />
-        }
-      />
+      <Route path="*" element={<WNSMyBillsComponent
+        template={params[0].labels}
+        header={params[0].texts.header}
+        actionButtonLabel={params[0].texts.actionButtonLabel}
+        t={t}
+      />} />
     </Routes>
   );
 };

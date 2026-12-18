@@ -1,3 +1,4 @@
+import { useCallback, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search } from "../../services/molecules/FSM/Search";
 
@@ -69,12 +70,17 @@ const useInbox = (tenantId, filters, filterFsmFn, workFlowConfig = {}) => {
 
   );
 
-  const revalidate = () => {
+  const revalidate = useCallback(() => {
     client.refetchQueries({ queryKey: ["WORKFLOW"] });
     client.refetchQueries({ queryKey: ["FSM_SEARCH"] });
-  };
+  }, [client]);
 
-  client.setQueryData(["FUNCTION_RESET_INBOX"], { revalidate });
+  useEffect(() => {
+    const resetInbox = client.getQueryData(["FUNCTION_RESET_INBOX"]);
+    if (resetInbox?.revalidate !== revalidate) {
+      client.setQueryData(["FUNCTION_RESET_INBOX"], { revalidate });
+    }
+  }, [client, revalidate]);
 
   return {
     ...appList,

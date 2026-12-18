@@ -21,15 +21,41 @@ const FilterFormFieldsComponent = ({
   const selectedApplicationType = useWatch({
     control: controlFilterForm,
     name: "applicationType",
-    defaultValue: filterFormState?.applicationType || [],
+    defaultValue: filterFormState?.applicationType || null,
   });
 
-  const totalnewWSCount = statuses?.filter((e) => e.businessservice === "NewWS1")?.reduce((sum, data) => sum + (data?.count || 0), 0) || 0;
-  const totalModifyWSCount = statuses?.filter((e) => e.businessservice === "ModifyWSConnection")?.reduce((sum, data) => sum + (data?.count || 0), 0) || 0;
-  const totalDisconnectionWSCount = statuses?.filter((e) => e.businessservice === "DisconnectWSConnection")?.reduce((sum, data) => sum + (data?.count || 0), 0) || 0;
-  const totalnewSWCount = statuses?.filter((e) => e.businessservice === "NewSW1")?.reduce((sum, data) => sum + (data?.count || 0), 0) || 0;
-  const totalModifySWCount = statuses?.filter((e) => e.businessservice === "ModifySWConnection")?.reduce((sum, data) => sum + (data?.count || 0), 0) || 0;
-  const totalDisconnectionSWCount = statuses?.filter((e) => e.businessservice === "DisconnectSWConnection")?.reduce((sum, data) => sum + (data?.count || 0), 0) || 0;
+  let totalnewWSCount = 0,
+    totalModifyWSCount = 0,
+    totalDisconnectionWSCount = 0,
+    totalMutationWSCount = 0,
+    totalReconnectionWSCount = 0,
+    totalnewSWCOunt = 0,
+    totalModifySWCount = 0,
+    totalDisconnectionSWCount = 0,
+    totalReconnectionSWCount = 0;
+  const totalnewWS = statuses?.filter((e) => e.businessservice === "NewWS1")?.forEach((data) => (totalnewWSCount = totalnewWSCount + data?.count));
+  const totalModifyWS = statuses
+    ?.filter((e) => e.businessservice === "ModifyWSConnection")
+    ?.forEach((data) => (totalModifyWSCount = totalModifyWSCount + data?.count));
+  const totalDisconnectionWS = statuses
+    ?.filter((e) => e.businessservice === "DisconnectWSConnection")
+    ?.forEach((data) => (totalDisconnectionWSCount = totalDisconnectionWSCount + data?.count));
+  const totalMutationWS = statuses
+    ?.filter((e) => e.businessservice === "mutationWSConnection")
+    ?.forEach((data) => (totalMutationWSCount = totalMutationWSCount + data?.count));
+  const totalReconnectionWS = statuses
+    ?.filter((e) => e.businessservice === "WSReconnection")
+    ?.forEach((data) => (totalReconnectionWSCount = totalReconnectionWSCount + data?.count));
+  const totalnewSW = statuses?.filter((e) => e.businessservice === "NewSW1")?.forEach((data) => (totalnewSWCOunt = totalnewSWCOunt + data?.count));
+  const totalModifySW = statuses
+    ?.filter((e) => e.businessservice === "ModifySWConnection")
+    ?.forEach((data) => (totalModifySWCount = totalModifySWCount + data?.count));
+  const totalDisconnectionSW = statuses
+    ?.filter((e) => e.businessservice === "DisconnectSWConnection")
+    ?.forEach((data) => (totalDisconnectionSWCount = totalDisconnectionSWCount + data?.count));
+  const totalReconnectionSW = statuses
+    ?.filter((e) => e.businessservice === "SWReconnection")
+    ?.forEach((data) => (totalReconnectionSWCount = totalReconnectionSWCount + data?.count));
 
   const applicationTypeStatuses = checkPathName
     ? [
@@ -45,11 +71,19 @@ const FilterFormFieldsComponent = ({
           code: "DisconnectWSConnection",
           name: `${t("CS_COMMON_INBOX_DISCONNECTIONWS")} (${totalDisconnectionWSCount})`,
         },
+        {
+          code: "mutationWSConnection",
+          name: `${t("CS_COMMON_INBOX_MUTATIONWSCONNECTION") || t("WS_MUTATION_CONNECTION") || "Water Mutation"} (${totalMutationWSCount})`,
+        },
+        {
+          code: "WSReconnection",
+          name: `${t("CS_COMMON_INBOX_WSRECONNECTION") || t("WS_RECONNECTION") || "Water Reconnection"} (${totalReconnectionWSCount})`,
+        },
       ]
     : [
         {
           code: "NewSW1",
-          name: `${t("CS_COMMON_INBOX_NEWSW1")} (${totalnewSWCount})`,
+          name: `${t("CS_COMMON_INBOX_NEWSW1")} (${totalnewSWCOunt})`,
         },
         {
           code: "ModifySWConnection",
@@ -59,7 +93,19 @@ const FilterFormFieldsComponent = ({
           code: "DisconnectSWConnection",
           name: `${t("CS_COMMON_INBOX_DISCONNECTIONSW")} (${totalDisconnectionSWCount})`,
         },
+        {
+          code: "SWReconnection",
+          name: `${t("CS_COMMON_INBOX_SWRECONNECTION") || t("SW_RECONNECTION") || "Sewerage Reconnection"} (${totalReconnectionSWCount})`,
+        },
       ];
+
+  const selectrole = (listOfSelections, props) => {
+    const res = listOfSelections.map((propsData) => {
+      const data = propsData[1];
+      return data;
+    });
+    return props.onChange(res);
+  };
 
   return (
     <>
@@ -67,13 +113,13 @@ const FilterFormFieldsComponent = ({
         <Controller
           name="assignee"
           control={controlFilterForm}
-          render={({ field }) => {
+          render={(props) => {
             return (
               <RadioButtons
                 onSelect={(e) => {
-                  field.onChange(e.code);
+                  props.onChange(e.code);
                 }}
-                selectedOption={availableOptions.filter((option) => option.code === field.value)[0]}
+                selectedOption={availableOptions.filter((option) => option.code === props.value)[0]}
                 optionsKey="name"
                 name="assignee"
                 options={availableOptions}
@@ -87,18 +133,22 @@ const FilterFormFieldsComponent = ({
         <Controller
           name="locality"
           control={controlFilterForm}
-          render={({ field }) => {
-            const renderRemovableTokens = field.value?.map((locality, index) => {
-              return (
-                <RemoveableTag
-                  key={index}
-                  text={locality.i18nkey}
-                  onClick={() => {
-                    field.onChange(field.value?.filter((loc) => loc.code !== locality.code));
-                  }}
-                />
-              );
-            });
+          render={(props) => {
+            const renderRemovableTokens = useMemo(
+              () =>
+                props?.value?.map((locality, index) => {
+                  return (
+                    <RemoveableTag
+                      key={index}
+                      text={locality.i18nkey}
+                      onClick={() => {
+                        props.onChange(props?.value?.filter((loc) => loc.code !== locality.code));
+                      }}
+                    />
+                  );
+                }),
+              [props?.value],
+            );
             return loadingLocalitiesForEmployeesCurrentTenant ? (
               <Loader />
             ) : (
@@ -107,87 +157,87 @@ const FilterFormFieldsComponent = ({
                 <MultiSelectDropdown
                   options={localitiesForEmployeesCurrentTenant ? localitiesForEmployeesCurrentTenant : []}
                   optionsKey="i18nkey"
-                  props={{ field }}
+                  props={props}
                   isPropsNeeded={true}
-                  onSelect={(listOfSelections) => {
-                    const res = listOfSelections.map((propsData) => {
-                      const data = propsData[1];
-                      return data;
-                    });
-                    field.onChange(res);
-                  }}
-                  selected={field.value}
+                  onSelect={selectrole}
+                  selected={props?.value}
                   defaultLabel={t("ES_WS_ALL_SELECTED")}
                   defaultUnit={t("WS_SELECTED_TEXT")}
                 />
-                <div className="tag-container">{renderRemovableTokens}</div>
+                <div className="tag-container hide-x-scrollbar">{renderRemovableTokens}</div>
               </>
             );
           }}
         />
       </FilterFormField>
-
       <FilterFormField>
         <Controller
           name="applicationType"
           control={controlFilterForm}
-          render={({ field }) => {
+          render={(props) => {
             function changeItemCheckStatus(value) {
-              field.onChange(value);
+              props.onChange(value);
             }
-            const renderStatusCheckBoxess = applicationTypeStatuses?.map((status, index) => {
-              return (
-                <CheckBox
-                  onChange={(e) =>
-                    e.target.checked
-                      ? changeItemCheckStatus([...field.value, status?.code])
-                      : changeItemCheckStatus(field.value?.filter((ele) => ele !== status?.code))
-                  }
-                  checked={field.value?.includes(status?.code)}
-                  label={status?.name}
-                  value={status.name}
-                  key={index + 1}
-                />
-              );
-            });
+            const renderStatusCheckBoxess = useMemo(
+              () =>
+                applicationTypeStatuses?.map((status, index) => {
+                  return (
+                    <CheckBox
+                      onChange={(e) =>
+                        e.target.checked
+                          ? changeItemCheckStatus([...props.value, status?.code])
+                          : changeItemCheckStatus(props.value?.filter((ele) => ele !== status?.code))
+                      }
+                      checked={props.value?.includes(status?.code)}
+                      label={status?.name}
+                      value={status.name}
+                      key={index + 1}
+                    />
+                  );
+                }),
+              [props.value, statuses],
+            );
             return (
               <>
                 <div className="filter-label sub-filter-label">{t("WS_COMMON_TABLE_COL_APP_TYPE_LABEL")}</div>
-                {isInboxLoading ? <Loader /> : <>{renderStatusCheckBoxess}</>}
+                {isInboxLoading ? <Loader /> : <> {renderStatusCheckBoxess}</>}
               </>
             );
           }}
         />
       </FilterFormField>
-
       {selectedApplicationType?.length > 0 ? (
         <FilterFormField>
           <Controller
             name="applicationStatus"
             control={controlFilterForm}
-            render={({ field }) => {
+            render={(props) => {
               function changeItemCheckStatus(value) {
-                field.onChange(value);
+                props.onChange(value);
               }
-              const renderStatusCheckBoxes = statuses
-                ?.filter((e) => {
-                  const value = selectedApplicationType;
-                  return value.includes(e.businessservice);
-                })
-                ?.map((status, index) => {
-                  return (
-                    <CheckBox
-                      key={index + 1}
-                      onChange={(e) =>
-                        e.target.checked
-                          ? changeItemCheckStatus([...field.value, status?.statusid])
-                          : changeItemCheckStatus(field.value?.filter((id) => id !== status?.statusid))
-                      }
-                      checked={field.value?.includes(status?.statusid)}
-                      label={`${t(`WF_${status.businessservice.toUpperCase()}_${status.applicationstatus.split("_").pop()}`)} (${status.count})`}
-                    />
-                  );
-                });
+              const renderStatusCheckBoxes = useMemo(
+                () =>
+                  statuses
+                    ?.filter((e) => {
+                      const value = selectedApplicationType;
+                      return value.includes(e.businessservice);
+                    })
+                    ?.map((status, index) => {
+                      return (
+                        <CheckBox
+                          key={index + 1}
+                          onChange={(e) =>
+                            e.target.checked
+                              ? changeItemCheckStatus([...props.value, status?.statusid])
+                              : changeItemCheckStatus(props.value?.filter((id) => id !== status?.statusid))
+                          }
+                          checked={props.value?.includes(status?.statusid)}
+                          label={`${t(`WF_${status.businessservice.toUpperCase()}_${status.applicationstatus.split("_").pop()}`)} (${status.count})`}
+                        />
+                      );
+                    }),
+                [props.value, statuses, selectedApplicationType],
+              );
               return (
                 <>
                   <div className="filter-label sub-filter-label">{t("WS_MYCONNECTIONS_STATUS")}</div>

@@ -6,7 +6,6 @@ import SearchConnectionComponent from "./searchConnection";
 
 const SearchConnection = () => {
   const { t } = useTranslation();
-  const { path } = Digit.Hooks.useModuleBasePath();
 
   const params = useMemo(() =>
     config.map(
@@ -23,10 +22,7 @@ const SearchConnection = () => {
 
   return (
     <Routes>
-      <Route
-        path="*"
-        element={<SearchConnectionComponent config={params[0]} />}
-      />
+      <Route path="*" element={<SearchConnectionComponent config={params[0]} />} />
     </Routes>
   );
 };

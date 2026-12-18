@@ -1,34 +1,16 @@
-import { CardLabel, LabelFieldPair, LinkButton, Loader, TextInput } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, Dropdown, LabelFieldPair, LinkButton, Loader, TextInput } from "@nudmcdgnpm/digit-ui-react-components";
 import React from "react";
 import { Link } from "react-router-dom";
 
-const WSPropertyDetails = ({
-  t,
-  config,
-  onSelect,
-  userType,
-  formData,
-  setError,
-  formState,
-  clearErrors
-}) => {
-  const redirectBackUrl = `/upyog-ui/${userType}/ws/new-application`;
+const WSPropertyDetails = ({ t, config, onSelect, userType, formData, setError, formState, clearErrors }) => {
+  const redirectBackUrl = `/digit-ui/${userType}/ws/new-application`;
   const [propertyId, setPropertyId] = React.useState("");
   const tenantId = Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code;
-  const {
-    isLoading: loading,
-    data: propertyDetails
-  } = Digit.Hooks.pt.usePropertySearch({
-    filters: {
-      propertyIds: formData?.cptId?.id
-    },
-    tenantId: tenantId
-  }, {
-    filters: {
-      propertyIds: formData?.cptId?.id
-    },
-    tenantId: tenantId
-  });
+  const { isLoading: loading, data: propertyDetails } = Digit.Hooks.pt.usePropertySearch(
+    { filters: { propertyIds: formData?.cptId?.id }, tenantId: tenantId },
+    { filters: { propertyIds: formData?.cptId?.id }, tenantId: tenantId },
+  );
+
   const getPropertyAddress = () => {
     const property = propertyDetails?.Properties?.at(0);
     const doorNo = property?.doorNo;
@@ -37,6 +19,7 @@ const WSPropertyDetails = ({
     const locality = property?.address?.locality?.name;
     const city = property?.address?.city;
     const pinCode = property?.address?.pincode;
+
     return `${doorNo ? doorNo + ", " : ""}
       ${street ? street + ", " : ""}
       ${landMark ? landMark + ", " : ""}
@@ -44,41 +27,48 @@ const WSPropertyDetails = ({
       ${city ? city : ""}
       ${pinCode ? ", " + pinCode : ""}`;
   };
+
   if (loading) {
     return <Loader />;
   }
-  return <React.Fragment>
+
+  return (
+    <React.Fragment>
       <LabelFieldPair>
         <CardLabel className="card-label-smaller">{`${t(`PROPERTY_ID`)}`}</CardLabel>
-        <div className="field ws-property-details-label-mt-md">
-          <TextInput key={config.key} value={propertyId} onChange={e => {
-          setPropertyId(e.target.value);
-          onSelect(config.key, {
-            id: e.target.value
-          });
-        }} className="ws-property-details-btn" />
+        <div className="field" style={{ marginTop: "20px" }}>
+          <TextInput
+            key={config.key}
+            value={propertyId}
+            onChange={(e) => {
+              setPropertyId(e.target.value);
+              onSelect(config.key, { id: e.target.value });
+            }}
+            style={{ width: "65%", float: "left", marginRight: "20px" }}
+          />
           <button className="submit-bar" type="button" onClick={() => setPropertyId(propertyId)}>
             {`${t("PT_SEARCH")}`}
           </button>
         </div>
       </LabelFieldPair>
-      <Link to={`/upyog-ui/employee/pt/search`}>
-        <LinkButton label={t("CPT_SEARCH_PROPERTY")} className="ws-property-details-btn-red" />
+      <Link to={`/digit-ui/${userType}/commonpt/search?redirectToUrl=${window.location.pathname}`}>
+        <LinkButton label={t("CPT_SEARCH_PROPERTY")} style={{ color: "#a82227", display: "inline-block" }} />
       </Link>
       &nbsp; | &nbsp;
-      <Link to={`/upyog-ui/employee/pt/new-application`}>
-        <LinkButton label={t("CPT_CREATE_PROPERTY")} className="ws-property-details-btn-red" />
+      <Link to={`/digit-ui/${userType}/commonpt/property/new-application?redirectToUrl=${window.location.pathname}`}>
+        <LinkButton label={t("CPT_CREATE_PROPERTY")} style={{ color: "#a82227", display: "inline-block" }} />
       </Link>
-      {propertyDetails && propertyDetails?.Properties.length && <React.Fragment>
-          <header className="card-section-header ws-property-details-btn-mt-md">
+      {propertyDetails && propertyDetails?.Properties.length && (
+        <React.Fragment>
+          {/* <header className="card-section-header" style={{ marginBottom: 0, marginTop: "20px" }}>
             {t("PT_DETAILS")}
-          </header>
-          <LabelFieldPair>
-            <CardLabel className="card-label-smaller">{`${t(`PROPERTY_ID`)}`}</CardLabel>
+          </header> */}
+          {/* <LabelFieldPair>
+            <CardLabel className="card-label-smaller">{t("PROPERTY_ID")}</CardLabel>
             <div className="field">
               <p>{propertyDetails?.Properties[0]?.propertyId}</p>
             </div>
-          </LabelFieldPair>
+          </LabelFieldPair> */}
           <LabelFieldPair>
             <CardLabel className="card-label-smaller">{`${t(`OWNER_NAME`)}`}</CardLabel>
             <div className="field">
@@ -91,10 +81,13 @@ const WSPropertyDetails = ({
               <p>{getPropertyAddress()}</p>
             </div>
           </LabelFieldPair>
-          <Link to={`/upyog-ui/employee/commonpt/view-property?propertyId=${propertyId}&tenantId=${tenantId}`}>
-            <LinkButton label={t("CPT_COMPLETE_PROPERTY_DETAILS")} className="ws-property-details-btn-red-2" />
+          <Link to={`/digit-ui/${userType}/commonpt/view-property?propertyId=${propertyId}&tenantId=${tenantId}`}>
+            <LinkButton label={t("CPT_COMPLETE_PROPERTY_DETAILS")} style={{ color: "#a82227" }} />
           </Link>
-        </React.Fragment>}
-    </React.Fragment>;
+        </React.Fragment>
+      )}
+    </React.Fragment>
+  );
 };
+
 export default WSPropertyDetails;

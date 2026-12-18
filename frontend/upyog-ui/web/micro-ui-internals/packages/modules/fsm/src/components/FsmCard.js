@@ -91,12 +91,11 @@ const FSMCard = () => {
     isDso,
   );
 
+  const inboxTotal = inbox?.totalCount || 0;
+
   useEffect(() => {
-    if (inbox) {
-      const total = inbox?.totalCount || 0;
-      setTotal(total);
-    }
-  }, [inbox]);
+    setTotal((currentTotal) => (currentTotal === inboxTotal ? currentTotal : inboxTotal));
+  }, [inboxTotal]);
 
   const allFSMLinks = [
     canViewInbox && {

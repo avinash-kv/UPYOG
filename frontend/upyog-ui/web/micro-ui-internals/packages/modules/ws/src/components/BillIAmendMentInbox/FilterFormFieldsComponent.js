@@ -49,12 +49,12 @@ const FilterFormFieldsComponent = ({
         <Controller
           name="assignee"
           control={controlFilterForm}
-          render={({ field }) => (
+          render={(props) => (
             <RadioButtons
               onSelect={(e) => {
-                field.onChange(e.code);
+                props.onChange(e.code);
               }}
-              selectedOption={availableOptions.filter((option) => option.code === field.value)[0]}
+              selectedOption={availableOptions.filter((option) => option.code === props.value)[0]}
               optionsKey="name"
               name="assignee"
               options={availableOptions}
@@ -66,21 +66,21 @@ const FilterFormFieldsComponent = ({
         <Controller
           name="locality"
           control={controlFilterForm}
-          render={({ field }) => {
+          render={(props) => {
             const renderRemovableTokens = useMemo(
               () =>
-                field.value?.map((locality, index) => {
+                props?.value?.map((locality, index) => {
                   return (
                     <RemoveableTag
                       key={index}
                       text={locality.i18nkey}
                       onClick={() => {
-                        field.onChange(field.value?.filter((loc) => loc.code !== locality.code));
+                        props.onChange(props?.value?.filter((loc) => loc.code !== locality.code));
                       }}
                     />
                   );
                 }),
-              [field.value]
+              [props?.value],
             );
             return loadingLocalitiesForEmployeesCurrentTenant ? (
               <Loader />
@@ -90,19 +90,13 @@ const FilterFormFieldsComponent = ({
                 <MultiSelectDropdown
                   options={localitiesForEmployeesCurrentTenant ? localitiesForEmployeesCurrentTenant : []}
                   optionsKey="i18nkey"
-                  props={{ field }}
+                  props={props}
                   isPropsNeeded={true}
-                  onSelect={(listOfSelections) => {
-                    const res = listOfSelections.map((propsData) => {
-                      const data = propsData[1];
-                      return data;
-                    });
-                    field.onChange(res);
-                  }}
-                  selected={field.value}
+                  onSelect={selectrole}
+                  selected={props?.value}
                   defaultLabel={t("ES_BPA_ALL_SELECTED")}
                   defaultUnit={t("BPA_SELECTED_TEXT")}
-                  ServerStyle={{overflowX:"hidden", width:"100%"}}
+                  ServerStyle={{ overflowX: "hidden", width: "100%" }}
                 />
                 <div className="tag-container">{renderRemovableTokens}</div>
               </>
@@ -115,9 +109,9 @@ const FilterFormFieldsComponent = ({
         <Controller
           name="applicationStatus"
           control={controlFilterForm}
-          render={({ field }) => {
+          render={(props) => {
             function changeItemCheckStatus(value) {
-              field.onChange(value);
+              props.onChange(value);
             }
             const renderStatusCheckBoxess = useMemo(
               () =>
@@ -126,17 +120,17 @@ const FilterFormFieldsComponent = ({
                     <CheckBox
                       onChange={(e) =>
                         e.target.checked
-                          ? changeItemCheckStatus([...field.value, status?.statusid])
-                          : changeItemCheckStatus(field.value?.filter((ele) => ele !== status?.statusid))
+                          ? changeItemCheckStatus([...props.value, status?.statusid])
+                          : changeItemCheckStatus(props.value?.filter((ele) => ele !== status?.statusid))
                       }
-                      checked={field.value?.includes(status?.statusid)}
+                      checked={props.value?.includes(status?.statusid)}
                       label={`${t(`${status.applicationstatus} (${status.count})`)}`}
                       value={status.applicationStatus}
                       key={index + 1}
                     />
                   );
                 }),
-              [field.value, statuses]
+              [props.value, statuses],
             );
             return (
               <>

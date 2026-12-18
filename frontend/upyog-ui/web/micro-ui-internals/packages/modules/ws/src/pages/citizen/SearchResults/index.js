@@ -6,7 +6,6 @@ import SearchResultsComponent from "./searchResults";
 
 const CitizenSearchResults = () => {
   const { t } = useTranslation();
-  const { path } = Digit.Hooks.useModuleBasePath();
 
   const params = useMemo(() =>
     config.map(
@@ -23,17 +22,12 @@ const CitizenSearchResults = () => {
 
   return (
     <Routes>
-      <Route
-        path="*"
-        element={
-          <SearchResultsComponent
-            template={params[0].labels}
-            header={params[0].texts.header}
-            actionButtonLabel={params[0].texts.actionButtonLabel}
-            t={t}
-          />
-        }
-      />
+      <Route path="*" element={<SearchResultsComponent
+        template={params[0].labels}
+        header={params[0].texts.header}
+        actionButtonLabel={params[0].texts.actionButtonLabel}
+        t={t}
+      />} />
     </Routes>
   );
 };

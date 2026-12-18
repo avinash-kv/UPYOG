@@ -1,26 +1,25 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
-import React, { useMemo } from "react";
+import React from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { useLocation, Routes, Route, Navigate } from "react-router-dom";
 import { newConfig as newConfigWS } from "../../../config/wsDisconnectionConfig";
+
+
 
 const DisconnectionApplication = () => {
   const { t } = useTranslation();
-  const { path: modulePath } = Digit.Hooks.useModuleBasePath();
-  const basePath = useMemo(() => `${modulePath}/new-disconnection`, [modulePath]);
-  const stateId = Digit.ULBService.getStateId();
-  let { data: newConfig, isLoading } = Digit.Hooks.ws.useWSConfigMDMS.WSDisconnectionConfig(stateId, {});
 
+  const location = useLocation();
+
+  // Always use the static config (same as citizen flow) so that locally added
+  // routes (k-number, consumer-details) are always registered as <Route>s
+  // regardless of what the MDMS server returns.
   let config = [];
-
-  if (!isLoading && newConfig.length > 0) {
-    newConfig.forEach((obj) => {
-      config = config.concat(obj.body.filter((a) => !a.hideInCitizen));
+  newConfigWS
+    .filter((e) => e.head === "NEW_DISCONNECTION")
+    .forEach((obj) => {
+      config = config.concat(obj.body.filter((a) => !a.hideInEmployee));
     });
-    config.indexRoute = "docsrequired";
-  } else {
-    return <Loader />
-  }
+  config.indexRoute = "k-number";
 
 
   return (
@@ -29,18 +28,13 @@ const DisconnectionApplication = () => {
         const { component, texts, inputs, key, isSkipEnabled } = routeObj;
         const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
         return (
-          <Route
-            path={routeObj.route}
-            key={index}
-            element={<Component config={{ texts, inputs, key, isSkipEnabled }} t={t} userType={"employee"} />}
-          />
+          <Route path={routeObj.route} key={index} element={<Component config={{ texts, inputs, key, isSkipEnabled }}  t={t} userType={"employee"} />} />
         );
       })}
 
-      <Route path="*" element={<Navigate to={config.indexRoute} replace />} />
+      <Route path="*" element={<Navigate to={`${config.indexRoute}${location.search}`} replace />} />
     </Routes>
   );
 };
 
 export default DisconnectionApplication;
-
