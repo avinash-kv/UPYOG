@@ -16,6 +16,13 @@ const ApplicationTable = ({
   pageSizeLimit,
   sortParams,
   totalRecords,
+  showCSVExport,
+  csvExportFileName,
+  csvExportData,
+  getCSVExportData,
+  csvExportColumns,
+  csvExportButtonLabel,
+  ...rest
 }) => {
   return (
     <Table
@@ -33,6 +40,14 @@ const ApplicationTable = ({
       onSort={onSort}
       sortParams={sortParams}
       totalRecords={totalRecords}
+      showCSVExport={showCSVExport}
+      csvExportFileName={csvExportFileName}
+      csvExportData={csvExportData}
+      getCSVExportData={getCSVExportData}
+      csvExportColumns={csvExportColumns}
+      csvExportButtonLabel={csvExportButtonLabel}
+      inboxStyles={{ overflowX: "scroll" }}
+      {...rest}
     />
   );
 };

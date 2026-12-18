@@ -1,8 +1,8 @@
 import { Banner, Card, CardText, LinkButton, LinkLabel, Loader, Row, StatusTable, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router-dom";
-import { APPLICATION_PATH } from "../../../utils";
+import { Link } from "react-router-dom";
+import { waterTankerPayload, APPLICATION_PATH } from "../../../utils";
 import getWTAcknowledgementData from "../../../utils/getWTAcknowledgementData";
 
 /* This component, WTAcknowledgement, is responsible for displaying the acknowledgement 
@@ -22,106 +22,97 @@ import getWTAcknowledgementData from "../../../utils/getWTAcknowledgementData";
     after the acknowledgement is displayed.
 */
 
-
 const GetActionMessage = (props) => {
   const { t } = useTranslation();
-
-  if (props?.isSuccess) {
+  if (props.isSuccess) {
     return t("WT_SUBMIT_SUCCESSFULL");
-  }
-
-  return t("WT_APPLICATION_FAILED");
+  } else if (props.isLoading) {
+    return t("WT_APPLICATION_PENDING");
+  } else if (!props.isSuccess) return t("WT_APPLICATION_FAILED");
 };
 
 //style object to pass inside row container which shows the application ID and status of application of banner image
 const rowContainerStyle = {
   padding: "4px 0px",
-  justifyContent: "space-between"
+  justifyContent: "space-between",
 };
 
 const BannerPicker = (props) => {
   return (
     <Banner
       message={GetActionMessage(props)}
-      applicationNumber={props?.data?.waterTankerBookingDetail?.bookingNo}
-      info={props?.isSuccess ? props.t("WT_BOOKING_NO") : ""}
-      successful={props?.isSuccess}
-     className="wt-acknowledgement-full-width"
+      applicationNumber={props.data?.waterTankerBookingDetail?.bookingNo}
+      info={props.isSuccess ? props.t("WT_BOOKING_NO") : ""}
+      successful={props.isSuccess}
+      style={{ width: "100%" }}
     />
   );
 };
 
-const WTAcknowledgement = () => {
+const WTAcknowledgement = ({ data, onSuccess }) => {
   const { t } = useTranslation();
-  const { state } = useLocation();
-
-  const [errorToast, setErrorToast] = useState(null);
-
+  const tenantId = Digit.ULBService.getCitizenCurrentTenant(true) || Digit.ULBService.getCurrentTenantId();
+  const mutation = Digit.Hooks.wt.useTankerCreateAPI(tenantId);
   const user = Digit.UserService.getUser().info;
-
   const { data: storeData } = Digit.Hooks.useStore.getInitData();
-
   const { tenants } = storeData || {};
+
+  useEffect(() => {
+    try {
+      data.tenantId = tenantId;
+      let formdata = waterTankerPayload(data);
+      mutation.mutate(formdata, {
+        onSuccess: (res) => {
+          if (!res?.error) {
+            onSuccess();
+          }
+        },
+      });
+    } catch (err) {
+      console.error("WT payload construction error:", err);
+    }
+  }, []);
+
+  /*custom hook to prevent going back in Acknowledgement /success response page
+   * if you click Back then it will redirect you to Home page
+   */
+  Digit.Hooks.useCustomBackNavigation({
+    redirectPath: "${APPLICATION_PATH}/citizen",
+  });
 
   /**
    * Handles the generation and download of the Water Tanker Acknowledgement PDF.
-   * 
+   *
    * - Fetches the water tanker booking details from the mutation response.
    * - Retrieves the tenant information based on the tenant ID from the booking details.
    * - Prepares the acknowledgement data using the `getWTAcknowledgementData` utility function.
    * - Generates and downloads the PDF using the prepared data.
    */
   const handleDownloadPdf = async () => {
-    let waterTankerDetail = state?.data?.waterTankerBookingDetail;
-
-    const tenantInfo = tenants.find(
-      (tenant) => tenant.code === waterTankerDetail?.tenantId
-    );
-
-    const data = await getWTAcknowledgementData(
-      { ...waterTankerDetail },
-      tenantInfo,
-      t
-    );
-
+    let waterTankerDetail = mutation.data?.waterTankerBookingDetail;
+    const tenantInfo = tenants.find((tenant) => tenant.code === waterTankerDetail.tenantId);
+    let tenantId = waterTankerDetail.tenantId || tenantId;
+    const data = await getWTAcknowledgementData({ ...waterTankerDetail }, tenantInfo, t);
     Digit.Utils.pdf.generate(data);
   };
 
-  const isLoading = !state;
-  const isSuccess = state?.isSuccess;
+  const isMutationSuccess = mutation.isSuccess && !mutation.data?.error;
+  const isMutationError = mutation.isError || (mutation.isSuccess && mutation.data?.error);
 
-  if (!state) {
-    return <Loader />;
-  }
-
-  return isLoading ? (
+  return mutation.isLoading || mutation.isIdle ? (
     <Loader />
   ) : (
-    <Card>
-      <BannerPicker
-        t={t}
-        data={state?.data}
-        isSuccess={isSuccess}
-        isLoading={isLoading}
-      />
-
-      <StatusTable>
-        {isSuccess && (
-          <Row
-            rowContainerStyle={rowContainerStyle}
-            last
-            textStyle={{ whiteSpace: "pre", width: "60%" }}
-          />
-        )}
-      </StatusTable>
-
-      {isSuccess && (
-        <SubmitBar
-          label={t("WT_DOWNLOAD_ACKNOWLEDGEMENT")}
-          onSubmit={handleDownloadPdf}
-        />
+    <Card className="vehicle-details-card">
+      <BannerPicker t={t} data={mutation.data} isSuccess={isMutationSuccess} isLoading={mutation.isIdle || mutation.isLoading} />
+      {isMutationError && (
+        <CardText style={{ color: "#d4351c", textAlign: "center", marginTop: "8px" }}>
+          {mutation.data?.data?.Errors?.[0]?.message || mutation.error?.response?.data?.Errors?.[0]?.message || t("WT_SUBMISSION_FAILED_MESSAGE")}
+        </CardText>
       )}
-      
+      <StatusTable>
+        {isMutationSuccess && <Row rowContainerStyle={rowContainerStyle} last textStyle={{ whiteSpace: "pre", width: "60%" }} />}
+      </StatusTable>
+      {isMutationSuccess && <SubmitBar label={t("WT_DOWNLOAD_ACKNOWLEDGEMENT")} onSubmit={handleDownloadPdf} />}
       {user?.type === "CITIZEN" ? (
         <Link to={`${APPLICATION_PATH}/citizen`}>
           <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} />
@@ -134,4 +125,5 @@ const WTAcknowledgement = () => {
     </Card>
   );
 };
+
 export default WTAcknowledgement;

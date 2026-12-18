@@ -1,8 +1,8 @@
 import { Banner, Card, CardText, LinkButton, LinkLabel, Loader, Row, StatusTable, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router-dom";
-import { APPLICATION_PATH } from "../../../utils";
+import { Link } from "react-router-dom";
+import { mobileToiletPayload, APPLICATION_PATH } from "../../../utils";
 import getMTAcknowledgementData from "../../../utils/getMTAcknowledgementData";
 
 /* This component, MTAcknowledgement, is responsible for displaying the acknowledgement 
@@ -22,109 +22,107 @@ import getMTAcknowledgementData from "../../../utils/getMTAcknowledgementData";
 */
 
 const GetActionMessage = (props) => {
-  console.log("GetActionMessage",props);
-
-    const { t } = useTranslation();
-
-    if (props?.isSuccess) {
-      return t("MT_SUBMIT_SUCCESSFULL");
-    }
-
-    return t("MT_APPLICATION_FAILED");
-  };
+  const { t } = useTranslation();
+  if (props.isSuccess) {
+    return t("MT_SUBMIT_SUCCESSFULL");
+  } else if (props.isLoading) {
+    return t("MT_APPLICATION_PENDING");
+  } else if (!props.isSuccess) return t("MT_APPLICATION_FAILED");
+};
 
 //style object to pass inside row container which shows the application ID and status of application of banner image
 const rowContainerStyle = {
   padding: "4px 0px",
-  justifyContent: "space-between"
-};
-const BannerPicker = props => {
-  console.log("BannerPicker", props);
-
-  return <Banner message={GetActionMessage(props)} applicationNumber={props?.data?.mobileToiletBookingDetail?.bookingNo} info={props?.isSuccess ? props.t("MT_BOOKING_NO") : ""} successful={props?.isSuccess} className="wt-mt-acknowledgement-link-full-width" />;
+  justifyContent: "space-between",
 };
 
-const MTAcknowledgement = () => {
+const BannerPicker = (props) => {
+  return (
+    <Banner
+      message={GetActionMessage(props)}
+      applicationNumber={props.data?.mobileToiletBookingDetail?.bookingNo}
+      info={props.isSuccess ? props.t("MT_BOOKING_NO") : ""}
+      successful={props.isSuccess}
+      style={{ width: "100%" }}
+    />
+  );
+};
+
+const MTAcknowledgement = ({ data, onSuccess }) => {
   const { t } = useTranslation();
-  const { state } = useLocation();
-
-  console.log("dtat", state);
-
-  const [errorToast, setErrorToast] = useState(null);
-
+  const tenantId = Digit.ULBService.getCitizenCurrentTenant(true) || Digit.ULBService.getCurrentTenantId();
+  const mutation = Digit.Hooks.wt.useMobileToiletCreateAPI(tenantId);
   const user = Digit.UserService.getUser().info;
-
   const { data: storeData } = Digit.Hooks.useStore.getInitData();
-
   const { tenants } = storeData || {};
 
+  useEffect(() => {
+    try {
+      data.tenantId = tenantId;
+      let formdata = mobileToiletPayload(data);
+      mutation.mutate(formdata, {
+        onSuccess: (res) => {
+          if (!res?.error) {
+            onSuccess();
+          }
+        },
+      });
+    } catch (err) {
+      console.error("MT payload construction error:", err);
+    }
+  }, []);
 
-  
-    /**
-     * Handles the generation and download of the Mobile Toilet Acknowledgement PDF.
-     * 
-     * - Fetches the mobile toilet booking details from the mutation response.
-     * - Retrieves the tenant information based on the tenant ID from the booking details.
-     * - Prepares the acknowledgement data using the `getMTAcknowledgementData` utility function.
-     * - Generates and downloads the PDF using the prepared data.
-     */
+  /*custom hook to prevent going back in Acknowledgement /success response page
+   * if you click Back then it will redirect you to Home page
+   */
+  Digit.Hooks.useCustomBackNavigation({
+    redirectPath: "${APPLICATION_PATH}/citizen",
+  });
+
+  /**
+   * Handles the generation and download of the Mobile Toilet Acknowledgement PDF.
+   *
+   * - Fetches the mobile toilet booking details from the mutation response.
+   * - Retrieves the tenant information based on the tenant ID from the booking details.
+   * - Prepares the acknowledgement data using the `getMTAcknowledgementData` utility function.
+   * - Generates and downloads the PDF using the prepared data.
+   */
   const handleDownloadPdf = async () => {
-    let mobileToiletDetail = state?.data?.mobileToiletBookingDetail;
-
-    const tenantInfo = tenants.find(
-      (tenant) => tenant.code === mobileToiletDetail?.tenantId
-    );
-
-    const data = await getMTAcknowledgementData(
-      { ...mobileToiletDetail },
-      tenantInfo,
-      t
-    );
-
+    let mobileToiletDetail = mutation.data?.mobileToiletBookingDetail;
+    const tenantInfo = tenants.find((tenant) => tenant.code === mobileToiletDetail.tenantId);
+    let tenantId = mobileToiletDetail.tenantId || tenantId;
+    const data = await getMTAcknowledgementData({ ...mobileToiletDetail }, tenantInfo, t);
     Digit.Utils.pdf.generate(data);
   };
 
-  const isLoading = !state;
-  const isSuccess = state?.isSuccess;
+  const isMutationSuccess = mutation.isSuccess && !mutation.data?.error;
+  const isMutationError = mutation.isError || (mutation.isSuccess && mutation.data?.error);
 
-  if (!state) {
-    return <Loader />;
-  }
-
-  return isLoading ? (
+  return mutation.isLoading || mutation.isIdle ? (
     <Loader />
   ) : (
     <Card>
-      <BannerPicker
-        t={t}
-        data={state?.data}
-        isSuccess={isSuccess}
-        isLoading={isLoading}
-      />
-
-      <StatusTable>
-        {isSuccess && (
-          <Row
-            rowContainerStyle={rowContainerStyle}
-            last       
-            textStyle={{ whiteSpace: "pre", width: "60%" }}
-          />
-        )}
-      </StatusTable>
-
-      {isSuccess && (
-        <SubmitBar
-          label={t("MT_DOWNLOAD_ACKNOWLEDGEMENT")}
-          onSubmit={handleDownloadPdf}
-        />
+      <BannerPicker t={t} data={mutation.data} isSuccess={isMutationSuccess} isLoading={mutation.isIdle || mutation.isLoading} />
+      {isMutationError && (
+        <CardText style={{ color: "#d4351c", textAlign: "center", marginTop: "8px" }}>
+          {mutation.data?.data?.Errors?.[0]?.message || mutation.error?.response?.data?.Errors?.[0]?.message || t("MT_SUBMISSION_FAILED_MESSAGE")}
+        </CardText>
       )}
-
-      {user?.type==="CITIZEN"?
-      <Link to={`${APPLICATION_PATH}/citizen`}>
-        <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} />
-      </Link> : <Link to={`${APPLICATION_PATH}/employee`}>
-        <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} />
-      </Link>}
-    </Card>);
+      <StatusTable>
+        {isMutationSuccess && <Row rowContainerStyle={rowContainerStyle} last textStyle={{ whiteSpace: "pre", width: "60%" }} />}
+      </StatusTable>
+      {isMutationSuccess && <SubmitBar label={t("MT_DOWNLOAD_ACKNOWLEDGEMENT")} onSubmit={handleDownloadPdf} />}
+      {user?.type === "CITIZEN" ? (
+        <Link to={`${APPLICATION_PATH}/citizen`}>
+          <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} />
+        </Link>
+      ) : (
+        <Link to={`${APPLICATION_PATH}/employee`}>
+          <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} />
+        </Link>
+      )}
+    </Card>
+  );
 };
+
 export default MTAcknowledgement;

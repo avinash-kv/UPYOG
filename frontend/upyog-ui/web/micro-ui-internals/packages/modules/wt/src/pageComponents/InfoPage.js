@@ -5,7 +5,7 @@ import BookingPopup from "../components/BookingPopup";
 const InfoPage = ({ t, onSelect, formData, config, userType }) => {
   const [existingDataSet, setExistingDataSet] = useState("");
   const [showModal, setShowModal] = useState(false);
-  const [isExistingPopupRequired, setIsExistingPopupRequired] = useState(true);
+  const [isExistingPopupRequired, setIsExistingPopupRequired] = useState(false);
 
   // Module mapping for dynamic header
   const moduleMap = {
@@ -29,12 +29,12 @@ const InfoPage = ({ t, onSelect, formData, config, userType }) => {
 
   return (
     <React.Fragment>
-      <Card>
+      <Card className="search-form-wrapper" style={{ flexDirection: "column", gap: "12px", justifyContent: "flex-start" }}>
         {moduleKey && <CardHeader>{t(moduleKey)}</CardHeader>}
         <div>
-          <CardText className="primaryColor">{t("SV_DOC_REQ_SCREEN_SUB_HEADER")}</CardText>
-          <CardText className="primaryColor">{t("SV_DOC_REQ_SCREEN_TEXT")}</CardText>
-          <CardText className="primaryColor">{t("SV_DOC_REQ_SCREEN_SUB_TEXT")}</CardText>
+          <p className="primaryColor">{t("SV_DOC_REQ_SCREEN_SUB_HEADER")}</p>
+          <p className="primaryColor">{t("SV_DOC_REQ_SCREEN_TEXT")}</p>
+          <p className="primaryColor">{t("SV_DOC_REQ_SCREEN_SUB_TEXT")}</p>
         </div>
         <span>
           <SubmitBar label={t("COMMON_NEXT")} onSubmit={handleOpenModal} />
@@ -51,7 +51,6 @@ const InfoPage = ({ t, onSelect, formData, config, userType }) => {
             setShowModal(false);
           }}
           setExistingDataSet={setExistingDataSet}
-          moduleKey={moduleKey}
         />
       )}
     </React.Fragment>

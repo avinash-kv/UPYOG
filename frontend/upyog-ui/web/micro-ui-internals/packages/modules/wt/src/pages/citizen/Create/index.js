@@ -1,56 +1,56 @@
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Navigate, Route, Routes, useLocation, useMatch } from "react-router-dom";
+import { Navigate, Route, useNavigate, useLocation, Routes } from "react-router-dom";
 import { commonConfig } from "../../../config/config";
-import { Timeline } from "@nudmcdgnpm/digit-ui-react-components";
-import { treePruningPayload, waterTankerPayload, mobileToiletPayload } from "../../../utils";
-
+import VerticalTimeline from "../../../components/VerticalTimeline"; // Import the new component
 
 const WTCreate = () => {
   const queryClient = useQueryClient();
+  const match = Digit.Hooks.useModuleBasePath();
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
 
   let config = [];
-  const tenantId = Digit.ULBService.getCitizenCurrentTenant(true) || Digit.ULBService.getCurrentTenantId();
-  const wtMutation = Digit.Hooks.wt.useTankerCreateAPI(tenantId);
-  const mtMutation = Digit.Hooks.wt.useMobileToiletCreateAPI(tenantId);
-  const tpMutation = Digit.Hooks.wt.useTreePruningCreateAPI(tenantId);
   const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage("WT_Create", {});
+  const userInfo = Digit.UserService.getUser();
+  const tenantId = Digit.ULBService.getCurrentTenantId();
+  const uuid = userInfo?.info?.uuid;
+  const { data: userDetails, isLoading: isUserLoading } = Digit.Hooks.useUserSearch(tenantId, { uuid: [uuid] }, {}, { enabled: uuid ? true : false });
 
   // Sets the serviceType in case of employee side for WT, MT, and TP
   if ((!params.serviceType || Object.keys(params.serviceType).length === 0) && pathname.includes("employee")) {
     if (pathname.includes("mt")) {
       setParams({
-        "serviceType": {
-          "serviceType": {
-            "code": "MobileToilet",
-            "i18nKey": "Mobile Toilet",
-            "value": "Mobile Toilet"
-          }
-        }
-      })
+        serviceType: {
+          serviceType: {
+            code: "MobileToilet",
+            i18nKey: "Mobile Toilet",
+            value: "Mobile Toilet",
+          },
+        },
+      });
     } else if (pathname.includes("tp")) {
       setParams({
-        "serviceType": {
-          "serviceType": {
-            "code": "TREE_PRUNING",
-            "i18nKey": "Tree Pruning",
-            "value": "Tree Pruning"
-          }
-        }
-      })
-    }
-    else {
+        serviceType: {
+          serviceType: {
+            code: "TREE_PRUNING",
+            i18nKey: "Tree Pruning",
+            value: "Tree Pruning",
+          },
+        },
+      });
+    } else {
       setParams({
-        "serviceType": {
-          "serviceType": {
-            "code": "WT", "i18nKey": "Water Tanker", "value": "Water Tanker"
-          }
-        }
-      })
+        serviceType: {
+          serviceType: {
+            code: "WT",
+            i18nKey: "Water Tanker",
+            value: "Water Tanker",
+          },
+        },
+      });
     }
   }
 
@@ -75,125 +75,57 @@ const WTCreate = () => {
     if (!isNaN(lastchar)) {
       isMultiple = true;
     }
-    let { nextStep = {} } = config.find((routeObj) => routeObj.route === currentPath);
+    let routeObj = config.find((routeObj) => (key ? routeObj.key === key : routeObj.route === currentPath));
+    if (!routeObj) routeObj = config.find((routeObj) => routeObj.route === currentPath);
+    let { nextStep = {} } = routeObj || {};
 
-    let redirectWithHistory = (to, state) => navigate(to, state != null ? { state } : undefined);
+    let redirectWithHistory = (to) => navigate(to);
     if (skipStep) {
-      redirectWithHistory = (to, state) => navigate(to, state != null ? { replace: true, state } : { replace: true });
+      redirectWithHistory = (to) => navigate(to, { replace: true });
     }
     if (isAddMultiple) {
       nextStep = key;
     }
     // Change next step to "toiletRequest-details" if the current step is "request-details" and the service type code is not "WT".
-    if (nextStep === "request-details") { 
-        const code = params?.serviceType?.serviceType?.code;
-        if (code === "MobileToilet") {
-          nextStep = "toiletRequest-details";
-        } else if (code === "TREE_PRUNING") {
-          nextStep = "treePruningRequest-details"; 
-        }
-    } 
+    if (nextStep === "request-details") {
+      const code = params?.serviceType?.serviceType?.code;
+      if (code === "MobileToilet") {
+        nextStep = "toiletRequest-details";
+      } else if (code === "TREE_PRUNING") {
+        nextStep = "treePruningRequest-details";
+      }
+    }
     if (nextStep === null) {
-      return redirectWithHistory(`check`);
+      return redirectWithHistory(`${match.path}/check`);
     }
     if (!isNaN(nextStep.split("/").pop())) {
-      nextPage = `${nextStep}`;
-    }
-    else {
-      nextPage = isMultiple && nextStep !== "map" ? `${nextStep}/${index}` : `${nextStep}`;
+      nextPage = `${match.path}/${nextStep}`;
+    } else {
+      nextPage = isMultiple && nextStep !== "map" ? `${match.path}/${nextStep}/${index}` : `${match.path}/${nextStep}`;
     }
 
     redirectWithHistory(nextPage);
   };
 
- 
-
-  if (params && Object.keys(params).length>0 && window.location.href.includes("/service-type") && sessionStorage.getItem("docReqScreenByBack") !== "true") {
+  if (
+    params &&
+    Object.keys(params).length > 0 &&
+    window.location.href.includes("/service-type") &&
+    sessionStorage.getItem("docReqScreenByBack") !== "true"
+  ) {
     clearParams();
-    queryClient.invalidateQueries("WT_Create");
+    queryClient.invalidateQueries({ queryKey: ["WT_Create"] });
   }
 
-   const clearSession = () => {
-    clearParams();
-    queryClient.invalidateQueries("WT_Create");
-  };
-
-  const handleSubmit = async () => {
+  const wt_create = async () => {
     if (params?.serviceType?.serviceType?.code === "WT") {
-      const formdata = waterTankerPayload(params);
-      formdata.waterTankerBookingDetail.tenantId = tenantId;
-            
-          wtMutation.mutate(formdata, {
-            onSuccess: (response) => {
-              clearSession();
-              navigate("wt-acknowledgement", {
-                state: {
-                  data: response,
-                  isSuccess: true,
-                },
-              });
-            },
-        
-            onError: (error) => {
-              navigate("wt-acknowledgement", {
-                state: {
-                  data: null,
-                  isSuccess: false,
-                  error:error
-                },
-              });
-            },
-          });
+      navigate(`${match.path}/wt-acknowledgement`);
     }
     if (params?.serviceType?.serviceType?.code === "MobileToilet") {
-      const formdata = mobileToiletPayload(params);
-      formdata.mobileToiletBookingDetail.tenantId = tenantId;
-          mtMutation.mutate(formdata, {
-            onSuccess: (response) => {
-              clearSession();
-              navigate("mt-acknowledgement", {
-                state: {
-                  data: response,
-                  isSuccess: true,
-                },
-              });
-            },
-        
-            onError: (error) => {
-              navigate("mt-acknowledgement", {
-                state: {
-                  data: null,
-                  isSuccess: false,
-                  error:error
-                },
-              });
-            },
-          });
+      navigate(`${match.path}/mt-acknowledgement`);
     }
     if (params?.serviceType?.serviceType?.code === "TREE_PRUNING") {
-         const formdata = treePruningPayload(params);
-         formdata.treePruningBookingDetail.tenantId = tenantId;  
-          tpMutation.mutate(formdata, {
-            onSuccess: (response) => {
-              clearSession();
-              navigate("tp-acknowledgement", {
-                state: {
-                  data: response,
-                  isSuccess: true,
-                },
-              });
-            },
-        
-            onError: (error) => {
-              navigate("tp-acknowledgement", {
-                state: {
-                  data: null,
-                  isSuccess: false,
-                  error:error
-                },
-              });
-            },
-          });
+      navigate(`${match.path}/tp-acknowledgement`);
     }
   };
 
@@ -211,8 +143,14 @@ const WTCreate = () => {
     } else {
       setParams({ ...params, ...{ [key]: { ...params[key], ...data } } });
     }
+    if (data?.silent) return;
     goNext(skipStep, index, isAddMultiple, key);
   }
+
+  const onSuccess = () => {
+    clearParams();
+    queryClient.invalidateQueries({ queryKey: ["WT_Create"] });
+  };
 
   let commonFields = commonConfig;
   commonFields.forEach((obj) => {
@@ -220,34 +158,75 @@ const WTCreate = () => {
   });
 
   // Changes the indexRoute based on the pathname
-  config.indexRoute = pathname.includes("citizen")? "service-type" : "info";
+  config.indexRoute = pathname.includes("citizen") ? "service-type" : "info";
 
   const CheckPage = Digit?.ComponentRegistryService?.getComponent("WTCheckPage");
   const WTAcknowledgement = Digit?.ComponentRegistryService?.getComponent("WTAcknowledgement");
   const MTAcknowledgement = Digit?.ComponentRegistryService?.getComponent("MTAcknowledgement");
   const TPAcknowledgement = Digit?.ComponentRegistryService?.getComponent("TPAcknowledgement");
 
+  const formStepRoutes = ["applicant-details", "address-details", "request-details", "toiletRequest-details", "treePruningRequest-details"];
+  const isFormStep = formStepRoutes.some((route) => pathname.includes(route));
+
+  const sectionRefs = useRef({});
+
+  useEffect(() => {
+    if (isFormStep) {
+      const currentRoute = pathname.split("/").pop();
+      if (sectionRefs.current[currentRoute]) {
+        sectionRefs.current[currentRoute].scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }, [pathname, isFormStep]);
+
   return (
     <React.Fragment>
-      <Timeline config={config} />
-      <Routes>
-        {config.map((routeObj, index) => {
-          const { component, texts, inputs, key, additionaFields } = routeObj;
-          const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
-          return (
-            <Route
-              path={`${routeObj.route}`}
-              key={index}
-              element={<Component config={{ texts, inputs, key, additionaFields }} onSelect={handleSelect} t={t} formData={params} />}
-            />
-          );
-        })}
-        <Route path="check/*" element={<CheckPage onSubmit={handleSubmit} value={params} />} />
-        <Route path="wt-acknowledgement/*" element={<WTAcknowledgement />} />
-        <Route path="mt-acknowledgement/*" element={<MTAcknowledgement />} />
-        <Route path="tp-acknowledgement/*" element={<TPAcknowledgement />} />
-        <Route path="/*" element={<Navigate to={`${config.indexRoute}`} replace />} />
-      </Routes>
+      <div className="employee-form-section-wrapper">
+        {!pathname.includes("/info") && <VerticalTimeline config={config} showFinalStep={true} />}
+        <div className="employee-form-section">
+          <Routes>
+            <Route path="check" element={<CheckPage onSubmit={wt_create} value={params} />} />
+            <Route path="wt-acknowledgement" element={<WTAcknowledgement data={params} onSuccess={onSuccess} />} />
+            <Route path="mt-acknowledgement" element={<MTAcknowledgement data={params} onSuccess={onSuccess} />} />
+            <Route path="tp-acknowledgement" element={<TPAcknowledgement data={params} onSuccess={onSuccess} />} />
+            {config.map((routeObj, index) => {
+              if (!formStepRoutes.includes(routeObj.route)) {
+                const { component, texts, inputs, key, additionaFields } = routeObj;
+                const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
+                return <Route key={index} path={routeObj.route} element={<Component config={{ ...routeObj, texts, inputs, key, additionaFields }} onSelect={handleSelect} t={t} formData={params} userDetails={userDetails?.user?.[0]} />} />;
+              }
+              return null;
+            })}
+            {formStepRoutes.map((formStepRoute) => <Route key={formStepRoute} path={formStepRoute} element={<div className="single-page-form-container">
+                {config
+                  .filter((routeObj) => formStepRoutes.includes(routeObj.route))
+                  .map((routeObj, index) => {
+                    const { component, texts, inputs, key, additionaFields } = routeObj;
+                    const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
+
+                    // Hide request-details variants that don't match the current service type
+                    const code = params?.serviceType?.serviceType?.code;
+                    if (routeObj.route === "request-details" && code !== "WT") return null;
+                    if (routeObj.route === "toiletRequest-details" && code !== "MobileToilet") return null;
+                    if (routeObj.route === "treePruningRequest-details" && code !== "TREE_PRUNING") return null;
+
+                    return (
+                      <div key={index} ref={(el) => (sectionRefs.current[routeObj.route] = el)} className="form-section-unit">
+                        <Component
+                          config={{ ...routeObj, isCollapsible: true, defaultOpen: true }}
+                          onSelect={handleSelect}
+                          t={t}
+                          formData={params}
+                          userDetails={userDetails?.user?.[0]}
+                        />
+                      </div>
+                    );
+                  })}
+              </div>} />)}
+            <Route path="*" element={<Navigate replace to={config.indexRoute} />} />
+          </Routes>
+        </div>
+      </div>
     </React.Fragment>
   );
 };
