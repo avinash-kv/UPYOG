@@ -11,7 +11,7 @@ import {
   EditIcon,
   DeleteIcon,
   LinkButton,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import _ from "lodash";
@@ -123,9 +123,7 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
   // Infra Charges & Previous Water Connection State
   const initialInfraPaid = formData?.[config.key]?.useDetails?.isInfraChargesPaid || formData?.[config.key]?.isInfraChargesPaid || null;
   const initialPrevConn =
-    formData?.[config.key]?.useDetails?.isPreviousWaterConnectionExist ||
-    formData?.[config.key]?.isPreviousWaterConnectionExist ||
-    null;
+    formData?.[config.key]?.useDetails?.isPreviousWaterConnectionExist || formData?.[config.key]?.isPreviousWaterConnectionExist || null;
   const [isInfraChargesPaid, setIsInfraChargesPaid] = useState(initialInfraPaid);
   const [isPreviousWaterConnectionExist, setIsPreviousWaterConnectionExist] = useState(initialPrevConn);
 
@@ -416,7 +414,7 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
     }
 
     return Array.from(catMap.values()).sort((a, b) =>
-      (a.name || a.code || "").localeCompare(b.name || b.code || "", undefined, { numeric: true, sensitivity: "base" })
+      (a.name || a.code || "").localeCompare(b.name || b.code || "", undefined, { numeric: true, sensitivity: "base" }),
     );
   }, [propertyType2List, ptServicesMastersData, watchPropertyCategory]);
 
@@ -573,7 +571,7 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
     const normalizedAllowed = rawCats.map((c) => normalizeCode(c));
 
     const matchedOptions = categoryTypeList.filter(
-      (item) => normalizedAllowed.includes(normalizeCode(item.code)) || normalizedAllowed.includes(normalizeCode(item.name))
+      (item) => normalizedAllowed.includes(normalizeCode(item.code)) || normalizedAllowed.includes(normalizeCode(item.name)),
     );
 
     if (matchedOptions.length > 0) {
@@ -654,7 +652,7 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
         const currentAns = ruleAnswer || formData?.[config?.key]?.useDetails?.categoryTypeSelectionAnswer;
         if (currentAns) {
           const matchedRule = matched.categoryTypeSelectionRule?.rules?.find(
-            (r) => String(r.answer || "").toUpperCase() === String(currentAns).toUpperCase()
+            (r) => String(r.answer || "").toUpperCase() === String(currentAns).toUpperCase(),
           );
           if (matchedRule?.categoryType) {
             const normTarget = normalizeCode(matchedRule.categoryType);
@@ -716,7 +714,7 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
       if (matched?.propertyCategory) {
         const foundPropCat = categoryOptions.find(
           (c) =>
-            normalizeCode(c.code) === normalizeCode(matched.propertyCategory) || normalizeCode(c.name) === normalizeCode(matched.propertyCategory)
+            normalizeCode(c.code) === normalizeCode(matched.propertyCategory) || normalizeCode(c.name) === normalizeCode(matched.propertyCategory),
         ) || {
           code: matched.propertyCategory,
           name: matched.propertyCategory,
@@ -732,7 +730,7 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
         const foundUsage = usageTypeOptions.find(
           (u) =>
             normalizeCode(u.code) === normalizeCode(matched.waterConnectionUsageType) ||
-            normalizeCode(u.name) === normalizeCode(matched.waterConnectionUsageType)
+            normalizeCode(u.name) === normalizeCode(matched.waterConnectionUsageType),
         ) || {
           code: matched.waterConnectionUsageType,
           name: matched.waterConnectionUsageType,
@@ -759,7 +757,7 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
       ruleAnswer,
       formData,
       config,
-    ]
+    ],
   );
 
   const prevPropertyTypeCode = React.useRef(null);
@@ -838,7 +836,7 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
     if (categoryTypeRule && ruleAnswer) {
       const qText = categoryTypeRule.question || "Is this shop located within a property that also contains residential units?";
       const existingIdx = list.findIndex(
-        (q) => (categoryTypeRule.questionCode && q.questionCode === categoryTypeRule.questionCode) || q.question === qText
+        (q) => (categoryTypeRule.questionCode && q.questionCode === categoryTypeRule.questionCode) || q.question === qText,
       );
       const ruleQObj = {
         question: qText,
@@ -960,27 +958,27 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
 
     const propCategoryMatch =
       categoryOptions?.find(
-        (o) => normalizeCode(o.code) === normalizeCode(usageCategory) || normalizeCode(o.name) === normalizeCode(usageCategory)
+        (o) => normalizeCode(o.code) === normalizeCode(usageCategory) || normalizeCode(o.name) === normalizeCode(usageCategory),
       ) || ptServicesMastersData?.PropertyTax?.PropertyCategory?.find((o) => normalizeCode(o.code) === normalizeCode(usageCategory));
     setValue(
       "useDetails.propertyCategory",
       propCategoryMatch
         ? { code: propCategoryMatch.code, name: propCategoryMatch.name }
         : usageCategory
-        ? { code: usageCategory, name: usageCategory }
-        : null
+          ? { code: usageCategory, name: usageCategory }
+          : null,
     );
 
     const propTypeList = propertyType2List?.length > 0 ? propertyType2List : ptServicesMastersData?.PropertyTax?.PropertyType || [];
     const propTypeMatch = propTypeList.find(
-      (o) => normalizeCode(o.code) === normalizeCode(getCode(additionalDetails.propertyType || details.propertyType))
+      (o) => normalizeCode(o.code) === normalizeCode(getCode(additionalDetails.propertyType || details.propertyType)),
     );
     setValue("useDetails.propertyType", propTypeMatch ? { code: propTypeMatch.code, name: propTypeMatch.name } : null);
     prevPropertyTypeCode.current = propTypeMatch?.code || null;
 
     const usageVal = getCode(additionalDetails.waterConnectionUsageType || additionalDetails.WaterConnectionUsageType);
     const usageTypeMatch = usageTypeOptions.find(
-      (o) => normalizeCode(o.code) === normalizeCode(usageVal) || normalizeCode(o.name) === normalizeCode(usageVal)
+      (o) => normalizeCode(o.code) === normalizeCode(usageVal) || normalizeCode(o.name) === normalizeCode(usageVal),
     );
     setValue("useDetails.WaterConnectionUsageType", usageTypeMatch || null);
     setValue("useDetails.plotArea", additionalDetails.plotArea || details?.landArea?.toString() || "");
@@ -995,7 +993,7 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
         details?.noOfDwellingUnits ||
         details?.numberOfDwellingUnits ||
         details?.NumberofDwellingUnits ||
-        ""
+        "",
     );
     setValue("useDetails.NumberofRooms", additionalDetails.numberOfRooms || additionalDetails.noOfRooms || details?.noOfRooms || "");
     setValue("useDetails.farArea", additionalDetails.farArea || details?.farArea?.toString() || "");
@@ -1212,8 +1210,8 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
                                 ? t("CS_COMMON_YES")
                                 : "Yes"
                               : t("CS_COMMON_NO") && t("CS_COMMON_NO") !== "CS_COMMON_NO"
-                              ? t("CS_COMMON_NO")
-                              : "No",
+                                ? t("CS_COMMON_NO")
+                                : "No",
                         }
                       : null
                   }
@@ -1236,16 +1234,15 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
                     : "Number of Dwelling Units"
                   : t(rawQ);
               const label = translatedQ.toLowerCase().startsWith("question") ? translatedQ : `Question : ${translatedQ}`;
-              const infoKey = `WS_${rawQ.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/[\s-]+/g, "_").toUpperCase()}_INFO_MSG`;
+              const infoKey = `WS_${rawQ
+                .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+                .replace(/[\s-]+/g, "_")
+                .toUpperCase()}_INFO_MSG`;
               const infoText = t(infoKey);
               const isInvalid = !questionAnswers[index]?.answer || String(questionAnswers[index]?.answer).trim() === "";
               return (
                 <LabelFieldPair key={`question_${index}_${rawQ}`}>
-                  <FieldLabelWithTooltip
-                    label={label}
-                    isMandatory={true}
-                    infoText={infoText}
-                  />
+                  <FieldLabelWithTooltip label={label} isMandatory={true} infoText={infoText} />
                   <div className="form-field">
                     <TextInput
                       name={`useDetails.question_${index}`}
@@ -1680,71 +1677,73 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
           defaultOpen={config?.isAutomaticFill ? false : true}
           style={{ marginTop: "24px", ...props.style }}
         >
-        <div style={{ padding: "8px 0" }}>
-          {/* Mixed Occupancy Question */}
-          <div style={{ marginBottom: "20px" }}>
-            <FieldLabelWithTooltip
-              label={t("WS_IS_PROPERTY_USED_FOR_MIXED_OCCUPANCIES") || "Is this property used for mixed occupancies?"}
-              isMandatory={true}
-              infoText={t("WS_IS_MIXED_OCCUPANCY_INFO_MSG")}
-              style={{ fontWeight: "600", fontSize: "16px", marginBottom: "6px" }}
-            />
-            <div style={{ fontSize: "13px", color: "#505a5f", marginBottom: "12px" }}>
-              {t("WS_MIXED_OCCUPANCIES_INFO_MSG") ||
-                "Does this property include multiple types of usage, such as residential block, medical shop, etc.?"}
-            </div>
-            <div style={{ display: "flex", alignItems: "center" }}>
-              <RadioButtons
-                t={t}
-                name="mixedOccupancyRadio"
-                disabled={isPropertyFound}
-                options={[
-                  { code: "YES", name: t("CS_COMMON_YES") && t("CS_COMMON_YES") !== "CS_COMMON_YES" ? t("CS_COMMON_YES") : "Yes" },
-                  { code: "NO", name: t("CS_COMMON_NO") && t("CS_COMMON_NO") !== "CS_COMMON_NO" ? t("CS_COMMON_NO") : "No" },
-                ]}
-                optionsKey="name"
-                isPTFlow={true}
-                selectedOption={
-                  isMixedOcc
-                    ? {
-                        code: isMixedOcc,
-                        name:
-                          isMixedOcc === "YES"
-                            ? t("CS_COMMON_YES") && t("CS_COMMON_YES") !== "CS_COMMON_YES"
-                              ? t("CS_COMMON_YES")
-                              : "Yes"
-                            : t("CS_COMMON_NO") && t("CS_COMMON_NO") !== "CS_COMMON_NO"
-                            ? t("CS_COMMON_NO")
-                            : "No",
-                      }
-                    : null
-                }
-                onSelect={(option) => {
-                  if (isPropertyFound) return;
-                  const choice = typeof option === "object" ? option?.code : option;
-                  setIsMixedOcc(choice);
-                  setValue("useDetails.isMixedOccupancy", choice, { shouldDirty: true });
-                  if (choice === "NO") {
-                    setMixedOccRows([]);
-                    setEditingRowIndex(null);
-                    setMixedForm({ propertyType: null, builtUpArea: "", heightOfTheBuilding: "" });
-                    setValue("useDetails.mixedOccupancyDetails", [], { shouldDirty: true });
-                  }
-                }}
-                style={{ display: "flex", gap: "24px", alignItems: "center", marginBottom: "0px" }}
+          <div style={{ padding: "8px 0" }}>
+            {/* Mixed Occupancy Question */}
+            <div style={{ marginBottom: "20px" }}>
+              <FieldLabelWithTooltip
+                label={t("WS_IS_PROPERTY_USED_FOR_MIXED_OCCUPANCIES") || "Is this property used for mixed occupancies?"}
+                isMandatory={true}
+                infoText={t("WS_IS_MIXED_OCCUPANCY_INFO_MSG")}
+                style={{ fontWeight: "600", fontSize: "16px", marginBottom: "6px" }}
               />
+              <div style={{ fontSize: "13px", color: "#505a5f", marginBottom: "12px" }}>
+                {t("WS_MIXED_OCCUPANCIES_INFO_MSG") ||
+                  "Does this property include multiple types of usage, such as residential block, medical shop, etc.?"}
+              </div>
+              <div style={{ display: "flex", alignItems: "center" }}>
+                <RadioButtons
+                  t={t}
+                  name="mixedOccupancyRadio"
+                  disabled={isPropertyFound}
+                  options={[
+                    { code: "YES", name: t("CS_COMMON_YES") && t("CS_COMMON_YES") !== "CS_COMMON_YES" ? t("CS_COMMON_YES") : "Yes" },
+                    { code: "NO", name: t("CS_COMMON_NO") && t("CS_COMMON_NO") !== "CS_COMMON_NO" ? t("CS_COMMON_NO") : "No" },
+                  ]}
+                  optionsKey="name"
+                  isPTFlow={true}
+                  selectedOption={
+                    isMixedOcc
+                      ? {
+                          code: isMixedOcc,
+                          name:
+                            isMixedOcc === "YES"
+                              ? t("CS_COMMON_YES") && t("CS_COMMON_YES") !== "CS_COMMON_YES"
+                                ? t("CS_COMMON_YES")
+                                : "Yes"
+                              : t("CS_COMMON_NO") && t("CS_COMMON_NO") !== "CS_COMMON_NO"
+                                ? t("CS_COMMON_NO")
+                                : "No",
+                        }
+                      : null
+                  }
+                  onSelect={(option) => {
+                    if (isPropertyFound) return;
+                    const choice = typeof option === "object" ? option?.code : option;
+                    setIsMixedOcc(choice);
+                    setValue("useDetails.isMixedOccupancy", choice, { shouldDirty: true });
+                    if (choice === "NO") {
+                      setMixedOccRows([]);
+                      setEditingRowIndex(null);
+                      setMixedForm({ propertyType: null, builtUpArea: "", heightOfTheBuilding: "" });
+                      setValue("useDetails.mixedOccupancyDetails", [], { shouldDirty: true });
+                    }
+                  }}
+                  style={{ display: "flex", gap: "24px", alignItems: "center", marginBottom: "0px" }}
+                />
+              </div>
             </div>
-          </div>
 
-          {/* If YES, show Add Details of Usage of Property */}
-          {isMixedOcc === "YES" && (
-            <div style={{ borderTop: "1px solid #e0e0e0", paddingTop: "20px", marginTop: "16px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", marginBottom: "16px" }}>
-                <div>
-                  <h4 style={{ margin: "0 0 4px 0", fontSize: "16px", fontWeight: "700", color: "#0b0c0c" }}>
-                    {isPropertyFound ? t("WS_MIXED_OCCUPANCY_DETAILS") || "Mixed Occupancy Details" : t("WS_ADD_DETAILS_OF_USAGE_OF_PROPERTY") || "Add Details of Usage of Property"}
-                  </h4>
-                  {/* {!isPropertyFound && (
+            {/* If YES, show Add Details of Usage of Property */}
+            {isMixedOcc === "YES" && (
+              <div style={{ borderTop: "1px solid #e0e0e0", paddingTop: "20px", marginTop: "16px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", marginBottom: "16px" }}>
+                  <div>
+                    <h4 style={{ margin: "0 0 4px 0", fontSize: "16px", fontWeight: "700", color: "#0b0c0c" }}>
+                      {isPropertyFound
+                        ? t("WS_MIXED_OCCUPANCY_DETAILS") || "Mixed Occupancy Details"
+                        : t("WS_ADD_DETAILS_OF_USAGE_OF_PROPERTY") || "Add Details of Usage of Property"}
+                    </h4>
+                    {/* {!isPropertyFound && (
                     <div style={{ fontSize: "13px", color: "#505a5f" }}>
                       {t("WS_MIXED_USAGE_DESC_PREFIX") ||
                         "Add each property usage type with its built-up area and height of the building. The total built-up area must be equal to "}
@@ -1752,246 +1751,246 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
                       {"."}
                     </div>
                   )} */}
+                  </div>
                 </div>
-              </div>
 
-              {/* Form to Add / Edit a Usage Type row (Only shown in Property Creation / Edit, NOT in New Connection / old-application) */}
-              {!isPropertyFound && (
-                <div
-                  style={{
-                    backgroundColor: "#f9fafb",
-                    border: "1px solid #e5ebf3",
-                    borderRadius: "4px",
-                    padding: "16px",
-                    marginBottom: "20px",
-                  }}
-                >
-                  <div style={{ fontWeight: "600", fontSize: "14px", marginBottom: "12px", color: "#0b0c0c" }}>
-                    {editingRowIndex !== null ? `${t("WS_EDIT_PROPERTY_USAGE")} (#${editingRowIndex + 1})` : t("WS_ADD_NEW_PROPERTY_USAGE")}
-                  </div>
-
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px", alignItems: "flex-start" }}>
-                    {/* 1. Select Property Type */}
-                    <div>
-                      <FieldLabelWithTooltip
-                        label={t("WS_PROPERTY_TYPE")}
-                        isMandatory={true}
-                        infoText={t("WS_MIXED_PROPERTY_TYPE_INFO_MSG")}
-                        style={{ fontSize: "13px", fontWeight: "600", marginBottom: "4px" }}
-                      />
-                      <Dropdown
-                        option={allPropertyTypeOptions}
-                        optionKey="name"
-                        selected={mixedForm.propertyType}
-                        select={(val) => setMixedForm((prev) => ({ ...prev, propertyType: val }))}
-                        t={t}
-                        placeholder={t("WS_PROPERTY_TYPE")}
-                      />
+                {/* Form to Add / Edit a Usage Type row (Only shown in Property Creation / Edit, NOT in New Connection / old-application) */}
+                {!isPropertyFound && (
+                  <div
+                    style={{
+                      backgroundColor: "#f9fafb",
+                      border: "1px solid #e5ebf3",
+                      borderRadius: "4px",
+                      padding: "16px",
+                      marginBottom: "20px",
+                    }}
+                  >
+                    <div style={{ fontWeight: "600", fontSize: "14px", marginBottom: "12px", color: "#0b0c0c" }}>
+                      {editingRowIndex !== null ? `${t("WS_EDIT_PROPERTY_USAGE")} (#${editingRowIndex + 1})` : t("WS_ADD_NEW_PROPERTY_USAGE")}
                     </div>
 
-                    {/* 2. Enter Built-up Area */}
-                    <div>
-                      <FieldLabelWithTooltip
-                        label={t("WS_BUILT_UP_AREA")}
-                        isMandatory={true}
-                        infoText={t("WS_MIXED_BUILT_UP_AREA_INFO_MSG")}
-                        style={{ fontSize: "13px", fontWeight: "600", marginBottom: "4px" }}
-                      />
-                      <TextInput
-                        t={t}
-                        type="text"
-                        value={mixedForm.builtUpArea}
-                        placeholder={t("WS_BUILT_UP_AREA")}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (val === "" || DECIMAL_PATTERN.test(val)) {
-                            setMixedForm((prev) => ({ ...prev, builtUpArea: val }));
-                          }
-                        }}
-                      />
+                    <div
+                      style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px", alignItems: "flex-start" }}
+                    >
+                      {/* 1. Select Property Type */}
+                      <div>
+                        <FieldLabelWithTooltip
+                          label={t("WS_PROPERTY_TYPE")}
+                          isMandatory={true}
+                          infoText={t("WS_MIXED_PROPERTY_TYPE_INFO_MSG")}
+                          style={{ fontSize: "13px", fontWeight: "600", marginBottom: "4px" }}
+                        />
+                        <Dropdown
+                          option={allPropertyTypeOptions}
+                          optionKey="name"
+                          selected={mixedForm.propertyType}
+                          select={(val) => setMixedForm((prev) => ({ ...prev, propertyType: val }))}
+                          t={t}
+                          placeholder={t("WS_PROPERTY_TYPE")}
+                        />
+                      </div>
+
+                      {/* 2. Enter Built-up Area */}
+                      <div>
+                        <FieldLabelWithTooltip
+                          label={t("WS_BUILT_UP_AREA")}
+                          isMandatory={true}
+                          infoText={t("WS_MIXED_BUILT_UP_AREA_INFO_MSG")}
+                          style={{ fontSize: "13px", fontWeight: "600", marginBottom: "4px" }}
+                        />
+                        <TextInput
+                          t={t}
+                          type="text"
+                          value={mixedForm.builtUpArea}
+                          placeholder={t("WS_BUILT_UP_AREA")}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            if (val === "" || DECIMAL_PATTERN.test(val)) {
+                              setMixedForm((prev) => ({ ...prev, builtUpArea: val }));
+                            }
+                          }}
+                        />
+                      </div>
+
+                      {/* 3. Enter Height of the Building */}
+                      <div>
+                        <FieldLabelWithTooltip
+                          label={t("WS_HEIGHT_OF_THE_BUILDING(meters)")}
+                          isMandatory={true}
+                          infoText={t("WS_MIXED_HEIGHT_OF_BUILDING_INFO_MSG")}
+                          style={{ fontSize: "13px", fontWeight: "600", marginBottom: "4px" }}
+                        />
+                        <TextInput
+                          t={t}
+                          type="text"
+                          value={mixedForm.heightOfTheBuilding}
+                          placeholder={t("WS_HEIGHT_OF_THE_BUILDING")}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            if (val === "" || DECIMAL_PATTERN.test(val)) {
+                              setMixedForm((prev) => ({ ...prev, heightOfTheBuilding: val }));
+                            }
+                          }}
+                        />
+                      </div>
                     </div>
 
-                    {/* 3. Enter Height of the Building */}
-                    <div>
-                      <FieldLabelWithTooltip
-                        label={t("WS_HEIGHT_OF_THE_BUILDING(meters)")}
-                        isMandatory={true}
-                        infoText={t("WS_MIXED_HEIGHT_OF_BUILDING_INFO_MSG")}
-                        style={{ fontSize: "13px", fontWeight: "600", marginBottom: "4px" }}
-                      />
-                      <TextInput
-                        t={t}
-                        type="text"
-                        value={mixedForm.heightOfTheBuilding}
-                        placeholder={t("WS_HEIGHT_OF_THE_BUILDING")}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (val === "" || DECIMAL_PATTERN.test(val)) {
-                            setMixedForm((prev) => ({ ...prev, heightOfTheBuilding: val }));
-                          }
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Add / Update / Cancel Buttons */}
-                  <div style={{ display: "flex", gap: "10px", marginTop: "16px", justifyContent: "flex-end" }}>
-                    {editingRowIndex !== null && (
+                    {/* Add / Update / Cancel Buttons */}
+                    <div style={{ display: "flex", gap: "10px", marginTop: "16px", justifyContent: "flex-end" }}>
+                      {editingRowIndex !== null && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingRowIndex(null);
+                            setMixedForm({ propertyType: null, builtUpArea: "", heightOfTheBuilding: "" });
+                          }}
+                          style={{
+                            padding: "8px 16px",
+                            backgroundColor: "#fff",
+                            border: "1px solid #d6d5d4",
+                            borderRadius: "4px",
+                            cursor: "pointer",
+                            fontSize: "14px",
+                            fontWeight: "600",
+                          }}
+                        >
+                          {t("CS_COMMON_CANCEL") || "Cancel"}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => {
-                          setEditingRowIndex(null);
+                          if (!mixedForm.propertyType) {
+                            setShowToast({ key: true, label: t("WS_ERR_SELECT_PROPERTY_TYPE") || "Please select Property Type" });
+                            return;
+                          }
+                          if (!mixedForm.builtUpArea || isNaN(parseFloat(mixedForm.builtUpArea)) || parseFloat(mixedForm.builtUpArea) <= 0) {
+                            setShowToast({ key: true, label: t("WS_ERR_VALID_BUILT_UP_AREA") || "Please enter valid Built-up Area" });
+                            return;
+                          }
+                          if (
+                            !mixedForm.heightOfTheBuilding ||
+                            isNaN(parseFloat(mixedForm.heightOfTheBuilding)) ||
+                            parseFloat(mixedForm.heightOfTheBuilding) <= 0
+                          ) {
+                            setShowToast({ key: true, label: t("WS_ERR_VALID_HEIGHT") || "Please enter valid Height of The Building" });
+                            return;
+                          }
+
+                          const newRow = {
+                            propertyType: mixedForm.propertyType,
+                            propertyTypeCode: mixedForm.propertyType?.code || mixedForm.propertyType?.name,
+                            propertyTypeName: mixedForm.propertyType?.name || mixedForm.propertyType?.code,
+                            builtUpArea: String(parseFloat(mixedForm.builtUpArea)),
+                            heightOfTheBuilding: String(parseFloat(mixedForm.heightOfTheBuilding)),
+                          };
+
+                          let updatedRows;
+                          if (editingRowIndex !== null) {
+                            updatedRows = mixedOccRows.map((r, idx) => (idx === editingRowIndex ? newRow : r));
+                            setEditingRowIndex(null);
+                          } else {
+                            updatedRows = [...mixedOccRows, newRow];
+                          }
+                          setMixedOccRows(updatedRows);
+                          setValue("useDetails.mixedOccupancyDetails", updatedRows, { shouldDirty: true });
                           setMixedForm({ propertyType: null, builtUpArea: "", heightOfTheBuilding: "" });
                         }}
                         style={{
-                          padding: "8px 16px",
-                          backgroundColor: "#fff",
-                          border: "1px solid #d6d5d4",
+                          padding: "8px 18px",
+                          backgroundColor: "#00703c",
+                          color: "#fff",
+                          border: "none",
                           borderRadius: "4px",
                           cursor: "pointer",
                           fontSize: "14px",
                           fontWeight: "600",
                         }}
                       >
-                        {t("CS_COMMON_CANCEL") || "Cancel"}
+                        {editingRowIndex !== null ? `✓ ${t("CS_COMMON_UPDATE") || "Update Usage"}` : `+ ${t("WS_ADD_USAGE") || "Add Usage"}`}
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!mixedForm.propertyType) {
-                          setShowToast({ key: true, label: t("WS_ERR_SELECT_PROPERTY_TYPE") || "Please select Property Type" });
-                          return;
-                        }
-                        if (!mixedForm.builtUpArea || isNaN(parseFloat(mixedForm.builtUpArea)) || parseFloat(mixedForm.builtUpArea) <= 0) {
-                          setShowToast({ key: true, label: t("WS_ERR_VALID_BUILT_UP_AREA") || "Please enter valid Built-up Area" });
-                          return;
-                        }
-                        if (
-                          !mixedForm.heightOfTheBuilding ||
-                          isNaN(parseFloat(mixedForm.heightOfTheBuilding)) ||
-                          parseFloat(mixedForm.heightOfTheBuilding) <= 0
-                        ) {
-                          setShowToast({ key: true, label: t("WS_ERR_VALID_HEIGHT") || "Please enter valid Height of The Building" });
-                          return;
-                        }
-
-                        const newRow = {
-                          propertyType: mixedForm.propertyType,
-                          propertyTypeCode: mixedForm.propertyType?.code || mixedForm.propertyType?.name,
-                          propertyTypeName: mixedForm.propertyType?.name || mixedForm.propertyType?.code,
-                          builtUpArea: String(parseFloat(mixedForm.builtUpArea)),
-                          heightOfTheBuilding: String(parseFloat(mixedForm.heightOfTheBuilding)),
-                        };
-
-                        let updatedRows;
-                        if (editingRowIndex !== null) {
-                          updatedRows = mixedOccRows.map((r, idx) => (idx === editingRowIndex ? newRow : r));
-                          setEditingRowIndex(null);
-                        } else {
-                          updatedRows = [...mixedOccRows, newRow];
-                        }
-                        setMixedOccRows(updatedRows);
-                        setValue("useDetails.mixedOccupancyDetails", updatedRows, { shouldDirty: true });
-                        setMixedForm({ propertyType: null, builtUpArea: "", heightOfTheBuilding: "" });
-                      }}
-                      style={{
-                        padding: "8px 18px",
-                        backgroundColor: "#00703c",
-                        color: "#fff",
-                        border: "none",
-                        borderRadius: "4px",
-                        cursor: "pointer",
-                        fontSize: "14px",
-                        fontWeight: "600",
-                      }}
-                    >
-                      {editingRowIndex !== null ? `✓ ${t("CS_COMMON_UPDATE") || "Update Usage"}` : `+ ${t("WS_ADD_USAGE") || "Add Usage"}`}
-                    </button>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* Usage Table */}
-              {mixedOccRows.length > 0 ? (
-                <div style={{ overflowX: "auto", border: "1px solid #e0e0e0", borderRadius: "4px", marginBottom: "16px" }}>
-                  <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "14px" }}>
-                    <thead>
-                      <tr style={{ backgroundColor: "#f3f4f6", borderBottom: "2px solid #e5e7eb" }}>
-                        <th style={{ padding: "10px 14px", width: "40px" }}>{t("CS_COMMON_S_NO")}</th>
-                        <th style={{ padding: "10px 14px" }}>{t("WS_PROPERTY_TYPE")}</th>
-                        <th style={{ padding: "10px 14px" }}>{t("WS_BUILT_UP_AREA")}</th>
-                        <th style={{ padding: "10px 14px" }}>{t("WS_HEIGHT_OF_THE_BUILDING(meters)")}</th>
-                        {!isPropertyFound && (
-                          <th style={{ padding: "10px 14px", textAlign: "center", width: "100px" }}>{t("CS_COMMON_ACTIONS")} *</th>
-                        )}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {mixedOccRows.map((row, idx) => {
-                        return (
-                          <tr
-                            key={`mixed_row_${idx}`}
-                            style={{ borderBottom: "1px solid #f0f0f0", backgroundColor: idx % 2 === 0 ? "#ffffff" : "#fafafa" }}
-                          >
-                            <td style={{ padding: "10px 14px" }}>{idx + 1}</td>
-                            <td style={{ padding: "10px 14px", fontWeight: "600", color: "#0b0c0c" }}>
-                              {row.propertyTypeName || row.propertyType?.name || row.propertyTypeCode}
-                            </td>
-                            <td style={{ padding: "10px 14px" }}>{row.builtUpArea} sq. meter</td>
-                            <td style={{ padding: "10px 14px" }}>
-                              {row.heightOfTheBuilding} meter
-                            </td>
-                            {!isPropertyFound && (
-                              <td style={{ padding: "10px 14px", textAlign: "center" }}>
-                                <div style={{ display: "flex", justifyContent: "center", gap: "14px", alignItems: "center" }}>
-                                  <span
-                                    title={t("CS_COMMON_EDIT") || "Edit"}
-                                    onClick={() => {
-                                      setEditingRowIndex(idx);
-                                      setMixedForm({
-                                        propertyType: row.propertyType ||
-                                          allPropertyTypeOptions.find((p) => p.code === row.propertyTypeCode) || {
-                                            name: row.propertyTypeName,
-                                            code: row.propertyTypeCode,
-                                          },
-                                        builtUpArea: row.builtUpArea,
-                                        heightOfTheBuilding: row.heightOfTheBuilding,
-                                      });
-                                    }}
-                                    style={{ cursor: "pointer", display: "inline-flex", alignItems: "center" }}
-                                  >
-                                    <EditIcon style={{ width: "18px", height: "18px", fill: "#00703c" }} />
-                                  </span>
-                                  <span
-                                    title={t("CS_COMMON_DELETE") || "Delete"}
-                                    onClick={() => {
-                                      const filtered = mixedOccRows.filter((_, i) => i !== idx);
-                                      setMixedOccRows(filtered);
-                                      setValue("useDetails.mixedOccupancyDetails", filtered, { shouldDirty: true });
-                                      if (editingRowIndex === idx) {
-                                        setEditingRowIndex(null);
-                                        setMixedForm({ propertyType: null, builtUpArea: "", heightOfTheBuilding: "" });
-                                      }
-                                    }}
-                                    style={{ cursor: "pointer", display: "inline-flex", alignItems: "center" }}
-                                  >
-                                    <DeleteIcon style={{ width: "18px", height: "18px", fill: "#d4351c" }} />
-                                  </span>
-                                </div>
+                {/* Usage Table */}
+                {mixedOccRows.length > 0 ? (
+                  <div style={{ overflowX: "auto", border: "1px solid #e0e0e0", borderRadius: "4px", marginBottom: "16px" }}>
+                    <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "14px" }}>
+                      <thead>
+                        <tr style={{ backgroundColor: "#f3f4f6", borderBottom: "2px solid #e5e7eb" }}>
+                          <th style={{ padding: "10px 14px", width: "40px" }}>{t("CS_COMMON_S_NO")}</th>
+                          <th style={{ padding: "10px 14px" }}>{t("WS_PROPERTY_TYPE")}</th>
+                          <th style={{ padding: "10px 14px" }}>{t("WS_BUILT_UP_AREA")}</th>
+                          <th style={{ padding: "10px 14px" }}>{t("WS_HEIGHT_OF_THE_BUILDING(meters)")}</th>
+                          {!isPropertyFound && (
+                            <th style={{ padding: "10px 14px", textAlign: "center", width: "100px" }}>{t("CS_COMMON_ACTIONS")} *</th>
+                          )}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {mixedOccRows.map((row, idx) => {
+                          return (
+                            <tr
+                              key={`mixed_row_${idx}`}
+                              style={{ borderBottom: "1px solid #f0f0f0", backgroundColor: idx % 2 === 0 ? "#ffffff" : "#fafafa" }}
+                            >
+                              <td style={{ padding: "10px 14px" }}>{idx + 1}</td>
+                              <td style={{ padding: "10px 14px", fontWeight: "600", color: "#0b0c0c" }}>
+                                {row.propertyTypeName || row.propertyType?.name || row.propertyTypeCode}
                               </td>
-                            )}
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              ) : null}
-            </div>
-          )}
-        </div>
-      </CollapsibleCardPage>
+                              <td style={{ padding: "10px 14px" }}>{row.builtUpArea} sq. meter</td>
+                              <td style={{ padding: "10px 14px" }}>{row.heightOfTheBuilding} meter</td>
+                              {!isPropertyFound && (
+                                <td style={{ padding: "10px 14px", textAlign: "center" }}>
+                                  <div style={{ display: "flex", justifyContent: "center", gap: "14px", alignItems: "center" }}>
+                                    <span
+                                      title={t("CS_COMMON_EDIT") || "Edit"}
+                                      onClick={() => {
+                                        setEditingRowIndex(idx);
+                                        setMixedForm({
+                                          propertyType: row.propertyType ||
+                                            allPropertyTypeOptions.find((p) => p.code === row.propertyTypeCode) || {
+                                              name: row.propertyTypeName,
+                                              code: row.propertyTypeCode,
+                                            },
+                                          builtUpArea: row.builtUpArea,
+                                          heightOfTheBuilding: row.heightOfTheBuilding,
+                                        });
+                                      }}
+                                      style={{ cursor: "pointer", display: "inline-flex", alignItems: "center" }}
+                                    >
+                                      <EditIcon style={{ width: "18px", height: "18px", fill: "#00703c" }} />
+                                    </span>
+                                    <span
+                                      title={t("CS_COMMON_DELETE") || "Delete"}
+                                      onClick={() => {
+                                        const filtered = mixedOccRows.filter((_, i) => i !== idx);
+                                        setMixedOccRows(filtered);
+                                        setValue("useDetails.mixedOccupancyDetails", filtered, { shouldDirty: true });
+                                        if (editingRowIndex === idx) {
+                                          setEditingRowIndex(null);
+                                          setMixedForm({ propertyType: null, builtUpArea: "", heightOfTheBuilding: "" });
+                                        }
+                                      }}
+                                      style={{ cursor: "pointer", display: "inline-flex", alignItems: "center" }}
+                                    >
+                                      <DeleteIcon style={{ width: "18px", height: "18px", fill: "#d4351c" }} />
+                                    </span>
+                                  </div>
+                                </td>
+                              )}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </div>
+        </CollapsibleCardPage>
       )}
 
       {/* Infra Charges & Previous Water Connection Card (after Proposed Usage Details) */}
@@ -2033,8 +2032,8 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
                               ? t("CS_COMMON_YES")
                               : "Yes"
                             : t("CS_COMMON_NO") && t("CS_COMMON_NO") !== "CS_COMMON_NO"
-                            ? t("CS_COMMON_NO")
-                            : "No",
+                              ? t("CS_COMMON_NO")
+                              : "No",
                       }
                     : null
                 }
@@ -2082,8 +2081,8 @@ const PropertyWaterConnection = ({ t, config, onSelect, formData, formState, set
                                 ? t("CS_COMMON_YES")
                                 : "Yes"
                               : t("CS_COMMON_NO") && t("CS_COMMON_NO") !== "CS_COMMON_NO"
-                              ? t("CS_COMMON_NO")
-                              : "No",
+                                ? t("CS_COMMON_NO")
+                                : "No",
                         }
                       : null
                   }

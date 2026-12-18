@@ -1,6 +1,6 @@
-import { CitizenInfoLabel, RadioButtons } from "@nudmcdgnpm/digit-ui-react-components";
+import { CitizenInfoLabel, RadioButtons } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
-import  {FormStep}  from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep } from "@djb25/digit-ui-react-components";
 import Timeline from "../components/TLTimeline";
 
 const PropertyBasementsDetails = ({ t, config, onSelect, userType, formData }) => {
@@ -34,12 +34,12 @@ const PropertyBasementsDetails = ({ t, config, onSelect, userType, formData }) =
     // let index = window.location.href.charAt(window.location.href.length - 1);
     //let index = window.location.href.split("/").pop();
     sessionStorage.setItem("noOofBasements", BasementDetails.i18nKey);
-    onSelect(config.key, BasementDetails,);
+    onSelect(config.key, BasementDetails);
   }
 
   return (
     <React.Fragment>
-          {window.location.href.includes("/citizen") ? <Timeline currentStep={1}/> : null}
+      {window.location.href.includes("/citizen") ? <Timeline currentStep={1} /> : null}
       <FormStep t={t} config={config} onSelect={goNext} onSkip={onSkip} isDisabled={!BasementDetails} isMultipleAllow={true}>
         <RadioButtons
           t={t}

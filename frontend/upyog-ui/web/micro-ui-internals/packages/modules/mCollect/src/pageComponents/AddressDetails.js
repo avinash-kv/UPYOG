@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { CardLabel, LabelFieldPair, TextInput, CardLabelError, Dropdown } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, LabelFieldPair, TextInput, CardLabelError, Dropdown } from "@djb25/digit-ui-react-components";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
@@ -22,7 +22,7 @@ const AddressDetails = ({ config, onSelect, formData, setError, formState, clear
     getCities()[0]?.code,
     type?.code?.toLowerCase(),
     { enabled: !!getCities()[0] },
-    t
+    t,
   );
 
   const [localities, setLocalities] = useState(fetchedLocalities);
@@ -33,13 +33,19 @@ const AddressDetails = ({ config, onSelect, formData, setError, formState, clear
 
   const existing = formData?.[config?.key]?.[0] || formData?.consomerDetails1?.[0] || {};
 
-  const { control, formState: localFormState, watch, setValue, trigger } = useForm({
+  const {
+    control,
+    formState: localFormState,
+    watch,
+    setValue,
+    trigger,
+  } = useForm({
     defaultValues: {
-      doorNo:     existing.doorNo     || "",
-      building:   existing.building   || "",
+      doorNo: existing.doorNo || "",
+      building: existing.building || "",
       streetName: existing.streetName || "",
-      pincode:    existing.pincode    || "",
-      mohalla:    existing.mohalla    || "",
+      pincode: existing.pincode || "",
+      mohalla: existing.mohalla || "",
     },
     mode: "onChange",
   });
@@ -53,11 +59,14 @@ const AddressDetails = ({ config, onSelect, formData, setError, formState, clear
     onSelect(config?.key, [formValue]);
     // Also keep sessionStorage in sync for tax-head merging in onSubmit
     const stored = JSON.parse(sessionStorage.getItem("mcollectFormData")) || {};
-    sessionStorage.setItem("mcollectFormData", JSON.stringify({
-      ...stored,
-      ...formValue,
-      mohalla: formValue?.mohalla || stored.mohalla || "",
-    }));
+    sessionStorage.setItem(
+      "mcollectFormData",
+      JSON.stringify({
+        ...stored,
+        ...formValue,
+        mohalla: formValue?.mohalla || stored.mohalla || "",
+      }),
+    );
   }, [JSON.stringify(formValue)]);
 
   // Sync parent error state
@@ -167,7 +176,10 @@ const AddressDetails = ({ config, onSelect, formData, setError, formState, clear
                     field.onChange(e.target.value);
                     if (!isEdit) setValue("mohalla", "");
                     const stored = JSON.parse(sessionStorage.getItem("mcollectFormData")) || {};
-                    sessionStorage.setItem("mcollectFormData", JSON.stringify({ ...stored, pincode: e.target.value, mohalla: isEdit ? stored.mohalla : "" }));
+                    sessionStorage.setItem(
+                      "mcollectFormData",
+                      JSON.stringify({ ...stored, pincode: e.target.value, mohalla: isEdit ? stored.mohalla : "" }),
+                    );
                   }}
                   onBlur={field.onBlur}
                   disable={isEdit}

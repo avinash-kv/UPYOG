@@ -1,4 +1,4 @@
-import { Card, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Loader } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -277,9 +277,7 @@ const BillsDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
           isInboxPage={!props?.isSearch}
           searchParams={props.searchParams}
         />
-        <div className={`result ${!props?.isSearch ? "inbox-result--with-margin" : "inbox-result--no-margin"}`}>
-          {result}
-        </div>
+        <div className={`result ${!props?.isSearch ? "inbox-result--with-margin" : "inbox-result--no-margin"}`}>{result}</div>
       </div>
     </div>
   );

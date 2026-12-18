@@ -1,11 +1,8 @@
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { DynamicFormStep } from "@nudmcdgnpm/digit-ui-react-components";
+import { DynamicFormStep } from "@djb25/digit-ui-react-components";
 import estateAllotmentFormOverrides from "../config/Create/estateAllotmentFormOverrides";
-import {
-  mergeAllotmentPrefill,
-  pickMeaningfulFormValues,
-} from "../utils/allotmentFormUtils";
+import { mergeAllotmentPrefill, pickMeaningfulFormValues } from "../utils/allotmentFormUtils";
 import { buildAllotmentAssetDisplay } from "../utils/estMdmsUtils";
 import styles from "../styles/ESTAssignAssets.module.scss";
 
@@ -17,18 +14,11 @@ const ESTAssignAssets = ({ onSelect, onDraftSave, onDraftClear, config, formData
   const t = tProp || tHook;
   const persistedData = useMemo(() => formData || {}, [formData]);
 
-  const sessionDraft =
-    persistedData?.[STEP_KEY]?.[PAYLOAD_KEY]?.[0] || {};
+  const sessionDraft = persistedData?.[STEP_KEY]?.[PAYLOAD_KEY]?.[0] || {};
 
-  const assetDisplay = useMemo(
-    () => buildAllotmentAssetDisplay(persistedData?.assetData || {}, {}, t),
-    [persistedData, t]
-  );
+  const assetDisplay = useMemo(() => buildAllotmentAssetDisplay(persistedData?.assetData || {}, {}, t), [persistedData, t]);
 
-  const prefillData = useMemo(
-    () => mergeAllotmentPrefill({}, sessionDraft, assetDisplay),
-    [sessionDraft, assetDisplay]
-  );
+  const prefillData = useMemo(() => mergeAllotmentPrefill({}, sessionDraft, assetDisplay), [sessionDraft, assetDisplay]);
 
   // Cancel → blank editable allotment fields; keep read-only asset summary only.
   // Do not merge rentRate/assetRate or other editable defaults back in.
@@ -37,11 +27,9 @@ const ESTAssignAssets = ({ onSelect, onDraftSave, onDraftClear, config, formData
     () => ({
       estateNo: assetDisplay.estateNo || "",
       buildingName: assetDisplay.buildingName || "",
-      localityDisplay:
-        assetDisplay.localityDisplay || assetDisplay.locality || "",
+      localityDisplay: assetDisplay.localityDisplay || assetDisplay.locality || "",
       totalFloorArea: assetDisplay.totalFloorArea || "",
-      buildingFloor:
-        assetDisplay.buildingFloor || assetDisplay.floor || "",
+      buildingFloor: assetDisplay.buildingFloor || assetDisplay.floor || "",
       assetRate: assetDisplay.assetRate || "",
       assetRefNumber: assetDisplay.assetRefNumber || "",
       fileReferenceNumber: assetDisplay.fileReferenceNumber || "",
@@ -54,7 +42,7 @@ const ESTAssignAssets = ({ onSelect, onDraftSave, onDraftClear, config, formData
       allotmentLetter: null,
       signedDeed: null,
     }),
-    [assetDisplay]
+    [assetDisplay],
   );
 
   const dynamicPersistedData = useMemo(() => {

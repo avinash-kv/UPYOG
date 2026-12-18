@@ -1,4 +1,4 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import React, { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -11,14 +11,9 @@ const ESTAssignAssetCreate = ({ parentRoute }) => {
   const { t } = useTranslation();
   const appliedNavRef = useRef(null);
 
-  const { data: initialConfig, isLoading } = Digit.Hooks.useEnabledMDMS(
-    Digit.ULBService.getStateId(),
-    "Estate",
-    [{ name: "AssignAssetConfig" }],
-    {
-      select: (data) => data?.Estate?.AssignAssetConfig,
-    }
-  );
+  const { data: initialConfig, isLoading } = Digit.Hooks.useEnabledMDMS(Digit.ULBService.getStateId(), "Estate", [{ name: "AssignAssetConfig" }], {
+    select: (data) => data?.Estate?.AssignAssetConfig,
+  });
 
   const {
     config,
@@ -65,18 +60,13 @@ const ESTAssignAssetCreate = ({ parentRoute }) => {
 
     if (!incoming && !allotmentData) return;
 
-    const navKey = [
-      getAssetIdentity(incoming),
-      allotmentData?.allotmentId || "",
-      Boolean(resetSession),
-    ].join("|");
+    const navKey = [getAssetIdentity(incoming), allotmentData?.allotmentId || "", Boolean(resetSession)].join("|");
 
     if (appliedNavRef.current === navKey) return;
     appliedNavRef.current = navKey;
 
     setParams((prev) => {
-      const sameAsset =
-        getAssetIdentity(prev?.assetData) === getAssetIdentity(incoming);
+      const sameAsset = getAssetIdentity(prev?.assetData) === getAssetIdentity(incoming);
 
       if (resetSession || !sameAsset) {
         const next = { assetData: incoming };
@@ -103,9 +93,7 @@ const ESTAssignAssetCreate = ({ parentRoute }) => {
           ...prev,
           assetData: incoming,
           Allotments: { Allotments: [allotmentData] },
-          ...(allotmentData.allotmentId
-            ? { allotmentId: allotmentData.allotmentId }
-            : {}),
+          ...(allotmentData.allotmentId ? { allotmentId: allotmentData.allotmentId } : {}),
         };
       }
 
@@ -120,7 +108,7 @@ const ESTAssignAssetCreate = ({ parentRoute }) => {
         [key]: data,
       }));
     },
-    [setParams]
+    [setParams],
   );
 
   const handleDraftClear = useCallback(
@@ -131,12 +119,11 @@ const ESTAssignAssetCreate = ({ parentRoute }) => {
         return next;
       });
     },
-    [setParams]
+    [setParams],
   );
 
   const ESTDynamicCheckPage = Digit?.ComponentRegistryService?.getComponent("ESTDynamicCheckPage");
-  const ESTAllotmentAcknowledgement =
-    Digit?.ComponentRegistryService?.getComponent("ESTAllotmentAcknowledgement");
+  const ESTAllotmentAcknowledgement = Digit?.ComponentRegistryService?.getComponent("ESTAllotmentAcknowledgement");
 
   if (!isReady) {
     return <Loader />;
@@ -146,10 +133,7 @@ const ESTAssignAssetCreate = ({ parentRoute }) => {
     <Routes>
       {config.map((routeObj, index) => {
         const { component } = routeObj;
-        const Component =
-          typeof component === "string"
-            ? Digit.ComponentRegistryService.getComponent(component)
-            : component;
+        const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
         const user = Digit.UserService.getUser().info.type;
         return (
           <Route
@@ -171,20 +155,9 @@ const ESTAssignAssetCreate = ({ parentRoute }) => {
       })}
       <Route
         path="check/*"
-        element={
-          <ESTDynamicCheckPage
-            flow="allotment"
-            onSubmit={estcreate}
-            onError={estcreateError}
-            value={params}
-            config={config}
-          />
-        }
+        element={<ESTDynamicCheckPage flow="allotment" onSubmit={estcreate} onError={estcreateError} value={params} config={config} />}
       />
-      <Route
-        path="acknowledgement/*"
-        element={<ESTAllotmentAcknowledgement onSuccess={onAckSuccess} />}
-      />
+      <Route path="acknowledgement/*" element={<ESTAllotmentAcknowledgement onSuccess={onAckSuccess} />} />
       <Route path="/*" element={<Navigate to={config.indexRoute} replace />} />
     </Routes>
   );

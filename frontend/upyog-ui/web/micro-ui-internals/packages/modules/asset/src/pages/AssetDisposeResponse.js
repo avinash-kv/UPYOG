@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Card, Banner, SubmitBar, Loader, Toast, ActionBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Banner, SubmitBar, Loader, Toast, ActionBar } from "@djb25/digit-ui-react-components";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -41,7 +41,7 @@ const AssetDisposeResponse = (props) => {
 
   // Safe check for parentRoute
   const isEmployee = Digit.UserService.getUser()?.info?.type || true;
-  
+
   // Extract data from navigation state or use defaults
   const AssetDisposal = state?.AssetDisposal;
   const applicationNo = state?.applicationNo;
@@ -69,11 +69,7 @@ const AssetDisposeResponse = (props) => {
     return (
       <div>
         <Card>
-          <Banner
-            message={t("CS_ASSET_DISPOSE_SUCCESS_DEFAULT")}
-            info={t("CS_ASSET_DISPOSE_SUCCESS_LABEL")}
-            successful={true}
-          />
+          <Banner message={t("CS_ASSET_DISPOSE_SUCCESS_DEFAULT")} info={t("CS_ASSET_DISPOSE_SUCCESS_LABEL")} successful={true} />
         </Card>
         <ActionBar>
           <Link to={isEmployee ? "/upyog-ui/employee" : "/upyog-ui/citizen"}>
@@ -87,18 +83,7 @@ const AssetDisposeResponse = (props) => {
   return (
     <div>
       <Card>
-        {successData ? (
-          <BannerPicker
-            t={t}
-            data={successData}
-            action={action}
-            isSuccess={isSuccess}
-            isEmployee={isEmployee}
-          />
-        ) : (
-          <Loader />
-        )}
-        
+        {successData ? <BannerPicker t={t} data={successData} action={action} isSuccess={isSuccess} isEmployee={isEmployee} /> : <Loader />}
       </Card>
       <ActionBar>
         <Link to={"/upyog-ui/employee"}>

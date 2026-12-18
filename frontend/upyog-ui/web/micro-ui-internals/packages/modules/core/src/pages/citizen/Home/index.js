@@ -12,8 +12,8 @@ import {
   CHBIcon,
   PTIcon,
   CollectionIcon,
-  CitizenTruck
-} from "@nudmcdgnpm/digit-ui-react-components";
+  CitizenTruck,
+} from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
 import ChatBot from "./ChatBot";
@@ -41,9 +41,7 @@ const Home = () => {
   const userRoles = Array.isArray(rawRoles) ? rawRoles.map((r) => (typeof r === "string" ? r : r?.code || "")) : [];
   const isEkycRoleUser =
     Digit.UserService.hasAccess(["EKYC_VENDOR", "EKYC_SUPERVISOR", "EKYC_SURVEYOR"]) ||
-    userRoles.some((role) =>
-      ["EKYC_VENDOR", "EKYC_SUPERVISOR", "EKYC_SURVEYOR", "SURVEYOR", "SUPERVISOR"].includes(String(role).toUpperCase())
-    );
+    userRoles.some((role) => ["EKYC_VENDOR", "EKYC_SUPERVISOR", "EKYC_SURVEYOR", "SURVEYOR", "SUPERVISOR"].includes(String(role).toUpperCase()));
   if (window.Digit.SessionStorage.get("TL_CREATE_TRADE")) window.Digit.SessionStorage.set("TL_CREATE_TRADE", {});
 
   const conditionsToDisableNotificationCountTrigger = () => {
@@ -62,9 +60,7 @@ const Home = () => {
   });
 
   if (!tenantId) {
-    Digit.SessionStorage.get("locale") === null
-      ? navigate(`/digit-ui/citizen/select-language`)
-      : navigate(`/digit-ui/citizen/select-location`);
+    Digit.SessionStorage.get("locale") === null ? navigate(`/digit-ui/citizen/select-language`) : navigate(`/digit-ui/citizen/select-location`);
   }
 
   // const appBannerWebObj = uiHomePage?.appBannerDesktop;
@@ -165,21 +161,26 @@ const Home = () => {
       onClick: () => handleCardClick("/digit-ui/citizen/ws-home"),
     },
     {
-      name: t("CS_HOME_FSM_SERVICES") !== "CS_HOME_FSM_SERVICES" ? t("CS_HOME_FSM_SERVICES") : t("ES_TITLE_FAECAL_SLUDGE_MGMT") !== "ES_TITLE_FAECAL_SLUDGE_MGMT" ? t("ES_TITLE_FAECAL_SLUDGE_MGMT") : "Septic Tank Cleaning (FSM)",
+      name:
+        t("CS_HOME_FSM_SERVICES") !== "CS_HOME_FSM_SERVICES"
+          ? t("CS_HOME_FSM_SERVICES")
+          : t("ES_TITLE_FAECAL_SLUDGE_MGMT") !== "ES_TITLE_FAECAL_SLUDGE_MGMT"
+            ? t("ES_TITLE_FAECAL_SLUDGE_MGMT")
+            : "Septic Tank Cleaning (FSM)",
       description: t("CS_HOME_FSM_DESC") !== "CS_HOME_FSM_DESC" ? t("CS_HOME_FSM_DESC") : "Apply for septic tank desludging services",
       Icon: <CitizenTruck className="fill-path-primary-main" />,
       onClick: () => handleCardClick("/digit-ui/citizen/fsm-home"),
     },
     ...(Digit.UserService.hasAccess(["WT_VENDOR", "EKYC_VENDOR", "EKYC_SUPERVISOR"])
       ? [
-        {
-          name: t("ACTION_VENDOR_MANAGEMENT"),
-          description: t("Apply for new water connection"),
-          Icon: <VendorManagementIcon className="fill-path-primary-main" />,
-          onClick: () => handleCardClick("/digit-ui/citizen/vendor"),
-          isRoleCard: true,
-        },
-      ]
+          {
+            name: t("ACTION_VENDOR_MANAGEMENT"),
+            description: t("Apply for new water connection"),
+            Icon: <VendorManagementIcon className="fill-path-primary-main" />,
+            onClick: () => handleCardClick("/digit-ui/citizen/vendor"),
+            isRoleCard: true,
+          },
+        ]
       : []),
     {
       name: t("ACTION_TEST_COMMON_PROPERTY_TAX"),
@@ -192,7 +193,7 @@ const Home = () => {
       description: t("Search and pay your bills"),
       Icon: <CollectionIcon className="fill-path-primary-main" />,
       onClick: () => handleCardClick("/digit-ui/citizen/bills-home"),
-    }
+    },
   ];
 
   const allCitizenServicesProps = {
@@ -236,7 +237,6 @@ const Home = () => {
         Icon: <HelpIcon className="fill-path-primary-main" />,
         onClick: () => handleCardClick(infoAndUpdatesObj?.props?.[3]?.navigationUrl),
       },
-
     ],
     styles: { display: "flex", flexWrap: "wrap", justifyContent: "flex-start", width: "100%" },
   };
@@ -440,16 +440,18 @@ const Home = () => {
             return isEkycRoleUser ? (
               <>
                 {/* Section 1: Role Services */}
-                <h3 className="citizen-section-header">
-                  {t("MY_ROLE_SERVICES") || "My Role Services"}
-                </h3>
-                {renderCardList(allCitizenServicesProps.options.filter((opt) => opt.isRoleCard), "role-svc")}
+                <h3 className="citizen-section-header">{t("MY_ROLE_SERVICES") || "My Role Services"}</h3>
+                {renderCardList(
+                  allCitizenServicesProps.options.filter((opt) => opt.isRoleCard),
+                  "role-svc",
+                )}
 
                 {/* Section 2: Other Services */}
-                <h3 className="citizen-section-header citizen-section-header--secondary">
-                  {t("OTHER_CITIZEN_SERVICES") || "Other Services"}
-                </h3>
-                {renderCardList([...allCitizenServicesProps.options.filter((opt) => !opt.isRoleCard), ...allInfoAndUpdatesProps.options], "other-svc")}
+                <h3 className="citizen-section-header citizen-section-header--secondary">{t("OTHER_CITIZEN_SERVICES") || "Other Services"}</h3>
+                {renderCardList(
+                  [...allCitizenServicesProps.options.filter((opt) => !opt.isRoleCard), ...allInfoAndUpdatesProps.options],
+                  "other-svc",
+                )}
               </>
             ) : (
               renderCardList([...allCitizenServicesProps.options, ...allInfoAndUpdatesProps.options], "svc")

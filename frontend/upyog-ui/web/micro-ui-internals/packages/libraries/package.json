@@ -1,6 +1,6 @@
 {
-  "name": "@upyog/digit-ui-libraries",
-  "version": "3.10.0",
+  "name": "@djb25/digit-ui-libraries",
+  "version": "1.0.0",
   "main": "src/index.js",
   "source": "src/index.js",
   "exports": {

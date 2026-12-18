@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { TypeSelectCard } from "@nudmcdgnpm/digit-ui-react-components";
-import { FormStep, RadioOrSelect, RadioButtons, CitizenInfoLabel } from "@nudmcdgnpm/digit-ui-react-components";
+import { TypeSelectCard } from "@djb25/digit-ui-react-components";
+import { FormStep, RadioOrSelect, RadioButtons, CitizenInfoLabel } from "@djb25/digit-ui-react-components";
 
 const TLInfoLabel = ({ t, config, onSelect, userType, formData }) => {
   return (
@@ -8,6 +8,7 @@ const TLInfoLabel = ({ t, config, onSelect, userType, formData }) => {
       <div className="tl-info-label-item">
         <CitizenInfoLabel info={t("CS_FILE_APPLICATION_INFO_LABEL")} text={t("TL_EDIT_INFO_CARD_INFORMATION_DETAILS_LABEL")} />
       </div>
-    </React.Fragment>);
+    </React.Fragment>
+  );
 };
 export default TLInfoLabel;

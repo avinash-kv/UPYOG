@@ -1,12 +1,6 @@
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 import { AppModules } from "../../components/AppModules";
 import ErrorBoundary from "../../components/ErrorBoundaries";
@@ -20,7 +14,7 @@ import EmployeeLogin from "./Login";
 import UserProfile from "../citizen/Home/UserProfile";
 import ErrorComponent from "../../components/ErrorComponent";
 
-import { PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { PrivateRoute } from "@djb25/digit-ui-react-components";
 
 const userScreensExempted = ["user/profile", "user/error"];
 
@@ -43,22 +37,16 @@ const EmployeeApp = ({
 
   const { t } = useTranslation();
 
-  const showLanguageChange =
-    location.pathname.includes("language-selection");
+  const showLanguageChange = location.pathname.includes("language-selection");
 
-  const isUserProfile = userScreensExempted.some((url) =>
-    location.pathname.includes(url)
-  );
+  const isUserProfile = userScreensExempted.some((url) => location.pathname.includes(url));
 
   useEffect(() => {
     Digit.UserService.setType("employee");
 
     const userType = userDetails?.info?.type?.toUpperCase();
 
-    if (
-      userType === "CITIZEN" &&
-      !location.pathname.includes("/vendor/")
-    ) {
+    if (userType === "CITIZEN" && !location.pathname.includes("/vendor/")) {
       navigate("/digit-ui/citizen", { replace: true });
     }
   }, [userDetails, navigate, location.pathname]);
@@ -78,10 +66,7 @@ const EmployeeApp = ({
     if (window.history.length > 1) {
       window.history.back();
     } else {
-      const homePath =
-        Digit.UserService.getType() === "employee"
-          ? "/digit-ui/employee"
-          : "/digit-ui/citizen";
+      const homePath = Digit.UserService.getType() === "employee" ? "/digit-ui/employee" : "/digit-ui/citizen";
 
       window.location.href = homePath;
     }
@@ -95,13 +80,7 @@ const EmployeeApp = ({
           path="user/*"
           element={
             <>
-              {isUserProfile && (
-                <TopBarSideBar
-                  {...commonProps}
-                  showSidebar={true}
-                  showLanguageChange={!showLanguageChange}
-                />
-              )}
+              {isUserProfile && <TopBarSideBar {...commonProps} showSidebar={true} showLanguageChange={!showLanguageChange} />}
 
               <div
                 className={isUserProfile ? "main" : "loginContainer"}
@@ -115,67 +94,30 @@ const EmployeeApp = ({
                 }
               >
                 <div className="employee-app-wrapper">
-                  <div
-                    className="ground-container employee-app-container form-container"
-                    style={{ width: "100%" }}
-                  >
+                  <div className="ground-container employee-app-container form-container" style={{ width: "100%" }}>
                     <div className="login">
                       <Routes>
-                        <Route
-                          path="login"
-                          element={<EmployeeLogin />}
-                        />
+                        <Route path="login" element={<EmployeeLogin />} />
 
-                        <Route
-                          path="forgot-password"
-                          element={<ForgotPassword />}
-                        />
+                        <Route path="forgot-password" element={<ForgotPassword />} />
 
-                        <Route
-                          path="change-password"
-                          element={<ChangePassword />}
-                        />
+                        <Route path="change-password" element={<ChangePassword />} />
 
                         <Route
                           path="profile"
                           element={
                             <PrivateRoute>
-                              <UserProfile
-                                stateCode={stateCode}
-                                userType="employee"
-                                cityDetails={cityDetails}
-                              />
+                              <UserProfile stateCode={stateCode} userType="employee" cityDetails={cityDetails} />
                             </PrivateRoute>
                           }
                         />
 
-                        <Route
-                          path="error"
-                          element={
-                            <ErrorComponent
-                              initData={initData}
-                              goToHome={() =>
-                                navigate("/digit-ui/employee")
-                              }
-                            />
-                          }
-                        />
+                        <Route path="error" element={<ErrorComponent initData={initData} goToHome={() => navigate("/digit-ui/employee")} />} />
 
-                        <Route
-                          path="language-selection"
-                          element={<LanguageSelection />}
-                        />
+                        <Route path="language-selection" element={<LanguageSelection />} />
 
                         {/* User routes fallback */}
-                        <Route
-                          path="*"
-                          element={
-                            <Navigate
-                              to="/digit-ui/employee/user/language-selection"
-                              replace
-                            />
-                          }
-                        />
+                        <Route path="*" element={<Navigate to="/digit-ui/employee/user/language-selection" replace />} />
                       </Routes>
                     </div>
                   </div>
@@ -190,23 +132,12 @@ const EmployeeApp = ({
           path="*"
           element={
             <>
-              <TopBarSideBar
-                {...commonProps}
-                modules={modules}
-              />
+              <TopBarSideBar {...commonProps} modules={modules} />
 
               <div className={`main ${DSO ? "m-auto" : ""}`}>
                 <div className="employee-app-wrapper">
-                  <ErrorBoundary
-                    initData={initData}
-                    goToHome={goToHome}
-                  >
-                    <AppModules
-                      stateCode={stateCode}
-                      userType="employee"
-                      modules={modules}
-                      appTenants={appTenants}
-                    />
+                  <ErrorBoundary initData={initData} goToHome={goToHome}>
+                    <AppModules stateCode={stateCode} userType="employee" modules={modules} appTenants={appTenants} />
                   </ErrorBoundary>
                 </div>
 
@@ -236,17 +167,10 @@ const EmployeeApp = ({
                       className="upyog-copyright-footer"
                       style={{
                         cursor: "pointer",
-                        fontSize: window.Digit.Utils.browser.isMobile()
-                          ? "12px"
-                          : "14px",
+                        fontSize: window.Digit.Utils.browser.isMobile() ? "12px" : "14px",
                         fontWeight: "600",
                       }}
-                      onClick={() =>
-                        window.open(
-                          "https://delhijalboard.delhi.gov.in/",
-                          "_blank"
-                        )?.focus()
-                      }
+                      onClick={() => window.open("https://delhijalboard.delhi.gov.in/", "_blank")?.focus()}
                     >
                       Copyright © 2026 Delhi Jal Board
                     </span>
@@ -255,9 +179,7 @@ const EmployeeApp = ({
                       className="upyog-copyright-footer"
                       style={{
                         margin: "0 10px",
-                        fontSize: window.Digit.Utils.browser.isMobile()
-                          ? "12px"
-                          : "14px",
+                        fontSize: window.Digit.Utils.browser.isMobile() ? "12px" : "14px",
                       }}
                     >
                       |
@@ -267,14 +189,10 @@ const EmployeeApp = ({
                       className="upyog-copyright-footer"
                       style={{
                         cursor: "pointer",
-                        fontSize: window.Digit.Utils.browser.isMobile()
-                          ? "12px"
-                          : "14px",
+                        fontSize: window.Digit.Utils.browser.isMobile() ? "12px" : "14px",
                         fontWeight: "600",
                       }}
-                      onClick={() =>
-                        window.open("https://nitcon.org/", "_blank")?.focus()
-                      }
+                      onClick={() => window.open("https://nitcon.org/", "_blank")?.focus()}
                     >
                       Designed & Developed By NITCON Ltd
                     </span>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormComposer, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Toast } from "@djb25/digit-ui-react-components";
 import { useNavigate } from "react-router-dom";
 import VendorConfig from "../../configs/VendorConfig";
 import { useQueryClient } from "@tanstack/react-query";

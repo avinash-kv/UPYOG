@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Card, Banner, CardText, SubmitBar, Loader, LinkButton, Toast, ActionBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Banner, CardText, SubmitBar, Loader, LinkButton, Toast, ActionBar } from "@djb25/digit-ui-react-components";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-
-
 
 const GetMessage = (type, action, isSuccess, isEmployee, t) => {
   return t(`${isEmployee ? "E" : "C"}S_MAINTENANCE_RESPONSE_${action ? action : "MAINTENANCE"}_${type}${isSuccess ? "" : "_ERROR"}`);
@@ -34,7 +32,7 @@ const BannerPicker = (props) => {
 };
 
 const EditMaintenance = (props) => {
-  console.log('For coming data from props in response:- ', props)
+  console.log("For coming data from props in response:- ", props);
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const navigate = Digit.Hooks.useCustomNavigate();
@@ -49,7 +47,6 @@ const EditMaintenance = (props) => {
     setShowToast(null);
     setError(null);
   };
-
 
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const location = useLocation();
@@ -95,11 +92,10 @@ const EditMaintenance = (props) => {
         {
           onError,
           onSuccess,
-        }
+        },
       );
     }
   }, []);
-
 
   if (mutation.isPending || (mutation.isIdle && !mutationHappened)) {
     return <Loader />;
@@ -117,11 +113,10 @@ const EditMaintenance = (props) => {
           isEmployee={props.parentRoute.includes("employee")}
         />
         <div className="assetv2-asset-dispose-response-flex-row">
-          <Link to={`${props.parentRoute}/assetservice/applicationsearch/application-details/${applicationDetail}`} >
+          <Link to={`${props.parentRoute}/assetservice/applicationsearch/application-details/${applicationDetail}`}>
             <SubmitBar label={t("AST_DEPRECIATION_LIST")} />
           </Link>
         </div>
-
       </Card>
       {showToast && <Toast error={showToast.key === "error" ? true : false} label={error} onClose={closeToast} />}
       <ActionBar>

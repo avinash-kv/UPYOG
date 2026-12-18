@@ -1,4 +1,4 @@
-import { Card, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Loader } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -12,10 +12,14 @@ const ReceiptsDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
   const GetCell = (value) => <span className="cell-text">{t(value)}</span>;
   const GetDateCell = (value) => {
     const date = new Date(value);
-    return <span className="cell-text">{date?.toLocaleDateString()}</span>
+    return <span className="cell-text">{date?.toLocaleDateString()}</span>;
   };
-  const GetSlaCell = (value, t, prefix = '') => {
-    return value == "CANCELLED" ? <span className="sla-cell-error">{t(`${prefix}${value}`) || ""}</span> : <span className="sla-cell-success">{t(`${prefix}${value}`) || ""}</span>;
+  const GetSlaCell = (value, t, prefix = "") => {
+    return value == "CANCELLED" ? (
+      <span className="sla-cell-error">{t(`${prefix}${value}`) || ""}</span>
+    ) : (
+      <span className="sla-cell-success">{t(`${prefix}${value}`) || ""}</span>
+    );
   };
   const data = props?.data?.Payments;
   const [FilterComponent, setComp] = useState(() => Digit.ComponentRegistryService?.getComponent(filterComponent));
@@ -27,7 +31,11 @@ const ReceiptsDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
         Cell: ({ row }) => {
           return (
             <span className="link">
-              <Link to={`/upyog-ui/employee/receipts/details/${row.original?.paymentDetails[0]?.businessService}/${encodeURIComponent(row.original?.paymentDetails[0]?.receiptNumber)}`}>{row.original?.paymentDetails[0]?.receiptNumber}</Link>
+              <Link
+                to={`/upyog-ui/employee/receipts/details/${row.original?.paymentDetails[0]?.businessService}/${encodeURIComponent(row.original?.paymentDetails[0]?.receiptNumber)}`}
+              >
+                {row.original?.paymentDetails[0]?.receiptNumber}
+              </Link>
             </span>
           );
         },
@@ -64,10 +72,9 @@ const ReceiptsDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
         Header: t("CR_COMMON_TABLE_COL_STATUS"),
         disableSortBy: true,
         Cell: ({ row }) => {
-          return GetSlaCell(`${row.original?.paymentStatus}`, t, 'RC_');
+          return GetSlaCell(`${row.original?.paymentStatus}`, t, "RC_");
         },
       },
-
     ];
   }, []);
 
@@ -134,7 +141,7 @@ const ReceiptsDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
                 link: "/upyog-ui/employee/receipts/inprogress",
                 businessService: "receipts",
                 roles: ["CR_PT"],
-              }
+              },
             ]}
             headerText={t("ACTION_TEST_RECEIPTS")}
             businessService={props.businessService}
@@ -162,9 +169,7 @@ const ReceiptsDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
           isInboxPage={!props?.isSearch}
           searchParams={props.searchParams}
         />
-        <div className={`result ${!props?.isSearch ? "inbox-result--with-margin" : "inbox-result--no-margin"}`}>
-          {result}
-        </div>
+        <div className={`result ${!props?.isSearch ? "inbox-result--with-margin" : "inbox-result--no-margin"}`}>{result}</div>
       </div>
     </div>
   );

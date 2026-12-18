@@ -1,16 +1,16 @@
 import React, { useState } from "react";
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import StatusCount from "./StatusCount";
 
 /**
  * Status Component
- * 
+ *
  * Renders a list of application status checkboxes for filtering the inbox.
  * Fetches available workflow statuses using `useApplicationStatusGeneral` hook
  * for the given business services. Supports "Show More/Less" for long status lists.
  * Excludes terminate states from the display.
- * 
+ *
  * Props:
  * - `onAssignmentChange`: Callback when a status checkbox is toggled
  * - `searchParams`: Current filter parameters containing selected statuses
@@ -34,9 +34,7 @@ const Status = ({ onAssignmentChange, searchParams, businessServices, statusMap 
 
   return userRoleStates?.filter((e) => !e.isTerminateState).length > 0 ? (
     <div className="status-container">
-      <div className="filter-label gc-status-text-style">
-        {t("PT_COMMON_TABLE_COL_STATUS_LABEL")}
-      </div>
+      <div className="filter-label gc-status-text-style">{t("PT_COMMON_TABLE_COL_STATUS_LABEL")}</div>
       {userRoleStates
         ?.filter((e) => !e.isTerminateState)
         ?.slice(0, 4)

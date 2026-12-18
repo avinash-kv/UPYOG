@@ -1,14 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  AppContainer,
-  BreadCrumb,
-  PrivateRoute,
-  ModuleHeader,
-  ArrowLeft,
-  HomeIcon,
-  LayoutWrapper,
-  NotFound,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, BreadCrumb, PrivateRoute, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper, NotFound } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import FstpAddVehicle from "./FstpAddVehicle";

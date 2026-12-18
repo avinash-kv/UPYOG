@@ -19,7 +19,7 @@ import {
   Loader,
   LabelFieldPair,
   VerticalTimeline,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { createPayloadOfWS, updatePayloadOfWS } from "../../../utils";

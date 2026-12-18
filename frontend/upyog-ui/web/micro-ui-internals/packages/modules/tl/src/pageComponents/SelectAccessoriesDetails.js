@@ -1,4 +1,4 @@
-import { CardLabel, FormStep, LinkButton, Loader, RadioOrSelect, TextInput } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, FormStep, LinkButton, Loader, RadioOrSelect, TextInput } from "@djb25/digit-ui-react-components";
 import isUndefined from "lodash/isUndefined";
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -6,24 +6,24 @@ import Timeline from "../components/TLTimeline";
 import { commonTransform, getUniqueItemsFromArray, stringReplaceAll } from "../utils";
 import { sortDropdownNames } from "../utils/index";
 
-const SelectAccessoriesDetails = ({
-  t,
-  config,
-  onSelect,
-  userType,
-  formData
-}) => {
+const SelectAccessoriesDetails = ({ t, config, onSelect, userType, formData }) => {
   let validation = {};
   const [Accessory, setAccessory] = useState(formData?.TadeDetails?.accessories?.Accessory || "");
   const [AccessoryCount, setAccessoryCount] = useState(formData?.TadeDetails?.accessories?.AccessoryCount || "");
   const [UnitOfMeasure, setUnitOfMeasure] = useState(formData?.TadeDetails?.accessories?.UnitOfMeasure || "");
   const [UomValue, setUomValue] = useState(formData?.TadeDetails?.accessories?.UomValue || "");
-  const [fields, setFeilds] = useState(formData?.TradeDetails && formData?.TradeDetails?.accessories && formData?.TradeDetails?.accessories.length > 0 ? formData?.TradeDetails?.accessories : [{
-    accessory: "",
-    accessorycount: "",
-    unit: null,
-    uom: null
-  }]);
+  const [fields, setFeilds] = useState(
+    formData?.TradeDetails && formData?.TradeDetails?.accessories && formData?.TradeDetails?.accessories.length > 0
+      ? formData?.TradeDetails?.accessories
+      : [
+          {
+            accessory: "",
+            accessorycount: "",
+            unit: null,
+            uom: null,
+          },
+        ],
+  );
   const [AccCountError, setAccCountError] = useState(null);
   const [AccUOMError, setAccUOMError] = useState(null);
   const [enableUOM, setenableUOM] = useState(false);
@@ -33,76 +33,80 @@ const SelectAccessoriesDetails = ({
   //let isEditProperty = formData?.isEditProperty || false;
   let isEditTrade = window.location.href.includes("edit-application");
   let isRenewTrade = window.location.href.includes("renew-trade");
-  const {
-    pathname: url
-  } = useLocation();
+  const { pathname: url } = useLocation();
   const editScreen = url.includes("/modify-application/");
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
-  const {
-    isLoading,
-    data: Data = {}
-  } = Digit.Hooks.tl.useTradeLicenseMDMS(stateId, "TradeLicense", "AccessoryCategory");
+  const { isLoading, data: Data = {} } = Digit.Hooks.tl.useTradeLicenseMDMS(stateId, "TradeLicense", "AccessoryCategory");
   const [accessories, SetAccessories] = useState([]);
-  const {
-    data: billingSlabData
-  } = Digit.Hooks.tl.useTradeLicenseBillingslab({
-    tenantId: TenantId,
-    filters: {}
-  }, {
-    select: data => {
-      return data?.billingSlab.filter(e => e.accessoryCategory && (window.location.href.includes("renew-trade") ? "RENEWAL" : "NEW") && e.uom);
-    }
-  });
+  const { data: billingSlabData } = Digit.Hooks.tl.useTradeLicenseBillingslab(
+    {
+      tenantId: TenantId,
+      filters: {},
+    },
+    {
+      select: (data) => {
+        return data?.billingSlab.filter((e) => e.accessoryCategory && (window.location.href.includes("renew-trade") ? "RENEWAL" : "NEW") && e.uom);
+      },
+    },
+  );
   useEffect(() => {
     if (billingSlabData && billingSlabData?.length > 0) {
-      const processedData = billingSlabData && billingSlabData.reduce((acc, item) => {
-        let accessory = {
-          active: true
-        };
-        let tradeType = {
-          active: true
-        };
-        if (item.accessoryCategory && item.tradeType === null) {
-          accessory.code = item.accessoryCategory;
-          accessory.uom = item.uom;
-          accessory.rate = item.rate;
-          item.rate && item.rate > 0 && acc.accessories.push(accessory);
-          accessory.fromUom = item.fromUom;
-          accessory.toUom = item.toUom;
-        } else if (item.accessoryCategory === null && item.tradeType) {
-          tradeType.code = item.tradeType;
-          tradeType.uom = item.uom;
-          tradeType.structureType = item.structureType;
-          tradeType.licenseType = item.licenseType;
-          tradeType.rate = item.rate;
-          tradeType.fromUom = item.fromUom;
-          tradeType.toUom = item.toUom;
-          !isUndefined(item.rate) && item.rate !== null && acc.tradeTypeData.push(tradeType);
-        }
-        return acc;
-      }, {
-        accessories: [],
-        tradeTypeData: []
-      });
+      const processedData =
+        billingSlabData &&
+        billingSlabData.reduce(
+          (acc, item) => {
+            let accessory = {
+              active: true,
+            };
+            let tradeType = {
+              active: true,
+            };
+            if (item.accessoryCategory && item.tradeType === null) {
+              accessory.code = item.accessoryCategory;
+              accessory.uom = item.uom;
+              accessory.rate = item.rate;
+              item.rate && item.rate > 0 && acc.accessories.push(accessory);
+              accessory.fromUom = item.fromUom;
+              accessory.toUom = item.toUom;
+            } else if (item.accessoryCategory === null && item.tradeType) {
+              tradeType.code = item.tradeType;
+              tradeType.uom = item.uom;
+              tradeType.structureType = item.structureType;
+              tradeType.licenseType = item.licenseType;
+              tradeType.rate = item.rate;
+              tradeType.fromUom = item.fromUom;
+              tradeType.toUom = item.toUom;
+              !isUndefined(item.rate) && item.rate !== null && acc.tradeTypeData.push(tradeType);
+            }
+            return acc;
+          },
+          {
+            accessories: [],
+            tradeTypeData: [],
+          },
+        );
       const accessories = getUniqueItemsFromArray(processedData.accessories, "code");
       let structureTypes = getUniqueItemsFromArray(processedData.tradeTypeData, "structureType");
-      structureTypes = commonTransform({
-        StructureType: structureTypes.map(item => {
-          return {
-            code: item.structureType,
-            active: true
-          };
-        })
-      }, "StructureType");
+      structureTypes = commonTransform(
+        {
+          StructureType: structureTypes.map((item) => {
+            return {
+              code: item.structureType,
+              active: true,
+            };
+          }),
+        },
+        "StructureType",
+      );
       let licenseTypes = getUniqueItemsFromArray(processedData.tradeTypeData, "licenseType");
-      licenseTypes = licenseTypes.map(item => {
+      licenseTypes = licenseTypes.map((item) => {
         return {
           code: item.licenseType,
-          active: true
+          active: true,
         };
       });
-      accessories?.map(data => {
+      accessories?.map((data) => {
         data.i18nKey = t(`TRADELICENSE_ACCESSORIESCATEGORY_${stringReplaceAll(data?.code?.toUpperCase(), "-", "_")}`);
       });
 
@@ -112,12 +116,13 @@ const SelectAccessoriesDetails = ({
   }, [billingSlabData]);
   function getAccessoryCategoryDropDown() {
     let AccessoryCategoryMenu = [];
-    Data && Data?.TradeLicense?.AccessoriesCategory.map(ob => {
-      AccessoryCategoryMenu.push({
-        i18nKey: `TRADELICENSE_ACCESSORIESCATEGORY_${ob.code.replaceAll("-", "_")}`,
-        code: `${ob.code}`
+    Data &&
+      Data?.TradeLicense?.AccessoriesCategory.map((ob) => {
+        AccessoryCategoryMenu.push({
+          i18nKey: `TRADELICENSE_ACCESSORIESCATEGORY_${ob.code.replaceAll("-", "_")}`,
+          code: `${ob.code}`,
+        });
       });
-    });
     return AccessoryCategoryMenu;
   }
   function handleAdd() {
@@ -126,7 +131,7 @@ const SelectAccessoriesDetails = ({
       accessory: "",
       accessorycount: "",
       unit: null,
-      uom: null
+      uom: null,
     });
     setFeilds(values);
   }
@@ -146,7 +151,7 @@ const SelectAccessoriesDetails = ({
     acc[i].uom = "";
     setenableUOM(true);
     acc[i].unit = value?.uom != null ? value.uom : "";
-    Array.from(document.querySelectorAll("input"))?.forEach(input => input.value = "");
+    Array.from(document.querySelectorAll("input"))?.forEach((input) => (input.value = ""));
     setUnitOfMeasure(value?.uom != null ? value.uom : null);
     // Data?.TradeLicense?.AccessoriesCategory.map((ob) => {
     //   if (value.code === ob.code && ob.uom != null) {
@@ -215,72 +220,147 @@ const SelectAccessoriesDetails = ({
     sessionStorage.setItem("VisitedAccessoriesDetails", true);
     formdata = {
       ...data,
-      accessories: fields
+      accessories: fields,
     };
     onSelect(config.key, formdata);
   };
   function canMoveNext() {
-    if (!fields?.[0]?.accessory || !fields?.[0]?.accessorycount || fields?.[0]?.unit && !fields?.[0]?.uom || AccCountError || AccUOMError) return true;else return false;
+    if (!fields?.[0]?.accessory || !fields?.[0]?.accessorycount || (fields?.[0]?.unit && !fields?.[0]?.uom) || AccCountError || AccUOMError)
+      return true;
+    else return false;
   }
   const onSkip = () => onSelect();
-  return <React.Fragment>
+  return (
+    <React.Fragment>
       {window.location.href.includes("/citizen") ? <Timeline /> : null}
-      {isLoading ? <Loader /> : <FormStep config={config} onSelect={goNext} onSkip={onSkip} t={t} forcedError={t(AccCountError) || t(AccUOMError)} isDisabled={canMoveNext()}>
+      {isLoading ? (
+        <Loader />
+      ) : (
+        <FormStep config={config} onSelect={goNext} onSkip={onSkip} t={t} forcedError={t(AccCountError) || t(AccUOMError)} isDisabled={canMoveNext()}>
           {fields.map((field, index) => {
-        return <div key={`${field}-${index}`}>
+            return (
+              <div key={`${field}-${index}`}>
                 <div className="tl-select-accessories-details-mt-sm">
-                  <CardLabel>{`${t("TL_ACCESSORY_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <LinkButton label={<div>
+                  <CardLabel>
+                    {`${t("TL_ACCESSORY_LABEL")}`}
+                    <span className="check-page-link-button"> *</span>
+                  </CardLabel>
+                  <LinkButton
+                    label={
+                      <div>
                         <span>
-                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="tl-select-accessories-details-link-relative">
-                            <path d="M1 16C1 17.1 1.9 18 3 18H11C12.1 18 13 17.1 13 16V4H1V16ZM14 1H10.5L9.5 0H4.5L3.5 1H0V3H14V1Z" fill={!(fields.length == 1) ? "#494848" : "#FAFAFA"} />
+                          <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="tl-select-accessories-details-link-relative"
+                          >
+                            <path
+                              d="M1 16C1 17.1 1.9 18 3 18H11C12.1 18 13 17.1 13 16V4H1V16ZM14 1H10.5L9.5 0H4.5L3.5 1H0V3H14V1Z"
+                              fill={!(fields.length == 1) ? "#494848" : "#FAFAFA"}
+                            />
                           </svg>
                         </span>
-                      </div>} onClick={e => handleRemove(index)} className="tl-select-accessories-details-link" />
-                  {!isLoading ? <RadioOrSelect t={t} optionKey="i18nKey" isMandatory={config.isMandatory}
-            //options={[{ i18nKey: "a" }, { i18nKey: "a" }, { i18nKey: "a" }, { i18nKey: "a" }, { i18nKey: "a" }, { i18nKey: "a" }]}
-            options={sortDropdownNames(accessories, "i18nKey", t) || []} selectedOption={field.accessory} onSelect={e => selectAccessory(index, e)} isPTFlow={true} /> : <Loader />}
-                  <CardLabel>{`${t("TL_ACCESSORY_COUNT_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <TextInput t={t} type={"text"} isMandatory={false} optionKey="i18nKey" name="AccessoryCount" value={field.accessorycount} onChange={e => selectAccessoryCount(index, e)}
-            //disable={(isEditTrade || isRenewTrade) && (formData?.TradeDetails?.accessories.length - 1 < index ? false : field.accessorycount)}
-            disable={isRenewTrade || isEditTrade ? !enableUOM : false} {...validation = {
-              isRequired: true,
-              pattern: "[0-9]+",
-              type: "text",
-              title: t("TL_WRONG_UOM_COUNT_ERROR")
-            }} className="tl-select-accessories-details-label" />
+                      </div>
+                    }
+                    onClick={(e) => handleRemove(index)}
+                    className="tl-select-accessories-details-link"
+                  />
+                  {!isLoading ? (
+                    <RadioOrSelect
+                      t={t}
+                      optionKey="i18nKey"
+                      isMandatory={config.isMandatory}
+                      //options={[{ i18nKey: "a" }, { i18nKey: "a" }, { i18nKey: "a" }, { i18nKey: "a" }, { i18nKey: "a" }, { i18nKey: "a" }]}
+                      options={sortDropdownNames(accessories, "i18nKey", t) || []}
+                      selectedOption={field.accessory}
+                      onSelect={(e) => selectAccessory(index, e)}
+                      isPTFlow={true}
+                    />
+                  ) : (
+                    <Loader />
+                  )}
+                  <CardLabel>
+                    {`${t("TL_ACCESSORY_COUNT_LABEL")}`}
+                    <span className="check-page-link-button"> *</span>
+                  </CardLabel>
+                  <TextInput
+                    t={t}
+                    type={"text"}
+                    isMandatory={false}
+                    optionKey="i18nKey"
+                    name="AccessoryCount"
+                    value={field.accessorycount}
+                    onChange={(e) => selectAccessoryCount(index, e)}
+                    //disable={(isEditTrade || isRenewTrade) && (formData?.TradeDetails?.accessories.length - 1 < index ? false : field.accessorycount)}
+                    disable={isRenewTrade || isEditTrade ? !enableUOM : false}
+                    {...(validation = {
+                      isRequired: true,
+                      pattern: "[0-9]+",
+                      type: "text",
+                      title: t("TL_WRONG_UOM_COUNT_ERROR"),
+                    })}
+                    className="tl-select-accessories-details-label"
+                  />
                   <CardLabel>{`${t("TL_UNIT_OF_MEASURE_LABEL")}`}</CardLabel>
-                  <TextInput t={t} type={"text"} isMandatory={false} optionKey="i18nKey" name="UnitOfMeasure" value={field.unit} onChange={e => selectUnitOfMeasure(index, e)} disable={true}
-            /* {...(validation = {
+                  <TextInput
+                    t={t}
+                    type={"text"}
+                    isMandatory={false}
+                    optionKey="i18nKey"
+                    name="UnitOfMeasure"
+                    value={field.unit}
+                    onChange={(e) => selectUnitOfMeasure(index, e)}
+                    disable={true}
+                    /* {...(validation = {
             isRequired: true,
             pattern: "^[a-zA-Z-.`' ]*$",
             type: "text",
             title: t("PT_NAME_ERROR_MESSAGE"),
-            })} */ className="tl-select-accessories-details-label" />
-                  <CardLabel>{`${t("TL_NEW_TRADE_DETAILS_UOM_VALUE_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <TextInput t={t} type={"text"} isMandatory={false} optionKey="i18nKey" name="UomValue" value={field.uom} onChange={e => selectUomValue(index, e)}
-            // disable={
-            //   isEditTrade || isRenewTrade
-            //     ? (isEditTrade || isRenewTrade) && (formData?.TradeDetails?.accessories.length - 1 < index ? false : field.uom)
-            //     : !field.unit
-            // }
-            //disable={isUpdateProperty || isEditProperty}
-            disable={isRenewTrade || isEditTrade ? !enableUOM : false} {...validation = {
-              isRequired: true,
-              pattern: "[0-9]+",
-              type: "text",
-              title: t("TL_WRONG_UOM_VALUE_ERROR")
-            }} className="tl-select-accessories-details-label" />
+            })} */ className="tl-select-accessories-details-label"
+                  />
+                  <CardLabel>
+                    {`${t("TL_NEW_TRADE_DETAILS_UOM_VALUE_LABEL")}`}
+                    <span className="check-page-link-button"> *</span>
+                  </CardLabel>
+                  <TextInput
+                    t={t}
+                    type={"text"}
+                    isMandatory={false}
+                    optionKey="i18nKey"
+                    name="UomValue"
+                    value={field.uom}
+                    onChange={(e) => selectUomValue(index, e)}
+                    // disable={
+                    //   isEditTrade || isRenewTrade
+                    //     ? (isEditTrade || isRenewTrade) && (formData?.TradeDetails?.accessories.length - 1 < index ? false : field.uom)
+                    //     : !field.unit
+                    // }
+                    //disable={isUpdateProperty || isEditProperty}
+                    disable={isRenewTrade || isEditTrade ? !enableUOM : false}
+                    {...(validation = {
+                      isRequired: true,
+                      pattern: "[0-9]+",
+                      type: "text",
+                      title: t("TL_WRONG_UOM_VALUE_ERROR"),
+                    })}
+                    className="tl-select-accessories-details-label"
+                  />
                 </div>
-              </div>;
-      })}
+              </div>
+            );
+          })}
           {/* <hr color="#d6d5d4" className="break-line"></hr> */}
           <div className="tl-select-accessories-details-flex">
             <button type="button" onClick={() => handleAdd()} className="tl-select-accessories-details-btn">
               {`${t("TL_ADD_MORE_TRADE_ACC")}`}
             </button>
           </div>
-        </FormStep>}
-    </React.Fragment>;
+        </FormStep>
+      )}
+    </React.Fragment>
+  );
 };
 export default SelectAccessoriesDetails;

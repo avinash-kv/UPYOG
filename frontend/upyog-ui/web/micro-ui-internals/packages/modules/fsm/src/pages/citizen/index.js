@@ -1,14 +1,5 @@
 import React from "react";
-import {
-  BackButton,
-  PrivateRoute,
-  LayoutWrapper,
-  ModuleHeader,
-  ArrowLeft,
-  HomeIcon,
-  AppContainer,
-  NotFound,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { BackButton, PrivateRoute, LayoutWrapper, ModuleHeader, ArrowLeft, HomeIcon, AppContainer, NotFound } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 

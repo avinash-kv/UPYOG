@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Loader, MultiSelectDropdown, RemoveableTag } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, MultiSelectDropdown, RemoveableTag } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import ServiceCategoryCount from "./ServiceCategoryCount";
 
@@ -28,10 +28,9 @@ const ServiceCategory = ({
     stateId,
     "BillingService",
     "BusinessService",
-    "[?(@.type=='Adhoc' && @.isActive==true)]"
+    "[?(@.type=='Adhoc' && @.isActive==true)]",
   );
   const { data: OffenceTypeData, isLoading: OffenceTypeLoading } = Digit.Hooks.useCustomMDMS(tenantId, "Challan", [{ name: "OffenceType" }]);
-
 
   let newMenu = [];
   const stringReplaceAll = (str = "", searcher = "", replaceWith = "") => {
@@ -64,9 +63,7 @@ const ServiceCategory = ({
 
   return (
     <div className="status-container">
-      <div className="filter-label cg-font-normal">
-        {t("CHALLAN_OFFENCE_TYPE")}
-      </div>
+      <div className="filter-label cg-font-normal">{t("CHALLAN_OFFENCE_TYPE")}</div>
       <MultiSelectDropdown
         className="form-field"
         isMandatory={true}

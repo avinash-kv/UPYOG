@@ -1,4 +1,4 @@
-// import { Card, CardHeader, CardSubHeader, CardText, Loader, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+// import { Card, CardHeader, CardSubHeader, CardText, Loader, SubmitBar } from "@djb25/digit-ui-react-components";
 // import React, { useEffect } from "react";
 // import { cardBodyStyle, stringReplaceAll } from "../utils";
 // //import { map } from "lodash-es";
@@ -68,7 +68,7 @@
 // export default ServiceDoc;
 
 import React from "react";
-import { ActionBar, Card, Loader, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { ActionBar, Card, Loader, SubmitBar } from "@djb25/digit-ui-react-components";
 import { stringReplaceAll } from "../utils";
 
 const ServiceDoc = ({ t, config, onSelect }) => {

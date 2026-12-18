@@ -1,4 +1,4 @@
-import { Banner, Card, CardText, SubmitBar, ActionBar, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, CardText, SubmitBar, ActionBar, Loader } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import getPDFData from "../../utils/getWSAcknowledgementData";
@@ -268,9 +268,21 @@ const WSResponse = (props) => {
                         waterApplicationData?.propertyDetails?.owners?.map((o) => o.name).join(",");
                       let isDisconnectFlow = waterApplicationData?.applicationData?.applicationNo?.includes("DC");
                       if (isEmployee) {
-                        navigate({ pathname: `/digit-ui/employee/payment/collect/${businessService}/${encodeURIComponent(consumerCodeOriginal)}/${tenantId}`, search: `?tenantId=${tenantId}&consumerCode=${consumerCodeOriginal}&ISWSAPP&applicationNumber=${consumerCodeOriginal}` }, { state: {} });
+                        navigate(
+                          {
+                            pathname: `/digit-ui/employee/payment/collect/${businessService}/${encodeURIComponent(consumerCodeOriginal)}/${tenantId}`,
+                            search: `?tenantId=${tenantId}&consumerCode=${consumerCodeOriginal}&ISWSAPP&applicationNumber=${consumerCodeOriginal}`,
+                          },
+                          { state: {} },
+                        );
                       } else {
-                        navigate({ pathname: `/digit-ui/citizen/payment/my-bills/${businessService}/${consumerCode}`, search: `?workflow=WNS&tenantId=${tenantId}&ConsumerName=${consumerName}&isDisoconnectFlow=${isDisconnectFlow}&consumerCode=${consumerCodeOriginal}` }, { state: {} });
+                        navigate(
+                          {
+                            pathname: `/digit-ui/citizen/payment/my-bills/${businessService}/${consumerCode}`,
+                            search: `?workflow=WNS&tenantId=${tenantId}&ConsumerName=${consumerName}&isDisoconnectFlow=${isDisconnectFlow}&consumerCode=${consumerCodeOriginal}`,
+                          },
+                          { state: {} },
+                        );
                       }
                     }}
                   />
@@ -293,9 +305,21 @@ const WSResponse = (props) => {
                         sewerageApplicationData?.propertyDetails?.owners?.map((o) => o.name).join(",");
                       let isDisconnectFlow = sewerageApplicationData?.applicationData?.applicationNo?.includes("DC");
                       if (isEmployee) {
-                        navigate({ pathname: `/digit-ui/employee/payment/collect/${businessService}/${encodeURIComponent(consumerCodeOriginal)}/${tenantId}`, search: `?tenantId=${tenantId}&consumerCode=${consumerCodeOriginal}&ISWSAPP&applicationNumber=${consumerCodeOriginal}` }, { state: {} });
+                        navigate(
+                          {
+                            pathname: `/digit-ui/employee/payment/collect/${businessService}/${encodeURIComponent(consumerCodeOriginal)}/${tenantId}`,
+                            search: `?tenantId=${tenantId}&consumerCode=${consumerCodeOriginal}&ISWSAPP&applicationNumber=${consumerCodeOriginal}`,
+                          },
+                          { state: {} },
+                        );
                       } else {
-                        navigate({ pathname: `/digit-ui/citizen/payment/my-bills/${businessService}/${consumerCode}`, search: `?workflow=WNS&tenantId=${tenantId}&ConsumerName=${consumerName}&isDisoconnectFlow=${isDisconnectFlow}&consumerCode=${consumerCodeOriginal}` }, { state: {} });
+                        navigate(
+                          {
+                            pathname: `/digit-ui/citizen/payment/my-bills/${businessService}/${consumerCode}`,
+                            search: `?workflow=WNS&tenantId=${tenantId}&ConsumerName=${consumerName}&isDisoconnectFlow=${isDisconnectFlow}&consumerCode=${consumerCodeOriginal}`,
+                          },
+                          { state: {} },
+                        );
                       }
                     }}
                   />

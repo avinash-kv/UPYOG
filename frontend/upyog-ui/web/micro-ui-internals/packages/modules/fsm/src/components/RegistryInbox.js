@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-import { Card, Dropdown, Loader, Menu, SubmitBar, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Dropdown, Loader, Menu, SubmitBar, Toast } from "@djb25/digit-ui-react-components";
 import ApplicationTable from "./inbox/ApplicationTable";
 import Filter from "./inbox/Filter";
-import { ToggleSwitch } from "@nudmcdgnpm/digit-ui-react-components";
+import { ToggleSwitch } from "@djb25/digit-ui-react-components";
 import RegistrySearch from "./RegistrySearch";
 import { useQueryClient } from "@tanstack/react-query";
 

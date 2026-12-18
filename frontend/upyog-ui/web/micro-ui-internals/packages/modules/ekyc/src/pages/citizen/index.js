@@ -1,5 +1,5 @@
 import React from "react";
-import { AppContainer, PrivateRoute, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, PrivateRoute, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useLocation, useMatch, Navigate, Routes } from "react-router-dom";
 import Review from "../../components/Review";

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, TextInput, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, TextInput, Toast } from "@djb25/digit-ui-react-components";
 import { useNavigate, useLocation } from "react-router-dom";
 
 const WSDisconnectionConsumerDetails = ({ userType, flow = "disconnection" }) => {

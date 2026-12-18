@@ -5,27 +5,10 @@
  * Receipt consumerCodes use allotmentNo (same as Make Payment billing key).
  */
 import React, { useCallback, useMemo, useState } from "react";
-import {
-  Header,
-  Loader,
-  TextInput,
-  SubmitBar,
-  Card,
-  CardLabel,
-  DatePicker,
-  Row,
-  StatusTable,
-  sortByOrder,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, Loader, TextInput, SubmitBar, Card, CardLabel, DatePicker, Row, StatusTable, sortByOrder } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
-import {
-  getAllotmentNo,
-  resolvePaymentHistoryConfig,
-} from "../../utils/estMdmsUtils";
-import {
-  formatReceiptDate,
-  toBillingCycleLabel,
-} from "../../utils/estDisplayUtils";
+import { getAllotmentNo, resolvePaymentHistoryConfig } from "../../utils/estMdmsUtils";
+import { formatReceiptDate, toBillingCycleLabel } from "../../utils/estDisplayUtils";
 import styles from "../../styles/ESTMyApplications.module.scss";
 
 const toStartOfDay = (value) => {
@@ -52,32 +35,19 @@ const formatFieldValue = (row, field) => {
 
 export const ESTPaymentHistory = () => {
   const { t } = useTranslation();
-  const tenantId =
-    Digit.ULBService.getCitizenCurrentTenant(true) ||
-    Digit.ULBService.getCurrentTenantId();
+  const tenantId = Digit.ULBService.getCitizenCurrentTenant(true) || Digit.ULBService.getCurrentTenantId();
   const user = Digit.UserService.getUser()?.info;
   const mobileNumber = user?.mobileNumber;
   const stateId = Digit.ULBService.getStateId();
 
-  const { data: mdmsPaymentHistory } = Digit.Hooks.useEnabledMDMS(
-    stateId,
-    "Estate",
-    [{ name: "PaymentHistoryConfig" }],
-    {
-      select: (mdms) => mdms?.Estate?.PaymentHistoryConfig || null,
-    }
-  );
+  const { data: mdmsPaymentHistory } = Digit.Hooks.useEnabledMDMS(stateId, "Estate", [{ name: "PaymentHistoryConfig" }], {
+    select: (mdms) => mdms?.Estate?.PaymentHistoryConfig || null,
+  });
 
-  const config = useMemo(
-    () => resolvePaymentHistoryConfig(mdmsPaymentHistory),
-    [mdmsPaymentHistory]
-  );
+  const config = useMemo(() => resolvePaymentHistoryConfig(mdmsPaymentHistory), [mdmsPaymentHistory]);
 
   const filters = useMemo(() => sortByOrder(config.filters), [config.filters]);
-  const resultFields = useMemo(
-    () => sortByOrder(config.resultFields),
-    [config.resultFields]
-  );
+  const resultFields = useMemo(() => sortByOrder(config.resultFields), [config.resultFields]);
 
   const [draftFilters, setDraftFilters] = useState({
     allotmentNo: "",
@@ -90,20 +60,14 @@ export const ESTPaymentHistory = () => {
     toDate: "",
   });
 
-  const {
-    data: allotmentResponse,
-    isLoading: isAllotmentsLoading,
-  } = Digit.Hooks.estate.useESTApplicationSearch({
+  const { data: allotmentResponse, isLoading: isAllotmentsLoading } = Digit.Hooks.estate.useESTApplicationSearch({
     filters: { tenantId, mobileNo: mobileNumber, limit: 100 },
     config: {
       enabled: Boolean(tenantId && mobileNumber),
     },
   });
 
-  const {
-    data: assetResponse,
-    isLoading: isAssetsLoading,
-  } = Digit.Hooks.estate.useESTAssetSearch({
+  const { data: assetResponse, isLoading: isAssetsLoading } = Digit.Hooks.estate.useESTAssetSearch({
     tenantId,
     filters: {
       AssetSearchCriteria: {
@@ -120,15 +84,7 @@ export const ESTPaymentHistory = () => {
   const assets = assetResponse?.Assets || [];
 
   // Billing consumerCodes are allotmentNo (same key as Make Payment / fetchBill).
-  const consumerCodes = useMemo(
-    () =>
-      [
-        ...new Set(
-          allotments.map((item) => getAllotmentNo(item)).filter(Boolean)
-        ),
-      ].join(","),
-    [allotments]
-  );
+  const consumerCodes = useMemo(() => [...new Set(allotments.map((item) => getAllotmentNo(item)).filter(Boolean))].join(","), [allotments]);
 
   const allotmentByConsumerCode = useMemo(
     () =>
@@ -137,7 +93,7 @@ export const ESTPaymentHistory = () => {
         if (key && !acc[key]) acc[key] = item;
         return acc;
       }, {}),
-    [allotments]
+    [allotments],
   );
 
   const allotmentByAssetNo = useMemo(
@@ -147,7 +103,7 @@ export const ESTPaymentHistory = () => {
         if (key && !acc[key]) acc[key] = item;
         return acc;
       }, {}),
-    [allotments]
+    [allotments],
   );
 
   const assetByEstateNo = useMemo(
@@ -157,13 +113,10 @@ export const ESTPaymentHistory = () => {
         if (key && !acc[key]) acc[key] = item;
         return acc;
       }, {}),
-    [assets]
+    [assets],
   );
 
-  const {
-    data: receiptResponse,
-    isLoading: isReceiptsLoading,
-  } = Digit.Hooks.useRecieptSearch(
+  const { data: receiptResponse, isLoading: isReceiptsLoading } = Digit.Hooks.useRecieptSearch(
     {
       tenantId,
       businessService: config.businessService || "est-services",
@@ -173,19 +126,15 @@ export const ESTPaymentHistory = () => {
     {
       enabled: Boolean(tenantId && consumerCodes),
       retry: false,
-    }
+    },
   );
 
   const paymentData = useMemo(() => {
     const payments = receiptResponse?.Payments || [];
     return payments.map((payment) => {
       const detail = payment?.paymentDetails?.[0] || {};
-      const consumerCode =
-        detail?.bill?.consumerCode || payment?.consumerCode || "";
-      const allotment =
-        allotmentByConsumerCode[consumerCode] ||
-        allotmentByAssetNo[consumerCode] ||
-        {};
+      const consumerCode = detail?.bill?.consumerCode || payment?.consumerCode || "";
+      const allotment = allotmentByConsumerCode[consumerCode] || allotmentByAssetNo[consumerCode] || {};
       const assetKey = allotment?.assetNo || consumerCode;
       const asset = assetByEstateNo[assetKey] || {};
 
@@ -195,24 +144,13 @@ export const ESTPaymentHistory = () => {
         receiptDateLabel: formatReceiptDate(detail?.receiptDate),
         assetNo: allotment?.assetNo || consumerCode || "N/A",
         allotmentNo: getAllotmentNo(allotment) || consumerCode || "N/A",
-        buildingName:
-          asset?.buildingName ||
-          asset?.assetName ||
-          allotment?.buildingName ||
-          allotment?.assetName ||
-          "N/A",
+        buildingName: asset?.buildingName || asset?.assetName || allotment?.buildingName || allotment?.assetName || "N/A",
         billingCycle: toBillingCycleLabel(allotment?.billingCycle, t),
         amountPaid: payment?.totalAmountPaid ?? detail?.totalAmountPaid ?? 0,
         paymentMode: payment?.paymentMode || "N/A",
       };
     });
-  }, [
-    receiptResponse,
-    allotmentByConsumerCode,
-    allotmentByAssetNo,
-    assetByEstateNo,
-    t,
-  ]);
+  }, [receiptResponse, allotmentByConsumerCode, allotmentByAssetNo, assetByEstateNo, t]);
 
   const filteredData = useMemo(() => {
     const normalizedSearch = String(appliedFilters.allotmentNo || "")
@@ -265,17 +203,12 @@ export const ESTPaymentHistory = () => {
                 <div className={styles["est-myapps__field-inner"]}>
                   <CardLabel>{t(field.key)}</CardLabel>
                   {field.type === "date" ? (
-                    <DatePicker
-                      date={draftFilters[field.name] || ""}
-                      onChange={(value) => handleFilterChange(field.name, value)}
-                    />
+                    <DatePicker date={draftFilters[field.name] || ""} onChange={(value) => handleFilterChange(field.name, value)} />
                   ) : (
                     <TextInput
                       placeholder={t(field.placeholder || field.key)}
                       value={draftFilters[field.name] || ""}
-                      onChange={(e) =>
-                        handleFilterChange(field.name, e.target.value)
-                      }
+                      onChange={(e) => handleFilterChange(field.name, e.target.value)}
                       className={styles["est-myapps__text-input"]}
                     />
                   )}
@@ -285,14 +218,8 @@ export const ESTPaymentHistory = () => {
 
             <div>
               <div className={styles["est-myapps__search-btn-wrap"]}>
-                <SubmitBar
-                  label={t(config.actionButton?.search || "ES_COMMON_SEARCH")}
-                  onSubmit={handleSearch}
-                />
-                <p
-                  className={`link ${styles["est-myapps__clear-link"]}`}
-                  onClick={handleClear}
-                >
+                <SubmitBar label={t(config.actionButton?.search || "ES_COMMON_SEARCH")} onSubmit={handleSearch} />
+                <p className={`link ${styles["est-myapps__clear-link"]}`} onClick={handleClear}>
                   {t(config.actionButton?.clear || "ES_COMMON_CLEAR_ALL")}
                 </p>
               </div>
@@ -303,27 +230,17 @@ export const ESTPaymentHistory = () => {
 
       <div>
         {filteredData.map((row, index) => (
-          <Card
-            key={`${row.receiptNumber}-${row.allotmentNo}-${index}`}
-            className={styles["est-myapps__card"]}
-          >
+          <Card key={`${row.receiptNumber}-${row.allotmentNo}-${index}`} className={styles["est-myapps__card"]}>
             <StatusTable>
               {resultFields.map((field) => (
-                <Row
-                  key={field.key}
-                  className="border-none"
-                  label={t(field.key)}
-                  text={formatFieldValue(row, field)}
-                />
+                <Row key={field.key} className="border-none" label={t(field.key)} text={formatFieldValue(row, field)} />
               ))}
             </StatusTable>
           </Card>
         ))}
 
         {filteredData.length === 0 ? (
-          <p className={styles["est-myapps__msg"]}>
-            {t(config.emptyState?.message || "EST_NO_APPLICATION_FOUND_MSG")}
-          </p>
+          <p className={styles["est-myapps__msg"]}>{t(config.emptyState?.message || "EST_NO_APPLICATION_FOUND_MSG")}</p>
         ) : null}
       </div>
     </>

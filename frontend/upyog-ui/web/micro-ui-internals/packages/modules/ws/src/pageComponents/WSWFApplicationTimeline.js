@@ -1,4 +1,4 @@
-import { Loader, LinkButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, LinkButton } from "@djb25/digit-ui-react-components";
 import React, { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";

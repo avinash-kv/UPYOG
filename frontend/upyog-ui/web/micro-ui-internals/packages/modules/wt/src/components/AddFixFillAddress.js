@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { CardLabel, TextInput, Dropdown, Card, CardSubHeader, CollapsibleCardPage } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, TextInput, Dropdown, Card, CardSubHeader, CollapsibleCardPage } from "@djb25/digit-ui-react-components";
 import { useLocation } from "react-router-dom";
 import { geocodeAddress } from "../utils/geocodingUtils";
 

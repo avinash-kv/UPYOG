@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Toast } from "@djb25/digit-ui-react-components";
 
 const Step1_ExistingConnection = ({ t, applicationDetails, propertyId, mobileNumber, onVerify }) => {
   const [showToast, setShowToast] = useState(null);

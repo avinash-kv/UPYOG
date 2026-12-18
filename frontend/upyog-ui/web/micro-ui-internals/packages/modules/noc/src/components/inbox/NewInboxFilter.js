@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { FilterFormField, RadioButtons, CheckBox, Loader, SubmitBar, CloseSvg } from "@nudmcdgnpm/digit-ui-react-components";
+import { FilterFormField, RadioButtons, CheckBox, Loader, SubmitBar, CloseSvg } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
 /**
- * Component for Filters -> inside inbox there will be a card on the left side with filters 
+ * Component for Filters -> inside inbox there will be a card on the left side with filters
  * such as application Status, assigned to whom ( me or all)
- * 
+ *
  * Using this filters, employee can filters application as per user, business service and applicationStatus
  */
 
@@ -23,17 +23,19 @@ const Filter = ({ searchParams, onFilterChange, defaultSearchParams, statusMap, 
     { code: "ASSIGNED_TO_ALL", name: t("ES_INBOX_ASSIGNED_TO_ALL") },
   ];
 
-  const businessServices = [{
-    code: "FIRENOC",
-    active: true,
-    roles: ["NOC_CEMP"],
-    i18nKey: "WF_FIRENOC_BUSINESS_SERVICE"}];
+  const businessServices = [
+    {
+      code: "FIRENOC",
+      active: true,
+      roles: ["NOC_CEMP"],
+      i18nKey: "WF_FIRENOC_BUSINESS_SERVICE",
+    },
+  ];
 
   // Get statuses for selected business service from statusMap
   const selectedServiceCode = localParams.businessService?.code;
-  const statusesForService = selectedServiceCode && statusMap
-    ? Object.values(statusMap).filter((s) => s.businessservice === selectedServiceCode)
-    : [];
+  const statusesForService =
+    selectedServiceCode && statusMap ? Object.values(statusMap).filter((s) => s.businessservice === selectedServiceCode) : [];
 
   const handleApply = () => {
     onFilterChange({ ...localParams });
@@ -51,8 +53,14 @@ const Filter = ({ searchParams, onFilterChange, defaultSearchParams, statusMap, 
       <div className="filter-card">
         <div className="heading noc-new-inbox-filter-wrapper">
           <div className="filter-label">{t("ES_COMMON_FILTER_BY")}:</div>
-          <div className="clearAll" onClick={handleClear}>{t("ES_COMMON_CLEAR_ALL")}</div>
-          {type === "mobile" && <span onClick={onClose}><CloseSvg /></span>}
+          <div className="clearAll" onClick={handleClear}>
+            {t("ES_COMMON_CLEAR_ALL")}
+          </div>
+          {type === "mobile" && (
+            <span onClick={onClose}>
+              <CloseSvg />
+            </span>
+          )}
         </div>
 
         {/* Assigned To */}
@@ -67,9 +75,7 @@ const Filter = ({ searchParams, onFilterChange, defaultSearchParams, statusMap, 
 
         {/* Business Service */}
         <FilterFormField>
-          <div className="filter-label sub-filter-label noc-new-inbox-filter-text-style">
-            {t("BUSINESS_SERVICE")}
-          </div>
+          <div className="filter-label sub-filter-label noc-new-inbox-filter-text-style">{t("BUSINESS_SERVICE")}</div>
           <RadioButtons
             onSelect={(e) => setLocalParams((p) => ({ ...p, businessService: e, applicationStatus: [] }))}
             selectedOption={localParams.businessService}
@@ -81,9 +87,7 @@ const Filter = ({ searchParams, onFilterChange, defaultSearchParams, statusMap, 
         {/* Application Status — only shown when a business service is selected */}
         {localParams.businessService && (
           <FilterFormField>
-            <div className="filter-label sub-filter-label noc-new-inbox-filter-text-style">
-              {t("ACTION_TEST_APPLICATION_STATUS")}
-            </div>
+            <div className="filter-label sub-filter-label noc-new-inbox-filter-text-style">{t("ACTION_TEST_APPLICATION_STATUS")}</div>
             {!statusMap ? (
               <Loader />
             ) : statusesForService.length === 0 ? null : (

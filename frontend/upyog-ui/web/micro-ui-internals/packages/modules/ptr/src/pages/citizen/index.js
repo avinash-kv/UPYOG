@@ -17,18 +17,15 @@
   - `/petservice/search`: For searching applications with filters.
 */
 
-
-import { AppContainer, BackButton, PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, BackButton, PrivateRoute } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { Route, Routes } from "react-router-dom";
 import { shouldHideBackButton } from "../../utils";
 import SearchApp from "../employee/SearchApp";
 
-
 const hideBackButtonConfig = [
   { screenPath: "petservice/new-application/acknowledgement" },
   { screenPath: "petservice/edit-application/acknowledgement" },
-
 ];
 
 const App = () => {
@@ -37,18 +34,53 @@ const App = () => {
   const PTRCreate = Digit?.ComponentRegistryService?.getComponent("PTRCreatePet");
   const PTRApplicationDetails = Digit?.ComponentRegistryService?.getComponent("PTRApplicationDetails");
   const PTRMyApplications = Digit?.ComponentRegistryService?.getComponent("PTRMyApplications");
- 
+
   return (
     <span className={`${"pet-citizen"} ptr-ptracknowledgement-fullwidth`}>
       <AppContainer>
         {!shouldHideBackButton(hideBackButtonConfig) ? <BackButton>Back</BackButton> : ""}
         <Routes>
-          <Route path= "petservice/new-application/*" element={<PrivateRoute><PTRCreate /></PrivateRoute>} />
+          <Route
+            path="petservice/new-application/*"
+            element={
+              <PrivateRoute>
+                <PTRCreate />
+              </PrivateRoute>
+            }
+          />
           {/* path added for renew application */}
-          <Route path= "petservice/revised-application/*" element={<PrivateRoute><PTRCreate /></PrivateRoute>} />
-          <Route path= "petservice/application/:acknowledgementIds/:tenantId" element={<PrivateRoute><PTRApplicationDetails /></PrivateRoute>} />
-          <Route path= "petservice/my-applications/*" element={<PrivateRoute><PTRMyApplications /></PrivateRoute>} />
-          <Route path= "petservice/search/*" element={<PrivateRoute><SearchApp path={`/petservice/search`} /></PrivateRoute>} />
+          <Route
+            path="petservice/revised-application/*"
+            element={
+              <PrivateRoute>
+                <PTRCreate />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="petservice/application/:acknowledgementIds/:tenantId"
+            element={
+              <PrivateRoute>
+                <PTRApplicationDetails />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="petservice/my-applications/*"
+            element={
+              <PrivateRoute>
+                <PTRMyApplications />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="petservice/search/*"
+            element={
+              <PrivateRoute>
+                <SearchApp path={`/petservice/search`} />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </AppContainer>
     </span>

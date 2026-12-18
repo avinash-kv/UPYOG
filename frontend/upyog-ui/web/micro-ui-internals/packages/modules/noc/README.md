@@ -1,19 +1,19 @@
-# @upyog/digit-ui-module-noc
+# @djb25/digit-ui-module-noc
 
 This module provides the **Fire No Objection Certificate (Fire NOC)** frontend interface for the UPYOG platform. It handles the complete lifecycle of Fire NOC applications, offering a structured, multi-step application wizard for citizens and a robust workflow inbox and review system for municipal employees.
 
 ## Features
 
-* **Citizen Fire NOC Application Wizard:** A guided multi-step process for filing provisional or new certificate applications.
-* **Employee Workflow Management:** Dedicated officer dashboard for tracking, verification, and approval/rejection.
-* **Property Search Integration:** Pre-fills location details by calling the Property Tax (PT) service via Property ID.
-* **GIS & Location Support:** Integrated map picker for coordinates (Latitude/Longitude) and Mohalla boundary matching.
-* **Document Upload & Verification:** Direct integration with FileStore for uploading identity, address, and building plans.
-* **Review & Fee Estimation:** Automatic bill calculation displaying tax head estimates and totals prior to submission.
-* **Payment Integration:** Redirection to payment gateways for online fee collection.
-* **Workflow-based Application Lifecycle:** Powered by state-machine workflow configurations on the backend.
-* **MDMS-driven Dropdowns:** Dropdowns (NBC occupancy sub-types, ownership categories, relationship options) are fully populated by Master Data Management Services (MDMS).
-* **Search & Inbox:** Comprehensive filtering for applications based on status, applicant mobile, or certificate ID.
+- **Citizen Fire NOC Application Wizard:** A guided multi-step process for filing provisional or new certificate applications.
+- **Employee Workflow Management:** Dedicated officer dashboard for tracking, verification, and approval/rejection.
+- **Property Search Integration:** Pre-fills location details by calling the Property Tax (PT) service via Property ID.
+- **GIS & Location Support:** Integrated map picker for coordinates (Latitude/Longitude) and Mohalla boundary matching.
+- **Document Upload & Verification:** Direct integration with FileStore for uploading identity, address, and building plans.
+- **Review & Fee Estimation:** Automatic bill calculation displaying tax head estimates and totals prior to submission.
+- **Payment Integration:** Redirection to payment gateways for online fee collection.
+- **Workflow-based Application Lifecycle:** Powered by state-machine workflow configurations on the backend.
+- **MDMS-driven Dropdowns:** Dropdowns (NBC occupancy sub-types, ownership categories, relationship options) are fully populated by Master Data Management Services (MDMS).
+- **Search & Inbox:** Comprehensive filtering for applications based on status, applicant mobile, or certificate ID.
 
 ## Architecture
 
@@ -25,54 +25,59 @@ The module is built entirely using standard React patterns. It utilizes a **conf
 
 ## Folder Structure
 
-* `src/Module.js` :-  Core module entrypoint registering Citizen and Employee components.
-* `src/config/config.js` : Form wizard step routing, step order, and field configuration.
-* `src/pageComponents/` : Individual step forms (NOC Type, property specifications, applicant details, document uploads).
-* `src/pages/citizen/` : Citizen-facing landing pages, wizard routes, and summary review screens.
-* `src/pages/employee/` : Employee landing pages, workflow inboxes, and officer check sheets.
-* `src/utils/` : Data serializers transforming form state to backend payloads.
+- `src/Module.js` :- Core module entrypoint registering Citizen and Employee components.
+- `src/config/config.js` : Form wizard step routing, step order, and field configuration.
+- `src/pageComponents/` : Individual step forms (NOC Type, property specifications, applicant details, document uploads).
+- `src/pages/citizen/` : Citizen-facing landing pages, wizard routes, and summary review screens.
+- `src/pages/employee/` : Employee landing pages, workflow inboxes, and officer check sheets.
+- `src/utils/` : Data serializers transforming form state to backend payloads.
 
 ## Code Structure & Implementation Details
 
 The codebase is organized modularly to split the presentation, configuration, routing, and data serialization layers:
 
 ### 1. Component Registry & Initialization (`src/Module.js`)
-* **Purpose:** Serves as the micro-frontend entrypoint.
-* **Mechanism:** Exposes the `initNOCComponents()` function. This maps internal react components to a standardized registry (`componentsToRegister`), enabling the host application shell to dynamically load the module components without compile-time coupling.
+
+- **Purpose:** Serves as the micro-frontend entrypoint.
+- **Mechanism:** Exposes the `initNOCComponents()` function. This maps internal react components to a standardized registry (`componentsToRegister`), enabling the host application shell to dynamically load the module components without compile-time coupling.
 
 ### 2. Config-Driven Step Controller (`src/config/config.js`)
-* **Purpose:** Defines the citizen wizard steps and component mappings.
-* **Mechanism:** Declares step paths, labels, condition-based skip options, and step component bindings. Steps (e.g. `noc-type`, `property-details`, `owner-details`, `document-details`) are loaded iteratively.
+
+- **Purpose:** Defines the citizen wizard steps and component mappings.
+- **Mechanism:** Declares step paths, labels, condition-based skip options, and step component bindings. Steps (e.g. `noc-type`, `property-details`, `owner-details`, `document-details`) are loaded iteratively.
 
 ### 3. Wizard State & Lifecycle (`src/pages/citizen/Create/index.js`)
-* **Purpose:** Controls wizard step routing and data synchronizations.
-* **Mechanism:** Implements state management for intermediate wizard steps. Syncs ongoing application states to the browser's session storage (`Digit.SessionStorage.set`), ensuring the user's progress is saved if they refresh the tab.
+
+- **Purpose:** Controls wizard step routing and data synchronizations.
+- **Mechanism:** Implements state management for intermediate wizard steps. Syncs ongoing application states to the browser's session storage (`Digit.SessionStorage.set`), ensuring the user's progress is saved if they refresh the tab.
 
 ### 4. Data Serialization & Parity (`src/utils/index.js`)
-* **Purpose:** Acts as the data translation layer.
-* **Mechanism:** Translates the client-side form configurations to standard Fire NOC JSON payloads required by backend REST APIs. Also translates backend search query results into the structured form model when editing or pre-filling fields.
+
+- **Purpose:** Acts as the data translation layer.
+- **Mechanism:** Translates the client-side form configurations to standard Fire NOC JSON payloads required by backend REST APIs. Also translates backend search query results into the structured form model when editing or pre-filling fields.
 
 ---
 
 ## Citizen Workflow
 
 ```
-NOC Type 
-  → Property Details 
-  → Applicant Details 
-  → Document Upload 
-  → Review & Fee Estimate 
+NOC Type
+  → Property Details
+  → Applicant Details
+  → Document Upload
+  → Review & Fee Estimate
   → Acknowledgement
 ```
+
 ## Integrations
 
-* **MDMS:** Retreiving NBC code definitions, document checklists, and local tenant settings.
-* **Property:** Prefilling address data by searching Property IDs.
-* **Workflow:** State transitions and approval chain routing.
-* **FileStore:** Uploading and retrieving application documents.
-* **Payment:** Generating bill receipts and tracking payment success.
-* **User:** Managing citizen profiles and mobile auth details.
-* **Location:** Fetching municipal boundaries, cities, and mohallas.
+- **MDMS:** Retreiving NBC code definitions, document checklists, and local tenant settings.
+- **Property:** Prefilling address data by searching Property IDs.
+- **Workflow:** State transitions and approval chain routing.
+- **FileStore:** Uploading and retrieving application documents.
+- **Payment:** Generating bill receipts and tracking payment success.
+- **User:** Managing citizen profiles and mobile auth details.
+- **Location:** Fetching municipal boundaries, cities, and mohallas.
 
 ## Enhancements Introduced During Micro UI Migration
 
@@ -86,7 +91,7 @@ NOC Type
 ## Installation
 
 ```bash
-npm install --save @upyog/digit-ui-module-noc
+npm install --save @djb25/digit-ui-module-noc
 ```
 
 ## Limitation
@@ -104,7 +109,7 @@ frontend/upyog-ui/web/package.json
 ```
 
 ```json
-"@upyog/digit-ui-module-noc": "3.10.0"
+"@djb25/digit-ui-module-noc": "3.10.0"
 ```
 
 then navigate to App.js
@@ -113,11 +118,10 @@ then navigate to App.js
  frontend/upyog-ui/web/src/App.js
 ```
 
-
 ```jsx
 /** add this import **/
 
-import { initNOCComponents } from "@upyog/digit-ui-module-noc";
+import { initNOCComponents } from "@djb25/digit-ui-module-noc";
 
 /** inside enabledModules add this new module key **/
 

@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
-import { Stepper, Toast, BackButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { Stepper, Toast, BackButton } from "@djb25/digit-ui-react-components";
 
 import { config } from "../../../config/citizen/CitizenNDCApplicationConfig";
 import { setNDCStep, updateNDCForm, resetNDCForm } from "../../../redux/actions/NDCFormActions";
@@ -125,8 +125,7 @@ export const NewNDCStepForm = () => {
   ];
 
   const headerTitle =
-    getLocalLabel(t, "NDC_HEADER_APPLICATION", "") ||
-    getLocalLabel(t, "ndc_header_application", "Apply for No Due Certificate (NDC)");
+    getLocalLabel(t, "NDC_HEADER_APPLICATION", "") || getLocalLabel(t, "ndc_header_application", "Apply for No Due Certificate (NDC)");
 
   return (
     <div className="citizen-ndc-page employeeCard ndc-hide-vertical-stepper">
@@ -149,7 +148,7 @@ export const NewNDCStepForm = () => {
               {getLocalLabel(
                 t,
                 "NDC_APPLICATION_SUBTITLE",
-                "Verify property tax & utility dues, attach supporting documents, and submit your No Due Certificate request online."
+                "Verify property tax & utility dues, attach supporting documents, and submit your No Due Certificate request online.",
               )}
             </p>
           </div>
@@ -185,9 +184,7 @@ export const NewNDCStepForm = () => {
                   <span className="citizen-ndc-step-desc">{s.subtitle}</span>
                 </div>
               </div>
-              {idx < stepsMeta.length - 1 && (
-                <div className={`citizen-ndc-step-connector ${isCompleted ? "is-completed" : ""}`} />
-              )}
+              {idx < stepsMeta.length - 1 && <div className={`citizen-ndc-step-connector ${isCompleted ? "is-completed" : ""}`} />}
             </React.Fragment>
           );
         })}

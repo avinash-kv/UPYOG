@@ -1,18 +1,9 @@
-/** 
+/**
  * NOC Document Details Component handles uploading required verification documents (Identity, Address Proof, and Building Plans).
  * Performs validation checks to ensure all mandatory files are uploaded before proceeding.
  */
 import React, { useEffect, useState } from "react";
-import {
-  FormStep,
-  CardLabel,
-  Dropdown,
-  UploadFile,
-  Loader,
-  CardLabelError,
-  CardHeader,
-  Toast,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep, CardLabel, Dropdown, UploadFile, Loader, CardLabelError, CardHeader, Toast } from "@djb25/digit-ui-react-components";
 
 const DocumentRow = ({ t, config, initialDoc, onChange }) => {
   const stateId = Digit.ULBService.getStateId();
@@ -84,9 +75,9 @@ const DocumentRow = ({ t, config, initialDoc, onChange }) => {
         <Dropdown
           className="noc-noc-document-details-bottom-spacing-2"
           selected={selectedDropdown}
-          option={config.dropdownData?.map(opt => ({
+          option={config.dropdownData?.map((opt) => ({
             ...opt,
-            i18nKey: opt.code?.replaceAll(".", "_")
+            i18nKey: opt.code?.replaceAll(".", "_"),
           }))}
           select={handleDropdownChange}
           optionKey="i18nKey"
@@ -98,13 +89,7 @@ const DocumentRow = ({ t, config, initialDoc, onChange }) => {
         onUpload={selectFile}
         onDelete={deleteFile}
         id={`noc-doc-${config.code.replaceAll(".", "-")}`}
-        message={
-          isUploading
-            ? t("CS_UPLOADING_FILE")
-            : fileStoreId
-              ? `1 ${t("CS_ACTION_FILEUPLOADED")}`
-              : t("CS_ACTION_NO_FILEUPLOADED")
-        }
+        message={isUploading ? t("CS_UPLOADING_FILE") : fileStoreId ? `1 ${t("CS_ACTION_FILEUPLOADED")}` : t("CS_ACTION_NO_FILEUPLOADED")}
         accept="image/*, .pdf, .png, .jpeg"
         error={uploadError}
       />
@@ -166,10 +151,7 @@ const NocDocumentDetails = ({ t, config, onSelect, userType, formData }) => {
   /** Updates or removes document metadata in local state list upon upload/delete. */
   const handleDocumentChange = (docCode, fileStoreId, fileName, selectedDropdown, buildingName = null) => {
     setDocuments((prev) => {
-      const filtered = prev.filter(
-        (doc) =>
-          !(doc.categoryCode === docCode && doc.buildingName === buildingName)
-      );
+      const filtered = prev.filter((doc) => !(doc.categoryCode === docCode && doc.buildingName === buildingName));
 
       if (!fileStoreId) {
         return filtered;
@@ -181,7 +163,7 @@ const NocDocumentDetails = ({ t, config, onSelect, userType, formData }) => {
         fileName,
         categoryCode: docCode,
         selectedDropdown,
-        buildingName
+        buildingName,
       };
 
       return [...filtered, newDoc];
@@ -228,9 +210,7 @@ const NocDocumentDetails = ({ t, config, onSelect, userType, formData }) => {
                 t={t}
                 config={docConfig}
                 initialDoc={initialDoc}
-                onChange={(fileStoreId, fileName, selectedDropdown) =>
-                  handleDocumentChange(docConfig.code, fileStoreId, fileName, selectedDropdown)
-                }
+                onChange={(fileStoreId, fileName, selectedDropdown) => handleDocumentChange(docConfig.code, fileStoreId, fileName, selectedDropdown)}
               />
             );
           })}
@@ -238,13 +218,9 @@ const NocDocumentDetails = ({ t, config, onSelect, userType, formData }) => {
 
         {buildings.map((building, bIdx) => (
           <div key={bIdx} className="noc-noc-document-details-bottom-spacing-4">
-            <CardHeader className="noc-noc-document-details-header">
-              {t("NOC_BUILDING_DOCUMENTS_HEADER")}
-            </CardHeader>
+            <CardHeader className="noc-noc-document-details-header">{t("NOC_BUILDING_DOCUMENTS_HEADER")}</CardHeader>
             {buildingDocConfigs.map((docConfig) => {
-              const initialDoc = documents.find(
-                (d) => d.categoryCode === docConfig.code && d.buildingName === building.name
-              );
+              const initialDoc = documents.find((d) => d.categoryCode === docConfig.code && d.buildingName === building.name);
               return (
                 <DocumentRow
                   key={`${building.name}-${docConfig.code}`}
@@ -266,7 +242,6 @@ const NocDocumentDetails = ({ t, config, onSelect, userType, formData }) => {
 
   return (
     <React.Fragment>
-
       <FormStep config={config} onSelect={goNext} onSkip={onSkip} t={t} forcedError={null}>
         <div className="noc-noc-document-details-bottom-spacing-3">
           <CardHeader>{t("NOC_OWNER_DOCUMENTS_HEADER")}</CardHeader>
@@ -278,9 +253,7 @@ const NocDocumentDetails = ({ t, config, onSelect, userType, formData }) => {
                 t={t}
                 config={docConfig}
                 initialDoc={initialDoc}
-                onChange={(fileStoreId, fileName, selectedDropdown) =>
-                  handleDocumentChange(docConfig.code, fileStoreId, fileName, selectedDropdown)
-                }
+                onChange={(fileStoreId, fileName, selectedDropdown) => handleDocumentChange(docConfig.code, fileStoreId, fileName, selectedDropdown)}
               />
             );
           })}
@@ -288,13 +261,9 @@ const NocDocumentDetails = ({ t, config, onSelect, userType, formData }) => {
 
         {buildings.map((building, bIdx) => (
           <div key={bIdx} className="noc-noc-document-details-bottom-spacing-4">
-            <CardHeader className="noc-noc-document-details-header">
-              {t("NOC_BUILDING_DOCUMENTS_HEADER")}
-            </CardHeader>
+            <CardHeader className="noc-noc-document-details-header">{t("NOC_BUILDING_DOCUMENTS_HEADER")}</CardHeader>
             {buildingDocConfigs.map((docConfig) => {
-              const initialDoc = documents.find(
-                (d) => d.categoryCode === docConfig.code && d.buildingName === building.name
-              );
+              const initialDoc = documents.find((d) => d.categoryCode === docConfig.code && d.buildingName === building.name);
               return (
                 <DocumentRow
                   key={`${building.name}-${docConfig.code}`}

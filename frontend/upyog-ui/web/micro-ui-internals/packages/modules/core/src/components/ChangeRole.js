@@ -5,7 +5,7 @@
  * Code Status : Closed
  */
 import React, { useEffect, useState } from "react";
-import { Dropdown } from "@nudmcdgnpm/digit-ui-react-components";
+import { Dropdown } from "@djb25/digit-ui-react-components";
 import { useNavigate } from "react-router-dom";
 
 const ChangeRole = ({ t }) => {
@@ -15,10 +15,10 @@ const ChangeRole = ({ t }) => {
 
   useEffect(() => {
     const sessionData = Digit.SessionStorage.get("User");
-  const userInfo = sessionData?.info;
+    const userInfo = sessionData?.info;
 
-  const roles = userInfo?.roles || [];
-  // console.log("========> ", userInfo);
+    const roles = userInfo?.roles || [];
+    // console.log("========> ", userInfo);
 
     const formattedRoles = roles.map((role) => ({
       label: role.name,

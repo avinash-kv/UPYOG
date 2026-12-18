@@ -1,20 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  FormComposer,
-  Loader,
-  Toast,
-  VerticalTimeline,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Loader, Toast, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import VendorConfig from "../../config/VendorConfig";
 
 const EditVendor = () => {
   const rawTenantId = Digit.ULBService.getCurrentTenantId();
-  const tenantId = rawTenantId?.includes(".")
-    ? rawTenantId
-    : `${rawTenantId}.djb`;
+  const tenantId = rawTenantId?.includes(".") ? rawTenantId : `${rawTenantId}.djb`;
 
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -32,46 +25,19 @@ const EditVendor = () => {
   const userInfo = Digit.UserService.getUser()?.info;
   const userType = userInfo?.type;
 
-  const [, setMutationHappened] = Digit.Hooks.useSessionStorage(
-    "FSM_MUTATION_HAPPENED",
-    false
-  );
+  const [, setMutationHappened] = Digit.Hooks.useSessionStorage("FSM_MUTATION_HAPPENED", false);
 
-  const [, , clearError] = Digit.Hooks.useSessionStorage(
-    "FSM_ERROR_DATA",
-    false
-  );
+  const [, , clearError] = Digit.Hooks.useSessionStorage("FSM_ERROR_DATA", false);
 
-  const [, , clearSuccessData] = Digit.Hooks.useSessionStorage(
-    "FSM_MUTATION_SUCCESS_DATA",
-    false
-  );
+  const [, , clearSuccessData] = Digit.Hooks.useSessionStorage("FSM_MUTATION_SUCCESS_DATA", false);
 
-  const {
-    data: dsoData,
-    isLoading: daoDataLoading,
-  } = Digit.Hooks.fsm.useDsoSearch(
-    tenantId,
-    { ids: dsoId },
-    { staleTime: Infinity }
-  );
+  const { data: dsoData, isLoading: daoDataLoading } = Digit.Hooks.fsm.useDsoSearch(tenantId, { ids: dsoId }, { staleTime: Infinity });
 
   const stateId = Digit.ULBService.getStateId();
 
-  const { data: genderTypeData } = Digit.Hooks.obps.useMDMS(
-    stateId,
-    "common-masters",
-    ["GenderType"]
-  );
+  const { data: genderTypeData } = Digit.Hooks.obps.useMDMS(stateId, "common-masters", ["GenderType"]);
 
-  const {
-    data: zroData,
-    isLoading,
-  } = Digit.Hooks.useCommonMDMS(
-    tenantId,
-    "common-masters",
-    ["ZroOfficeList"]
-  );
+  const { data: zroData, isLoading } = Digit.Hooks.useCommonMDMS(tenantId, "common-masters", ["ZroOfficeList"]);
 
   const { mutate } = Digit.Hooks.fsm.useVendorUpdate(tenantId);
   const { setToast } = Digit.Hooks.useToast();
@@ -85,10 +51,7 @@ const EditVendor = () => {
 
   // Prepare ZRO office options
   useEffect(() => {
-    const zroOfficeList =
-      zroData?.["common-masters"]?.ZroOfficeList ||
-      zroData?.MdmsRes?.["common-masters"]?.ZroOfficeList ||
-      [];
+    const zroOfficeList = zroData?.["common-masters"]?.ZroOfficeList || zroData?.MdmsRes?.["common-masters"]?.ZroOfficeList || [];
 
     if (Array.isArray(zroOfficeList)) {
       const activeZros = zroOfficeList
@@ -105,13 +68,11 @@ const EditVendor = () => {
   // Prepare gender options
   useEffect(() => {
     if (genderTypeData?.["common-masters"]?.GenderType?.length) {
-      const menuItems = genderTypeData["common-masters"].GenderType
-        .filter((data) => data.active)
-        .map((genderDetails) => ({
-          i18nKey: `COMMON_GENDER_${genderDetails.code}`,
-          code: `${genderDetails.code}`,
-          value: `${genderDetails.code}`,
-        }));
+      const menuItems = genderTypeData["common-masters"].GenderType.filter((data) => data.active).map((genderDetails) => ({
+        i18nKey: `COMMON_GENDER_${genderDetails.code}`,
+        code: `${genderDetails.code}`,
+        value: `${genderDetails.code}`,
+      }));
 
       setGenderMenu(menuItems);
     }
@@ -143,10 +104,7 @@ const EditVendor = () => {
           },
           locality: {
             ...dsoDetails?.address?.locality,
-            i18nkey: `${dsoDetails?.tenantId
-              .toUpperCase()
-              .split(".")
-              .join("_")}_REVENUE_${dsoDetails?.address?.locality?.code}`,
+            i18nkey: `${dsoDetails?.tenantId.toUpperCase().split(".").join("_")}_REVENUE_${dsoDetails?.address?.locality?.code}`,
           },
           houseNo: dsoDetails?.address?.doorNo || "",
           streetName: dsoDetails?.address?.street || "",
@@ -168,15 +126,11 @@ const EditVendor = () => {
               city: {
                 code: tenantId,
                 name: dsoDetails.address.city,
-                i18nKey: `TENANT_TENANTS_${tenantId
-                  .toUpperCase()
-                  .replace(".", "_")}`,
+                i18nKey: `TENANT_TENANTS_${tenantId.toUpperCase().replace(".", "_")}`,
               },
               locality: {
                 ...dsoDetails.address.locality,
-                i18nKey: `${dsoDetails.tenantId
-                  .toUpperCase()
-                  .replace(".", "_")}_REVENUE_${dsoDetails.address.locality.code}`,
+                i18nKey: `${dsoDetails.tenantId.toUpperCase().replace(".", "_")}_REVENUE_${dsoDetails.address.locality.code}`,
               },
               houseNo: dsoDetails.address.doorNo,
               street: dsoDetails.address.street,
@@ -202,14 +156,8 @@ const EditVendor = () => {
 
         phone: dsoDetails?.owner?.mobileNumber,
         ownerName: dsoDetails?.owner?.name,
-        contractEndDate: Digit.DateUtils.ConvertTimestampToDate(
-          dsoDetails.contractEndDate,
-          "yyyy-MM-dd"
-        ),
-        contractStartDate: Digit.DateUtils.ConvertTimestampToDate(
-          dsoDetails.contractStartDate,
-          "yyyy-MM-dd"
-        ),
+        contractEndDate: Digit.DateUtils.ConvertTimestampToDate(dsoDetails.contractEndDate, "yyyy-MM-dd"),
+        contractStartDate: Digit.DateUtils.ConvertTimestampToDate(dsoDetails.contractStartDate, "yyyy-MM-dd"),
         fatherOrHusbandName: dsoDetails?.owner?.fatherOrHusbandName,
         relationship: dsoDetails?.owner?.relationship,
 
@@ -221,17 +169,9 @@ const EditVendor = () => {
             }
           : null,
 
-        dob:
-          dsoDetails?.owner?.dob &&
-          Digit.DateUtils.ConvertTimestampToDate(
-            dsoDetails?.owner?.dob,
-            "yyyy-MM-dd"
-          ),
+        dob: dsoDetails?.owner?.dob && Digit.DateUtils.ConvertTimestampToDate(dsoDetails?.owner?.dob, "yyyy-MM-dd"),
 
-        emailId:
-          dsoDetails?.owner?.emailId === "abc@egov.com"
-            ? ""
-            : dsoDetails?.owner?.emailId,
+        emailId: dsoDetails?.owner?.emailId === "abc@egov.com" ? "" : dsoDetails?.owner?.emailId,
 
         correspondenceAddress: dsoDetails?.owner?.correspondenceAddress,
         additionalDetails: dsoDetails?.additionalDetails?.description,
@@ -255,33 +195,21 @@ const EditVendor = () => {
       zoneIds: zones.filter((z) => {
         const prevZones = prev?.zoneIds || [];
 
-        return prevZones.some((prevZ) =>
-          typeof prevZ === "object"
-            ? prevZ?.code === z.code
-            : prevZ === z.code || prevZ === z.name
-        );
+        return prevZones.some((prevZ) => (typeof prevZ === "object" ? prevZ?.code === z.code : prevZ === z.code || prevZ === z.name));
       }),
     }));
   }, [dsoDetails?.zoneIds, zones]);
 
   const onFormValueChange = (setValue, data) => {
-    const isVendorDetailsFilled =
-      data?.vendorName && data?.phone && data?.serviceType?.code;
+    const isVendorDetailsFilled = data?.vendorName && data?.phone && data?.serviceType?.code;
 
-    const isEkyc =
-      data?.serviceType?.code?.toUpperCase() === "EKYC" ||
-      data?.serviceType?.i18nKey?.toUpperCase() === "EKYC";
+    const isEkyc = data?.serviceType?.code?.toUpperCase() === "EKYC" || data?.serviceType?.i18nKey?.toUpperCase() === "EKYC";
 
     let isEkycFieldsFilled = true;
 
     if (isEkyc) {
       isEkycFieldsFilled =
-        data?.ownerName &&
-        data?.contractStartDate &&
-        data?.contractEndDate &&
-        data?.zoneIds?.length > 0 &&
-        data?.gender &&
-        data?.dob;
+        data?.ownerName && data?.contractStartDate && data?.contractEndDate && data?.zoneIds?.length > 0 && data?.gender && data?.dob;
     }
 
     setCanSubmit(!!(isVendorDetailsFilled && isEkycFieldsFilled));
@@ -310,8 +238,7 @@ const EditVendor = () => {
     const localityArea = address?.subLocality;
     const wardCode = address?.ward?.code;
     const wardName = address?.ward?.name;
-    const subLocality =
-      address?.subLocality?.name || address?.subLocality;
+    const subLocality = address?.subLocality?.name || address?.subLocality;
 
     const addressLine1 = address?.addressLine1;
     const addressLine2 = address?.addressLine2;
@@ -325,9 +252,7 @@ const EditVendor = () => {
     const emailId = mergedData?.emailId;
     const phone = mergedData?.phone;
 
-    const isEkyc =
-      mergedData?.serviceType?.code?.toUpperCase() === "EKYC" ||
-      mergedData?.serviceType?.i18nKey?.toUpperCase() === "EKYC";
+    const isEkyc = mergedData?.serviceType?.code?.toUpperCase() === "EKYC" || mergedData?.serviceType?.i18nKey?.toUpperCase() === "EKYC";
 
     let vendorData = {
       ...dsoDetails,
@@ -386,13 +311,8 @@ const EditVendor = () => {
         name: mergedData?.ownerName || name,
         fatherOrHusbandName: mergedData?.fatherOrHusbandName || name,
         relationship: mergedData?.relationship?.code || "OTHER",
-        gender:
-          mergedData?.gender?.code ||
-          mergedData?.gender ||
-          defaultValues?.gender?.code,
-        dob: mergedData?.dob
-          ? new Date(mergedData.dob).getTime()
-          : new Date("1/1/1970").getTime(),
+        gender: mergedData?.gender?.code || mergedData?.gender || defaultValues?.gender?.code,
+        dob: mergedData?.dob ? new Date(mergedData.dob).getTime() : new Date("1/1/1970").getTime(),
         emailId: emailId || "",
         mobileNumber: phone,
       },
@@ -410,14 +330,9 @@ const EditVendor = () => {
       vendorData = {
         ...vendorData,
         zoneIds: mergedData?.zoneIds?.map((z) => z?.code) || [],
-        clusterIds:
-          mergedData?.clusterIds?.map((c) => c?.[1]?.code) || [],
-        contractStartDate: mergedData.contractStartDate
-          ? new Date(mergedData.contractStartDate).getTime()
-          : null,
-        contractEndDate: mergedData.contractEndDate
-          ? new Date(mergedData.contractEndDate).getTime()
-          : null,
+        clusterIds: mergedData?.clusterIds?.map((c) => c?.[1]?.code) || [],
+        contractStartDate: mergedData.contractStartDate ? new Date(mergedData.contractStartDate).getTime() : null,
+        contractEndDate: mergedData.contractEndDate ? new Date(mergedData.contractEndDate).getTime() : null,
       };
     }
 
@@ -450,33 +365,18 @@ const EditVendor = () => {
           action: "ES_VENDOR_UPDATE_VENDOR",
         });
 
-        navigate(
-          `/digit-ui/${userType.toLowerCase()}/vendor/search-vendor`
-        );
+        navigate(`/digit-ui/${userType.toLowerCase()}/vendor/search-vendor`);
       },
     });
   };
 
   const config = React.useMemo(() => {
-    const addressHeader =
-      dsoDetails?.additionalDetails?.serviceType === "ekyc"
-        ? "PT_LOCATION_DETAILS_EKYC"
-        : "PT_LOCATION_DETAILS";
+    const addressHeader = dsoDetails?.additionalDetails?.serviceType === "ekyc" ? "PT_LOCATION_DETAILS_EKYC" : "PT_LOCATION_DETAILS";
 
-    return VendorConfig(
-      t,
-      defaultValues?.serviceType?.i18nKey || "",
-      genderMenu,
-      true,
-      addressHeader
-    );
+    return VendorConfig(t, defaultValues?.serviceType?.i18nKey || "", genderMenu, true, addressHeader);
   }, [t, defaultValues?.serviceType?.i18nKey, genderMenu]);
 
-  if (
-    daoDataLoading ||
-    isLoading ||
-    Object.keys(defaultValues).length === 0
-  ) {
+  if (daoDataLoading || isLoading || Object.keys(defaultValues).length === 0) {
     return <Loader />;
   }
 
@@ -517,11 +417,7 @@ const EditVendor = () => {
         {showToast && (
           <Toast
             error={showToast.key === "error"}
-            label={t(
-              showToast.key === "success"
-                ? `ES_FSM_REGISTRY_${showToast.action}_SUCCESS`
-                : showToast.action
-            )}
+            label={t(showToast.key === "success" ? `ES_FSM_REGISTRY_${showToast.action}_SUCCESS` : showToast.action)}
             onClose={closeToast}
           />
         )}

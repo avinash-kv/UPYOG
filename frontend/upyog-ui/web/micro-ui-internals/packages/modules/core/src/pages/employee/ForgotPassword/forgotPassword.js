@@ -1,4 +1,4 @@
-import { BackButton, Dropdown, FormComposer, Loader, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { BackButton, Dropdown, FormComposer, Loader, Toast } from "@djb25/digit-ui-react-components";
 import PropTypes from "prop-types";
 import React, { useEffect, useState, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ReCAPTCHA from "react-google-recaptcha";
 import { useForm, Controller } from "react-hook-form";
-import { TextInput, SubmitBar, SearchForm, Dropdown, SearchField, Table, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, SubmitBar, SearchForm, Dropdown, SearchField, Table, Toast } from "@djb25/digit-ui-react-components";
 
 /**
  * Description: VSearchCertificate component renders a form having certificate type, certificate number and a captcha for verification and display's a table as a result
@@ -64,7 +64,7 @@ const VSearchCertificate = () => {
         });
         return formattedData;
       },
-    }
+    },
   );
 
   // sets ishuman to be true based on token

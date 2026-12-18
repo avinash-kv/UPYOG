@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { FormStep, CardLabel, Dropdown, TextInput } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep, CardLabel, Dropdown, TextInput } from "@djb25/digit-ui-react-components";
 import { Link } from "react-router-dom";
 
 const EmergencyFixedPointDispatchDetails = ({ t, config, onSelect, formData }) => {

@@ -16,7 +16,7 @@ import {
   ActionBar,
   Toast,
   Banner,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 

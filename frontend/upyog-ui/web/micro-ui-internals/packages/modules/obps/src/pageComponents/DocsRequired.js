@@ -1,7 +1,7 @@
 import React, { Fragment, useEffect, useState } from "react";
-import { Card, CardHeader, CardLabel, CardText, CitizenInfoLabel, Loader, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardHeader, CardLabel, CardText, CitizenInfoLabel, Loader, SubmitBar } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
-import { useParams,  } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 const DocsRequired = ({ onSelect, onSkip, config }) => {
   const { t } = useTranslation();
@@ -16,46 +16,43 @@ const DocsRequired = ({ onSelect, onSkip, config }) => {
   const { isMdmsLoading, data: mdmsData } = Digit.Hooks.obps.useMDMS(stateCode, "BPA", ["RiskTypeComputation"]);
   const userInfo = Digit.UserService.getUser();
   const queryObject = { 0: { tenantId: stateCode }, 1: { id: userInfo?.info?.id } };
-  const { data: LicenseData, isLoading:LicenseDataLoading } = Digit.Hooks.obps.useBPAREGSearch(tenantId, queryObject);
+  const { data: LicenseData, isLoading: LicenseDataLoading } = Digit.Hooks.obps.useBPAREGSearch(tenantId, queryObject);
   const checkingUrl = window.location.href.includes("ocbpa");
   sessionStorage.removeItem("clickOnBPAApplyAfterEDCR");
 
-  const { data:homePageUrlLinks , isLoading: homePageUrlLinksLoading } = Digit.Hooks.obps.useMDMS(stateCode, "BPA", ["homePageUrlLinks"]);
-
+  const { data: homePageUrlLinks, isLoading: homePageUrlLinksLoading } = Digit.Hooks.obps.useMDMS(stateCode, "BPA", ["homePageUrlLinks"]);
 
   const goNext = () => {
-    if(JSON.parse(sessionStorage.getItem("BPAintermediateValue")) !== null)
-    {
-    let formData = JSON.parse(sessionStorage.getItem("BPAintermediateValue"))
-    sessionStorage.setItem("BPAintermediateValue",null);
-    onSelect("",formData);
-    }
-    else
-    onSelect("uiFlow", uiFlow);
-  }
+    if (JSON.parse(sessionStorage.getItem("BPAintermediateValue")) !== null) {
+      let formData = JSON.parse(sessionStorage.getItem("BPAintermediateValue"));
+      sessionStorage.setItem("BPAintermediateValue", null);
+      onSelect("", formData);
+    } else onSelect("uiFlow", uiFlow);
+  };
 
   useEffect(() => {
-    let architectName = "", isDone = true;
+    let architectName = "",
+      isDone = true;
     for (let i = 0; i < LicenseData?.Licenses?.length; i++) {
       if (LicenseData?.Licenses?.[i]?.status === "APPROVED" && isDone) {
         isDone = false;
-        architectName = LicenseData?.Licenses?.[i]?.tradeLicenseDetail?.tradeUnits?.[0]?.tradeType?.split('.')[0] || "ARCHITECT";
+        architectName = LicenseData?.Licenses?.[i]?.tradeLicenseDetail?.tradeUnits?.[0]?.tradeType?.split(".")[0] || "ARCHITECT";
         sessionStorage.setItem("BPA_ARCHITECT_NAME", JSON.stringify(architectName));
       }
     }
-  }, [LicenseData])
+  }, [LicenseData]);
 
   useEffect(() => {
     if (!homePageUrlLinksLoading) {
-      const windowUrl = window.location.href.split('/');
+      const windowUrl = window.location.href.split("/");
       const serviceType = windowUrl[windowUrl.length - 2];
       const applicationType = windowUrl[windowUrl.length - 3];
-      homePageUrlLinks?.BPA?.homePageUrlLinks?.map(linkData => {
-        if(applicationType?.toUpperCase() === linkData?.applicationType && serviceType?.toUpperCase() === linkData?.serviceType) {
+      homePageUrlLinks?.BPA?.homePageUrlLinks?.map((linkData) => {
+        if (applicationType?.toUpperCase() === linkData?.applicationType && serviceType?.toUpperCase() === linkData?.serviceType) {
           setUiFlow({
             flow: linkData?.flow,
             applicationType: linkData?.applicationType,
-            serviceType: linkData?.serviceType
+            serviceType: linkData?.serviceType,
           });
         }
       });
@@ -64,8 +61,11 @@ const DocsRequired = ({ onSelect, onSkip, config }) => {
 
   useEffect(() => {
     if (!isLoading) {
-      let unique = [], distinct = [], uniqueData = [], uniqueList = [];
-      const windowUrl = window.location.href.split('/');
+      let unique = [],
+        distinct = [],
+        uniqueData = [],
+        uniqueList = [];
+      const windowUrl = window.location.href.split("/");
       const serviceType = windowUrl[windowUrl.length - 2];
       const applicationType = windowUrl[windowUrl.length - 3];
       for (let i = 0; i < data.length; i++) {
@@ -74,13 +74,14 @@ const DocsRequired = ({ onSelect, onSkip, config }) => {
           unique[data[i].applicationType] = data[i];
         }
       }
-      Object.values(unique).map(indData => {
+      Object.values(unique).map((indData) => {
         if (indData?.applicationType == applicationType?.toUpperCase() && indData?.ServiceType == serviceType?.toUpperCase()) {
           uniqueList.push(indData?.docTypes);
         }
-        uniqueList?.[0]?.forEach(doc => {
-          let code = doc.code; doc.dropdownData = [];
-          commonDocs?.["common-masters"]?.DocumentType?.forEach(value => {
+        uniqueList?.[0]?.forEach((doc) => {
+          let code = doc.code;
+          doc.dropdownData = [];
+          commonDocs?.["common-masters"]?.DocumentType?.forEach((value) => {
             let values = value.code.slice(0, code.length);
             if (code === values) {
               doc.hasDropdown = true;
@@ -90,14 +91,12 @@ const DocsRequired = ({ onSelect, onSkip, config }) => {
           });
         });
         setDocsList(uniqueList);
-      })
+      });
     }
   }, [!isLoading]);
 
   if (isLoading) {
-    return (
-      <Loader />
-    )
+    return <Loader />;
   }
 
   return (
@@ -107,27 +106,30 @@ const DocsRequired = ({ onSelect, onSkip, config }) => {
         {/* TODO: Change text styles */}
         {/* <CitizenInfoLabel className="custom-style" textStyle={{color:"#0B0C0C"}} text={t(`OBPS_DOCS_REQUIRED_TIME`)} showInfo={false} /> */}
         <CardText className="obps-docs-required-card">{t(`OBPS_NEW_BUILDING_PERMIT_DESCRIPTION`)}</CardText>
-        {isLoading ?
-          <Loader /> :
+        {isLoading ? (
+          <Loader />
+        ) : (
           <Fragment>
             {docsList?.[0]?.map((doc, index) => (
               <div>
                 <div className="obps-docs-required-bottom-spacing" key={index}>
                   <div className="obps-docs-required-flex-container">
                     <div>{`${index + 1}.`}&nbsp;</div>
-                    <div>{` ${t(doc?.code.replace('.', '_'))}`}</div>
+                    <div>{` ${t(doc?.code.replace(".", "_"))}`}</div>
                   </div>
                 </div>
                 <div className="obps-docs-required-bottom-spacing-2">
-                  {doc?.dropdownData?.map((value, index) => doc?.dropdownData?.length !== index + 1 ? <span>{`${t(value?.i18nKey)}, `}</span> : <span>{`${t(value?.i18nKey)}`}</span> )}
+                  {doc?.dropdownData?.map((value, index) =>
+                    doc?.dropdownData?.length !== index + 1 ? <span>{`${t(value?.i18nKey)}, `}</span> : <span>{`${t(value?.i18nKey)}`}</span>,
+                  )}
                 </div>
               </div>
             ))}
           </Fragment>
-        }
+        )}
         <SubmitBar label={t(`CS_COMMON_NEXT`)} onSubmit={goNext} />
       </Card>
-      <CitizenInfoLabel info={t("CS_FILE_APPLICATION_INFO_LABEL")} text={t(`OBPS_DOCS_FILE_SIZE`)} className={"info-banner-wrap-citizen-override"}/>
+      <CitizenInfoLabel info={t("CS_FILE_APPLICATION_INFO_LABEL")} text={t(`OBPS_DOCS_FILE_SIZE`)} className={"info-banner-wrap-citizen-override"} />
     </Fragment>
   );
 };

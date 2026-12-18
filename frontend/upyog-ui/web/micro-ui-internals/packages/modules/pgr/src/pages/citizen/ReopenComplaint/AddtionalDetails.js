@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 
-import { BackButton, Card, CardHeader, CardText, TextArea, SubmitBar, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { BackButton, Card, CardHeader, CardText, TextArea, SubmitBar, Toast } from "@djb25/digit-ui-react-components";
 
 import { updateComplaints } from "../../../redux/actions/index";
 import { LOCALIZATION_KEY } from "../../../constants/Localization";
@@ -14,27 +14,25 @@ const AddtionalDetails = (props) => {
   let { id } = useParams();
   const dispatch = useDispatch();
   let { t } = useTranslation();
-  const [showToast, setShowToast] = useState(false)
+  const [showToast, setShowToast] = useState(false);
   const [error, setError] = useState(null);
-  const { complaintDetails } = props
+  const { complaintDetails } = props;
 
   const updateComplaint = useCallback(
     async (complaintDetails) => {
       try {
         await dispatch(updateComplaints(complaintDetails));
         navigate(`/upyog-ui/citizen/pgr/reopen/response/${id}`);
-      }
-      catch (e) {
-        setShowToast({ isError: false, isWarning: true, key: "error", message: e?.response?.data?.Errors[0]?.message })
+      } catch (e) {
+        setShowToast({ isError: false, isWarning: true, key: "error", message: e?.response?.data?.Errors[0]?.message });
         setError(e?.response?.data?.Errors[0]?.message);
       }
-     
     },
-    [dispatch]
+    [dispatch],
   );
   const closeToast = () => {
     setShowToast(false);
-};
+  };
   const getUpdatedWorkflow = (reopenDetails, type) => {
     switch (type) {
       case "REOPEN":
@@ -50,13 +48,13 @@ const AddtionalDetails = (props) => {
   };
 
   function reopenComplaint() {
-    setShowToast(false)
+    setShowToast(false);
     let reopenDetails = Digit.SessionStorage.get(`reopen.${id}`);
     if (complaintDetails) {
       complaintDetails.workflow = getUpdatedWorkflow(
         reopenDetails,
         // complaintDetails,
-        "REOPEN"
+        "REOPEN",
       );
       complaintDetails.service.additionalDetail = {
         REOPEN_REASON: reopenDetails.reason,
@@ -85,7 +83,6 @@ const AddtionalDetails = (props) => {
         </div>
       </Card>
       <React.Fragment>{showToast && <Toast error={showToast.key === "error"} label={error} onClose={closeToast} />}</React.Fragment>;
-  
     </React.Fragment>
   );
 };

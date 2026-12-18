@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { FormStep, TextInput, CardLabel, Dropdown, TextArea, SearchIcon, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep, TextInput, CardLabel, Dropdown, TextArea, SearchIcon, Toast } from "@djb25/digit-ui-react-components";
 import { useLocation, useParams } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
 
@@ -7,12 +7,12 @@ const PROPERTY_ID_PATTERN = /^[A-Z]{2}-PT-\d{4}-\d{6}$/;
 
 /**
  * GCPropertyLocDetails Component
- * 
+ *
  * Renders the property location details step in the GC application wizard.
- * Collects address information including house number, street name, city, locality, 
- * pincode, landmark, and property ID. Supports property ID search to auto-fill 
+ * Collects address information including house number, street name, city, locality,
+ * pincode, landmark, and property ID. Supports property ID search to auto-fill
  * address details from an existing property.
- * 
+ *
  * Props:
  * - `t`: i18n translation function
  * - `config`: Step configuration from the wizard config
@@ -21,10 +21,9 @@ const PROPERTY_ID_PATTERN = /^[A-Z]{2}-PT-\d{4}-\d{6}$/;
  * - `renewApplication`: Existing application data for pre-filling during edit flow
  */
 const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication }) => {
-
   const convertToObject = (params) => {
-    return { i18nKey: params, code: params, value: params }
-  }
+    return { i18nKey: params, code: params, value: params };
+  };
   const allCities = Digit.Hooks.gc.useTenants();
   const { pathname } = useLocation();
   let validation = {};
@@ -32,14 +31,9 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
   const user = Digit.UserService.getUser().info;
   const addressData = formData?.[config?.key] || formData?.gcpropertylocdetails || formData?.address || {};
 
-
   const [pincode, setPincode] = useState(addressData.pincode || renewApplication?.addresses[0]?.pincode || "");
   const initialCity = addressData.city || renewApplication?.addresses[0]?.city;
-  const [city, setCity] = useState(
-    initialCity
-      ? (typeof initialCity === 'object' ? initialCity : convertToObject(initialCity))
-      : ""
-  );
+  const [city, setCity] = useState(initialCity ? (typeof initialCity === "object" ? initialCity : convertToObject(initialCity)) : "");
   const [locality, setLocality] = useState(addressData.locality || convertToObject(renewApplication?.addresses[0]?.additionalDetail?.locality) || "");
   const [streetName, setStreetName] = useState(addressData.streetName || renewApplication?.addresses[0]?.additionalDetail?.streetName || "");
   const [houseNo, setHouseNo] = useState(addressData.houseNo || renewApplication?.addresses[0]?.additionalDetail?.houseNo || "");
@@ -58,14 +52,15 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
     {
       enabled: !!city,
     },
-    t
+    t,
   );
 
   // Fixing the locality data coming from the useboundarylocalities hook
   let structuredLocality = [];
-  fetchedLocalities && fetchedLocalities.map((local, index) => {
-    structuredLocality.push({ i18nKey: local.i18nkey, code: local.code, label: local.label })
-  })
+  fetchedLocalities &&
+    fetchedLocalities.map((local, index) => {
+      structuredLocality.push({ i18nKey: local.i18nkey, code: local.code, label: local.label });
+    });
 
   const setAddressPincode = (e) => {
     let value = e.target.value.replace(/\D/g, ""); // Only digits
@@ -83,7 +78,7 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
 
   const setPropertyId = (e) => {
     setpropertyId(e.target.value.toUpperCase());
-  }
+  };
 
   const setApplicantStreetName = (e) => {
     setStreetName(e.target.value);
@@ -99,16 +94,16 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
   };
 
   const sethouseName = (e) => {
-    setHouseName(e.target.value)
-  }
+    setHouseName(e.target.value);
+  };
 
   const setaddressline1 = (e) => {
-    setAddressline1(e.target.value)
-  }
+    setAddressline1(e.target.value);
+  };
 
   const setaddressline2 = (e) => {
-    setAddressline2(e.target.value)
-  }
+    setAddressline2(e.target.value);
+  };
 
   useEffect(() => {
     if (showToast) {
@@ -117,14 +112,13 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
     }
   }, [showToast]);
 
-
   // Use the hook at the top level of your component
-  const { isLoading, isError, data: applicationDetails, error } = Digit.Hooks.pt.useApplicationDetail(
-    t,
-    stateId,
-    propertyId,
-    { enabled: shouldFetchDetails }
-  );
+  const {
+    isLoading,
+    isError,
+    data: applicationDetails,
+    error,
+  } = Digit.Hooks.pt.useApplicationDetail(t, stateId, propertyId, { enabled: shouldFetchDetails });
   // Function to handle search icon click
   const handleSearchClick = () => {
     const formattedPropertyId = propertyId.trim().toUpperCase();
@@ -156,9 +150,7 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
     const propertyAddress = property?.address;
     if (!propertyAddress) return;
 
-    const selectedCity = allCities?.find(
-      (cityOption) => cityOption?.code === property?.tenantId || cityOption?.code === propertyAddress?.tenantId
-    );
+    const selectedCity = allCities?.find((cityOption) => cityOption?.code === property?.tenantId || cityOption?.code === propertyAddress?.tenantId);
     const selectedLocality = propertyAddress?.locality;
 
     setpropertyId(property?.propertyId || propertyId);
@@ -193,10 +185,17 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
         onSelect={goNext}
         onSkip={onSkip}
         t={t}
-        isDisabled={!pincode || !city || !streetName || !houseNo || !landmark || (!(pathname.includes("revised") || pathname.includes("renew")) && !locality) || !addressline1}
+        isDisabled={
+          !pincode ||
+          !city ||
+          !streetName ||
+          !houseNo ||
+          !landmark ||
+          (!(pathname.includes("revised") || pathname.includes("renew")) && !locality) ||
+          !addressline1
+        }
       >
         <div className="gc-wrapper">
-
           <CardLabel>{`${t("GC_PROPERTY_NO")}`}</CardLabel>
           <div className="field-container">
             <TextInput
@@ -216,9 +215,14 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
                 title: t("GC_PROPERTY_ID_ERROR_MESSAGE"),
               })}
             />
-            <div className={`input-search-icon-badge ${user.type === "EMPLOYEE" ? "right-52-pct" : "right-95-px"}`} onClick={handleSearchClick}> <SearchIcon /> </div>
+            <div className={`input-search-icon-badge ${user.type === "EMPLOYEE" ? "right-52-pct" : "right-95-px"}`} onClick={handleSearchClick}>
+              {" "}
+              <SearchIcon />{" "}
+            </div>
           </div>
-          <CardLabel>{`${t("GC_HOUSE_NO")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("GC_HOUSE_NO")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextInput
             t={t}
             type="text"
@@ -238,7 +242,6 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
             }}
           />
 
-
           <CardLabel>{`${t("GC_HOUSE_NAME")}`}</CardLabel>
           <TextInput
             t={t}
@@ -253,7 +256,9 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
             ValidationRequired={false}
           />
 
-          <CardLabel>{`${t("GC_STREET_NAME")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("GC_STREET_NAME")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextInput
             t={t}
             type={"text"}
@@ -272,7 +277,9 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
             })}
           />
 
-          <CardLabel>{`${t("GC_ADDRESS_LINE1")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("GC_ADDRESS_LINE1")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextInput
             t={t}
             type={"text"}
@@ -290,7 +297,6 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
               type: "textarea",
               title: t("SV_LANDMARK_ERROR_MESSAGE"),
             })}
-
           />
 
           <CardLabel>{`${t("GC_ADDRESS_LINE2")}`}</CardLabel>
@@ -312,7 +318,9 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
               title: t("SV_LANDMARK_ERROR_MESSAGE"),
             })}
           />
-          <CardLabel>{`${t("GC_LANDMARK")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("GC_LANDMARK")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextArea
             t={t}
             type={"textarea"}
@@ -332,25 +340,21 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
             })}
           />
 
-          <CardLabel>{`${t("GC_CITY")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("GC_CITY")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <Controller
             control={control}
             name={"city"}
             defaultValue={city}
             rules={{ required: t("CORE_COMMON_REQUIRED_ERRMSG") }}
             render={({ field }) => (
-              <Dropdown
-                className="form-field"
-                selected={city}
-                select={setCity}
-                option={allCities}
-                optionKey="i18nKey"
-                t={t}
-                placeholder={"Select"}
-              />
+              <Dropdown className="form-field" selected={city} select={setCity} option={allCities} optionKey="i18nKey" t={t} placeholder={"Select"} />
             )}
           />
-          <CardLabel>{`${t("GC_LOCALITY")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("GC_LOCALITY")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <Controller
             control={control}
             name={"locality"}
@@ -370,7 +374,9 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
             )}
           />
 
-          <CardLabel>{`${t("GC_ADDRESS_PINCODE")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("GC_ADDRESS_PINCODE")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextInput
             t={t}
             type="text"
@@ -388,18 +394,9 @@ const GCProtertyLocDetails = ({ t, config, onSelect, formData, renewApplication 
             }}
             maxLength={6}
           />
-
-
         </div>
       </FormStep>
-      {showToast && (
-        <Toast
-          error={showToast.error}
-          warning={showToast.warning}
-          label={t(showToast.label)}
-          onClose={() => setShowToast(null)}
-        />
-      )}
+      {showToast && <Toast error={showToast.error} warning={showToast.warning} label={t(showToast.label)} onClose={() => setShowToast(null)} />}
     </React.Fragment>
   );
 };

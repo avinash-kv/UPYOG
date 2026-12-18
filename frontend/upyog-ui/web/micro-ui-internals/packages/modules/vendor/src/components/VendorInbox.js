@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-import { Card, Dropdown, Loader, SubmitBar, Toast, Modal, Table, ViewsIcon, MdClose } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Dropdown, Loader, SubmitBar, Toast, Modal, Table, ViewsIcon, MdClose } from "@djb25/digit-ui-react-components";
 import VENDORLink from "./inbox/VENDORLink";
 import ApplicationTable from "./inbox/ApplicationTable";
 import Filter from "./inbox/Filter";
-import { ToggleSwitch } from "@nudmcdgnpm/digit-ui-react-components";
+import { ToggleSwitch } from "@djb25/digit-ui-react-components";
 import RegisteredVendorSearch from "./RegisteredVendorSearch";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -53,7 +53,7 @@ const getRowFillingPointIdentifiers = (row = {}) => {
       ...getIdentifiers(row?.fillingPoint),
       ...getIdentifiers(row?.dsoDetails?.fillingPoint),
       ...getIdentifiers(row?.fillingPointDetail),
-    ])
+    ]),
   );
 };
 
@@ -63,7 +63,7 @@ const getSelectedFillingPointOption = (row, fillingPoints = []) => {
 
   return (
     fillingPoints.find((fillingPoint) =>
-      getFillingPointIdentifiers(fillingPoint).some((identifier) => rowFillingPointIdentifiers.includes(identifier))
+      getFillingPointIdentifiers(fillingPoint).some((identifier) => rowFillingPointIdentifiers.includes(identifier)),
     ) || null
   );
 };
@@ -101,7 +101,7 @@ const getSelectedSupervisorOption = (row = {}, supervisorsList = []) => {
   if (!supervisorId) return null;
   return (
     supervisorsList.find(
-      (s) => s.id === supervisorId || s.owner?.uuid === supervisorId || s.name === supervisorId || s.owner?.name === supervisorId
+      (s) => s.id === supervisorId || s.owner?.uuid === supervisorId || s.name === supervisorId || s.owner?.name === supervisorId,
     ) || null
   );
 };
@@ -138,9 +138,9 @@ const getDriverFillingPointIdentifiers = (driver = {}) => {
         .concat(
           getFillingPointIdentifiers(driver?.fillingPoint),
           getFillingPointIdentifiers(driver?.fillingPointDetail),
-          getFillingPointIdentifiers(driver?.fillingPointDetails)
-        )
-    )
+          getFillingPointIdentifiers(driver?.fillingPointDetails),
+        ),
+    ),
   );
 };
 
@@ -207,7 +207,7 @@ const VendorInbox = (props) => {
     Digit.Utils.vendorAccess() ||
     Digit.UserService.hasAccess(["WT_VENDOR", "EKYC_VENDOR", "VENDOR", "FSM_VENDOR", "DSO", "FSM_DSO"]) ||
     userRoles?.some((role) =>
-      ["FSM_VENDOR", "VENDOR", "EKYC_VENDOR", "WT_VENDOR", "DSO", "FSM_DSO"].includes(typeof role === "string" ? role : role?.code)
+      ["FSM_VENDOR", "VENDOR", "EKYC_VENDOR", "WT_VENDOR", "DSO", "FSM_DSO"].includes(typeof role === "string" ? role : role?.code),
     ) ||
     userType === "vendor";
 
@@ -282,7 +282,7 @@ const VendorInbox = (props) => {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t]
+    [t],
   );
 
   const queryClient = useQueryClient();
@@ -290,7 +290,7 @@ const VendorInbox = (props) => {
   const { data: vendorData, refetch: refetchVendor } = Digit.Hooks.fsm.useDsoSearch(
     tenantId,
     { sortBy: "name", sortOrder: "ASC", status: "ACTIVE" },
-    { enabled: false }
+    { enabled: false },
   );
 
   const { data: driverData, refetch: refetchDriver } = Digit.Hooks.fsm.useDriverSearch({
@@ -339,7 +339,7 @@ const VendorInbox = (props) => {
         (driverData.driver || []).map((d) => ({
           ...d,
           displayName: `${d.name} (${d.owner?.mobileNumber || "N/A"})`,
-        }))
+        })),
       );
     }
   }, [driverData]);
@@ -358,7 +358,7 @@ const VendorInbox = (props) => {
       ...overrides,
       driverData: overrides?.driverData || vehicle?.driverData || vehicle?.driver,
       fillingPoint: normalizeFillingPointForVehicleUpdate(
-        Object.prototype.hasOwnProperty.call(overrides, "fillingPoint") ? overrides.fillingPoint : vehicle?.fillingPoint
+        Object.prototype.hasOwnProperty.call(overrides, "fillingPoint") ? overrides.fillingPoint : vehicle?.fillingPoint,
       ),
     };
 
@@ -553,7 +553,7 @@ const VendorInbox = (props) => {
       const drivers = existingVendor?.drivers;
       drivers.splice(
         drivers.findIndex((ele) => ele.id === driverData.id),
-        1
+        1,
       );
       // const formData = {
       //   vendor: {
@@ -823,7 +823,7 @@ const VendorInbox = (props) => {
       tenantId,
       filters: { vendorIds: vendorIds?.join(","), vendorId: vendorIds?.join(",") },
     },
-    { enabled: vendorIds?.length > 0 }
+    { enabled: vendorIds?.length > 0 },
   );
 
   const { data: allFillingPointsData, isLoading: isAllFillingPointsLoading } = Digit.Hooks.wt.useFillPointSearch(
@@ -831,7 +831,7 @@ const VendorInbox = (props) => {
       tenantId,
       filters: { limit: 1000 },
     },
-    { enabled: true }
+    { enabled: true },
   );
 
   const allFillingPoints = allFillingPointsData?.fillingPoints || [];
@@ -839,7 +839,7 @@ const VendorInbox = (props) => {
   const { data: supervisorSearchResponse } = Digit.Hooks.fsm.useSupervisorSearch(
     tenantId,
     { status: "ACTIVE" },
-    { enabled: props.selectedTab === "SURVEYOR" }
+    { enabled: props.selectedTab === "SURVEYOR" },
   );
 
   const supervisors = React.useMemo(() => {
@@ -1772,8 +1772,8 @@ const VendorInbox = (props) => {
             showToast.label
               ? t(showToast.label)
               : showToast.key === "success"
-              ? t(`ES_FSM_REGISTRY_${showToast.action}_${showToast.isDisable ? "DISABLE" : "ENABLE"}_SUCCESS`)
-              : t(showToast.action)
+                ? t(`ES_FSM_REGISTRY_${showToast.action}_${showToast.isDisable ? "DISABLE" : "ENABLE"}_SUCCESS`)
+                : t(showToast.action)
           }
           onClose={closeToast}
         />

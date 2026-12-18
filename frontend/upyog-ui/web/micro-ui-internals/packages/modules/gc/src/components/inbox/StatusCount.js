@@ -1,13 +1,13 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { CheckBox } from "@nudmcdgnpm/digit-ui-react-components";
+import { CheckBox } from "@djb25/digit-ui-react-components";
 
 /**
  * StatusCount Component
- * 
+ *
  * Renders a single status checkbox with its count for the inbox filter.
  * Shows the status name and the number of applications in that status.
- * 
+ *
  * Props:
  * - `status`: The status object containing name, code, uuid
  * - `searchParams`: Current filter params (used to determine if this status is checked)

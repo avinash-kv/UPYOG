@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { TextInput, SubmitBar, LinkLabel, CloseSvg, DatePicker, Menu, AddIcon, Dropdown } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, SubmitBar, LinkLabel, CloseSvg, DatePicker, Menu, AddIcon, Dropdown } from "@djb25/digit-ui-react-components";
 import DropdownStatus from "./inbox/DropdownStatus";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Toast } from "@djb25/digit-ui-react-components";
 
 const RegisteredVendorSearch = ({
   onSearch,
@@ -144,16 +144,7 @@ const RegisteredVendorSearch = ({
         const registration = register(input.name, {
           validate: searchValidation,
         });
-        return (
-          <TextInput
-            {...input}
-            {...registration}
-            inputRef={registration.ref}
-            watch={watch}
-            shouldUpdate={true}
-            placeholder={input.label}
-          />
-        );
+        return <TextInput {...input} {...registration} inputRef={registration.ref} watch={watch} shouldUpdate={true} placeholder={input.label} />;
       }
     }
   };
@@ -258,7 +249,7 @@ const RegisteredVendorSearch = ({
             </div>
           </div>
 
-          <form style={{width:"100%"}} onSubmit={handleSubmit(onSubmitInput)}>
+          <form style={{ width: "100%" }} onSubmit={handleSubmit(onSubmitInput)}>
             <div className={FSTP ? "for-pt for-search flex-box" : "flex-box"} style={{ gap: "16px" }}>
               {searchFields?.map((input, index) => (
                 <span key={index} className={index === 0 ? "finance-mainlayout-col1 complaint-input" : "finance-mainlayout-col1 mobile-input"}>

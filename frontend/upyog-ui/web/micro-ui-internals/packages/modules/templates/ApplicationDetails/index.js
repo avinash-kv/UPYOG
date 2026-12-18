@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { Loader, Modal } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Modal } from "@djb25/digit-ui-react-components";
 
 import ActionModal from "./Modal";
 
@@ -264,9 +264,12 @@ const ApplicationDetails = (props) => {
               const isCitizen = window.location.href.includes("/citizen");
               const basePath = isCitizen ? "/digit-ui/citizen/ws" : "/digit-ui/employee/ws";
               const service = waterConnection ? "WATER" : sewerageConnection ? "SEWERAGE" : "WATER";
-              navigate(`${basePath}/ws-response?${service === "WATER" ? "applicationNumber" : "applicationNumber1"}=${appNo}&service=${service}&connectionNo=${encodeURIComponent(connNo)}&action=ACTIVATE_CONNECTION`, {
-                state: { connectionNo: connNo, data: data },
-              });
+              navigate(
+                `${basePath}/ws-response?${service === "WATER" ? "applicationNumber" : "applicationNumber1"}=${appNo}&service=${service}&connectionNo=${encodeURIComponent(connNo)}&action=ACTIVATE_CONNECTION`,
+                {
+                  state: { connectionNo: connNo, data: data },
+                },
+              );
               return;
             }
             if (isOBPS?.bpa) {

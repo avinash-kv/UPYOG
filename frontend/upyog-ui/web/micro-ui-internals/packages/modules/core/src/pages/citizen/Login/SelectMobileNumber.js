@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { CitizenConsentForm, Loader, CheckBox } from "@nudmcdgnpm/digit-ui-react-components";
+import { CitizenConsentForm, Loader, CheckBox } from "@djb25/digit-ui-react-components";
 
 const SelectMobileNumber = ({ t, handleMobileNumberSelect, mobileNumber, setMobileNumber }) => {
   const [isCheckBox, setIsCheckBox] = useState(false);
@@ -65,7 +65,12 @@ const SelectMobileNumber = ({ t, handleMobileNumberSelect, mobileNumber, setMobi
   };
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); handleMobileNumberSelect(); }}>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleMobileNumberSelect();
+      }}
+    >
       <div className="registration__header">
         <h1 className="registration__title">Step 1: Enter Mobile Number</h1>
         <span className="registration__step-count">1 of 3</span>

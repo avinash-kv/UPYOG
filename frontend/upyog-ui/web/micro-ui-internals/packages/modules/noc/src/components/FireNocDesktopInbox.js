@@ -1,7 +1,7 @@
 /**
- * @description 
- * This page renders the **desktop view** for the **PTR (Pet Registration)** module inbox. 
- * 
+ * @description
+ * This page renders the **desktop view** for the **PTR (Pet Registration)** module inbox.
+ *
  * @functionality
  * - **Filters and Search:** Allows users to filter and search for applications using dynamic filter components and a search bar.
  * - **Application Table:** Displays application data in a tabular format with pagination, sorting, and customizable columns.
@@ -11,8 +11,7 @@
  * - **Pagination and Sorting:** Supports navigation between pages and sorting of records.
  */
 
-
-import { Card, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Loader } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import ApplicationTable from "./inbox/ApplicationTable";
@@ -114,9 +113,7 @@ const FireNocDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
           searchParams={props.searchParams}
           clearSearch={() => setClearSearchCalled(true)}
         />
-        <div className={`result ${!props?.isSearch ? "inbox-result--with-margin" : "inbox-result--no-margin"}`}>
-          {result}
-        </div>
+        <div className={`result ${!props?.isSearch ? "inbox-result--with-margin" : "inbox-result--no-margin"}`}>{result}</div>
       </div>
     </div>
   );

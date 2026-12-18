@@ -1,47 +1,44 @@
-import { FormComposer, Header, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Header, Toast } from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { newConfig as newConfigTL } from "../../../config/config";
 import { convertDateToEpoch } from "../../../utils";
 
 const NewApplication = () => {
   let tenantId = Digit.ULBService.getCurrentTenantId() || Digit.ULBService.getCitizenCurrentTenant();
   const tenants = Digit.Hooks.tl.useTenants();
-  const {
-    t
-  } = useTranslation();
+  const { t } = useTranslation();
   const [canSubmit, setSubmitValve] = useState(false);
   const navigate = Digit.Hooks.useCustomNavigate();
   // delete
   const [propertyId, setPropertyId] = useState(new URLSearchParams(useLocation().search).get("propertyId"));
   const isEmpNewApplication = window.location.href.includes("/employee/tl/new-application");
-  const isEmpRenewLicense = window.location.href.includes("/employee/tl/renew-application-details") || window.location.href.includes("/employee/tl/edit-application-details");
+  const isEmpRenewLicense =
+    window.location.href.includes("/employee/tl/renew-application-details") || window.location.href.includes("/employee/tl/edit-application-details");
   const [sessionFormData, setSessionFormData, clearSessionFormData] = Digit.Hooks.useSessionStorage("PT_CREATE_EMP_TRADE_NEW_FORM", {});
   const [mutationHappened, setMutationHappened, clear] = Digit.Hooks.useSessionStorage("EMPLOYEE_MUTATION_HAPPENED", false);
   const [successData, setsuccessData, clearSuccessData] = Digit.Hooks.useSessionStorage("EMPLOYEE_MUTATION_SUCCESS_DATA", {});
   const [showToast, setShowToast] = useState(null);
   const [error, setError] = useState(null);
   const stateId = Digit.ULBService.getStateId();
-  let {
-    data: newConfig,
-    isLoading
-  } = Digit.Hooks.tl.useMDMS.getFormConfig(stateId, {});
-  const {
-    data: propertyDetails
-  } = Digit.Hooks.pt.usePropertySearch({
-    filters: {
-      propertyIds: propertyId
+  let { data: newConfig, isLoading } = Digit.Hooks.tl.useMDMS.getFormConfig(stateId, {});
+  const { data: propertyDetails } = Digit.Hooks.pt.usePropertySearch(
+    {
+      filters: {
+        propertyIds: propertyId,
+      },
+      tenantId: tenantId,
     },
-    tenantId: tenantId
-  }, {
-    filters: {
-      propertyIds: propertyId
+    {
+      filters: {
+        propertyIds: propertyId,
+      },
+      tenantId: tenantId,
+      enabled: propertyId ? true : false,
     },
-    tenantId: tenantId,
-    enabled: propertyId ? true : false
-  });
+  );
   useEffect(() => {
     !propertyId && setPropertyId(sessionFormData?.cpt?.details?.propertyId);
   }, [sessionFormData?.cpt]);
@@ -53,11 +50,8 @@ const NewApplication = () => {
     if (sessionStorage.getItem("isCreateEnabledEmployee") === "true") {
       sessionStorage.removeItem("isCreateEnabledEmployee");
       navigate("/employee", { replace: true });
-    }
-    else
-      sessionStorage.removeItem("isCreateEnabledEmployee");
-
-  })
+    } else sessionStorage.removeItem("isCreateEnabledEmployee");
+  });
 
   useEffect(() => {
     setMutationHappened(false);
@@ -66,11 +60,17 @@ const NewApplication = () => {
   }, []);
   function checkforownerPresent(formData) {
     if (formData?.owners && formData?.owners?.length > 0) {
-      return formData?.owners?.some(ob => {
+      return formData?.owners?.some((ob) => {
         if (formData?.ownershipCategory?.code?.includes("INSTITUTIONAL")) {
           return !ob?.name || !ob?.mobileNumber || !ob?.instituionName;
         }
-        return !ob?.name || !ob?.mobileNumber || !ob?.fatherOrHusbandName || !(ob?.relationship?.code || ob?.relationship) || !(ob?.gender?.code || ob?.gender);
+        return (
+          !ob?.name ||
+          !ob?.mobileNumber ||
+          !ob?.fatherOrHusbandName ||
+          !(ob?.relationship?.code || ob?.relationship) ||
+          !(ob?.gender?.code || ob?.gender)
+        );
       });
     }
     return true;
@@ -79,7 +79,7 @@ const NewApplication = () => {
     if (!_.isEqual(sessionFormData, formData)) {
       setSessionFormData({
         ...sessionFormData,
-        ...formData
+        ...formData,
       });
     }
 
@@ -90,20 +90,22 @@ const NewApplication = () => {
 
     // Check Trade Details
     const tradeDetail = Array.isArray(formData?.tradedetils) ? formData?.tradedetils?.[0] : formData?.tradedetils;
-    const isTradeDetailValid =
-      !!(tradeDetail?.financialYear &&
+    const isTradeDetailValid = !!(
+      tradeDetail?.financialYear &&
       tradeDetail?.structureType &&
       tradeDetail?.structureSubType &&
       tradeDetail?.commencementDate &&
-      tradeDetail?.tradeName);
+      tradeDetail?.tradeName
+    );
 
     // Check Trade Units
     const tradeUnit = Array.isArray(formData?.tradeUnits) ? formData?.tradeUnits?.[0] : formData?.tradeUnits;
-    const isTradeUnitValid =
-      !!(tradeUnit?.tradeCategory &&
+    const isTradeUnitValid = !!(
+      tradeUnit?.tradeCategory &&
       tradeUnit?.tradeType &&
       tradeUnit?.tradeSubType &&
-      (!tradeUnit?.tradeSubType?.uom || (tradeUnit?.uomValue && Number(tradeUnit.uomValue) > 0)));
+      (!tradeUnit?.tradeSubType?.uom || (tradeUnit?.uomValue && Number(tradeUnit.uomValue) > 0))
+    );
 
     // Check Ownership Category
     const isOwnershipCategoryValid = !!formData?.ownershipCategory?.code;
@@ -134,8 +136,7 @@ const NewApplication = () => {
     }
 
     // Check Address (locality required)
-    const isAddressValid =
-      !!(formData?.address?.locality || formData?.cpt?.details?.address?.locality);
+    const isAddressValid = !!(formData?.address?.locality || formData?.cpt?.details?.address?.locality);
 
     // Filter blocking errors (excluding optional documents or stale errors where form data is valid)
     const errors = formState?.errors || {};
@@ -151,30 +152,25 @@ const NewApplication = () => {
     });
 
     const canSubmitApp =
-      isTradeDetailValid &&
-      isTradeUnitValid &&
-      isOwnershipCategoryValid &&
-      isOwnersValid &&
-      isAddressValid &&
-      blockingErrorKeys.length === 0;
+      isTradeDetailValid && isTradeUnitValid && isOwnershipCategoryValid && isOwnersValid && isAddressValid && blockingErrorKeys.length === 0;
 
     setSubmitValve(canSubmitApp);
   };
-  const onSubmit = data => {
+  const onSubmit = (data) => {
     let isSameAsPropertyOwner = sessionStorage.getItem("isSameAsPropertyOwner");
     if (data?.cpt?.id) {
       if (!data?.cpt?.details || !propertyDetails) {
         setShowToast({
-          key: "error"
+          key: "error",
         });
         setError(t("ERR_INVALID_PROPERTY_ID"));
         return;
       }
     }
-    const foundValue = tenants?.find(obj => obj.pincode?.find(item => item.toString() === data?.address?.pincode));
+    const foundValue = tenants?.find((obj) => obj.pincode?.find((item) => item.toString() === data?.address?.pincode));
     if (!foundValue && data?.address?.pincode) {
       setShowToast({
-        key: "error"
+        key: "error",
       });
       setError(t("TL_COMMON_PINCODE_NOT_SERVICABLE"));
       return;
@@ -192,24 +188,24 @@ const NewApplication = () => {
 
     let accessories = [];
     if (data?.accessories?.length > 0) {
-      data?.accessories.map(data => {
+      data?.accessories.map((data) => {
         if (data?.accessoryCategory?.code) {
           accessories.push({
             accessoryCategory: data?.accessoryCategory?.code || null,
             uom: data?.accessoryCategory?.uom || null,
             count: Number(data?.count) || null,
-            uomValue: Number(data?.uomValue) || null
+            uomValue: Number(data?.uomValue) || null,
           });
         }
       });
     }
     let tradeUnits = [];
     if (data?.tradeUnits?.length > 0) {
-      data?.tradeUnits.map(data => {
+      data?.tradeUnits.map((data) => {
         tradeUnits.push({
           tradeType: data?.tradeSubType?.code || null,
           uom: data?.tradeSubType?.uom || null,
-          uomValue: Number(data?.uomValue) || null
+          uomValue: Number(data?.uomValue) || null,
         });
       });
     }
@@ -217,15 +213,17 @@ const NewApplication = () => {
     if (data?.cpt?.details?.address) {
       address.city = data?.cpt?.details?.address?.city || null;
       address.locality = {
-        code: data?.cpt?.details?.address?.locality?.code || null
+        code: data?.cpt?.details?.address?.locality?.code || null,
       };
-      if (data?.cpt?.details?.address?.doorNo || data?.address?.doorNo) address.doorNo = data?.cpt?.details?.address?.doorNo || data?.address?.doorNo || null;
-      if (data?.cpt?.details?.address?.street || data?.address?.street) address.street = data?.cpt?.details?.address?.street || data?.address?.street || null;
+      if (data?.cpt?.details?.address?.doorNo || data?.address?.doorNo)
+        address.doorNo = data?.cpt?.details?.address?.doorNo || data?.address?.doorNo || null;
+      if (data?.cpt?.details?.address?.street || data?.address?.street)
+        address.street = data?.cpt?.details?.address?.street || data?.address?.street || null;
       if (data?.cpt?.details?.address?.pincode) address.pincode = data?.cpt?.details?.address?.pincode;
     } else if (data?.address) {
       address.city = data?.address?.city?.code || null;
       address.locality = {
-        code: data?.address?.locality?.code || null
+        code: data?.address?.locality?.code || null,
       };
       if (data?.address?.doorNo) address.doorNo = data?.address?.doorNo || null;
       if (data?.address?.street) address.street = data?.address?.street || null;
@@ -238,7 +236,7 @@ const NewApplication = () => {
         obj.dob = data?.dob ? convertDateToEpoch(data?.dob) : null;
         obj.additionalDetails = {
           ownerSequence: index,
-          ownerName: data?.name
+          ownerName: data?.name,
         };
         if (data?.fatherOrHusbandName) obj.fatherOrHusbandName = data?.fatherOrHusbandName;
         if (data?.gender?.code) obj.gender = data?.gender?.code;
@@ -275,9 +273,9 @@ const NewApplication = () => {
       wfDocuments: [],
       tradeLicenseDetail: {
         channel: "COUNTER",
-        additionalDetail: {}
+        additionalDetail: {},
         // institution: {}
-      }
+      },
     };
     if (gstNo) formData.tradeLicenseDetail.additionalDetail.gstNo = gstNo;
     if (noOfEmployees) formData.tradeLicenseDetail.noOfEmployees = noOfEmployees;
@@ -290,19 +288,23 @@ const NewApplication = () => {
     if (structureType) formData.tradeLicenseDetail.structureType = structureType;
     if (data?.ownershipCategory?.code.includes("INDIVIDUAL")) formData.tradeLicenseDetail.subOwnerShipCategory = data?.ownershipCategory?.code;
     if (subOwnerShipCategory) formData.tradeLicenseDetail.subOwnerShipCategory = subOwnerShipCategory;
-    if (data?.owners?.length && subOwnerShipCategory.includes("INSTITUTIONAL")) formData.tradeLicenseDetail = {
-      ...formData.tradeLicenseDetail,
-      institution: {}
-    };
-    if (data?.owners?.length && subOwnerShipCategory.includes("INSTITUTIONAL")) formData.tradeLicenseDetail.institution["designation"] = data?.owners?.[0]?.designation;
-    if (data?.owners?.length && subOwnerShipCategory.includes("INSTITUTIONAL")) formData.tradeLicenseDetail.institution["instituionName"] = data?.owners?.[0]?.instituionName;
-    if (data?.owners?.length && subOwnerShipCategory.includes("INSTITUTIONAL")) formData.tradeLicenseDetail.institution["name"] = data?.owners?.[0]?.name;
-    if (data?.owners?.length && subOwnerShipCategory.includes("INSTITUTIONAL")) formData.tradeLicenseDetail.institution["contactNo"] = data?.owners?.[0]?.altContactNumber;
+    if (data?.owners?.length && subOwnerShipCategory.includes("INSTITUTIONAL"))
+      formData.tradeLicenseDetail = {
+        ...formData.tradeLicenseDetail,
+        institution: {},
+      };
+    if (data?.owners?.length && subOwnerShipCategory.includes("INSTITUTIONAL"))
+      formData.tradeLicenseDetail.institution["designation"] = data?.owners?.[0]?.designation;
+    if (data?.owners?.length && subOwnerShipCategory.includes("INSTITUTIONAL"))
+      formData.tradeLicenseDetail.institution["instituionName"] = data?.owners?.[0]?.instituionName;
+    if (data?.owners?.length && subOwnerShipCategory.includes("INSTITUTIONAL"))
+      formData.tradeLicenseDetail.institution["name"] = data?.owners?.[0]?.name;
+    if (data?.owners?.length && subOwnerShipCategory.includes("INSTITUTIONAL"))
+      formData.tradeLicenseDetail.institution["contactNo"] = data?.owners?.[0]?.altContactNumber;
     if (data?.cpt) {
-      formData.tradeLicenseDetail.additionalDetail.propertyId = data?.cpt?.details?.propertyId, formData.tradeLicenseDetail.additionalDetail.isSameAsPropertyOwner = isSameAsPropertyOwner;
+      ((formData.tradeLicenseDetail.additionalDetail.propertyId = data?.cpt?.details?.propertyId),
+        (formData.tradeLicenseDetail.additionalDetail.isSameAsPropertyOwner = isSameAsPropertyOwner));
     }
-    ;
-
     // setFormData(formData)
     /* use customiseCreateFormData hook to make some chnages to the licence object */
     formData = Digit?.Customizations?.TL?.customiseCreateFormData ? Digit?.Customizations?.TL?.customiseCreateFormData(data, formData) : formData;
@@ -340,7 +342,7 @@ const NewApplication = () => {
   // let configs = newConfig;
   let configs = [];
   newConfig = newConfig ? newConfig : newConfigTL;
-  newConfig?.map(conf => {
+  newConfig?.map((conf) => {
     if (conf.head !== "ES_NEW_APPLICATION_PROPERTY_ASSESSMENT" && conf.head) {
       configs.push(conf);
     }
@@ -350,7 +352,11 @@ const NewApplication = () => {
       return "TL_CHECK_ADDRESS";
     } else if (head === "ES_NEW_APPLICATION_OWNERSHIP_DETAILS") {
       return "TL_OWNERSHIP_DETAILS_HEADER";
-    } else if (head === "TL_NEW_APPLICATION_PROPERTY" && sessionFormData?.tradedetils?.[0]?.structureType?.code === "MOVABLE" && (isEmpNewApplication || isEmpRenewLicense)) {
+    } else if (
+      head === "TL_NEW_APPLICATION_PROPERTY" &&
+      sessionFormData?.tradedetils?.[0]?.structureType?.code === "MOVABLE" &&
+      (isEmpNewApplication || isEmpRenewLicense)
+    ) {
       return "";
     } else {
       return head;
@@ -360,24 +366,36 @@ const NewApplication = () => {
   // configs[1] = configs[0];
   // configs[6] = configs[0];
 
-  return <div>
-    <div className="tl-index-ml-md">
-      <Header>{t("ES_TITLE_NEW_TRADE_LICESE_APPLICATION")}</Header>
+  return (
+    <div>
+      <div className="tl-index-ml-md">
+        <Header>{t("ES_TITLE_NEW_TRADE_LICESE_APPLICATION")}</Header>
+      </div>
+      <FormComposer
+        heading={t("")}
+        isDisabled={!canSubmit}
+        label={t("ES_COMMON_APPLICATION_SUBMIT")}
+        config={configs.map((config) => {
+          return {
+            ...config,
+            body: config.body.filter((a) => {
+              return !a.hideInEmployee;
+            }),
+            head: checkHead(config.head),
+          };
+        })}
+        fieldStyle={{
+          marginRight: 0,
+        }}
+        onSubmit={onSubmit}
+        defaultValues={/* defaultValues */ sessionFormData}
+        onFormValueChange={onFormValueChange}
+        breaklineStyle={{
+          border: "0px",
+        }}
+      />
+      {showToast && <Toast isDleteBtn={true} error={showToast?.key === "error" ? true : false} label={error} onClose={closeToast} />}
     </div>
-    <FormComposer heading={t("")} isDisabled={!canSubmit} label={t("ES_COMMON_APPLICATION_SUBMIT")} config={configs.map(config => {
-      return {
-        ...config,
-        body: config.body.filter(a => {
-          return !a.hideInEmployee;
-        }),
-        head: checkHead(config.head)
-      };
-    })} fieldStyle={{
-      marginRight: 0
-    }} onSubmit={onSubmit} defaultValues={/* defaultValues */sessionFormData} onFormValueChange={onFormValueChange} breaklineStyle={{
-      border: "0px"
-    }} />
-    {showToast && <Toast isDleteBtn={true} error={showToast?.key === "error" ? true : false} label={error} onClose={closeToast} />}
-  </div>;
+  );
 };
 export default NewApplication;

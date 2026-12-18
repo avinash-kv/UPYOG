@@ -23,7 +23,7 @@ import {
   LocationIcon,
   GridIcon,
   CollapseIcon,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { Link, useLocation } from "react-router-dom";
 import SideBarMenu from "../../../config/sidebar-menu";
 import { useTranslation } from "react-i18next";

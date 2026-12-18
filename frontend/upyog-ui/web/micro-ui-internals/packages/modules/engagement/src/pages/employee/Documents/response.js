@@ -1,4 +1,4 @@
-import { Banner, Card, ActionBar, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, ActionBar, SubmitBar } from "@djb25/digit-ui-react-components";
 import { Link, useLocation } from "react-router-dom";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -23,16 +23,16 @@ const Response = (props) => {
   const data = state?.data;
 
   return (
-   <div> 
-    <Card>
-      <BannerPicker t={t} data={data} isSuccess={isSuccess} />
-    </Card>
-    <ActionBar>
-      <Link to={"/upyog-ui/employee"}>
-        <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
-      </Link>
-    </ActionBar>
-   </div> 
+    <div>
+      <Card>
+        <BannerPicker t={t} data={data} isSuccess={isSuccess} />
+      </Card>
+      <ActionBar>
+        <Link to={"/upyog-ui/employee"}>
+          <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
+        </Link>
+      </ActionBar>
+    </div>
   );
 };
 

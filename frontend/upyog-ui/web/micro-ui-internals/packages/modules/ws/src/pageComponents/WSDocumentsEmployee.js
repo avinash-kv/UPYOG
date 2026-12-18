@@ -15,7 +15,7 @@ import {
   RemoveIcon,
   DatePicker,
   FieldLabelWithTooltip,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import Timeline from "../components/Timeline";
 import { useLocation } from "react-router-dom";
 import UploadFileDigiLocker from "../../../pt/src/utils/UploadFile";

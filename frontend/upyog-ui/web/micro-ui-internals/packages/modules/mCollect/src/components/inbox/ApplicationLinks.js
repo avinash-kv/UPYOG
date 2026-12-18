@@ -1,4 +1,4 @@
-import { Card, ShippingTruck } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, ShippingTruck } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -8,10 +8,11 @@ const InboxLinks = ({ parentRoute, businessService, allLinks, headerText }) => {
   const [links, setLinks] = useState([]);
   const { roles: userRoles } = Digit.UserService.getUser().info;
   useEffect(() => {
-    
-    let linksToShow = allLinks ? allLinks
-      .filter((e) => e.businessService === businessService)
-      .filter(({ roles }) => roles.some((e) => userRoles.map(({ code }) => code).includes(e)) || !roles.length):[];
+    let linksToShow = allLinks
+      ? allLinks
+          .filter((e) => e.businessService === businessService)
+          .filter(({ roles }) => roles.some((e) => userRoles.map(({ code }) => code).includes(e)) || !roles.length)
+      : [];
     setLinks(linksToShow);
   }, []);
 

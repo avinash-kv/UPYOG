@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormComposer, FormComposerV2, Toast, Header } from "@nudmcdgnpm/digit-ui-react-components";
-import { FormComposerV2 } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, FormComposerV2, Toast, Header } from "@djb25/digit-ui-react-components";
+import { FormComposerV2 } from "@djb25/digit-ui-react-components";
 import { useNavigate } from "react-router-dom";
 import WorkerConfig from "../../configs/WorkerConfig";
 import { useQueryClient } from "@tanstack/react-query";

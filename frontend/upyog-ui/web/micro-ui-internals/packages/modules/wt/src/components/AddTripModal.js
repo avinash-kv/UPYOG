@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 
-import { TextInput, MultiSelectDropdown, CustomNameDropdown, CardLabel, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, MultiSelectDropdown, CustomNameDropdown, CardLabel, Loader } from "@djb25/digit-ui-react-components";
 
 import { useForm, Controller } from "react-hook-form";
 

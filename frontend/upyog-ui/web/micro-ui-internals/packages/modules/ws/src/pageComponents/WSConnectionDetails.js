@@ -14,7 +14,7 @@ import {
   FormStep,
   MobileNumber,
   FieldLabelWithTooltip,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import Timeline from "../components/Timeline";
 import React, { useEffect, useState } from "react";
 import { getPattern } from "../utils";

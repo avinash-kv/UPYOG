@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Header, Loader, TextInput, Dropdown, SubmitBar, CardLabel, Card } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, Loader, TextInput, Dropdown, SubmitBar, CardLabel, Card } from "@djb25/digit-ui-react-components";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import GCApplication from "./gc-application";
@@ -7,11 +7,11 @@ import { getGCStatusOptions } from "../../../utils";
 
 /**
  * GCMyApplications Component
- * 
+ *
  * Renders the "My Applications" page for citizens, displaying a list of GC applications
  * associated with the user's mobile number. Provides search/filter functionality by
  * application number and status. Supports load-more pagination.
- * 
+ *
  * Uses `useGCSearch` hook to fetch applications and applies local client-side filtering
  * for accurate search results.
  */
@@ -105,10 +105,7 @@ export const GCMyApplications = () => {
             <div>
               <div className="gc-index-top-spacing">
                 <SubmitBar label={t("ES_COMMON_SEARCH")} onSubmit={handleSearch} />
-                <p
-                  className="link gc-index-top-spacing-2"
-                  onClick={clearAll}
-                >
+                <p className="link gc-index-top-spacing-2" onClick={clearAll}>
                   {t(`ES_COMMON_CLEAR_ALL`)}
                 </p>
               </div>
@@ -120,15 +117,10 @@ export const GCMyApplications = () => {
         {filteredApplications.length > 0 &&
           filteredApplications.map((application, index) => (
             <div key={application.applicationNo || index}>
-              <GCApplication 
-                application={application} 
-                tenantId={tenantId} 
-              />
+              <GCApplication application={application} tenantId={tenantId} />
             </div>
           ))}
-        {filteredApplications.length === 0 && !isLoading && (
-          <p className="gc-index-top-spacing-3">{t("GC_NO_APPLICATION_FOUND_MSG")}</p>
-        )}
+        {filteredApplications.length === 0 && !isLoading && <p className="gc-index-top-spacing-3">{t("GC_NO_APPLICATION_FOUND_MSG")}</p>}
 
         {filteredApplications.length !== 0 && totalCount >= t1 && (
           <div>

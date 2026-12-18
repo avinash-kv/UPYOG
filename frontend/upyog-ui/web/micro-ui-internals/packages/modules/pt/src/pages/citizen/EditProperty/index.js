@@ -1,5 +1,5 @@
 // import React from "react";
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -10,7 +10,7 @@ import { checkArrayLength, stringReplaceAll, getSuperBuiltUpareafromob, convertT
 
 const getPropertyEditDetails = (inputData = {}) => {
   let data = JSON.parse(JSON.stringify(inputData));
-  console.log("datadatagetPropertyEditDetails22222333", data)
+  console.log("datadatagetPropertyEditDetails22222333", data);
   // converting owners details
   const getDocumentTypeCode = (documentType) => {
     if (typeof documentType === "string") return documentType;
@@ -18,14 +18,16 @@ const getPropertyEditDetails = (inputData = {}) => {
     return "";
   };
 
-  if ((data?.propertyType === "BUILTUP.INDEPENDENTPROPERTY" && data.units.length == 0)) {
-    data.units = [{
-      constructionDetail: { builtUpArea: data?.superBuiltUpArea },
-      floorNo: 0,
-      occupancyType: data?.occupancyType,
-      unitType: data?.occupancyType,
-      usageCategory: data?.usageCategory,
-    }]
+  if (data?.propertyType === "BUILTUP.INDEPENDENTPROPERTY" && data.units.length == 0) {
+    data.units = [
+      {
+        constructionDetail: { builtUpArea: data?.superBuiltUpArea },
+        floorNo: 0,
+        occupancyType: data?.occupancyType,
+        unitType: data?.occupancyType,
+        usageCategory: data?.usageCategory,
+      },
+    ];
   }
 
   if (data?.ownershipCategory === "INSTITUTIONALPRIVATE" || data?.ownershipCategory === "INSTITUTIONALGOVERNMENT") {
@@ -37,18 +39,20 @@ const getPropertyEditDetails = (inputData = {}) => {
       };
       document["proofIdentity"] = data?.owners[0]?.documents[0];
     }
-    (data.owners[0].designation = data?.institution?.designation),
+    ((data.owners[0].designation = data?.institution?.designation),
       (data.owners[0].inistitutionName = data?.institution?.name),
       (data.owners[0].name = data?.institution?.nameOfAuthorizedPerson),
       (data.owners[0].inistitutetype = { value: data?.institution.type, code: data?.institution.type }),
-      (data.owners[0].documents = document);
+      (data.owners[0].documents = document));
     data.owners[0].permanentAddress = data?.owners[0]?.correspondenceAddress;
     data.owners[0].isCorrespondenceAddress = data?.owners[0]?.isCorrespondenceAddress;
   } else {
     const fallbackOwners = (() => {
       try {
         const storedPt = JSON.parse(sessionStorage.getItem("pt-property") || "{}");
-        return Array.isArray(storedPt?.owners) ? storedPt.owners.filter((o) => o?.status === "ACTIVE").concat(storedPt.owners.filter((o) => o?.status !== "ACTIVE")) : [];
+        return Array.isArray(storedPt?.owners)
+          ? storedPt.owners.filter((o) => o?.status === "ACTIVE").concat(storedPt.owners.filter((o) => o?.status !== "ACTIVE"))
+          : [];
       } catch (e) {
         return [];
       }
@@ -89,7 +93,8 @@ const getPropertyEditDetails = (inputData = {}) => {
         owner.isCorrespondenceAddress = owner?.isCorrespondenceAddress ?? fallbackOwner?.isCorrespondenceAddress;
         owner.mobileNumber = owner?.mobileNumber || fallbackOwner?.mobileNumber || "";
         owner.name = owner?.name || fallbackOwner?.name || "";
-        owner.permanentAddress = owner?.permanentAddress || owner?.correspondenceAddress || fallbackOwner?.permanentAddress || fallbackOwner?.correspondenceAddress || "";
+        owner.permanentAddress =
+          owner?.permanentAddress || owner?.correspondenceAddress || fallbackOwner?.permanentAddress || fallbackOwner?.correspondenceAddress || "";
         owner.gender = genderCode ? { code: genderCode, value: genderCode, i18nKey: `PT_COMMON_GENDER_${genderCode}` } : "";
         owner.ownerType = { code: ownerTypeCode, value: ownerTypeCode, i18nKey: `PROPERTYTAX_OWNERTYPE_${ownerTypeCode}` };
         owner.relationship = relationshipCode ? { code: relationshipCode, value: relationshipCode, i18nKey: `PT_RELATION_${relationshipCode}` } : {};
@@ -111,15 +116,13 @@ const getPropertyEditDetails = (inputData = {}) => {
   data.address.pincode = data?.address?.pincode;
   data.address.city = { code: data?.tenantId, i18nKey: `TENANT_TENANTS_${stringReplaceAll(data?.tenantId.toUpperCase(), ".", "_")}` };
   data.address.locality.i18nkey = data?.tenantId.replace(".", "_").toUpperCase() + "_" + "REVENUE" + "_" + data?.address?.locality?.code;
-  let addressDocs = data?.documents?.filter((doc) =>
-    getDocumentTypeCode(doc?.documentType)?.includes("ADDRESSPROOF")
-  );
+  let addressDocs = data?.documents?.filter((doc) => getDocumentTypeCode(doc?.documentType)?.includes("ADDRESSPROOF"));
 
   if (checkArrayLength(addressDocs)) {
     addressDocs[0].documentType = { code: addressDocs[0]?.documentType, i18nKey: stringReplaceAll(addressDocs[0]?.documentType, ".", "_") };
   }
   if (!data.documents) {
-    data = { ...data, documents: [] }
+    data = { ...data, documents: [] };
   }
   if (data?.address?.documents) {
     data.address.documents["ProofOfAddress"] = addressDocs[0];
@@ -187,13 +190,13 @@ const getPropertyEditDetails = (inputData = {}) => {
           ? selfoccupiedtf == true
             ? { i18nKey: "PT_PARTIALLY_RENTED_OUT", code: "RENTED" }
             : {
-              i18nKey: "PT_FULLY_RENTED_OUT",
-              code: "RENTED",
-            }
+                i18nKey: "PT_FULLY_RENTED_OUT",
+                code: "RENTED",
+              }
           : {
-            i18nKey: "PT_YES_IT_IS_SELFOCCUPIED",
-            code: "SELFOCCUPIED",
-          };
+              i18nKey: "PT_YES_IT_IS_SELFOCCUPIED",
+              code: "SELFOCCUPIED",
+            };
     }
     ob["IsAnyPartOfThisFloorUnOccupied"] =
       unoccupiedtf == true ? { i18nKey: "PT_COMMON_YES", code: "UNOCCUPIED" } : { i18nKey: "PT_COMMON_NO", code: "UNOCCUPIED" };
@@ -202,7 +205,11 @@ const getPropertyEditDetails = (inputData = {}) => {
     return ob;
   };
   // asessment details
-  if (data?.channel === "CFC_COUNTER" || (data?.PropertyType === "BUILTUP.INDEPENDENTPROPERTY" && data.units.length == 0) || (data?.additionalDetails?.isRainwaterHarvesting == false)) {
+  if (
+    data?.channel === "CFC_COUNTER" ||
+    (data?.PropertyType === "BUILTUP.INDEPENDENTPROPERTY" && data.units.length == 0) ||
+    data?.additionalDetails?.isRainwaterHarvesting == false
+  ) {
     if (data?.propertyType === "VACANT") {
       data.PropertyType = { code: data?.propertyType, i18nKey: `COMMON_PROPTYPE_${data.propertyType}` };
       data.isResdential =
@@ -282,13 +289,13 @@ const getPropertyEditDetails = (inputData = {}) => {
           ? selfoccupiedtf == true
             ? { i18nKey: "PT_PARTIALLY_RENTED_OUT", code: "RENTED" }
             : {
-              i18nKey: "PT_FULLY_RENTED_OUT",
-              code: "RENTED",
-            }
+                i18nKey: "PT_FULLY_RENTED_OUT",
+                code: "RENTED",
+              }
           : {
-            i18nKey: "PT_YES_IT_IS_SELFOCCUPIED",
-            code: "SELFOCCUPIED",
-          };
+              i18nKey: "PT_YES_IT_IS_SELFOCCUPIED",
+              code: "SELFOCCUPIED",
+            };
       data.IsAnyPartOfThisFloorUnOccupied =
         unoccupiedtf == true ? { i18nKey: "PT_COMMON_YES", code: "UNOCCUPIED" } : { i18nKey: "PT_COMMON_NO", code: "UNOCCUPIED" };
       data.floordetails = { plotSize: data?.landArea, builtUpArea: getSuperBuiltUpareafromob(data) };
@@ -297,7 +304,7 @@ const getPropertyEditDetails = (inputData = {}) => {
       let nooffloor = 0,
         noofbasemement = 0;
       let floornumbers = [];
-      data.landArea = { floorarea: data?.landArea }
+      data.landArea = { floorarea: data?.landArea };
       data.isResdential =
         data?.usageCategory === "RESIDENTIAL"
           ? { code: "RESIDENTIAL", i18nKey: "PT_COMMON_YES" }
@@ -365,7 +372,13 @@ const getPropertyEditDetails = (inputData = {}) => {
           if (ob == {}) {
             extraunits.push(unit);
           }
-          (!flooradded.includes(unit.floorNo) && ob.builtUpArea > 0 && unit.floorNo > -1 && unit.floorNo < 3 && ob.selfOccupied !== "" && ob != {}) && unitedit.push(ob)
+          !flooradded.includes(unit.floorNo) &&
+            ob.builtUpArea > 0 &&
+            unit.floorNo > -1 &&
+            unit.floorNo < 3 &&
+            ob.selfOccupied !== "" &&
+            ob != {} &&
+            unitedit.push(ob);
 
           unit.floorNo == -1 && ob != {} && ob.selfOccupied !== "" && ob.builtUpArea > 0 && (unitedit["-1"] = ob);
           if (unitedit["-1"] && unit.floorNo == -2 && !extraunits.includes(unit)) {
@@ -388,15 +401,19 @@ const getPropertyEditDetails = (inputData = {}) => {
           ? { i18nKey: "PT_ONE_BASEMENT_OPTION", code: 1 }
           : { i18nKey: "PT_NO_BASEMENT_OPTION", code: 0 };
 
-      data.units = data?.units.map(ob => {
+      data.units = data?.units.map((ob) => {
         return {
-          ...ob, unitType: {
+          ...ob,
+          unitType: {
             code: ob?.usageCategory === "RESIDENTIAL" ? ob?.usageCategory : ob?.usageCategory?.split(".")[3],
-            i18nKey: ob?.usageCategory === "RESIDENTIAL" ? `PROPERTYTAX_BILLING_SLAB_${ob?.usageCategory}` : `PROPERTYTAX_BILLING_SLAB_${ob?.usageCategory?.split(".")[3]}`,
+            i18nKey:
+              ob?.usageCategory === "RESIDENTIAL"
+                ? `PROPERTYTAX_BILLING_SLAB_${ob?.usageCategory}`
+                : `PROPERTYTAX_BILLING_SLAB_${ob?.usageCategory?.split(".")[3]}`,
             usageCategoryMinor: ob?.usageCategory === "RESIDENTIAL" ? "" : ob?.usageCategory?.split(".")[1],
             usageCategorySubMinor: ob?.usageCategory === "RESIDENTIAL" ? "" : ob?.usageCategory?.split(".")[2],
-          }
-        }
+          },
+        };
       });
       //data.units = data?.units.concat(extraunits);
       //unitedit["-1"] ? (data.units["-1"] = unitedit["-1"]) : "";
@@ -431,7 +448,11 @@ const getPropertyEditDetails = (inputData = {}) => {
           }
         });
       data.floordetails = { plotSize: data?.landArea, builtUpArea: data?.additionalDetails?.builtUpArea };
-    } else if (data?.additionalDetails?.propertyType?.code === "BUILTUP.INDEPENDENTPROPERTY" || data?.propertyType?.code === "BUILTUP.INDEPENDENTPROPERTY" || data?.propertyType === "BUILTUP.INDEPENDENTPROPERTY") {
+    } else if (
+      data?.additionalDetails?.propertyType?.code === "BUILTUP.INDEPENDENTPROPERTY" ||
+      data?.propertyType?.code === "BUILTUP.INDEPENDENTPROPERTY" ||
+      data?.propertyType === "BUILTUP.INDEPENDENTPROPERTY"
+    ) {
       data.isResdential = data?.additionalDetails?.isResdential;
       data.usageCategoryMajor = { code: data?.usageCategory, i18nKey: `PROPERTYTAX_BILLING_SLAB_${data?.usageCategory?.split(".").pop()}` };
       data.PropertyType = data?.additionalDetails?.propertyType || data?.propertyType;
@@ -464,7 +485,9 @@ const EditProperty = ({ parentRoute }) => {
   const initialStoredProperty = JSON.parse(sessionStorage.getItem("propertyInitialObject")) || {};
   const urlLastPart = window.location.href.split("/").pop();
   const hasActionInUrl = window.location.href.includes("action=");
-  const acknowledgementIds = hasActionInUrl ? urlLastPart : ptProperty?.acknowldgementNumber || initialStoredProperty?.acknowldgementNumber || params?.acknowldgementNumber;
+  const acknowledgementIds = hasActionInUrl
+    ? urlLastPart
+    : ptProperty?.acknowldgementNumber || initialStoredProperty?.acknowldgementNumber || params?.acknowldgementNumber;
   const propertyIds = hasActionInUrl ? urlLastPart : ptProperty?.propertyId || initialStoredProperty?.propertyId || params?.propertyId;
   let application = {};
   const updateProperty = hasActionInUrl
@@ -472,17 +495,21 @@ const EditProperty = ({ parentRoute }) => {
     : Boolean(params?.isUpdateProperty ?? initialStoredProperty?.isUpdateProperty ?? true);
   const typeOfProperty = updateProperty ? true : false;
   //const data = { Properties: [ptProperty] };
-  const { isLoading: isPTloading, isError, error, data } =
-    Digit.Hooks.pt.usePropertySearch(
-      {
-        tenantId,
-        filters: { propertyIds },
-        searchedFrom: "myPropertyCitizen",
-      },
-      {
-        enabled: Boolean(propertyIds),
-      }
-    );
+  const {
+    isLoading: isPTloading,
+    isError,
+    error,
+    data,
+  } = Digit.Hooks.pt.usePropertySearch(
+    {
+      tenantId,
+      filters: { propertyIds },
+      searchedFrom: "myPropertyCitizen",
+    },
+    {
+      enabled: Boolean(propertyIds),
+    },
+  );
   sessionStorage.setItem("isEditApplication", false);
 
   useEffect(() => {
@@ -493,17 +520,13 @@ const EditProperty = ({ parentRoute }) => {
     clonedProperty.isUpdateProperty = updateProperty;
     clonedProperty.isEditProperty = !updateProperty;
 
-    sessionStorage.setItem(
-      "propertyInitialObject",
-      JSON.stringify(clonedProperty)
-    );
+    sessionStorage.setItem("propertyInitialObject", JSON.stringify(clonedProperty));
 
     const propertyEditDetails = getPropertyEditDetails(clonedProperty);
-    console.log("clonedProperty", clonedProperty, propertyEditDetails)
-    propertyEditDetails.units = clonedProperty.units
+    console.log("clonedProperty", clonedProperty, propertyEditDetails);
+    propertyEditDetails.units = clonedProperty.units;
     setParams((prev) => ({ ...prev, ...propertyEditDetails }));
   }, [data, updateProperty]);
-
 
   // const goNext = (skipStep, index, isAddMultiple, key) => {
   //   let currentPath = pathname.split("/").pop(),
@@ -710,7 +733,7 @@ const EditProperty = ({ parentRoute }) => {
         setAckData(null);
         setAckError(err);
         navigate(`acknowledgement`);
-      }
+      },
     });
   };
 
@@ -734,8 +757,8 @@ const EditProperty = ({ parentRoute }) => {
     goNext(skipStep, index, isAddMultiple, key);
   }
 
-  const handleSkip = () => { };
-  const handleMultiple = () => { };
+  const handleSkip = () => {};
+  const handleMultiple = () => {};
 
   const onSuccess = () => {
     clearParams();
@@ -745,7 +768,6 @@ const EditProperty = ({ parentRoute }) => {
     sessionStorage.setItem("propertyInitialObject", JSON.stringify({}));
     sessionStorage.setItem("pt-property", JSON.stringify({}));
   };
-
 
   if (isLoading || isPTloading || mutation.isPending) {
     return <Loader />;
@@ -757,8 +779,8 @@ const EditProperty = ({ parentRoute }) => {
     config = config.concat(obj.body.filter((a) => !a.hideInCitizen));
   });
   config.indexRoute = `info`;
-  const CheckPage = Digit?.ComponentRegistryService?.getComponent('PTCheckPage');
-  const PTAcknowledgement = Digit?.ComponentRegistryService?.getComponent('PTAcknowledgement');
+  const CheckPage = Digit?.ComponentRegistryService?.getComponent("PTCheckPage");
+  const PTAcknowledgement = Digit?.ComponentRegistryService?.getComponent("PTAcknowledgement");
 
   return (
     <Routes>
@@ -776,7 +798,10 @@ const EditProperty = ({ parentRoute }) => {
         );
       })}
       <Route path={`check/*`} element={<CheckPage onSubmit={createProperty} value={params} />} />
-      <Route path={`acknowledgement/*`} element={<PTAcknowledgement ackData={ackData} isPending={mutation.isPending} error={ackError} onSuccess={onSuccess} />} />
+      <Route
+        path={`acknowledgement/*`}
+        element={<PTAcknowledgement ackData={ackData} isPending={mutation.isPending} error={ackError} onSuccess={onSuccess} />}
+      />
       <Route path="*" element={<Navigate to={`${config.indexRoute}`} replace />} />
     </Routes>
   );

@@ -1,22 +1,18 @@
-import { CheckBox, CloseSvg, Dropdown, Loader, SubmitBar,ApplyFilterBar,ActionBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { CheckBox, CloseSvg, Dropdown, Loader, SubmitBar, ApplyFilterBar, ActionBar } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getDefaultReceiptService } from "../utils";
 
 const ReceiptsFilter = ({ searchParams, onFilterChange, onSearch, removeParam, ...props }) => {
-
-  const tenantId = Digit.ULBService.getCurrentTenantId() || '';
-  const tenant =Digit.ULBService.getStateId();
+  const tenantId = Digit.ULBService.getCurrentTenantId() || "";
+  const tenant = Digit.ULBService.getStateId();
   const [_searchParams, setSearchParams] = useState(() => searchParams);
   const { t } = useTranslation();
   const defaultService = getDefaultReceiptService();
   const [status, setStatus] = useState([]);
   const [service, setService] = useState({ name: `BILLINGSERVICE_BUSINESSSERVICE_${defaultService}`, code: defaultService });
 
-  const { data, isLoading, ...rest } = Digit.Hooks.receipts.useReceiptsMDMS(
-    tenant,
-    "CancelReceiptReasonAndStatus"
-  );
+  const { data, isLoading, ...rest } = Digit.Hooks.receipts.useReceiptsMDMS(tenant, "CancelReceiptReasonAndStatus");
 
   const mdmsStatus = data?.dropdownDataStatus || [];
 
@@ -28,18 +24,21 @@ const ReceiptsFilter = ({ searchParams, onFilterChange, onSearch, removeParam, .
 
   useEffect(() => {
     if (status) {
-      setSearchParams({ status: status.join(',') });
+      setSearchParams({ status: status.join(",") });
     }
   }, [status]);
 
   const onCheckBoxClick = (value) => {
     if (status.includes(value)) {
-      status.splice(status.findIndex((x) => x == value), 1)
+      status.splice(
+        status.findIndex((x) => x == value),
+        1,
+      );
     } else {
-      status.push(value)
+      status.push(value);
     }
-    setStatus([...status])
-  }
+    setStatus([...status]);
+  };
 
   const clearAll = () => {
     onFilterChange({ delete: Object.keys(searchParams) }, true);
@@ -48,7 +47,7 @@ const ReceiptsFilter = ({ searchParams, onFilterChange, onSearch, removeParam, .
     props?.onClose?.();
   };
   if (isLoading) {
-    return <Loader />
+    return <Loader />;
   }
   return (
     <React.Fragment>
@@ -78,40 +77,49 @@ const ReceiptsFilter = ({ searchParams, onFilterChange, onSearch, removeParam, .
           <div>
             <div>
               <div className="filter-label">{t("CR_COMMON_TABLE_COL_STATUS")}</div>
-              {mdmsStatus.map((sta, index) =>
+              {mdmsStatus.map((sta, index) => (
                 <CheckBox
                   key={index + "service"}
                   label={t(sta?.name)}
                   value={sta?.code}
                   checked={status.includes(sta?.code)}
-                  onChange={(event) =>
-                    onCheckBoxClick(event.target.value)}
+                  onChange={(event) => onCheckBoxClick(event.target.value)}
                 />
-              )}
+              ))}
               <div>
                 <div className="filter-label">{t("CR_SERVICE_CATEGORY_LABEL")}</div>
                 <Dropdown t={t} option={data?.dropdownData || null} value={service} selected={service} select={setService} optionKey={"name"} />
               </div>
-              {props.type !== "mobile" &&<div>
-                <SubmitBar
-                  // disabled={status?.length == mdmsStatus?.length&& service?.code == defaultService}
-                  onSubmit={() => {onFilterChange(_searchParams)
-                    props?.onClose?.()}}
-                  label={t("ACTION_TEST_APPLY")}
-                />
-              </div>}
-              {props.type === "mobile" &&(  <ActionBar>
-                <ApplyFilterBar
-                  submit={false}
-                  labelLink={t("ES_COMMON_CLEAR_ALL")}
-                  buttonLink={t("ACTION_TEST_APPLY")}
-                  onSubmit={() => {onFilterChange(_searchParams)
-                    props?.onClose?.()}}
-                  onClear={() => {clearAll()
-                    props?.onClose?.()}}
-                  className="rcpt-receipts-filter-wrapper"
-                />
-              </ActionBar>)}
+              {props.type !== "mobile" && (
+                <div>
+                  <SubmitBar
+                    // disabled={status?.length == mdmsStatus?.length&& service?.code == defaultService}
+                    onSubmit={() => {
+                      onFilterChange(_searchParams);
+                      props?.onClose?.();
+                    }}
+                    label={t("ACTION_TEST_APPLY")}
+                  />
+                </div>
+              )}
+              {props.type === "mobile" && (
+                <ActionBar>
+                  <ApplyFilterBar
+                    submit={false}
+                    labelLink={t("ES_COMMON_CLEAR_ALL")}
+                    buttonLink={t("ACTION_TEST_APPLY")}
+                    onSubmit={() => {
+                      onFilterChange(_searchParams);
+                      props?.onClose?.();
+                    }}
+                    onClear={() => {
+                      clearAll();
+                      props?.onClose?.();
+                    }}
+                    className="rcpt-receipts-filter-wrapper"
+                  />
+                </ActionBar>
+              )}
             </div>
           </div>
         </div>

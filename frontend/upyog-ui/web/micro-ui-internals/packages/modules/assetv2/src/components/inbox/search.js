@@ -11,13 +11,13 @@ import {
   MobileNumber,
   Dropdown,
   Localities,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 
 import { useTranslation } from "react-i18next";
 
 const fieldComponents = {
   mobileNumber: MobileNumber,
-  Dropdown: Dropdown
+  Dropdown: Dropdown,
 };
 
 const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams, isInboxPage, defaultSearchParams, clearSearch: _clearSearch }) => {
@@ -43,13 +43,13 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
     {
       code: "MOVABLE",
       i18nKey: "MOVABLE",
-      value: "MOVABLE"
+      value: "MOVABLE",
     },
     {
       code: "IMMOVABLE",
       i18nKey: "IMMOVABLE",
-      value: "IMMOVABLE"
-    }
+      value: "IMMOVABLE",
+    },
   ];
 
   const onSubmitInput = (data) => {
@@ -126,15 +126,17 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
                         <Controller
                           render={({ field }) => {
                             const Comp = fieldComponents?.[input.type];
-                            return <Comp
-                              onChange={field.onChange}
-                              value={field.value}
-                              select={field.onChange}  // For Dropdown component
-                              selected={field.value}   // For Dropdown component
-                              option={assetClassification}
-                              optionKey="i18nKey"
-                              t={t}
-                            />;
+                            return (
+                              <Comp
+                                onChange={field.onChange}
+                                value={field.value}
+                                select={field.onChange} // For Dropdown component
+                                selected={field.value} // For Dropdown component
+                                option={assetClassification}
+                                optionKey="i18nKey"
+                                t={t}
+                              />
+                            );
                           }}
                           name={input.name}
                           control={control}
@@ -143,11 +145,7 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
                       )}
                     </span>
                     {formState?.dirtyFields?.[input.name] ? (
-                      <span
-                        className="inbox-search-form-error assetv2-search-top-spacing"
-                      >
-                        {formState?.errors?.[input.name]?.message}
-                      </span>
+                      <span className="inbox-search-form-error assetv2-search-top-spacing">{formState?.errors?.[input.name]?.message}</span>
                     ) : null}
                   </div>
                 ))}
@@ -175,10 +173,13 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
         </div>
         {(type === "mobile" || mobileView) && (
           <ActionBar className="clear-search-container">
-            <button className="clear-search pt-inline-flex-1">
-              {clearAll(mobileView)}
-            </button>
-            <SubmitBar disabled={!!Object.keys(formState.errors).length} label={t("ES_COMMON_SEARCH")} className="pt-inline-submit-flex" submit={true} />
+            <button className="clear-search pt-inline-flex-1">{clearAll(mobileView)}</button>
+            <SubmitBar
+              disabled={!!Object.keys(formState.errors).length}
+              label={t("ES_COMMON_SEARCH")}
+              className="pt-inline-submit-flex"
+              submit={true}
+            />
           </ActionBar>
         )}
       </React.Fragment>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CardLabel, UploadFile, Toast, FormStep, LabelFieldPair, VerticalTimeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, UploadFile, Toast, FormStep, LabelFieldPair, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import Timeline from "../components/VENDORTimeline";
 
 const VendorDocuments = ({ t, config, onSelect, formData }) => {

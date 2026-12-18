@@ -1,4 +1,4 @@
-import { ActionBar, Banner, Card, CardText, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { ActionBar, Banner, Card, CardText, SubmitBar } from "@djb25/digit-ui-react-components";
 import { format } from "date-fns";
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -13,8 +13,8 @@ const BannerPicker = (props) => {
       info={t(`ENGAGEMENT_EVENT_NAME`)}
       successful={props.isSuccess}
     />
-  )
-}
+  );
+};
 
 const Response = () => {
   const { t } = useTranslation();
@@ -32,11 +32,11 @@ const Response = () => {
           message={
             searchParams?.update
               ? isSuccess
-                ? 'ENGAGEMENT_EVENT_UPDATED'
-                : 'ENGAGEMENT_EVENT_UPDATED_FAILED'
+                ? "ENGAGEMENT_EVENT_UPDATED"
+                : "ENGAGEMENT_EVENT_UPDATED_FAILED"
               : isSuccess
-              ? 'ENGAGEMENT_EVENT_DELETED'
-              : 'ENGAGEMENT_EVENT_DELETED_FAILED'
+                ? "ENGAGEMENT_EVENT_DELETED"
+                : "ENGAGEMENT_EVENT_DELETED_FAILED"
           }
           data={data}
           isSuccess={isSuccess}
@@ -44,11 +44,11 @@ const Response = () => {
         <CardText>
           {searchParams?.update
             ? isSuccess
-              ? t('ENGAGEMENT_EVENT_UPDATED')
-              : t('ENGAGEMENT_EVENT_UPDATED_FAILED')
+              ? t("ENGAGEMENT_EVENT_UPDATED")
+              : t("ENGAGEMENT_EVENT_UPDATED_FAILED")
             : isSuccess
-            ? t('ENGAGEMENT_EVENT_DELETED')
-            : t('ENGAGEMENT_EVENT_DELETED_FAILED')}
+              ? t("ENGAGEMENT_EVENT_DELETED")
+              : t("ENGAGEMENT_EVENT_DELETED_FAILED")}
         </CardText>
         <ActionBar>
           <Link to={"/upyog-ui/employee"}>
@@ -69,13 +69,15 @@ const Response = () => {
         isSuccess={isSuccess}
       />
       <CardText>
-        {isSuccess ? t(`ENGAGEMENT_EVENT_CREATED_MESSAGES`, {
-          eventName: event?.name,
-          fromDate: Digit.DateUtils.ConvertTimestampToDate(event?.eventDetails?.fromDate),
-          toDate: Digit.DateUtils.ConvertTimestampToDate(event?.eventDetails?.toDate),
-          fromTime: format(new Date(event?.eventDetails?.fromDate), 'HH:mm'),
-          toTime: format(new Date(event?.eventDetails?.toDate), 'HH:mm'),
-        }) : null}
+        {isSuccess
+          ? t(`ENGAGEMENT_EVENT_CREATED_MESSAGES`, {
+              eventName: event?.name,
+              fromDate: Digit.DateUtils.ConvertTimestampToDate(event?.eventDetails?.fromDate),
+              toDate: Digit.DateUtils.ConvertTimestampToDate(event?.eventDetails?.toDate),
+              fromTime: format(new Date(event?.eventDetails?.fromDate), "HH:mm"),
+              toTime: format(new Date(event?.eventDetails?.toDate), "HH:mm"),
+            })
+          : null}
       </CardText>
       <ActionBar>
         <Link to={"/upyog-ui/employee"}>
@@ -84,6 +86,6 @@ const Response = () => {
       </ActionBar>
     </Card>
   );
-}
+};
 
 export default Response;

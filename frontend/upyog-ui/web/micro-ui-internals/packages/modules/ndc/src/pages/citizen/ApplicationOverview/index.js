@@ -1,4 +1,4 @@
-import { Row, StatusTable, Card, CardSubHeader, ActionBar, SubmitBar, MultiLink, Header } from "@nudmcdgnpm/digit-ui-react-components";
+import { Row, StatusTable, Card, CardSubHeader, ActionBar, SubmitBar, MultiLink, Header } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -274,16 +274,16 @@ const CitizenApplicationOverview = () => {
 
         {(applicationDetails?.Applications?.[0]?.applicationStatus == "INITIATED" ||
           applicationDetails?.Applications?.[0]?.applicationStatus == "CITIZENACTIONREQUIRED") && (
-            <ActionBar>
-              <SubmitBar
-                label={t("COMMON_EDIT")}
-                onSubmit={() => {
-                  const id = applicationDetails?.Applications?.[0]?.applicationNo;
-                  navigate(`/upyog-ui/citizen/ndc/new-application/${id}`);
-                }}
-              />
-            </ActionBar>
-          )}
+          <ActionBar>
+            <SubmitBar
+              label={t("COMMON_EDIT")}
+              onSubmit={() => {
+                const id = applicationDetails?.Applications?.[0]?.applicationNo;
+                navigate(`/upyog-ui/citizen/ndc/new-application/${id}`);
+              }}
+            />
+          </ActionBar>
+        )}
       </div>
 
       <Card className="ndc_card_main">
@@ -329,10 +329,11 @@ const CitizenApplicationOverview = () => {
                     <Row
                       label={t("CHB_DISCOUNT_REASON")}
                       text={t(
-                        `${applicationDetails?.Applications?.[0]?.reason === "OTHERS"
-                          ? applicationDetails?.Applications?.[0]?.NdcDetails?.find((item) => item?.businessService === "PT")?.additionalDetails
-                            ?.reason
-                          : applicationDetails?.Applications?.[0]?.reason
+                        `${
+                          applicationDetails?.Applications?.[0]?.reason === "OTHERS"
+                            ? applicationDetails?.Applications?.[0]?.NdcDetails?.find((item) => item?.businessService === "PT")?.additionalDetails
+                                ?.reason
+                            : applicationDetails?.Applications?.[0]?.reason
                         }`,
                       )}
                     />

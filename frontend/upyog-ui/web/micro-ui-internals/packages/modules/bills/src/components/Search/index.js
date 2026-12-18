@@ -1,4 +1,4 @@
-import { Loader, Card, Header, SearchForm, Table, DownloadIcon, MultiLink, DownloadBtnCommon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Card, Header, SearchForm, Table, DownloadIcon, MultiLink, DownloadBtnCommon } from "@djb25/digit-ui-react-components";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { getActionButton, getBillNumber } from "../../utils";
@@ -152,7 +152,7 @@ const SearchApplication = ({ showTable, showLoader, isLoading, tenantId, t, onSu
         },
       },
     ],
-    []
+    [],
   );
   const getActionItem = (status, row) => {
     if (window.location.href.includes("/upyog-ui/employee/bills/group-bill")) {
@@ -221,9 +221,7 @@ const SearchApplication = ({ showTable, showLoader, isLoading, tenantId, t, onSu
         data &&
         data.length > 0 && (
           <div className="bills-index-wrapper-2">
-            <div className="sideContent bills-index-container-padding">
-              {t("ABG_SEARCH_RESULTS_HEADER")}
-            </div>
+            <div className="sideContent bills-index-container-padding">{t("ABG_SEARCH_RESULTS_HEADER")}</div>
             <div className="sideContent bills-index-container-padding-2">
               <span className="table-search-wrapper">
                 <DownloadBtn className="mrlg cursorPointer" onClick={() => handleExcelDownload(tabledata)} />

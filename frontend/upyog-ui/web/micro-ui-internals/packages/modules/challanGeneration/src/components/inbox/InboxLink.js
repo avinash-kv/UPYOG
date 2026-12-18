@@ -1,4 +1,4 @@
-import { Card, PTIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, PTIcon } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -18,13 +18,22 @@ const InboxLinks = ({ parentRoute, businessService }) => {
       text: "UC_GENERATE_NEW_CHALLAN",
       link: "/upyog-ui/employee/challangeneration/generate-challan",
       icon: (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="8" x2="12" y2="16"></line>
           <line x1="8" y1="12" x2="16" y2="12"></line>
         </svg>
       ),
-    }
+    },
   ];
 
   useEffect(() => {
@@ -37,9 +46,7 @@ const InboxLinks = ({ parentRoute, businessService }) => {
       <span className="logo">
         <PTIcon />
       </span>{" "}
-      <span className="text">
-        {t("ACTION_TEST_CHALLANGENERATION")}
-      </span>
+      <span className="text">{t("ACTION_TEST_CHALLANGENERATION")}</span>
     </div>
   );
 

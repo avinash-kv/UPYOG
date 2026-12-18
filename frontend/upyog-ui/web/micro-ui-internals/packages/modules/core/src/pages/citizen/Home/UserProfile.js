@@ -19,7 +19,7 @@ import {
   HomeIcon,
   EditPencilIcon,
   Table,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState, Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -163,19 +163,21 @@ const UserProfile = ({ stateCode, userType, cityDetails }) => {
       });
 
       if (userDetails?.photo) {
-        getThumbnails([userDetails.photo], stateId).then((thumbnails) => {
-          if (thumbnails?.thumbs?.[0]) {
-            setProfileImg(thumbnails.thumbs[0]);
-          } else if (thumbnails?.images?.[0]) {
-            setProfileImg(thumbnails.images[0]);
-          } else {
+        getThumbnails([userDetails.photo], stateId)
+          .then((thumbnails) => {
+            if (thumbnails?.thumbs?.[0]) {
+              setProfileImg(thumbnails.thumbs[0]);
+            } else if (thumbnails?.images?.[0]) {
+              setProfileImg(thumbnails.images[0]);
+            } else {
+              const thumbs = userDetails?.photo?.split(",");
+              setProfileImg(thumbs?.at(0));
+            }
+          })
+          .catch(() => {
             const thumbs = userDetails?.photo?.split(",");
             setProfileImg(thumbs?.at(0));
-          }
-        }).catch(() => {
-          const thumbs = userDetails?.photo?.split(",");
-          setProfileImg(thumbs?.at(0));
-        });
+          });
       } else {
         setProfileImg("");
       }
@@ -527,7 +529,7 @@ const UserProfile = ({ stateCode, userType, cityDetails }) => {
         },
       },
     ],
-    [t]
+    [t],
   );
 
   if (loading) return <Loader />;

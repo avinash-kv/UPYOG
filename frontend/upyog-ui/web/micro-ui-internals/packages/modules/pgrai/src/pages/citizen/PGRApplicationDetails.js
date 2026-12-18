@@ -1,7 +1,7 @@
-import { Card, CardSubHeader, Header, Loader, Row, StatusTable, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardSubHeader, Header, Loader, Row, StatusTable, Toast } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams,  } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import WFApplicationTimeline from "../../pageComponents/WFApplicationTimeline";
 
 /**
@@ -36,46 +36,21 @@ const PGRApplicationDetails = () => {
   return (
     <React.Fragment>
       <div>
-     
         <div className="cardHeaderWithOptions pgrai-pgrapplication-details-spacing">
           <Header styles={{ fontSize: "32px", marginLeft: "10px" }}>{t("PGR_AI_APPLICATION_DETAILS")}</Header>
         </div>
         <Card>
           <StatusTable>
-            <Row
-              className="border-none"
-              label={t("PGR_AI_SERVICE_REQUEST_ID")}
-              text={acknowledgementIds || t("CS_NA")}
-            />
+            <Row className="border-none" label={t("PGR_AI_SERVICE_REQUEST_ID")} text={acknowledgementIds || t("CS_NA")} />
           </StatusTable>
 
           <CardSubHeader className="pgrai-pgrapplication-details-header">{t("PGR_AI_COMPLAINT_DETAILS")}</CardSubHeader>
           <StatusTable>
-            <Row
-              className="border-none"
-              label={t("PGR_AI_SERVICE_TYPE")}
-              text={service?.serviceType || t("CS_NA")}
-            />
-            <Row
-              className="border-none"
-              label={t("PGR_AI_SERVICE_CODE")}
-              text={service?.serviceCode || t("CS_NA")}
-            />
-            <Row
-              className="border-none"
-              label={t("PGR_AI_APPLICATION_STATUS")}
-              text={t(service?.applicationStatus) || t("CS_NA")}
-            />
-            <Row
-              className="border-none"
-              label={t("PGR_AI_FILING_DATE")}
-              text={formatDate(service?.auditDetails?.createdTime)}
-            />
-            <Row
-              className="border-none"
-              label={t("PGR_AI_INPUT_GRIEVANCE")}
-              text={service?.inputGrievance || t("CS_NA")}
-            />
+            <Row className="border-none" label={t("PGR_AI_SERVICE_TYPE")} text={service?.serviceType || t("CS_NA")} />
+            <Row className="border-none" label={t("PGR_AI_SERVICE_CODE")} text={service?.serviceCode || t("CS_NA")} />
+            <Row className="border-none" label={t("PGR_AI_APPLICATION_STATUS")} text={t(service?.applicationStatus) || t("CS_NA")} />
+            <Row className="border-none" label={t("PGR_AI_FILING_DATE")} text={formatDate(service?.auditDetails?.createdTime)} />
+            <Row className="border-none" label={t("PGR_AI_INPUT_GRIEVANCE")} text={service?.inputGrievance || t("CS_NA")} />
           </StatusTable>
           <CardSubHeader className="pgrai-wfapplication-timeline-header-2">{t("PGR_AI_ADDRESS_DETAILS")}</CardSubHeader>
           <StatusTable>
@@ -86,12 +61,7 @@ const PGRApplicationDetails = () => {
             <Row className="border-none" label={t("PGR_AI_LOCALITY")} text={service?.address?.locality?.code || t("CS_NA")} />
           </StatusTable>
 
-          <WFApplicationTimeline
-            application={serviceWrapper}
-            id={acknowledgementIds}
-            tenantId={tenantId} 
-            userType="citizen"
-          />
+          <WFApplicationTimeline application={serviceWrapper} id={acknowledgementIds} tenantId={tenantId} userType="citizen" />
           {showToast && (
             <Toast
               error={showToast.key}

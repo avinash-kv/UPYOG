@@ -1,5 +1,5 @@
 import React from "react";
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { Route, Routes, useNavigate, useLocation, useMatch } from "react-router-dom";

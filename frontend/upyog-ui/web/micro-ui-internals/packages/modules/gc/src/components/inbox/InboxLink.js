@@ -1,16 +1,15 @@
-import { Card, PTIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, PTIcon } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-
 /**
  * InboxLinks Component
- * 
+ *
  * Renders a card displaying dynamic links related to the GC service on the inbox sidebar.
  * Links are filtered based on the provided `businessService` and the current user's roles.
  * Displays links such as "New Application" and "Search Application".
- * 
+ *
  * Props:
  * - `parentRoute`: Base route path for constructing navigation URLs
  * - `businessService`: The business service identifier used to filter applicable links
@@ -30,7 +29,7 @@ const InboxLinks = ({ parentRoute, businessService }) => {
       link: `/upyog-ui/employee/gc/my-applications`,
       businessService: "booking-refund",
       roles: [],
-    }
+    },
   ];
 
   const [links, setLinks] = useState([]);

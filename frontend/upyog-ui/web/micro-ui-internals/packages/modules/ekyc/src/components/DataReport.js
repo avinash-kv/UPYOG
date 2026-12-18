@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Table, Toast, FaChartBar, MdDownloadIcon, LuCalendarIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Table, Toast, FaChartBar, MdDownloadIcon, LuCalendarIcon } from "@djb25/digit-ui-react-components";
 import { downloadEkycReportWithData } from "../utils/ekycExcelData";
 import EkycFilterModal from "./EkycFilterModal";
 

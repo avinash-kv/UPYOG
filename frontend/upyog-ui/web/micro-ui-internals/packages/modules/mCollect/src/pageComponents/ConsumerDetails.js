@@ -1,5 +1,16 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { CardLabel, LabelFieldPair, Dropdown, TextInput, LinkButton, CardLabelError, MobileNumber, DatePicker, Loader, CardSectionHeader } from "@nudmcdgnpm/digit-ui-react-components";
+import {
+  CardLabel,
+  LabelFieldPair,
+  Dropdown,
+  TextInput,
+  LinkButton,
+  CardLabelError,
+  MobileNumber,
+  DatePicker,
+  Loader,
+  CardSectionHeader,
+} from "@djb25/digit-ui-react-components";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import * as func from "../pages/employee/Utils/Category";
 import { sortDropdownNames } from "../pages/employee/Utils/Sortbyname";
@@ -18,7 +29,7 @@ const createConsumerDetails = () => ({
 const ConsumerDetails = ({ config, onSelect, userType, formData, setError, formState, clearErrors }) => {
   // console.log("formadata", formData)
   if (window.location.href.includes("modify-challan") && sessionStorage.getItem("mcollectEditObject")) {
-    formData = JSON.parse(sessionStorage.getItem("mcollectEditObject"))
+    formData = JSON.parse(sessionStorage.getItem("mcollectEditObject"));
   }
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -30,16 +41,16 @@ const ConsumerDetails = ({ config, onSelect, userType, formData, setError, formS
   const [isErrors, setIsErrors] = useState(false);
   const stateCode = window?.globalConfigs?.getConfig("STATE_LEVEL_TENANT_ID");
   const data = Digit.Hooks.mcollect.useCommonMDMS(stateCode, "common-masters", ["HierarchyType"]);
-  const type = data && data.data && data.data[`common-masters`] && data.data[`common-masters`]["HierarchyType"] && data.data[`common-masters`]["HierarchyType"][0];
-
-
-
-
+  const type =
+    data &&
+    data.data &&
+    data.data[`common-masters`] &&
+    data.data[`common-masters`]["HierarchyType"] &&
+    data.data[`common-masters`]["HierarchyType"][0];
 
   const selectCity = async (city) => {
     return;
   };
-
 
   useEffect(() => {
     const data = consumerDetails.map((e) => {
@@ -47,7 +58,6 @@ const ConsumerDetails = ({ config, onSelect, userType, formData, setError, formS
     });
     onSelect(config?.key, data);
   }, [consumerDetails]);
-
 
   const commonProps = {
     focusIndex,
@@ -95,15 +105,20 @@ const OwnerForm1 = (_props) => {
     isErrors,
   } = _props;
 
-  const { control, formState: localFormState, watch, setError: setLocalError, clearErrors: clearLocalErrors, setValue, trigger, getValues } = useForm();
+  const {
+    control,
+    formState: localFormState,
+    watch,
+    setError: setLocalError,
+    clearErrors: clearLocalErrors,
+    setValue,
+    trigger,
+    getValues,
+  } = useForm();
   const formValue = useWatch({ control });
   const { errors, touchedFields } = localFormState;
   // console.log("errorssssss", errors)
   const isMobile = window.Digit.Utils.browser.isMobile();
-
-
-
-
 
   useEffect(() => {
     trigger();
@@ -115,14 +130,14 @@ const OwnerForm1 = (_props) => {
       const part = {};
       keys.forEach((key) => (part[key] = consumerdetail[key]));
       if (!_.isEqual(formValue, part)) {
-        Object.keys(formValue).map(data => {
+        Object.keys(formValue).map((data) => {
           if (data != "key" && formValue[data] != undefined && formValue[data] != "" && formValue[data] != null && !isErrors) {
             setIsErrors(true);
           }
         });
         let ob = [{ ...formValue }];
         let mcollectFormValue = JSON.parse(sessionStorage.getItem("mcollectFormData"));
-        mcollectFormValue = { ...mcollectFormValue, ...ob[0] }
+        mcollectFormValue = { ...mcollectFormValue, ...ob[0] };
         sessionStorage.setItem("mcollectFormData", JSON.stringify(mcollectFormValue));
         setconsumerDetails(ob);
         trigger();
@@ -130,12 +145,10 @@ const OwnerForm1 = (_props) => {
     }
   }, [formValue]);
 
-
   useEffect(() => {
     if (Object.keys(errors).length && !_.isEqual(formState.errors[config.key]?.type || {}, errors)) {
       setError(config.key, { type: errors });
-    }
-    else if (!Object.keys(errors).length && formState.errors[config.key] && isErrors) {
+    } else if (!Object.keys(errors).length && formState.errors[config.key] && isErrors) {
       clearErrors(config.key);
     }
   }, [errors]);
@@ -147,18 +160,24 @@ const OwnerForm1 = (_props) => {
         <div>
           <CardSectionHeader>{t("CONSUMERDETAILS")}</CardSectionHeader>
           <LabelFieldPair>
-            <CardLabel className={isMobile ? "card-label-APK" : "card-label-smaller"}>{`${t("UC_CONS_NAME_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
+            <CardLabel className={isMobile ? "card-label-APK" : "card-label-smaller"}>
+              {`${t("UC_CONS_NAME_LABEL")}`}
+              <span className="check-page-link-button"> *</span>
+            </CardLabel>
             <div className="field">
               <Controller
                 control={control}
                 name={"ConsumerName"}
                 defaultValue={consumerdetail?.ConsumerName}
-                rules={{ required: t("REQUIRED_FIELD"), validate: { pattern: (val) => (/^[a-zA-Z ]*$/.test(val) ? true : t("CS_ADDCOMPLAINT_NAME_ERROR")) } }}
+                rules={{
+                  required: t("REQUIRED_FIELD"),
+                  validate: { pattern: (val) => (/^[a-zA-Z ]*$/.test(val) ? true : t("CS_ADDCOMPLAINT_NAME_ERROR")) },
+                }}
                 render={({ field }) => (
                   <TextInput
                     value={field.value}
                     autoFocus={focusIndex.index === consumerdetail?.key && focusIndex.type === "name"}
-                    errorStyle={(touchedFields?.ConsumerName && errors?.ConsumerName?.message) ? true : false}
+                    errorStyle={touchedFields?.ConsumerName && errors?.ConsumerName?.message ? true : false}
                     onChange={(e) => {
                       field.onChange(e.target.value);
                       //setFocusIndex({ index: consumerdetail.key, type: "ConsumerName" });
@@ -175,7 +194,10 @@ const OwnerForm1 = (_props) => {
           </LabelFieldPair>
           <CardLabelError style={errorStyle}>{touchedFields?.ConsumerName ? errors?.ConsumerName?.message : ""}</CardLabelError>
           <LabelFieldPair>
-            <CardLabel className="card-label-smaller mc-address-details-card">{`${t("UC_MOBILE_NUMBER")}`}<span className="check-page-link-button"> *</span></CardLabel>
+            <CardLabel className="card-label-smaller mc-address-details-card">
+              {`${t("UC_MOBILE_NUMBER")}`}
+              <span className="check-page-link-button"> *</span>
+            </CardLabel>
             <div className="field">
               <Controller
                 control={control}
@@ -192,9 +214,9 @@ const OwnerForm1 = (_props) => {
                     }}
                     labelStyle={{ marginTop: "unset", border: "1px solid #464646", borderRight: "none" }}
                     onBlur={field.onBlur}
-                    errorStyle={(touchedFields?.mobileNumber && errors?.mobileNumber?.message) ? true : false}
+                    errorStyle={touchedFields?.mobileNumber && errors?.mobileNumber?.message ? true : false}
                     disable={isEdit}
-                  //style={ isMulitpleOwners ? { background: "#FAFAFA" }: ""}
+                    //style={ isMulitpleOwners ? { background: "#FAFAFA" }: ""}
                   />
                 )}
               />
@@ -209,14 +231,18 @@ const OwnerForm1 = (_props) => {
                   control={control}
                   name="emailId"
                   defaultValue={consumerdetail?.emailId}
-                  rules={{ validate: { pattern: (val) => (/^[a-zA-Z0-9._%+-]+@[a-z.-]+\.(com|org|in)$/.test(val) ? true : t("CS_ADDCOMPLAINT_EMAIL_ERROR")) } }}
+                  rules={{
+                    validate: {
+                      pattern: (val) => (/^[a-zA-Z0-9._%+-]+@[a-z.-]+\.(com|org|in)$/.test(val) ? true : t("CS_ADDCOMPLAINT_EMAIL_ERROR")),
+                    },
+                  }}
                   render={({ field }) => (
                     <TextInput
                       t={t}
                       isMandatory={false}
                       value={field.value}
                       onChange={(e) => {
-                        field.onChange(e.target.value)
+                        field.onChange(e.target.value);
                       }}
                       disable={isEdit}
                     />
@@ -224,7 +250,9 @@ const OwnerForm1 = (_props) => {
                 />
               </div>
             </LabelFieldPair>
-            {formData?.consomerDetails1 && formData?.consomerDetails1[0]?.emailId && errors && <span className="mc-consumer-details-required-asterisk">{errors?.emailId?.message}</span>}
+            {formData?.consomerDetails1 && formData?.consomerDetails1[0]?.emailId && errors && (
+              <span className="mc-consumer-details-required-asterisk">{errors?.emailId?.message}</span>
+            )}
           </div>
         </div>
       </div>

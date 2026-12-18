@@ -5,10 +5,10 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 //
-import {Stepper} from "@nudmcdgnpm/digit-ui-react-components";
+import { Stepper } from "@djb25/digit-ui-react-components";
 import { config } from "../../../../config/citizen/CitizenNDCApplicationConfig";
 import { setNDCStep, updateNDCForm, resetNDCForm } from "../../../../redux/actions/NDCFormActions";
-import { CardHeader, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardHeader, Toast } from "@djb25/digit-ui-react-components";
 
 const createEmployeeConfig = [
   {
@@ -56,7 +56,6 @@ const updatedCreateEmployeeconfig = createEmployeeConfig.map((item) => {
   return { ...item, currStepConfig: config.filter((newConfigItem) => newConfigItem.stepNumber === item.stepNumber) };
 });
 
-
 export const NewNDCStepForm = () => {
   const navigate = Digit.Hooks.useCustomNavigate();
   const location = useLocation();
@@ -92,7 +91,7 @@ export const NewNDCStepForm = () => {
 
   return (
     <div className="card">
-      <CardHeader className="ndc-emp-step-form"  divider={true}>
+      <CardHeader className="ndc-emp-step-form" divider={true}>
         {t("ndc_header_application")}
       </CardHeader>
       <Stepper stepsList={updatedCreateEmployeeconfig} onSubmit={handleSubmit} step={step} setStep={setStep} />

@@ -1,6 +1,6 @@
 import React, { Fragment, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { PDFSvg, Row } from "@nudmcdgnpm/digit-ui-react-components";
+import { PDFSvg, Row } from "@djb25/digit-ui-react-components";
 
 const DocumentDetails = ({ documents }) => {
   const { t } = useTranslation();
@@ -8,7 +8,11 @@ const DocumentDetails = ({ documents }) => {
   const [pdfFiles, setPdfFiles] = useState({});
 
   if (documents?.length == 0) {
-    return <div className="obps-document-details-container-padding"><p>{t("BPA_NO_DOCUMENTS_UPLOADED_LABEL")}</p></div>
+    return (
+      <div className="obps-document-details-container-padding">
+        <p>{t("BPA_NO_DOCUMENTS_UPLOADED_LABEL")}</p>
+      </div>
+    );
   }
   useEffect(() => {
     let acc = [];
@@ -30,24 +34,29 @@ const DocumentDetails = ({ documents }) => {
     <Fragment>
       {documents?.map((document, docIndex) => (
         <Fragment>
-          <Row className="border-none" labelStyle={{ paddingTop: "10px", width: "100%" }} label={t(document?.title?.split('_')?.slice(0, 2).join('_'))} />
+          <Row
+            className="border-none"
+            labelStyle={{ paddingTop: "10px", width: "100%" }}
+            label={t(document?.title?.split("_")?.slice(0, 2).join("_"))}
+          />
           <div className="obps-document-details-flex-container">
-            {document?.filestoreIdArray && document?.filestoreIdArray.map((filestoreId, index) =>
-              <div className="obps-document-details-flex-row">
-                <a target="_blank" href={pdfFiles[filestoreId]?.split(",")[0]} className="obps-document-details-spacing" key={index}>
-                  <div className="obps-document-details-flex-row-2">
-                    <PDFSvg />
-                  </div>
-                  <p className="obps-document-details-centered">{t(document?.title)}</p>
-                </a>
-              </div>
-            )}
+            {document?.filestoreIdArray &&
+              document?.filestoreIdArray.map((filestoreId, index) => (
+                <div className="obps-document-details-flex-row">
+                  <a target="_blank" href={pdfFiles[filestoreId]?.split(",")[0]} className="obps-document-details-spacing" key={index}>
+                    <div className="obps-document-details-flex-row-2">
+                      <PDFSvg />
+                    </div>
+                    <p className="obps-document-details-centered">{t(document?.title)}</p>
+                  </a>
+                </div>
+              ))}
           </div>
           {documents?.length != docIndex + 1 ? <hr className="obps-document-details-top-spacing" /> : null}
         </Fragment>
       ))}
     </Fragment>
   );
-}
+};
 
 export default DocumentDetails;

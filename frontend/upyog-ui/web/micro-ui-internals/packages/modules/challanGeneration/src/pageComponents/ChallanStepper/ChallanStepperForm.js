@@ -20,7 +20,7 @@ import {
   TextArea,
   ActionBar,
   SubmitBar,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 
 import { Loader } from "../../components/Loader";
 import { SET_ChallanApplication_STEP } from "../../../redux/action/ChallanApplicationActions";

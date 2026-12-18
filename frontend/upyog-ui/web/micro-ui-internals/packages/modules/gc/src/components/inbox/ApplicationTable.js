@@ -1,13 +1,13 @@
 import React from "react";
-import { Table } from "@nudmcdgnpm/digit-ui-react-components";
+import { Table } from "@djb25/digit-ui-react-components";
 
 /**
  * ApplicationTable Component
- * 
+ *
  * A thin wrapper around the shared `Table` component that passes through all
  * inbox-specific props including pagination, sorting, and column configurations.
  * Used in the desktop inbox view for displaying application records.
- * 
+ *
  * Props:
  * - `t`: i18n translation function
  * - `currentPage`, `columns`, `data`: Table display props

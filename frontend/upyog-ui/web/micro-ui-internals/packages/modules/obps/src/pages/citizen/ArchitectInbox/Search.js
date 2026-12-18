@@ -1,6 +1,6 @@
 import React from "react";
 import { useForm, Controller } from "react-hook-form";
-import { TextInput, Label, SubmitBar, LinkLabel, ActionBar, CloseSvg, DatePicker, CardHeader } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, Label, SubmitBar, LinkLabel, ActionBar, CloseSvg, DatePicker, CardHeader } from "@djb25/digit-ui-react-components";
 
 const Search = ({ onSearch, searchParams, searchFields, type, onClose, isInboxPage, t }) => {
   const { register, handleSubmit, formState, reset, watch, control } = useForm({
@@ -19,16 +19,16 @@ const Search = ({ onSearch, searchParams, searchFields, type, onClose, isInboxPa
             control={control}
             defaultValue={null}
           />
-        )
+        );
     }
-  }
+  };
 
   const onSubmitInput = (data) => {
     onSearch(data);
     if (type === "mobile") {
       onClose();
     }
-  }
+  };
 
   // const clearSearch = () => {
   //   reset({});
@@ -44,7 +44,6 @@ const Search = ({ onSearch, searchParams, searchFields, type, onClose, isInboxPa
       _newParams.delete.push(e?.name);
     });
     onSubmitInput({ applicationNo: null });
-
   }
 
   const clearAll = (mobileView) => {
@@ -66,7 +65,6 @@ const Search = ({ onSearch, searchParams, searchFields, type, onClose, isInboxPa
               <span onClick={onClose} className="obps-search-top-spacing">
                 <CloseSvg />
               </span>
-
             </div>
           )}
           <div className={`${"complaint-input-container for-pt " + (!isInboxPage ? "for-search" : "")} obps-search-fullwidth`}>
@@ -78,33 +76,28 @@ const Search = ({ onSearch, searchParams, searchFields, type, onClose, isInboxPa
                   {getFields(input)}
                 </span>
                 {formState?.dirtyFields?.[input.name] ? (
-                  <span
-                    className="inbox-search-form-error obps-search-top-spacing-2"
-                  >
-                    {formState?.errors?.[input.name]?.message}
-                  </span>
+                  <span className="inbox-search-form-error obps-search-top-spacing-2">{formState?.errors?.[input.name]?.message}</span>
                 ) : null}
               </div>
             ))}
             {type === "desktop" && <SubmitBar className="submit-bar-search obps-search-top-spacing-3" label={t("ES_COMMON_SEARCH")} submit />}
-            {type === "desktop" && !mobileView && (
-              <span className="clear-search obps-search-spacing">
-                {clearAll()}
-              </span>
-            )}
+            {type === "desktop" && !mobileView && <span className="clear-search obps-search-spacing">{clearAll()}</span>}
           </div>
         </div>
       </div>
       {(type === "mobile" || mobileView) && (
         <ActionBar className="clear-search-container">
-          <button className="clear-search obps-building-plan-scrutiny-wrapper">
-            {clearAll(mobileView)}
-          </button>
-          <SubmitBar disabled={!!Object.keys(formState.errors).length} label={t("ES_COMMON_SEARCH")} className="obps-building-plan-scrutiny-wrapper" submit={true} />
+          <button className="clear-search obps-building-plan-scrutiny-wrapper">{clearAll(mobileView)}</button>
+          <SubmitBar
+            disabled={!!Object.keys(formState.errors).length}
+            label={t("ES_COMMON_SEARCH")}
+            className="obps-building-plan-scrutiny-wrapper"
+            submit={true}
+          />
         </ActionBar>
       )}
     </form>
   );
-}
+};
 
 export default Search;

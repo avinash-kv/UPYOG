@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { FormComposer, Toast, VerticalTimeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Toast, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import { useQueryClient } from "@tanstack/react-query";
 import SupervisorConfig from "../../config/SupervisorConfig";
 
@@ -162,9 +162,7 @@ const AddSupervisor = ({ parentUrl, heading }) => {
 
     const isVendor = userInfo?.roles?.some((role) => role.code === "EKYC_VENDOR");
 
-    const assignedZone = Array.isArray(data?.zoneIds)
-      ? data.zoneIds.map((ele) => ele.code).join(",") || ""
-      : data?.zoneIds;
+    const assignedZone = Array.isArray(data?.zoneIds) ? data.zoneIds.map((ele) => ele.code).join(",") || "" : data?.zoneIds;
 
     const formData = {
       RequestInfo: {

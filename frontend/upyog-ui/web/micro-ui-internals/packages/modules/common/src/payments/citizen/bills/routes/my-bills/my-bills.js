@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { ArrowLeft, Header, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { ArrowLeft, Header, Loader } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
-import { Link,  } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import MyBill from "./my-bill";
 
@@ -42,7 +42,6 @@ export const BillList = ({ billsList, currentPath, businessService }) => {
         billableApplicationsObj[app[keyForConsumerCode]] = app;
       });
 
-
       billsList.forEach((bill) => {
         billsListObj[bill.consumerCode] = bill;
       });
@@ -60,20 +59,18 @@ export const BillList = ({ billsList, currentPath, businessService }) => {
     <React.Fragment>
       <div className="static">
         {/* <div className="static-wrapper"> */}
-          <Header>{t("CS_TITLE_MY_BILLS") + ` (${applicationList.length})`}</Header>
-          {applicationList?.length > 0 &&
-            getKeyNotesConfig &&
-            applicationList.map((bill, index) => (
-              <div key={index}>
-                <MyBill {...{ bill, currentPath, businessService, getKeyNotesConfig }} />
-              </div>
-            ))}
-          {!applicationList?.length > 0 && <p className="cmn-my-bills-spacing">{t("CS_BILLS_TEXT_NO_BILLS_FOUND")}</p>}
+        <Header>{t("CS_TITLE_MY_BILLS") + ` (${applicationList.length})`}</Header>
+        {applicationList?.length > 0 &&
+          getKeyNotesConfig &&
+          applicationList.map((bill, index) => (
+            <div key={index}>
+              <MyBill {...{ bill, currentPath, businessService, getKeyNotesConfig }} />
+            </div>
+          ))}
+        {!applicationList?.length > 0 && <p className="cmn-my-bills-spacing">{t("CS_BILLS_TEXT_NO_BILLS_FOUND")}</p>}
         {/* </div> */}
         {businessService === "PT" && (
-          <p
-            className="cmn-my-bills-spacing-2"
-          >
+          <p className="cmn-my-bills-spacing-2">
             {t("PT_TEXT_NOT_ABLE_TO_FIND_THE_PROPERTY")}
             <span className="link">
               <Link to="/upyog-ui/citizen/pt/property/citizen-search">{t("PT_COMMON_CLICK_HERE")}</Link>

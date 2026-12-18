@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { FormComposer, CardLabelDesc, Loader, Menu, CardText } from "@nudmcdgnpm/digit-ui-react-components";
-import { FormStep, CardLabel, RadioButtons, RadioOrSelect, Localities, InfoBannerIcon } from "@nudmcdgnpm/digit-ui-react-components";
-import { TextInput, LabelFieldPair, Dropdown, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, CardLabelDesc, Loader, Menu, CardText } from "@djb25/digit-ui-react-components";
+import { FormStep, CardLabel, RadioButtons, RadioOrSelect, Localities, InfoBannerIcon } from "@djb25/digit-ui-react-components";
+import { TextInput, LabelFieldPair, Dropdown, Toast } from "@djb25/digit-ui-react-components";
 import PropTypes from "prop-types";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -48,7 +48,9 @@ const SearchConnection = ({ config: propsConfig, formData }) => {
       else if (!mobileNumber && !consumerNumber && !oldconsumerNumber && !propertyId) {
         setShowToast({ key: true, label: "WS_HOME_SEARCH_CONN_RESULTS_DESC" });
       } else {
-        navigate(`/digit-ui/citizen/ws/search-results?mobileNumber=${mobileNumber}&consumerNumber=${consumerNumber}&oldconsumerNumber=${oldconsumerNumber}&propertyId=${propertyId}&tenantId=${city.code}&locality=${undefined}`);
+        navigate(
+          `/digit-ui/citizen/ws/search-results?mobileNumber=${mobileNumber}&consumerNumber=${consumerNumber}&oldconsumerNumber=${oldconsumerNumber}&propertyId=${propertyId}&tenantId=${city.code}&locality=${undefined}`,
+        );
       }
     } else {
       if (!city.code) setShowToast({ key: true, label: "WS_PLEASE_PROVIDE_CITY" });
@@ -65,7 +67,9 @@ const SearchConnection = ({ config: propsConfig, formData }) => {
         if (ptSearchConfig?.maxResultValidation && totalResponse > ptSearchConfig?.maxPropertyResult)
           setShowToast({ key: true, label: "Refine your search" });
         else
-          navigate(`/digit-ui/citizen/ws/search-results?doorNumber=${doorNumber}&consumerName=${consumerName}&tenantId=${city.code}&locality=${locality.code}`);
+          navigate(
+            `/digit-ui/citizen/ws/search-results?doorNumber=${doorNumber}&consumerName=${consumerName}&tenantId=${city.code}&locality=${locality.code}`,
+          );
       }
     }
   };

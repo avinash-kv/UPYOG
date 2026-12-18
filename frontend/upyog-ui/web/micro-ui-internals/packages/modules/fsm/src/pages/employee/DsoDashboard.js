@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
-import { Loader, ShippingTruck, EmployeeModuleCard } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, ShippingTruck, EmployeeModuleCard } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 

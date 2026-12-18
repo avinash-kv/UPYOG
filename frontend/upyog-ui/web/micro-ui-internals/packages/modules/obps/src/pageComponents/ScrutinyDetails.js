@@ -10,11 +10,11 @@ import {
   RemoveableTag,
   Toast,
   Loader,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState, useMemo } from "react";
 import { render } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { Link, useParams,  } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import Timeline from "../components/Timeline";
 import { stringReplaceAll, scrutinyDetailsData } from "../utils";
 
@@ -29,27 +29,30 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
   let user = Digit.UserService.getUser();
   const tenantId = user?.info?.permanentCity || Digit.ULBService.getCurrentTenantId();
   const scrutinyTenantId = Digit.ULBService.getCitizenCurrentTenant(true);
-  const checkingFlow = formData?.uiFlow?.flow ? formData?.uiFlow?.flow : formData?.selectedPlot||formData?.businessService==="BPA-PAP" ? "PRE_APPROVE" : "";
+  const checkingFlow = formData?.uiFlow?.flow
+    ? formData?.uiFlow?.flow
+    : formData?.selectedPlot || formData?.businessService === "BPA-PAP"
+      ? "PRE_APPROVE"
+      : "";
   const [showToast, setShowToast] = useState(null);
   const stateCode = Digit.ULBService.getStateId();
   const [planLink, setPlanLink] = useState("");
   const { isMdmsLoading, data: mdmsData } = Digit.Hooks.obps.useMDMS(stateCode, "BPA", ["SubOccupancyType"]);
   const { data, isLoading, refetch } = Digit.Hooks.obps.useScrutinyDetails(tenantId, formData?.data?.scrutinyNumber, {
-    enabled: formData?.data?.scrutinyNumber.length!==8 ? true: false,
+    enabled: formData?.data?.scrutinyNumber.length !== 8 ? true : false,
   });
-
 
   function getFloorData(block) {
     let floors = [];
     block?.building?.floors?.map((ob) => {
       floors.push({
-        Floor: ob?.floorName||t(`BPA_FLOOR_NAME_${ob.number}`),
+        Floor: ob?.floorName || t(`BPA_FLOOR_NAME_${ob.number}`),
         Level: ob?.number || ob?.floorNo,
         Occupancy: formData?.data?.occupancyType,
         BuildupArea: ob?.occupancies?.[0]?.builtUpArea || ob?.builtUpArea,
         FloorArea: ob?.occupancies?.[0]?.floorArea || ob?.builtUpArea,
         CarpetArea: ob?.occupancies?.[0]?.carpetArea || 0,
-        key: ob?.floorName||t(`BPA_FLOOR_NAME_${ob.number}`),
+        key: ob?.floorName || t(`BPA_FLOOR_NAME_${ob.number}`),
       });
     });
     return floors;
@@ -58,11 +61,11 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
   function getsuboptions() {
     let suboccoption = [];
     // data &&
-      // data?.planDetail?.mdmsMasterData?.SubOccupancyType?.map((ob) => {
-        mdmsData?.BPA?.SubOccupancyType?.map((ob) => {
-        suboccoption.push({ code: ob.code, name: ob.name, i18nKey: `BPA_SUBOCCUPANCYTYPE_${stringReplaceAll(ob?.code?.toUpperCase(), "-", "_")}` });
-      });
-    return Digit.Utils.locale.sortDropdownNames(suboccoption,'i18nKey',t);
+    // data?.planDetail?.mdmsMasterData?.SubOccupancyType?.map((ob) => {
+    mdmsData?.BPA?.SubOccupancyType?.map((ob) => {
+      suboccoption.push({ code: ob.code, name: ob.name, i18nKey: `BPA_SUBOCCUPANCYTYPE_${stringReplaceAll(ob?.code?.toUpperCase(), "-", "_")}` });
+    });
+    return Digit.Utils.locale.sortDropdownNames(suboccoption, "i18nKey", t);
   }
 
   const ActionButton = ({ label, jumpTo }) => {
@@ -143,8 +146,6 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
     }));
   });
 
-
-
   useEffect(() => {
     const handleSearch = async () => {
       const details = await scrutinyDetailsData(formData?.data?.scrutinyNumber?.edcrNumber, scrutinyTenantId);
@@ -166,7 +167,11 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
     if (checkingFlow === "OCBPA") {
       if (!formData?.id) {
         let payload = {};
-        payload.edcrNumber = formData?.edcrNumber?.edcrNumber ? formData?.edcrNumber?.edcrNumber : formData?.data?.scrutinyNumber?.edcrNumber ? formData?.data?.scrutinyNumber?.edcrNumber : formData?.edcrDetails?.scrutinyNumber;
+        payload.edcrNumber = formData?.edcrNumber?.edcrNumber
+          ? formData?.edcrNumber?.edcrNumber
+          : formData?.data?.scrutinyNumber?.edcrNumber
+            ? formData?.data?.scrutinyNumber?.edcrNumber
+            : formData?.edcrDetails?.scrutinyNumber;
         payload.riskType = formData?.data?.riskType;
         payload.applicationType = formData?.data?.applicationType;
         payload.serviceType = formData?.data?.serviceType;
@@ -174,7 +179,7 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
         const userInfo = Digit.UserService.getUser();
         const accountId = userInfo?.info?.uuid;
         payload.tenantId = formData?.data?.bpaData?.bpaApprovalResponse?.[0]?.landInfo?.tenantId;
-        payload.workflow = { action: "INITIATE", assignes : [userInfo?.info?.uuid] };
+        payload.workflow = { action: "INITIATE", assignes: [userInfo?.info?.uuid] };
         payload.accountId = accountId;
         payload.documents = null;
 
@@ -185,7 +190,8 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
         if (formData?.data?.registrationDetails) payload.additionalDetails.registrationDetails = formData?.data?.registrationDetails;
         if (formData?.data?.applicationType) payload.additionalDetails.applicationType = formData?.data?.applicationType;
         if (formData?.data?.serviceType) payload.additionalDetails.serviceType = formData?.data?.serviceType;
-        if(formData?.data?.bpaData?.bpaApprovalResponse[0]?.additionalDetails?.propertyID) payload.additionalDetails.propertyID=formData?.data?.bpaData?.bpaApprovalResponse[0]?.additionalDetails?.propertyID
+        if (formData?.data?.bpaData?.bpaApprovalResponse[0]?.additionalDetails?.propertyID)
+          payload.additionalDetails.propertyID = formData?.data?.bpaData?.bpaApprovalResponse[0]?.additionalDetails?.propertyID;
 
         //For LandInfo
         payload.landInfo = formData?.data?.bpaData?.bpaApprovalResponse?.[0].landInfo || {};
@@ -228,7 +234,7 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
       let splitArray = values[index]?.usageCategory?.split(",");
       if (splitArray?.length) {
         const returnValueArray = splitArray?.map((data) =>
-          data ? `${t(`BPA_SUBOCCUPANCYTYPE_${stringReplaceAll(data?.toUpperCase(), "-", "_")}`)}` : "NA"
+          data ? `${t(`BPA_SUBOCCUPANCYTYPE_${stringReplaceAll(data?.toUpperCase(), "-", "_")}`)}` : "NA",
         );
         returnValue = returnValueArray.join(", ");
       }
@@ -236,59 +242,108 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
     return returnValue ? returnValue : "NA";
   }
 
-  if (isMdmsLoading) return <Loader /> 
+  if (isMdmsLoading) return <Loader />;
   return (
     <React.Fragment>
-      <Timeline currentStep={checkingFlow === "OCBPA" ? 2 : checkingFlow==="PRE_APPROVE"? 4: 1 } flow={checkingFlow}/>
-      <FormStep t={t} config={config} onSelect={goNext} onSkip={!(formData?.data?.edcrDetails?.drawingDetail) ? onSkip : undefined}  /* isDisabled={Object.keys(subOccupancyObject).length === 0} */>
-        <CardSubHeader className="obps-scrutiny-details-header">{formData?.data?.edcrDetails?.drawingDetail ? t("BPA_DRAWING_DETAILS"):t("BPA_EDCR_DETAILS")}</CardSubHeader>
+      <Timeline currentStep={checkingFlow === "OCBPA" ? 2 : checkingFlow === "PRE_APPROVE" ? 4 : 1} flow={checkingFlow} />
+      <FormStep
+        t={t}
+        config={config}
+        onSelect={goNext}
+        onSkip={!formData?.data?.edcrDetails?.drawingDetail ? onSkip : undefined} /* isDisabled={Object.keys(subOccupancyObject).length === 0} */
+      >
+        <CardSubHeader className="obps-scrutiny-details-header">
+          {formData?.data?.edcrDetails?.drawingDetail ? t("BPA_DRAWING_DETAILS") : t("BPA_EDCR_DETAILS")}
+        </CardSubHeader>
         <StatusTable className="obps-corrospondence-address-action-btn">
           <Row
             className="border-none obps-corrospondence-address-action-btn"
-            label={checkingFlow === "OCBPA" ? t("BPA_OC_EDCR_NO_LABEL") : formData?.data?.edcrDetails?.drawingDetail? t("BPA_DRAWING_NUMBER"):t("BPA_EDCR_NO_LABEL")}
+            label={
+              checkingFlow === "OCBPA"
+                ? t("BPA_OC_EDCR_NO_LABEL")
+                : formData?.data?.edcrDetails?.drawingDetail
+                  ? t("BPA_DRAWING_NUMBER")
+                  : t("BPA_EDCR_NO_LABEL")
+            }
             text={data?.edcrNumber || formData?.data?.scrutinyNumber}
-            labelStyle={{wordBreak: "break-all"}} 
-            textStyle={{wordBreak: "break-all"}}
+            labelStyle={{ wordBreak: "break-all" }}
+            textStyle={{ wordBreak: "break-all" }}
           ></Row>
-          
+
           {formData?.data?.edcrDetails?.drawingDetail ? (
             <div>
-            <Row
-            className="border-none"
-            label={t("BPA_UPLOADED_PDF_DIAGRAM")}
-            text={<ActionButton label={t(formData?.data?.edcrDetails?.documents.find(doc => doc?.additionalDetails?.fileName.includes("pdf"))?.additionalDetails?.fileName)} jumpTo={ formData?.data?.edcrDetails?.documents.find(doc => doc?.additionalDetails?.fileName.includes("dxf"))?.additionalDetails?.fileUrl} />}
-          ></Row>
-            <Row
-            className="border-none"
-            label={t("BPA_UPLOADED_CAD_DIAGRAM")}
-            text={<ActionButton label={t(formData?.data?.edcrDetails?.documents.find(doc => doc?.additionalDetails?.fileName.includes("dxf"))?.additionalDetails?.fileName)} jumpTo={ formData?.data?.edcrDetails?.documents.find(doc => doc?.additionalDetails?.fileName.includes("dxf"))?.additionalDetails?.fileUrl} />}
-          ></Row>
-          <Row
-            className="border-none"
-            label={t("BPA_UPLOADED_IMAGE_DIAGRAM")}
-            text={<ActionButton label={t(formData?.data?.edcrDetails?.documents.find(doc => doc?.additionalDetails?.fileName.includes("jpg"))?.additionalDetails?.fileName)} jumpTo={ formData?.data?.edcrDetails?.documents.find(doc => doc?.additionalDetails?.fileName.includes("jpg"))?.additionalDetails?.fileUrl} />}
-          ></Row>
-          </div>
-          ):null}
-          {planLink &&
               <Row
                 className="border-none"
-                label={t("BPA_UPLOADED_PLAN_DIAGRAM")}
-                text={<ActionButton label={t("Uploaded Plan.pdf")} jumpTo={planLink} />}
+                label={t("BPA_UPLOADED_PDF_DIAGRAM")}
+                text={
+                  <ActionButton
+                    label={t(
+                      formData?.data?.edcrDetails?.documents.find((doc) => doc?.additionalDetails?.fileName.includes("pdf"))?.additionalDetails
+                        ?.fileName,
+                    )}
+                    jumpTo={
+                      formData?.data?.edcrDetails?.documents.find((doc) => doc?.additionalDetails?.fileName.includes("dxf"))?.additionalDetails
+                        ?.fileUrl
+                    }
+                  />
+                }
               ></Row>
-          }
-          {data?.planReport != "" ? (
               <Row
                 className="border-none"
-                label={t("BPA_SCRUNTINY_REPORT_OUTPUT")}
-                text={<ActionButton label={t("BPA_SCRUTINY_REPORT_PDF")} jumpTo={data?.planReport} />}
+                label={t("BPA_UPLOADED_CAD_DIAGRAM")}
+                text={
+                  <ActionButton
+                    label={t(
+                      formData?.data?.edcrDetails?.documents.find((doc) => doc?.additionalDetails?.fileName.includes("dxf"))?.additionalDetails
+                        ?.fileName,
+                    )}
+                    jumpTo={
+                      formData?.data?.edcrDetails?.documents.find((doc) => doc?.additionalDetails?.fileName.includes("dxf"))?.additionalDetails
+                        ?.fileUrl
+                    }
+                  />
+                }
               ></Row>
+              <Row
+                className="border-none"
+                label={t("BPA_UPLOADED_IMAGE_DIAGRAM")}
+                text={
+                  <ActionButton
+                    label={t(
+                      formData?.data?.edcrDetails?.documents.find((doc) => doc?.additionalDetails?.fileName.includes("jpg"))?.additionalDetails
+                        ?.fileName,
+                    )}
+                    jumpTo={
+                      formData?.data?.edcrDetails?.documents.find((doc) => doc?.additionalDetails?.fileName.includes("jpg"))?.additionalDetails
+                        ?.fileUrl
+                    }
+                  />
+                }
+              ></Row>
+            </div>
           ) : null}
-          
+          {planLink && (
+            <Row
+              className="border-none"
+              label={t("BPA_UPLOADED_PLAN_DIAGRAM")}
+              text={<ActionButton label={t("Uploaded Plan.pdf")} jumpTo={planLink} />}
+            ></Row>
+          )}
+          {data?.planReport != "" ? (
+            <Row
+              className="border-none"
+              label={t("BPA_SCRUNTINY_REPORT_OUTPUT")}
+              text={<ActionButton label={t("BPA_SCRUTINY_REPORT_PDF")} jumpTo={data?.planReport} />}
+            ></Row>
+          ) : null}
         </StatusTable>
         <hr className="obps-obpsdocuments-holder-top-spacing" />
         <CardSubHeader className="obps-scrutiny-details-header">
-          {checkingFlow === "OCBPA" ? t("BPA_ACTUAL_BUILDING_EXTRACT_HEADER") : formData?.data?.edcrDetails?.drawingDetail ? t("BPA_BUILDING_EXTRACT_DETAILS"):t("BPA_BUILDING_EXTRACT_HEADER")}
+          {checkingFlow === "OCBPA"
+            ? t("BPA_ACTUAL_BUILDING_EXTRACT_HEADER")
+            : formData?.data?.edcrDetails?.drawingDetail
+              ? t("BPA_BUILDING_EXTRACT_DETAILS")
+              : t("BPA_BUILDING_EXTRACT_HEADER")}
         </CardSubHeader>
         <StatusTable className="obps-corrospondence-address-action-btn">
           <Row
@@ -303,7 +358,9 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
           <Row
             className="border-none"
             label={t("BPA_SCRUTINY_DETAILS_NUMBER_OF_FLOORS_LABEL")}
-            text={data?.planDetail?.blocks?.[0]?.building?.totalFloors || formData?.data?.edcrDetails?.drawingDetail?.blocks[0]?.building?.totalFloors}
+            text={
+              data?.planDetail?.blocks?.[0]?.building?.totalFloors || formData?.data?.edcrDetails?.drawingDetail?.blocks[0]?.building?.totalFloors
+            }
           ></Row>
           <Row
             className="border-none"
@@ -316,16 +373,16 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
           ></Row>
         </StatusTable>
         <hr className="obps-obpsdocuments-holder-top-spacing" />
-        <CardSubHeader className="obps-scrutiny-details-header">{formData?.data?.edcrDetails?.drawingDetail ? t("BPA_BLOCK_HEADER"):t("BPA_OCC_SUBOCC_HEADER")}</CardSubHeader>
+        <CardSubHeader className="obps-scrutiny-details-header">
+          {formData?.data?.edcrDetails?.drawingDetail ? t("BPA_BLOCK_HEADER") : t("BPA_OCC_SUBOCC_HEADER")}
+        </CardSubHeader>
         {data?.planDetail?.blocks?.map((block, index) => (
           <div key={index} className="obps-index-card">
             <CardSubHeader className="obps-building-plan-scrutiny-card">
               {t("BPA_BLOCK_SUBHEADER")} {index + 1}
             </CardSubHeader>
             {!(checkingFlow === "OCBPA") ? (
-              <CardSectionHeader className="card-label-smaller obps-scrutiny-details-header-2">
-                {t("BPA_SUB_OCCUPANCY_LABEL")}
-              </CardSectionHeader>
+              <CardSectionHeader className="card-label-smaller obps-scrutiny-details-header-2">{t("BPA_SUB_OCCUPANCY_LABEL")}</CardSectionHeader>
             ) : null}
             {!(checkingFlow === "OCBPA") ? (
               <MultiSelectDropdown
@@ -339,7 +396,7 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
                 onSelect={(e) => selectOccupancy(e, data, block.number)}
                 isOBPSMultiple={true}
                 optionsKey="i18nKey"
-                ServerStyle={{ width: "100%", overflowX: "hidden"}}
+                ServerStyle={{ width: "100%", overflowX: "hidden" }}
                 t={t}
               />
             ) : null}
@@ -393,12 +450,10 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
             <CardSubHeader className="obps-building-plan-scrutiny-card">
               {t("BPA_BLOCK_SUBHEADER")} {index + 1}
             </CardSubHeader>
-            {!(checkingFlow === "OCBPA") && !(formData?.data?.edcrDetails?.drawingDetail) ? (
-              <CardSectionHeader className="card-label-smaller obps-scrutiny-details-header-2">
-                {t("BPA_SUB_OCCUPANCY_LABEL")}
-              </CardSectionHeader>
+            {!(checkingFlow === "OCBPA") && !formData?.data?.edcrDetails?.drawingDetail ? (
+              <CardSectionHeader className="card-label-smaller obps-scrutiny-details-header-2">{t("BPA_SUB_OCCUPANCY_LABEL")}</CardSectionHeader>
             ) : null}
-            {!(checkingFlow === "OCBPA") && !(formData?.data?.edcrDetails?.drawingDetail)? (
+            {!(checkingFlow === "OCBPA") && !formData?.data?.edcrDetails?.drawingDetail ? (
               <MultiSelectDropdown
                 BlockNumber={block.number}
                 className="form-field"
@@ -410,7 +465,7 @@ const ScrutinyDetails = ({ onSelect, userType, formData, config }) => {
                 onSelect={(e) => selectOccupancy(e, data, block.number)}
                 isOBPSMultiple={true}
                 optionsKey="i18nKey"
-                ServerStyle={{ width: "100%", overflowX: "hidden"}}
+                ServerStyle={{ width: "100%", overflowX: "hidden" }}
                 t={t}
               />
             ) : null}

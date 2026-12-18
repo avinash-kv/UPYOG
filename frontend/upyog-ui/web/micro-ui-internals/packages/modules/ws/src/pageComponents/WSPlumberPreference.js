@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FormStep, RadioOrSelect, CardLabel, TextInput, MobileNumber } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep, RadioOrSelect, CardLabel, TextInput, MobileNumber } from "@djb25/digit-ui-react-components";
 import Timeline from "../components/Timeline";
 
 const WSPlumberPreference = ({ t, config, onSelect, userType, formData }) => {

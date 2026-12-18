@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Header, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, Loader } from "@djb25/digit-ui-react-components";
 import Layout from "../components/Layout";
 
 const Overview = () => {
@@ -14,12 +14,13 @@ const Overview = () => {
   return (
     <div className="overview">
       <div className="overview-sidebar"></div>
-      <div> <Header>{t(response?.[0]?.name)}</Header>
-      {response?.responseData?.[0]?.visualizations.map((item, key) => (
-        <Layout rowData={item} key={key} />
-      ))}
+      <div>
+        {" "}
+        <Header>{t(response?.[0]?.name)}</Header>
+        {response?.responseData?.[0]?.visualizations.map((item, key) => (
+          <Layout rowData={item} key={key} />
+        ))}
       </div>
-     
     </div>
   );
 };

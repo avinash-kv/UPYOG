@@ -1,11 +1,4 @@
-import {
-  Card,
-  CardHeader,
-  CardSubHeader,
-  CardText,
-  SubmitBar,
-  Loader,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardHeader, CardSubHeader, CardText, SubmitBar, Loader } from "@djb25/digit-ui-react-components";
 import React, { useMemo } from "react";
 import styles from "../styles/ESTAssignAstRequiredDoc.module.scss";
 
@@ -19,24 +12,16 @@ const FALLBACK_DOCUMENTS = [
  * Informational wizard step — document list from MDMS step config or Estate.RequiredDocuments.
  */
 const ESTAssignAstRequiredDoc = ({ t, onSelect, config }) => {
-  const { data: mdmsDocuments, isLoading } = Digit.Hooks.useCustomMDMS(
-    Digit.ULBService.getStateId(),
-    "Estate",
-    [{ name: "RequiredDocuments" }],
-    {
-      select: (data) => data?.Estate?.RequiredDocuments || [],
-    }
-  );
+  const { data: mdmsDocuments, isLoading } = Digit.Hooks.useCustomMDMS(Digit.ULBService.getStateId(), "Estate", [{ name: "RequiredDocuments" }], {
+    select: (data) => data?.Estate?.RequiredDocuments || [],
+  });
 
-  const hasStepDocuments =
-    Array.isArray(config?.requiredDocuments) && config.requiredDocuments.length > 0;
+  const hasStepDocuments = Array.isArray(config?.requiredDocuments) && config.requiredDocuments.length > 0;
 
   const documents = useMemo(() => {
     if (hasStepDocuments) return config.requiredDocuments;
 
-    const active = (mdmsDocuments || []).filter(
-      (doc) => doc.active !== false && doc.active !== "false"
-    );
+    const active = (mdmsDocuments || []).filter((doc) => doc.active !== false && doc.active !== "false");
     if (active.length > 0) return active;
 
     return FALLBACK_DOCUMENTS;

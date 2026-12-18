@@ -1,5 +1,5 @@
 {
-  "name": "@nudmcdgnpm/upyog-ui-module-gc",
+  "name": "@djb25/upyog-ui-module-gc",
   "version": "1.0.0",
   "license": "MIT",
   "main": "src/Module.js",
@@ -12,8 +12,8 @@
     "react-i18next": "14.0.0"
   },
   "dependencies": {
-    "@upyog/digit-ui-libraries": "3.10.0",
-    "@nudmcdgnpm/digit-ui-react-components": "4.0.5",
+    "@djb25/digit-ui-libraries": "3.10.0",
+    "@djb25/digit-ui-react-components": "4.0.5",
     "react-hook-form": "^7.51.0"
   }
 }

@@ -1,6 +1,6 @@
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { FormComposer, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Toast } from "@djb25/digit-ui-react-components";
 import { updateNDCForm } from "../../../../redux/actions/NDCFormActions";
 import { useState } from "react";
 import { Loader } from "../../../../components/Loader";
@@ -13,7 +13,7 @@ export const NewNDCStepFormOne = ({ config, onGoNext, onBackClick, t }) => {
   const [getLoader, setLoader] = useState(false);
 
   const currentStepData = useSelector((state) =>
-    state.ndc.NDCForm.formData && state.ndc.NDCForm.formData[config.key] ? state.ndc.NDCForm.formData[config.key] : {}
+    state.ndc.NDCForm.formData && state.ndc.NDCForm.formData[config.key] ? state.ndc.NDCForm.formData[config.key] : {},
   );
 
   const checkApiDataCheck = useSelector((state) => state.ndc.NDCForm?.formData?.apiData);

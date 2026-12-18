@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Card, ShippingTruck } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, ShippingTruck } from "@djb25/digit-ui-react-components";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 

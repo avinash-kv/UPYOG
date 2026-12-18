@@ -1,19 +1,17 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
-import { Loader, Card, Header } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Card, Header } from "@djb25/digit-ui-react-components";
 
 const getSearchParamsObj = (field, data, key, t) => {
-  let obj = {}
-  if (data[key] === undefined || data[key] === '' || field === undefined || data[key] === t('ALL'))
-    return
+  let obj = {};
+  if (data[key] === undefined || data[key] === "" || field === undefined || data[key] === t("ALL")) return;
   switch (field?.type) {
     case "string":
-      if (data[key] === undefined || data[key] === "")
-        return
-      obj["name"] = key
+      if (data[key] === undefined || data[key] === "") return;
+      obj["name"] = key;
       obj["input"] = data[key];
-      return obj
+      return obj;
 
     case "singlevaluelist": {
       const defaultValueObj = field.defaultValue || {};
@@ -26,7 +24,7 @@ const getSearchParamsObj = (field, data, key, t) => {
             defaultValueObj[el] === selectedVal ||
             t(`${prefix}${defaultValueObj[el]}`) === selectedVal ||
             t(el) === selectedVal ||
-            el === selectedVal
+            el === selectedVal,
         ) ?? selectedVal;
       if (input === undefined || input === "" || input === t("ALL") || input === "All") return;
       obj["name"] = key;
@@ -35,8 +33,7 @@ const getSearchParamsObj = (field, data, key, t) => {
     }
 
     case "multivaluelist": {
-      if (!Array.isArray(data?.[key]) || data[key].length === 0 || data?.[key]?.[0]?.name === "All" || data?.[key]?.[0]?.name === t("ALL"))
-        return;
+      if (!Array.isArray(data?.[key]) || data[key].length === 0 || data?.[key]?.[0]?.name === "All" || data?.[key]?.[0]?.name === t("ALL")) return;
       const defaultValueObj = field.defaultValue || {};
       const prefix = field.localisationPrefix || "";
       const input = data[key]
@@ -51,7 +48,7 @@ const getSearchParamsObj = (field, data, key, t) => {
                 defaultValueObj[el] === selName ||
                 t(`${prefix}${defaultValueObj[el]}`) === selName ||
                 t(el) === selName ||
-                el === selName
+                el === selName,
             ) ?? selName
           );
         })
@@ -78,9 +75,9 @@ const getSearchParamsObj = (field, data, key, t) => {
       return obj;
 
     default:
-      return
+      return;
   }
-}
+};
 
 const EnhancedReport = (props) => {
   const [isFormSubmitted, setIsFormSubmitted] = useState(false);
@@ -98,12 +95,13 @@ const EnhancedReport = (props) => {
   // Get tenant ID from session or default
   const tenantId = Digit.ULBService.getCurrentTenantId() || "as";
   // Fetch report metadata
-  const { isLoading: SearchFormIsLoading, data: SearchFormUIData, error: metaError } =
-    Digit.Hooks.reports.useReportMeta.fetchMetaData(moduleName, reportName, tenantId);
+  const {
+    isLoading: SearchFormIsLoading,
+    data: SearchFormUIData,
+    error: metaError,
+  } = Digit.Hooks.reports.useReportMeta.fetchMetaData(moduleName, reportName, tenantId);
 
-  const isMiscDashboardReport =
-    reportName === "MiscDashboardReport" ||
-    SearchFormUIData?.reportDetails?.reportName === "MiscDashboardReport";
+  const isMiscDashboardReport = reportName === "MiscDashboardReport" || SearchFormUIData?.reportDetails?.reportName === "MiscDashboardReport";
 
   const fetchUlbsByState = useCallback(
     async (selectedState = "") => {
@@ -139,7 +137,7 @@ const EnhancedReport = (props) => {
         console.error("Error while loading ULB dropdown:", error);
       }
     },
-    [tenantId]
+    [tenantId],
   );
 
   useEffect(() => {
@@ -179,7 +177,7 @@ const EnhancedReport = (props) => {
               defaultValueObj[el] === rawVal ||
               t(`${prefix}${defaultValueObj[el]}`) === rawVal ||
               t(el) === rawVal ||
-              el === rawVal
+              el === rawVal,
           ) ?? rawVal;
       }
       if (!stateCode) {
@@ -192,7 +190,7 @@ const EnhancedReport = (props) => {
         fetchUlbsByState(stateCode);
       }
     },
-    [isMiscDashboardReport, effectiveMetaData, allUlbDefaultValue, fetchUlbsByState, t]
+    [isMiscDashboardReport, effectiveMetaData, allUlbDefaultValue, fetchUlbsByState, t],
   );
 
   const handleClearAll = useCallback(() => {
@@ -205,10 +203,13 @@ const EnhancedReport = (props) => {
   }, [isMiscDashboardReport, allUlbDefaultValue, fetchUlbsByState]);
 
   // Fetch report data
-  const { isLoading: isLoadingReportsData, data: ReportsData, error: dataError } =
-    Digit.Hooks.reports.useReportMeta.fetchReportData(moduleName, reportName, tenantId, filter, {
-      enabled: isFormSubmitted
-    });
+  const {
+    isLoading: isLoadingReportsData,
+    data: ReportsData,
+    error: dataError,
+  } = Digit.Hooks.reports.useReportMeta.fetchReportData(moduleName, reportName, tenantId, filter, {
+    enabled: isFormSubmitted,
+  });
 
   console.log("SearchFormUIData", SearchFormUIData, "");
 
@@ -219,8 +220,8 @@ const EnhancedReport = (props) => {
     const data = JSON.parse(JSON.stringify(ReportsData));
     if (data?.reportHeader && data?.reportData) {
       data.reportHeader.forEach((header, index) => {
-        if (header.type === 'epoch' || header.type === 'date' || header.type === 'timestamp') {
-          data.reportData.forEach(row => {
+        if (header.type === "epoch" || header.type === "date" || header.type === "timestamp") {
+          data.reportData.forEach((row) => {
             if (row[index]) {
               row[index] = Digit.DateUtils.ConvertEpochToDate(row[index]);
             }
@@ -237,7 +238,7 @@ const EnhancedReport = (props) => {
     let searchParams = [];
 
     Object.keys(data).forEach((key) => {
-      const field = reportData.find(field => field.name === key);
+      const field = reportData.find((field) => field.name === key);
       const obj = getSearchParamsObj(field, data, key, t);
       if (obj) {
         searchParams.push(obj);
@@ -251,7 +252,7 @@ const EnhancedReport = (props) => {
   useEffect(() => {
     if (SearchFormUIData?.reportDetails && !isFormSubmitted) {
       const searchParams = SearchFormUIData?.reportDetails?.searchParams || [];
-      const hasMandatory = searchParams.some(param => param.isMandatory);
+      const hasMandatory = searchParams.some((param) => param.isMandatory);
       if (!hasMandatory) onSubmit({});
     }
   }, [SearchFormUIData]);
@@ -302,7 +303,9 @@ const EnhancedReport = (props) => {
         onClearAll={isMiscDashboardReport ? handleClearAll : undefined}
       />
     </div>
-  ) : <Loader />;
+  ) : (
+    <Loader />
+  );
 };
 
 export default EnhancedReport;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { TextInput, SearchIconSvg, DatePicker, CardLabelError } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, SearchIconSvg, DatePicker, CardLabelError } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 export const useChequeDetails = (props, t) => {
   const config = [
@@ -61,7 +61,7 @@ export const ChequeDetailsComponent = (props) => {
   const handleIFSCChange = (e) => {
     setIfsc(e.target.value);
     setIfscCodeError("");
-  }
+  };
 
   return (
     <React.Fragment>

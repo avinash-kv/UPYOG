@@ -1,20 +1,10 @@
-import {
-  CardLabel,
-  CardLabelError,
-  Dropdown,
-  LabelFieldPair,
-  LinkButton,
-  MobileNumber,
-  TextInput,
-  Toast,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, CardLabelError, Dropdown, LabelFieldPair, LinkButton, MobileNumber, TextInput, Toast } from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import { stringReplaceAll, CompareTwoObjects } from "../utils";
-
 
 const createOwnerDetails = () => ({
   name: "",
@@ -166,7 +156,16 @@ const OwnerForm = (_props) => {
   const { institution = {} } = originalData;
   const [uuid, setUuid] = useState(null);
   const [showToast, setShowToast] = useState(null);
-  const { control, formState: localFormState, watch, setError: setLocalError, clearErrors: clearLocalErrors, setValue, trigger, unregister } = useForm({
+  const {
+    control,
+    formState: localFormState,
+    watch,
+    setError: setLocalError,
+    clearErrors: clearLocalErrors,
+    setValue,
+    trigger,
+    unregister,
+  } = useForm({
     mode: "onChange",
   });
 
@@ -195,7 +194,7 @@ const OwnerForm = (_props) => {
           i18nKey: e.code?.replaceAll(".", "_"),
           code: e.code,
         })) || [],
-    [mdmsData, formValue]
+    [mdmsData, formValue],
   );
 
   const ownerTypesMenu = useMemo(
@@ -204,7 +203,7 @@ const OwnerForm = (_props) => {
         i18nKey: `${e.code.replaceAll("PROPERTY", "COMMON_MASTERS").replaceAll(".", "_")}`,
         code: e.code,
       })) || [],
-    [mdmsData]
+    [mdmsData],
   );
 
   if (ownerTypesMenu?.length > 0) {
@@ -249,7 +248,7 @@ const OwnerForm = (_props) => {
   // Clear institution and designation errors for INDIVIDUAL owners
   useEffect(() => {
     if (isIndividualTypeOwner) {
-      unregister(['institution.name', 'institution.type', 'designation']);
+      unregister(["institution.name", "institution.type", "designation"]);
     }
   }, [isIndividualTypeOwner]);
   // const validateEmail=(value)=>{
@@ -262,11 +261,9 @@ const OwnerForm = (_props) => {
   //     console.log("condition met")
   //     setErrors("");
 
-
   //   }
   //   else{
   //     setErrors("Email shd be in correct fromat");
-
 
   //   }
   // }
@@ -283,7 +280,6 @@ const OwnerForm = (_props) => {
   //   }
 
   // }, [email])
-
 
   useEffect(() => {
     updateOwnerErrors(owner.key, errors);
@@ -326,7 +322,10 @@ const OwnerForm = (_props) => {
           {!isIndividualTypeOwner ? (
             <React.Fragment>
               <LabelFieldPair>
-                <CardLabel className="card-label-smaller">{t("PT_INSTITUTION_NAME")}<span className="check-page-link-button"> *</span></CardLabel>
+                <CardLabel className="card-label-smaller">
+                  {t("PT_INSTITUTION_NAME")}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
                 <div className="field">
                   <Controller
                     control={control}
@@ -358,21 +357,26 @@ const OwnerForm = (_props) => {
                 </div>
               </LabelFieldPair>
               <CardLabelError className="pt-inline-owner-error">
-                {(localFormState?.touchedFields?.institution?.name || localFormState?.touched?.institution?.name) ? errors?.institution?.name?.message : ""}
+                {localFormState?.touchedFields?.institution?.name || localFormState?.touched?.institution?.name
+                  ? errors?.institution?.name?.message
+                  : ""}
               </CardLabelError>
               <LabelFieldPair>
-                <CardLabel className="card-label-smaller">{t("PT_INSTITUTION_TYPE")}<span className="check-page-link-button"> *</span></CardLabel>
+                <CardLabel className="card-label-smaller">
+                  {t("PT_INSTITUTION_TYPE")}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
                 <Controller
                   control={control}
                   name={"institution.type"}
                   defaultValue={
                     isEditScreen
                       ? {
-                        active: true,
-                        code: institution?.type,
-                        i18nKey: `COMMON_MASTERS_OWNERSHIPCATEGORY_${stringReplaceAll(institution?.type || "")}`,
-                        name: t(`COMMON_MASTERS_OWNERSHIPCATEGORY_${stringReplaceAll(institution?.type || "")}`),
-                      }
+                          active: true,
+                          code: institution?.type,
+                          i18nKey: `COMMON_MASTERS_OWNERSHIPCATEGORY_${stringReplaceAll(institution?.type || "")}`,
+                          name: t(`COMMON_MASTERS_OWNERSHIPCATEGORY_${stringReplaceAll(institution?.type || "")}`),
+                        }
                       : null
                   }
                   rules={{ required: t("CORE_COMMON_REQUIRED_ERRMSG") }}
@@ -391,13 +395,18 @@ const OwnerForm = (_props) => {
                 />
               </LabelFieldPair>
               <CardLabelError className="pt-inline-owner-error">
-                {(localFormState?.touchedFields?.institution?.type || localFormState?.touched?.institution?.type) ? errors?.institution?.type?.message : ""}
+                {localFormState?.touchedFields?.institution?.type || localFormState?.touched?.institution?.type
+                  ? errors?.institution?.type?.message
+                  : ""}
               </CardLabelError>
             </React.Fragment>
           ) : null}
 
           <LabelFieldPair>
-            <CardLabel className="card-label-smaller">{t("PT_OWNER_NAME")}<span className="check-page-link-button"> *</span></CardLabel>
+            <CardLabel className="card-label-smaller">
+              {t("PT_OWNER_NAME")}
+              <span className="check-page-link-button"> *</span>
+            </CardLabel>
             <div className="field">
               <Controller
                 control={control}
@@ -405,7 +414,6 @@ const OwnerForm = (_props) => {
                 defaultValue={owner?.name}
                 rules={{
                   required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-
                 }}
                 render={({ field }) => (
                   <TextInput
@@ -425,12 +433,17 @@ const OwnerForm = (_props) => {
               />
             </div>
           </LabelFieldPair>
-          <CardLabelError className="pt-inline-owner-error">{(localFormState?.touchedFields?.name || localFormState?.touched?.name) ? errors?.name?.message : ""}</CardLabelError>
+          <CardLabelError className="pt-inline-owner-error">
+            {localFormState?.touchedFields?.name || localFormState?.touched?.name ? errors?.name?.message : ""}
+          </CardLabelError>
 
           {isIndividualTypeOwner ? (
             <React.Fragment>
               <LabelFieldPair>
-                <CardLabel className="card-label-smaller">{t("PT_FORM3_GENDER")}<span className="check-page-link-button"> *</span></CardLabel>
+                <CardLabel className="card-label-smaller">
+                  {t("PT_FORM3_GENDER")}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
                 <Controller
                   control={control}
                   name={"gender"}
@@ -450,12 +463,17 @@ const OwnerForm = (_props) => {
                   )}
                 />
               </LabelFieldPair>
-              <CardLabelError className="pt-inline-owner-error">{(localFormState?.touchedFields?.gender || localFormState?.touched?.gender) ? errors?.gender?.message : ""}</CardLabelError>
+              <CardLabelError className="pt-inline-owner-error">
+                {localFormState?.touchedFields?.gender || localFormState?.touched?.gender ? errors?.gender?.message : ""}
+              </CardLabelError>
             </React.Fragment>
           ) : (
             <React.Fragment>
               <LabelFieldPair>
-                <CardLabel className="card-label-smaller">{t("PT_LANDLINE_NUMBER_FLOATING_LABEL")}{isIndividualTypeOwner ? "" : <span className="check-page-link-button"> *</span>}</CardLabel>
+                <CardLabel className="card-label-smaller">
+                  {t("PT_LANDLINE_NUMBER_FLOATING_LABEL")}
+                  {isIndividualTypeOwner ? "" : <span className="check-page-link-button"> *</span>}
+                </CardLabel>
                 <div className="field">
                   <Controller
                     control={control}
@@ -465,9 +483,9 @@ const OwnerForm = (_props) => {
                       isIndividualTypeOwner
                         ? {}
                         : {
-                          required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-                          validate: { pattern: (e) => (/^[0-9]{11}$/i.test(e) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")) },
-                        }
+                            required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                            validate: { pattern: (e) => (/^[0-9]{11}$/i.test(e) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")) },
+                          }
                     }
                     render={({ field }) => (
                       <MobileNumber
@@ -487,11 +505,17 @@ const OwnerForm = (_props) => {
                   />
                 </div>
               </LabelFieldPair>
-              <CardLabelError className="pt-inline-owner-error">{(localFormState?.touchedFields?.altContactNumber || localFormState?.touched?.altContactNumber) ? errors?.altContactNumber?.message : ""}</CardLabelError>
+              <CardLabelError className="pt-inline-owner-error">
+                {localFormState?.touchedFields?.altContactNumber || localFormState?.touched?.altContactNumber
+                  ? errors?.altContactNumber?.message
+                  : ""}
+              </CardLabelError>
             </React.Fragment>
           )}
           <LabelFieldPair>
-            <CardLabel className="card-label-smaller">{t("PT_FORM3_MOBILE_NUMBER")} <span className="check-page-link-button"> *</span></CardLabel>
+            <CardLabel className="card-label-smaller">
+              {t("PT_FORM3_MOBILE_NUMBER")} <span className="check-page-link-button"> *</span>
+            </CardLabel>
             <div className="field">
               <Controller
                 control={control}
@@ -517,11 +541,15 @@ const OwnerForm = (_props) => {
               />
             </div>
           </LabelFieldPair>
-          <CardLabelError className="pt-inline-owner-error">{(localFormState?.touchedFields?.mobileNumber || localFormState?.touched?.mobileNumber) ? errors?.mobileNumber?.message : ""}</CardLabelError>
+          <CardLabelError className="pt-inline-owner-error">
+            {localFormState?.touchedFields?.mobileNumber || localFormState?.touched?.mobileNumber ? errors?.mobileNumber?.message : ""}
+          </CardLabelError>
           {isIndividualTypeOwner ? (
             <React.Fragment>
               <LabelFieldPair>
-                <CardLabel className="card-label-smaller">{t("PT_SEARCHPROPERTY_TABEL_GUARDIANNAME")} <span className="check-page-link-button"> *</span> </CardLabel>
+                <CardLabel className="card-label-smaller">
+                  {t("PT_SEARCHPROPERTY_TABEL_GUARDIANNAME")} <span className="check-page-link-button"> *</span>{" "}
+                </CardLabel>
                 <div className="field">
                   <Controller
                     control={control}
@@ -547,10 +575,14 @@ const OwnerForm = (_props) => {
                 </div>
               </LabelFieldPair>
               <CardLabelError className="pt-inline-owner-error">
-                {(localFormState?.touchedFields?.fatherOrHusbandName || localFormState?.touched?.fatherOrHusbandName) ? errors?.fatherOrHusbandName?.message : ""}
+                {localFormState?.touchedFields?.fatherOrHusbandName || localFormState?.touched?.fatherOrHusbandName
+                  ? errors?.fatherOrHusbandName?.message
+                  : ""}
               </CardLabelError>
               <LabelFieldPair>
-                <CardLabel className="card-label-smaller">{t("PT_FORM3_RELATIONSHIP")} <span className="check-page-link-button"> *</span> </CardLabel>
+                <CardLabel className="card-label-smaller">
+                  {t("PT_FORM3_RELATIONSHIP")} <span className="check-page-link-button"> *</span>{" "}
+                </CardLabel>
                 <Controller
                   control={control}
                   name={"relationship"}
@@ -573,9 +605,13 @@ const OwnerForm = (_props) => {
                   )}
                 />
               </LabelFieldPair>
-              <CardLabelError className="pt-inline-owner-error">{(localFormState?.touchedFields?.relationship || localFormState?.touched?.relationship) ? errors?.relationship?.message : ""}</CardLabelError>
+              <CardLabelError className="pt-inline-owner-error">
+                {localFormState?.touchedFields?.relationship || localFormState?.touched?.relationship ? errors?.relationship?.message : ""}
+              </CardLabelError>
               <LabelFieldPair>
-                <CardLabel className="card-label-smaller">{t("PT_FORM3_SPECIAL_CATEGORY")} <span className="check-page-link-button"> *</span> </CardLabel>
+                <CardLabel className="card-label-smaller">
+                  {t("PT_FORM3_SPECIAL_CATEGORY")} <span className="check-page-link-button"> *</span>{" "}
+                </CardLabel>
                 <Controller
                   control={control}
                   name={"ownerType"}
@@ -595,17 +631,22 @@ const OwnerForm = (_props) => {
                   )}
                 />
               </LabelFieldPair>
-              <CardLabelError className="pt-inline-owner-error">{(localFormState?.touchedFields?.ownerType || localFormState?.touched?.ownerType) ? errors?.ownerType?.message : ""}</CardLabelError>
+              <CardLabelError className="pt-inline-owner-error">
+                {localFormState?.touchedFields?.ownerType || localFormState?.touched?.ownerType ? errors?.ownerType?.message : ""}
+              </CardLabelError>
             </React.Fragment>
           ) : (
             <React.Fragment>
               <LabelFieldPair>
-                <CardLabel className="card-label-smaller">{t("TL_NEW_DESIG_OWNER_LABEL")}<span className="check-page-link-button"> *</span> </CardLabel>
+                <CardLabel className="card-label-smaller">
+                  {t("TL_NEW_DESIG_OWNER_LABEL")}
+                  <span className="check-page-link-button"> *</span>{" "}
+                </CardLabel>
                 <div className="field">
                   <Controller
                     control={control}
                     name={"designation"}
-                    defaultValue={isEditScreen ? (institution?.designation || "") : null}
+                    defaultValue={isEditScreen ? institution?.designation || "" : null}
                     rules={{ required: t("CORE_COMMON_REQUIRED_ERRMSG") }}
                     render={({ field }) => (
                       <TextInput
@@ -622,14 +663,18 @@ const OwnerForm = (_props) => {
                   />
                 </div>
               </LabelFieldPair>
-              <CardLabelError className="pt-inline-owner-error">{(localFormState?.touchedFields?.designation || localFormState?.touched?.designation) ? errors?.designation?.message : ""}</CardLabelError>
+              <CardLabelError className="pt-inline-owner-error">
+                {localFormState?.touchedFields?.designation || localFormState?.touched?.designation ? errors?.designation?.message : ""}
+              </CardLabelError>
             </React.Fragment>
           )}
 
           {formValue.ownerType?.code && formValue.ownerType?.code !== "NONE" ? (
             <React.Fragment>
               <LabelFieldPair>
-                <CardLabel className="card-label-smaller">{t("PT_OWNERSHIP_DOCUMENT_TYPE")} <span className="check-page-link-button"> *</span> </CardLabel>
+                <CardLabel className="card-label-smaller">
+                  {t("PT_OWNERSHIP_DOCUMENT_TYPE")} <span className="check-page-link-button"> *</span>{" "}
+                </CardLabel>
                 <Controller
                   control={control}
                   name={"documents.documentType"}
@@ -650,10 +695,14 @@ const OwnerForm = (_props) => {
                 />
               </LabelFieldPair>
               <CardLabelError className="pt-inline-owner-error">
-                {(localFormState?.touchedFields?.documents?.documentType || localFormState?.touched?.documents?.documentType) ? errors?.documents?.documentType?.message : ""}
+                {localFormState?.touchedFields?.documents?.documentType || localFormState?.touched?.documents?.documentType
+                  ? errors?.documents?.documentType?.message
+                  : ""}
               </CardLabelError>
               <LabelFieldPair>
-                <CardLabel className="card-label-smaller">{t("PT_OWNERSHIP_DOCUMENT_ID")} <span className="check-page-link-button"> *</span> </CardLabel>
+                <CardLabel className="card-label-smaller">
+                  {t("PT_OWNERSHIP_DOCUMENT_ID")} <span className="check-page-link-button"> *</span>{" "}
+                </CardLabel>
                 <div className="field">
                   <Controller
                     control={control}
@@ -678,7 +727,9 @@ const OwnerForm = (_props) => {
                 </div>
               </LabelFieldPair>
               <CardLabelError className="pt-inline-owner-error">
-                {(localFormState?.touchedFields?.documents?.documentUid || localFormState?.touched?.documents?.documentUid) ? errors?.documents?.documentUid?.message : ""}
+                {localFormState?.touchedFields?.documents?.documentUid || localFormState?.touched?.documents?.documentUid
+                  ? errors?.documents?.documentUid?.message
+                  : ""}
               </CardLabelError>{" "}
             </React.Fragment>
           ) : null}
@@ -693,10 +744,9 @@ const OwnerForm = (_props) => {
                   rules={{
                     validate: (e) => {
                       if (!e) return true;
-                      return /^[a-zA-Z0-9._%+-]+@[a-z.-]+\.(com|org|in)$/.test(e) || t("CORE_INVALID_EMAIL_ID_PATTERN")
-                    }
-                  }
-                  }
+                      return /^[a-zA-Z0-9._%+-]+@[a-z.-]+\.(com|org|in)$/.test(e) || t("CORE_INVALID_EMAIL_ID_PATTERN");
+                    },
+                  }}
                   render={({ field }) => (
                     <TextInput
                       value={field.value}
@@ -718,7 +768,10 @@ const OwnerForm = (_props) => {
           </div>
 
           <LabelFieldPair>
-            <CardLabel className="card-label-smaller">{t("PT_OWNERSHIP_INFO_CORR_ADDR")}{isIndividualTypeOwner ? "" : <span className="check-page-link-button"> *</span>}</CardLabel>
+            <CardLabel className="card-label-smaller">
+              {t("PT_OWNERSHIP_INFO_CORR_ADDR")}
+              {isIndividualTypeOwner ? "" : <span className="check-page-link-button"> *</span>}
+            </CardLabel>
             <div className="field">
               <Controller
                 control={control}
@@ -741,7 +794,9 @@ const OwnerForm = (_props) => {
             </div>
           </LabelFieldPair>
           <CardLabelError className="pt-inline-owner-error">
-            {(localFormState?.touchedFields?.correspondenceAddress || localFormState?.touched?.correspondenceAddress) ? errors?.correspondenceAddress?.message : ""}
+            {localFormState?.touchedFields?.correspondenceAddress || localFormState?.touched?.correspondenceAddress
+              ? errors?.correspondenceAddress?.message
+              : ""}
           </CardLabelError>
         </div>
       </div>

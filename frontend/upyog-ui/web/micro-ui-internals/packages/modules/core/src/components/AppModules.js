@@ -1,20 +1,11 @@
 import React from "react";
-import {
-  Route,
-  Routes,
-  Navigate,
-  useLocation,
-  useNavigate
-} from "react-router-dom";
+import { Route, Routes, Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import { AppHome } from "./Home";
 import ChangePassword from "../pages/employee/ChangePassword/index";
 import ForgotPassword from "../pages/employee/ForgotPassword/index";
 
-import {
-  ExpandedViewContext,
-  ExpandedViewPage,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { ExpandedViewContext, ExpandedViewPage } from "@djb25/digit-ui-react-components";
 
 const getTenants = (codes = [], tenants = []) => {
   const tenantCodes = codes.map((item) => item.code);
@@ -22,12 +13,7 @@ const getTenants = (codes = [], tenants = []) => {
   return tenants.filter((tenant) => tenantCodes.includes(tenant.code));
 };
 
-export const AppModules = ({
-  stateCode,
-  userType,
-  modules = [],
-  appTenants = [],
-}) => {
+export const AppModules = ({ stateCode, userType, modules = [], appTenants = [] }) => {
   const appBasePath = `/digit-ui/${userType}`;
   const location = useLocation();
   const navigate = useNavigate();
@@ -50,9 +36,7 @@ export const AppModules = ({
 
   // Dynamically generate module routes
   const appRoutes = modules.map(({ code, tenants }) => {
-    const Module = Digit.ComponentRegistryService.getComponent(
-      `${code}Module`
-    );
+    const Module = Digit.ComponentRegistryService.getComponent(`${code}Module`);
 
     return (
       <Route
@@ -60,12 +44,7 @@ export const AppModules = ({
         path={`${code.toLowerCase()}/*`}
         element={
           Module ? (
-            <Module
-              stateCode={stateCode}
-              moduleCode={code}
-              userType={userType}
-              tenants={getTenants(tenants, appTenants)}
-            />
+            <Module stateCode={stateCode} moduleCode={code} userType={userType} tenants={getTenants(tenants, appTenants)} />
           ) : (
             <Navigate
               to={`${appBasePath}/user/error?type=notfound`}
@@ -95,20 +74,13 @@ export const AppModules = ({
 
     const modulePrefix = `${appBasePath}/`;
 
-    const modulePathPart = pathname
-      .replace(modulePrefix, "")
-      .split("/")[0];
+    const modulePathPart = pathname.replace(modulePrefix, "").split("/")[0];
 
-    const activeModule = modules.find(
-      (module) =>
-        module.code.toLowerCase() === modulePathPart.toLowerCase()
-    );
+    const activeModule = modules.find((module) => module.code.toLowerCase() === modulePathPart.toLowerCase());
 
     if (!activeModule) return null;
 
-    const CardComponent = Digit.ComponentRegistryService.getComponent(
-      `${activeModule.code}Card`
-    );
+    const CardComponent = Digit.ComponentRegistryService.getComponent(`${activeModule.code}Card`);
 
     if (!CardComponent) return null;
 
@@ -123,9 +95,7 @@ export const AppModules = ({
 
   const sidebarContent = renderSidebar();
 
-  const appWrapperClass = `app-wrapper${
-    sidebarContent ? " emtb-page-push" : ""
-  }`;
+  const appWrapperClass = `app-wrapper${sidebarContent ? " emtb-page-push" : ""}`;
 
   return (
     <div style={{ display: "flex", width: "100vw", height: "100%" }}>
@@ -151,33 +121,16 @@ export const AppModules = ({
           />
 
           {/* Forgot password */}
-          <Route
-            path="forgot-password"
-            element={<ForgotPassword />}
-          />
+          <Route path="forgot-password" element={<ForgotPassword />} />
 
           {/* Change password */}
-          <Route
-            path="change-password"
-            element={<ChangePassword />}
-          />
+          <Route path="change-password" element={<ChangePassword />} />
 
           {/* Expanded module details */}
-          <Route
-            path="module/details"
-            element={<ExpandedViewPage modules={modules} />}
-          />
+          <Route path="module/details" element={<ExpandedViewPage modules={modules} />} />
 
           {/* Default application home */}
-          <Route
-            path="*"
-            element={
-              <AppHome
-                userType={userType}
-                modules={modules}
-              />
-            }
-          />
+          <Route path="*" element={<AppHome userType={userType} modules={modules} />} />
         </Routes>
       </div>
     </div>

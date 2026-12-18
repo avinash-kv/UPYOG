@@ -1,4 +1,4 @@
-import { Banner, Card, CardText, LinkButton, Loader, Row, StatusTable, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, CardText, LinkButton, Loader, Row, StatusTable, SubmitBar } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -17,10 +17,18 @@ const GetActionMessage = (props) => {
 };
 const rowContainerStyle = {
   padding: "4px 0px",
-  justifyContent: "space-between"
+  justifyContent: "space-between",
 };
-const BannerPicker = props => {
-  return <Banner message={GetActionMessage(props)} applicationNumber={props.data?.Properties[0].acknowldgementNumber} info={props.isSuccess ? props.t("PT_APPLICATION_NO") : ""} successful={props.isSuccess} className="pt-acknowledgement-link-full-width" />;
+const BannerPicker = (props) => {
+  return (
+    <Banner
+      message={GetActionMessage(props)}
+      applicationNumber={props.data?.Properties[0].acknowldgementNumber}
+      info={props.isSuccess ? props.t("PT_APPLICATION_NO") : ""}
+      successful={props.isSuccess}
+      className="pt-acknowledgement-link-full-width"
+    />
+  );
 };
 
 /**
@@ -59,9 +67,7 @@ const PTAcknowledgement = ({ ackData, isPending, error, onSuccess }) => {
       <BannerPicker t={t} data={ackData} isSuccess={isSuccess} isLoading={isPending} />
 
       {/* Success/failure message — different text for new vs edit/mutation */}
-      {isSuccess && (
-        <CardText>{isEditOrMutation ? t("CS_FILE_PROPERTY_UPDATE_RESPONSE") : t("CS_FILE_PROPERTY_RESPONSE")}</CardText>
-      )}
+      {isSuccess && <CardText>{isEditOrMutation ? t("CS_FILE_PROPERTY_UPDATE_RESPONSE") : t("CS_FILE_PROPERTY_RESPONSE")}</CardText>}
       {!isSuccess && !isPending && (
         <CardText>
           {isEditOrMutation ? t("CS_FILE_PROPERTY_UPDATE_FAILED_RESPONSE") : t("CS_FILE_PROPERTY_FAILED_RESPONSE")}

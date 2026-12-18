@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState, useReducer, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Header } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header } from "@djb25/digit-ui-react-components";
 import { Loader } from "../../components/Loader";
 
 import DesktopInbox from "../../components/DesktopInbox";
@@ -40,7 +40,6 @@ const Inbox = ({
   const paginationParams = isMobile
     ? { limit: 100, offset: 0, sortOrder: sortParams?.[0]?.desc ? "ASC" : "DESC" }
     : { limit: pageSize, offset: pageOffset, sortOrder: sortParams?.[0]?.desc ? "ASC" : "DESC" };
-
 
   const InboxObjectInSessionStorage = Digit.SessionStorage.get("Challan.INBOX");
 

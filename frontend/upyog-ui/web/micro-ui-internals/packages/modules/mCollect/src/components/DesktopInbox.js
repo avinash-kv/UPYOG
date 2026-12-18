@@ -1,4 +1,4 @@
-import { Card, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Loader } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -6,7 +6,6 @@ import { getActionButton } from "../utils";
 import ApplicationTable from "./inbox/ApplicationTable";
 import InboxLinks from "./inbox/InboxLink";
 import SearchApplication from "./inbox/search";
-
 
 const DesktopInbox = ({ tableConfig, filterComponent, columns, ...props }) => {
   const { data } = props;
@@ -222,9 +221,7 @@ const DesktopInbox = ({ tableConfig, filterComponent, columns, ...props }) => {
           isInboxPage={!props?.isSearch}
           searchParams={props.searchParams}
         />
-        <div className={`result ${!props?.isSearch ? "inbox-result--with-margin" : "inbox-result--no-margin"}`}>
-          {result}
-        </div>
+        <div className={`result ${!props?.isSearch ? "inbox-result--with-margin" : "inbox-result--no-margin"}`}>{result}</div>
       </div>
     </div>
   );

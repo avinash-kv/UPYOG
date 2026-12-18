@@ -1,5 +1,5 @@
-import { DownwardArrow, UpwardArrow } from "@nudmcdgnpm/digit-ui-react-components";
-import {Rating} from "@nudmcdgnpm/digit-ui-react-components";
+import { DownwardArrow, UpwardArrow } from "@djb25/digit-ui-react-components";
+import { Rating } from "@djb25/digit-ui-react-components";
 import React, { Fragment, useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import FilterContext from "./FilterContext";
@@ -13,26 +13,27 @@ const MetricData = ({ t, data, code, indexValuesWithStar }) => {
     <div>
       <div className="heading-m dss-metric-chart-spacing">
         {indexValuesWithStar?.includes(code) ? (
-          <Rating toolTipText={t("COMMON_RATING_LABEL")} currentRating={Math.round(data?.headerValue * 10) / 10} styles={{ width: "unset", marginBottom:"unset" }} starStyles={{ width: "25px" }} />
+          <Rating
+            toolTipText={t("COMMON_RATING_LABEL")}
+            currentRating={Math.round(data?.headerValue * 10) / 10}
+            styles={{ width: "unset", marginBottom: "unset" }}
+            starStyles={{ width: "25px" }}
+          />
         ) : data?.headerName.includes("AVG") ? (
           `${Digit.Utils.dss.formatter(data?.headerValue, data?.headerSymbol, "Unit", true)} ${
-             code === "fsmtotalsludgetreated" || code === "totalSludgeTreated" ? t(`DSS_KL`) : ""
+            code === "fsmtotalsludgetreated" || code === "totalSludgeTreated" ? t(`DSS_KL`) : ""
           }`
-        ):
-
-        data?.headerName.includes("DSS_STATE_GDP_REVENUE_COLLECTION") ||  data?.headerName.includes("DSS_STATE_GDP_PT_REVENUE_COLLECTION") ?(`${Number(data?.headerValue*100).toFixed(4)}`):
-        data?.headerName.includes("DSS_PT_TAX_REVENUE_PER_HOUSEHOLD")|| data?.headerName.includes("DSS_NON_TAX_REVENUE_PER_HOUSEHOLD") ?(`${Digit.Utils.dss.formatter(data?.headerValue, data?.headerSymbol, "Unit", true)}`):
-        data?.headerName.includes("NSS_OBPS_SLA_COMPLIANCE_OC") ||  data?.headerName.includes("NSS_OBPS__SLA_COMPLIANCE_PERMIT") ? 
-        (
+        ) : data?.headerName.includes("DSS_STATE_GDP_REVENUE_COLLECTION") || data?.headerName.includes("DSS_STATE_GDP_PT_REVENUE_COLLECTION") ? (
+          `${Number(data?.headerValue * 100).toFixed(4)}`
+        ) : data?.headerName.includes("DSS_PT_TAX_REVENUE_PER_HOUSEHOLD") || data?.headerName.includes("DSS_NON_TAX_REVENUE_PER_HOUSEHOLD") ? (
+          `${Digit.Utils.dss.formatter(data?.headerValue, data?.headerSymbol, "Unit", true)}`
+        ) : data?.headerName.includes("NSS_OBPS_SLA_COMPLIANCE_OC") || data?.headerName.includes("NSS_OBPS__SLA_COMPLIANCE_PERMIT") ? (
           `${Digit.Utils.dss.formatter(data?.headerValue, data?.headerSymbol, value?.denomination, true, t)} % ${
-            code === "fsmtotalsludgetreated" || code === "totalSludgeTreated"? t(`DSS_KL`) : ""
+            code === "fsmtotalsludgetreated" || code === "totalSludgeTreated" ? t(`DSS_KL`) : ""
           }`
-        ):
-
-        
-        (
+        ) : (
           `${Digit.Utils.dss.formatter(data?.headerValue, data?.headerSymbol, value?.denomination, true, t)} ${
-            code === "fsmtotalsludgetreated" || code === "totalSludgeTreated"? t(`DSS_KL`) : ""
+            code === "fsmtotalsludgetreated" || code === "totalSludgeTreated" ? t(`DSS_KL`) : ""
           }`
         )}
       </div>
@@ -82,20 +83,21 @@ const MetricChartRow = ({ data, setChartDenomination, index, moduleCode, indexVa
         }));
       index === 0 && setChartDenomination(response?.responseData?.data?.[0]?.headerSymbol);
       if (response?.responseData?.visualizationCode.includes("todaysLastYearCollectionv3")) {
-
         const today = new Date();
         const previousYearDate = new Date(today.getFullYear() - 1, today.getMonth(), today.getDate());
         const previousYear = previousYearDate.getFullYear();
         const previousMonth = previousYearDate.getMonth() + 1; // Month is zero-based, so adding 1
         const previousDay = previousYearDate.getDate();
-        const formattedPreviousYearDate = `${previousDay < 10 ? '0' + previousDay : previousDay}/${previousMonth < 10 ? '0' + previousMonth : previousMonth}/${previousYear}`;
-       setShowDate(oldstate=>({...oldstate,[id]:{
-         todaysDate: formattedPreviousYearDate,
-         lastUpdatedTime: "",
-       }}));
-     }
+        const formattedPreviousYearDate = `${previousDay < 10 ? "0" + previousDay : previousDay}/${previousMonth < 10 ? "0" + previousMonth : previousMonth}/${previousYear}`;
+        setShowDate((oldstate) => ({
+          ...oldstate,
+          [id]: {
+            todaysDate: formattedPreviousYearDate,
+            lastUpdatedTime: "",
+          },
+        }));
+      }
     } else {
-      
       setShowDate({});
     }
   }, [response]);
@@ -138,16 +140,20 @@ const MetricChartRow = ({ data, setChartDenomination, index, moduleCode, indexVa
       <div className={`tooltip`}>
         {typeof name == "string" && name}
         {Array.isArray(name) && name?.filter((ele) => ele)?.map((ele) => <div className="dss-generic-chart-wrapper-2">{ele}</div>)}
-        <span className="dss-white-pre dss-metric-chart-wrapper">
-          {" "}
-          {showDate?.[id]?.todaysDate}
-        </span>
-        <span className={`tooltiptext dss-tooltip-metric-box ${isMobile ? "width-auto height-auto" : t(`TIP_${data.name}`).length < 50 ? "width-200" : "width-400"}`}>
+        <span className="dss-white-pre dss-metric-chart-wrapper"> {showDate?.[id]?.todaysDate}</span>
+        <span
+          className={`tooltiptext dss-tooltip-metric-box ${isMobile ? "width-auto height-auto" : t(`TIP_${data.name}`).length < 50 ? "width-200" : "width-400"}`}
+        >
           <span className="dss-metric-chart-text-style">{t(`TIP_${data.name}`)}</span>
           <span className="dss-metric-chart-wrapper-2"> {showDate?.[id]?.lastUpdatedTime}</span>
         </span>
       </div>
-      <MetricData t={t} data={response?.responseData?.data?.[0]} code={response?.responseData?.visualizationCode} indexValuesWithStar={indexValuesWithStar} />
+      <MetricData
+        t={t}
+        data={response?.responseData?.data?.[0]}
+        code={response?.responseData?.visualizationCode}
+        indexValuesWithStar={indexValuesWithStar}
+      />
       {/* <div>{`${displaySymbol(response.headerSymbol)} ${response.headerValue}`}</div> */}
     </div>
   );
@@ -161,13 +167,20 @@ const MetricChart = ({ data, setChartDenomination, moduleCode }) => {
     "nssPtCitizenFeedbackScore",
     "sdssPtCitizenFeedbackScore",
     "sdssOverviewCitizenFeedbackScore",
-    "AvgCitizenRating"
+    "AvgCitizenRating",
   ];
   return (
     <>
       <span className="chart-metric-wrapper">
         {charts.map((chart, index) => (
-          <MetricChartRow data={chart} key={index} index={index} moduleCode={moduleCode} setChartDenomination={setChartDenomination} indexValuesWithStar={indexValuesWithStar} />
+          <MetricChartRow
+            data={chart}
+            key={index}
+            index={index}
+            moduleCode={moduleCode}
+            setChartDenomination={setChartDenomination}
+            indexValuesWithStar={indexValuesWithStar}
+          />
         ))}
       </span>
     </>

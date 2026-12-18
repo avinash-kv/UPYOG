@@ -3,7 +3,7 @@
  * Fetches application data using useNOCDetails hook, renders status details in a table,
  * and provides a payment action button if payment is pending.
  */
-import { Card, Header, Loader, Row, StatusTable, SubmitBar, CardSubHeader, Table, MultiLink } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Header, Loader, Row, StatusTable, SubmitBar, CardSubHeader, Table, MultiLink } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
@@ -30,7 +30,7 @@ const NOCApplicationDetails = () => {
   const ownerName = application?.applicantDetails?.owners?.[0]?.name || t("CS_NA");
   const status = application?.status;
   const propertyId = application?.propertyDetails?.propertyId;
-  const nocNo = applicationDetails?.FireNOCs?.[0]?.fireNOCNumber
+  const nocNo = applicationDetails?.FireNOCs?.[0]?.fireNOCNumber;
 
   const { data: reciept_data, isLoading: recieptDataLoading } = Digit.Hooks.useRecieptSearch(
     {
@@ -39,16 +39,15 @@ const NOCApplicationDetails = () => {
       consumerCodes: application?.applicationNumber,
       isEmployee: false,
     },
-    { enabled: application?.applicationNumber ? true : false }
+    { enabled: application?.applicationNumber ? true : false },
   );
-
 
   async function getRecieptSearch({ tenantId, payments, ...params }) {
     let response = { filestoreIds: [payments?.fileStoreId] };
     response = await Digit.PaymentService.generatePdf(tenantId, { Payments: [{ ...payments }] }, "consolidatedreceipt");
     const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: response.filestoreIds[0] });
     window.open(fileStore[response?.filestoreIds[0]], "_blank");
-  };
+  }
 
   const printCertificate = async () => {
     let response = await Digit.PaymentService.generatePdf(tenantId, { FireNOCs: [applicationDetails?.FireNOCs?.[0]] }, "firenoccertificate");
@@ -95,33 +94,28 @@ const NOCApplicationDetails = () => {
             <Row label={t("NOC_COMMON_TABLE_COL_OWN_NAME_LABEL")} text={ownerName} />
             <Row label={t("NOC_COMMON_TABLE_COL_STATUS_LABEL")} text={t(`WF_FIRENOC_${status}`)} />
           </StatusTable>
-          {application?.issuedDate && application?.validFrom && application?.validTo &&
+          {application?.issuedDate && application?.validFrom && application?.validTo && (
             <StatusTable>
               <Row label={t("NOC_ISSUE_DATE")} text={convertEpochToDate(application?.issuedDate)} />
               <Row label={t("NOC_VALIDITY_FROM")} text={convertEpochToDate(application?.validFrom)} />
               <Row label={t("NOC_VALIDITY_TO")} text={convertEpochToDate(application?.validTo)} />
             </StatusTable>
-          }
+          )}
 
           {uomData.length > 0 && (
             <React.Fragment>
               <CardSubHeader className="noc-subheader-lg">{t("FN_BUILDING_DETAILS")}</CardSubHeader>
-              <Table
-                t={t}
-                data={uomData}
-                columns={uomColumns}
-                getCellProps={() => ({})}
-                isPaginationRequired={false}
-                disableSort={true}
-              />
+              <Table t={t} data={uomData} columns={uomColumns} getCellProps={() => ({})} isPaginationRequired={false} disableSort={true} />
             </React.Fragment>
           )}
 
           {status === "PENDINGPAYMENT" && (
-            <Link to={{
-              pathname: `/upyog-ui/citizen/payment/collect/FIRENOC/${applicationNumber}`,
-              state: { tenantId: application?.tenantId || tenantId }
-            }}>
+            <Link
+              to={{
+                pathname: `/upyog-ui/citizen/payment/collect/FIRENOC/${applicationNumber}`,
+                state: { tenantId: application?.tenantId || tenantId },
+              }}
+            >
               <div className="noc-noc-application-details-top-spacing">
                 <SubmitBar label={t("COMMON_MAKE_PAYMENT")} />
               </div>

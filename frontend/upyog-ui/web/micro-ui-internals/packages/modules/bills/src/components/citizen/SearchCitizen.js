@@ -1,14 +1,4 @@
-import {
-  ActionBar,
-  CloseSvg,
-  DatePicker,
-  Label,
-  LinkLabel,
-  MobileNumber,
-  SubmitBar,
-  TextInput,
-  Toast,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { ActionBar, CloseSvg, DatePicker, Label, LinkLabel, MobileNumber, SubmitBar, TextInput, Toast } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -164,11 +154,7 @@ const SearchCitizen = ({ onSearch, type, onClose, searchFields, searchParams, is
                       )}
                     </span>
                     {formState?.dirtyFields?.[input.name] ? (
-                      <span
-                        className="inbox-search-form-error bills-search-citizen-top-spacing"
-                      >
-                        {formState?.errors?.[input.name]?.message}
-                      </span>
+                      <span className="inbox-search-form-error bills-search-citizen-top-spacing">{formState?.errors?.[input.name]?.message}</span>
                     ) : null}
                   </div>
                 ))}
@@ -180,19 +166,13 @@ const SearchCitizen = ({ onSearch, type, onClose, searchFields, searchParams, is
                     // disabled={!!Object.keys(formState.errors).length || Object.keys(form).every((key) => !form?.[key])}
                     submit
                   />
-                  <div className="bills-search-citizen-top-spacing-2">
-                    {clearAll()}
-                  </div>
+                  <div className="bills-search-citizen-top-spacing-2">{clearAll()}</div>
                 </div>
               )}
             </div>
             {isInboxPage && (
               <div className="inbox-action-container">
-                {type === "desktop" && !mobileView && (
-                  <span className="clear-search bills-search-citizen-spacing">
-                    {clearAll()}
-                  </span>
-                )}
+                {type === "desktop" && !mobileView && <span className="clear-search bills-search-citizen-spacing">{clearAll()}</span>}
                 {type === "desktop" && !mobileView && (
                   <SubmitBar
                     // disabled={!!Object.keys(formState.errors).length || formValueEmpty()}
@@ -207,9 +187,7 @@ const SearchCitizen = ({ onSearch, type, onClose, searchFields, searchParams, is
         </div>
         {(type === "mobile" || mobileView) && (
           <ActionBar className="clear-search-container">
-            <button className="clear-search bills-search-citizen-action-btn">
-              {clearAll(mobileView)}
-            </button>
+            <button className="clear-search bills-search-citizen-action-btn">{clearAll(mobileView)}</button>
             <SubmitBar label={t("ABG_SEARCH_BUTTON")} className="bills-search-citizen-action-btn" submit={true} />
           </ActionBar>
         )}

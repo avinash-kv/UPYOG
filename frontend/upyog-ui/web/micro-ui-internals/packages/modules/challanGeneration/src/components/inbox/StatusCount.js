@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { CheckBox } from "@nudmcdgnpm/digit-ui-react-components";
+import { CheckBox } from "@djb25/digit-ui-react-components";
 
 /**
  * StatusCount component:
@@ -20,11 +20,7 @@ const StatusCount = ({ status, searchParams, onAssignmentChange, businessService
   return (
     <CheckBox
       onChange={(e) => onAssignmentChange(e, status)}
-      checked={
-        !clearCheck
-          ? _searchParams?.status?.some((e) => e === status.code)
-          : false
-      }
+      checked={!clearCheck ? _searchParams?.status?.some((e) => e === status.code) : false}
       label={`${t(status.name)}`}
     />
   );

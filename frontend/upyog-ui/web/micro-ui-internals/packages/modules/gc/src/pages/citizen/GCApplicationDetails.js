@@ -1,4 +1,20 @@
-import { Card, CardSubHeader, CardSectionHeader, Header, Loader, Row, StatusTable, SubmitBar, ActionBar, Modal, Toast, TextArea, CardText, CloseSvg, MultiLink } from "@nudmcdgnpm/digit-ui-react-components";
+import {
+  Card,
+  CardSubHeader,
+  CardSectionHeader,
+  Header,
+  Loader,
+  Row,
+  StatusTable,
+  SubmitBar,
+  ActionBar,
+  Modal,
+  Toast,
+  TextArea,
+  CardText,
+  CloseSvg,
+  MultiLink,
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -8,10 +24,10 @@ import { downloadGCReceipt, downloadGCAcknowledgement, multiUnits } from "../../
 
 /**
  * GCApplicationDetails Component (Citizen)
- * 
+ *
  * Displays detailed information about a specific GC application for citizens,
  * including applicant details, property location, garbage specifications, and payment status.
- * 
+ *
  * Features:
  * - Fetches application and workflow details by application number from URL params
  * - Handles payment: fetches bill data and provides "Make Payment" button when pending
@@ -52,7 +68,7 @@ const GCApplicationDetails = () => {
 
   const { isLoading, data: gcData } = Digit.Hooks.gc.useGCSearch(
     { tenantId, data: searchCriteria, filters: { applicationNumber: [applicationNo] } },
-    { enabled: !!applicationNo, cacheTime: 0, staleTime: 0 }
+    { enabled: !!applicationNo, cacheTime: 0, staleTime: 0 },
   );
 
   // The API should now return a single application in the array
@@ -65,8 +81,8 @@ const GCApplicationDetails = () => {
   const { tenants } = storeData || {};
 
   const { data: reciept_data, isLoading: recieptDataLoading } = Digit.Hooks.useRecieptSearch(
-    { tenantId, businessService: "garbage-service", consumerCodes: applicationNo},
-    { enabled: !!applicationNo }
+    { tenantId, businessService: "garbage-service", consumerCodes: applicationNo },
+    { enabled: !!applicationNo },
   );
 
   const GCDocuments = Digit?.ComponentRegistryService?.getComponent("GCDocuments");
@@ -75,7 +91,7 @@ const GCApplicationDetails = () => {
     tenantId: tenantId,
     id: applicationNo, // Use the application number from the URL directly
     moduleCode: businessService,
-    config: { staleTime: 0 }
+    config: { staleTime: 0 },
   });
 
   const queryClient = useQueryClient();
@@ -99,10 +115,10 @@ const GCApplicationDetails = () => {
             workflow: {
               action: selectedAction.action,
               comments: comments,
-              assignes: []
-            }
-          }
-        ]
+              assignes: [],
+            },
+          },
+        ],
       };
 
       await mutateAsync(payload);
@@ -132,18 +148,10 @@ const GCApplicationDetails = () => {
   const applicationDetails = appData?.grbgApplication || appData?.GarbageApplication || {};
 
   // Application number — prefer nested applicationNo, fall back to top-level grbgApplicationNumber
-  const appNo =
-    applicationDetails?.applicationNo ||
-    appData?.grbgApplicationNumber ||
-    appData?.applicationNo ||
-    t("CS_NA");
+  const appNo = applicationDetails?.applicationNo || appData?.grbgApplicationNumber || appData?.applicationNo || t("CS_NA");
 
   // Status — prefer nested status, fall back to top-level status
-  const appStatus =
-    applicationDetails?.status ||
-    appData?.status ||
-    appData?.applicationStatus ||
-    t("CS_NA");
+  const appStatus = applicationDetails?.status || appData?.status || appData?.applicationStatus || t("CS_NA");
 
   const dueDate = appData?.dueDate || null;
 
@@ -184,11 +192,7 @@ const GCApplicationDetails = () => {
   }
 
   // ---------- Applicant / Owner Details ----------
-  const rawOwners =
-    appData?.additionalDetail?.applicantDetails ||
-    appData?.additionalDetails?.applicantDetails ||
-    appData?.applicantDetails ||
-    [];
+  const rawOwners = appData?.additionalDetail?.applicantDetails || appData?.additionalDetails?.applicantDetails || appData?.applicantDetails || [];
   const owners = Array.isArray(rawOwners) ? rawOwners : rawOwners ? [rawOwners] : [];
 
   const ownerNames =
@@ -199,9 +203,11 @@ const GCApplicationDetails = () => {
     appData?.name ||
     t("CS_NA");
 
-
   const mobileNumbers =
-    owners?.map((o) => o?.mobileNumber)?.filter(Boolean)?.join(", ") ||
+    owners
+      ?.map((o) => o?.mobileNumber)
+      ?.filter(Boolean)
+      ?.join(", ") ||
     appData?.mobileNumber ||
     t("CS_NA");
 
@@ -278,11 +284,7 @@ const GCApplicationDetails = () => {
           <CardSubHeader className="gc-check-page-header">{t("GC_APPLICATION_SUMMARY")}</CardSubHeader>
           <StatusTable>
             <Row className="border-none" label={t("GC_APPLICATION_NUMBER_LABEL")} text={appNo || t("CS_NA")} />
-            <Row
-              className="border-none"
-              label={t("GC_APPLICATION_STATUS_LABEL")}
-              text={appStatus ? t(`GC_STATUS_${appStatus}`) : t("CS_NA")}
-            />
+            <Row className="border-none" label={t("GC_APPLICATION_STATUS_LABEL")} text={appStatus ? t(`GC_STATUS_${appStatus}`) : t("CS_NA")} />
             {dueDate && <Row className="border-none" label={t("GC_DUE_DATE")} text={dueDate} />}
           </StatusTable>
 
@@ -323,9 +325,7 @@ const GCApplicationDetails = () => {
             <Row className="border-none" label={t("GC_CATEGORY")} text={category ? t(category) : t("CS_NA")} />
             <Row className="border-none" label={t("GC_SUB_CATEGORY")} text={subCategory ? t(subCategory) : t("CS_NA")} />
             <Row className="border-none" label={t("GC_SUB_CATEGORY_TYPE")} text={subCategoryType ? t(subCategoryType) : t("CS_NA")} />
-            {multiUnits.includes(typeOfCollection) && (
-              <Row className="border-none" label={t("GC_NO_OF_UNITS")} text={no_of_units || t("CS_NA")} />
-            )}
+            {multiUnits.includes(typeOfCollection) && <Row className="border-none" label={t("GC_NO_OF_UNITS")} text={no_of_units || t("CS_NA")} />}
             <Row className="border-none" label={t("GC_SPECIAL_CATEGORY")} text={specialCategory ? t(specialCategory) : t("CS_NA")} />
             <Row className="border-none" label={t("GC_IS_INHERITANCE")} text={isInheritance ? t("YES") : t("NO")} />
           </StatusTable>
@@ -339,7 +339,7 @@ const GCApplicationDetails = () => {
                   {docs.map((doc, index) => (
                     <div key={`doc-${index}`} className="chb-doc-item">
                       <div>
-                        <CardSectionHeader>{t("GC_" + (doc?.documentType?.split(".").slice(0, 2).join("_")))}</CardSectionHeader>
+                        <CardSectionHeader>{t("GC_" + doc?.documentType?.split(".").slice(0, 2).join("_"))}</CardSectionHeader>
                         <GCDocuments value={docs} Code={doc?.documentType} index={index} />
                       </div>
                     </div>
@@ -350,18 +350,11 @@ const GCApplicationDetails = () => {
           )}
 
           <GCWFApplicationTimeline application={appData} />
-
-
         </Card>
 
         {appStatus === "EDIT_APPLICATION" && (
           <ActionBar>
-            <SubmitBar
-              label={t("GC_EDIT_APPLICATION")}
-              onSubmit={() =>
-                navigate(`/upyog-ui/citizen/gc/edit/${encodeURIComponent(appNo)}`)
-              }
-            />
+            <SubmitBar label={t("GC_EDIT_APPLICATION")} onSubmit={() => navigate(`/upyog-ui/citizen/gc/edit/${encodeURIComponent(appNo)}`)} />
           </ActionBar>
         )}
 
@@ -387,13 +380,7 @@ const GCApplicationDetails = () => {
           </Modal>
         )}
 
-        {showToast && (
-          <Toast
-            error={showToast.key === "error"}
-            label={showToast.label}
-            onClose={() => setShowToast(null)}
-          />
-        )}
+        {showToast && <Toast error={showToast.key === "error"} label={showToast.label} onClose={() => setShowToast(null)} />}
       </div>
     </React.Fragment>
   );

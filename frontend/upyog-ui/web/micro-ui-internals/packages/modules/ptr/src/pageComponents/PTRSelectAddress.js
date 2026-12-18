@@ -1,52 +1,60 @@
 /**
  * PTRSelectAddress Component
- * 
+ *
  * This component handles the address selection form for the PTR module.
- * 
+ *
  * Features:
  * - Uses React hooks to manage state and form controls.
  * - Displays address fields including House No, Street Name, Landmark, City, Locality, and Pincode.
  * - Retrieves city and locality data using Digit hooks.
  * - Validates and formats the address details before submission.
  * - Supports navigation with "Next" and "Skip" buttons.
- * 
+ *
  * Dependencies:
  * - React, React Router, and Digit UI components.
  * - `useForm` and `Controller` from `react-hook-form` for form handling.
- * 
+ *
  * Props:
  * - `t`: Translation function for localization.
  * - `config`: Configuration object for form step.
  * - `onSelect`: Function to handle form submission.
  * - `formData`: Pre-filled form data.
  * - `renewApplication`: Data for renewal applications.
- * 
+ *
  * Usage:
  * - This component is used as part of the PTR application process.
  */
 
-import React, { useState,useEffect} from "react";
-import { FormStep, TextInput, CardLabel, Dropdown, TextArea, SearchIcon, Toast} from "@nudmcdgnpm/digit-ui-react-components";
+import React, { useState, useEffect } from "react";
+import { FormStep, TextInput, CardLabel, Dropdown, TextArea, SearchIcon, Toast } from "@djb25/digit-ui-react-components";
 import { useLocation, useParams } from "react-router-dom";
 import { useForm, Controller } from "react-hook-form";
 import Timeline from "../components/PTRTimeline";
 
 const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) => {
-  const convertToObject = (String) => String ? { i18nKey: String, code: String, value: String } : null;
+  const convertToObject = (String) => (String ? { i18nKey: String, code: String, value: String } : null);
   const allCities = Digit.Hooks.ptr.useTenants();
-  const {pathname} = useLocation();
+  const { pathname } = useLocation();
   let validation = {};
   const { control } = useForm();
   const user = Digit.UserService.getUser().info;
-  const [pincode, setPincode] = useState(renewApplication?.address?.pincode|| formData?.address?.pincode || "");
-  const [city, setCity] = useState(formData?.address?.city ||convertToObject(renewApplication?.address?.city)|| "");
+  const [pincode, setPincode] = useState(renewApplication?.address?.pincode || formData?.address?.pincode || "");
+  const [city, setCity] = useState(formData?.address?.city || convertToObject(renewApplication?.address?.city) || "");
   const [locality, setLocality] = useState(convertToObject(renewApplication?.address?.locality) || formData?.address?.locality || "");
-  const [streetName, setStreetName] = useState(renewApplication?.address?.streetName || renewApplication?.address?.street || formData?.address?.streetName || "");
+  const [streetName, setStreetName] = useState(
+    renewApplication?.address?.streetName || renewApplication?.address?.street || formData?.address?.streetName || "",
+  );
   const [houseNo, setHouseNo] = useState(renewApplication?.address?.houseNo || renewApplication?.address?.doorNo || formData?.address?.houseNo || "");
   const [landmark, setLandmark] = useState(renewApplication?.address?.landmark || formData?.address?.landmark || "");
-  const [houseName, setHouseName] = useState(renewApplication?.address?.houseName || renewApplication?.address?.buildingName || formData?.address?.houseName || "");
-  const [addressline1, setAddressline1] = useState(renewApplication?.address?.addressline1 || renewApplication?.address?.addressLine1 || formData?.address?.addressline1 || "");
-  const [addressline2, setAddressline2] = useState(renewApplication?.address?.addressline2 || renewApplication?.address?.addressLine2 || formData?.address?.addressline2 || "");
+  const [houseName, setHouseName] = useState(
+    renewApplication?.address?.houseName || renewApplication?.address?.buildingName || formData?.address?.houseName || "",
+  );
+  const [addressline1, setAddressline1] = useState(
+    renewApplication?.address?.addressline1 || renewApplication?.address?.addressLine1 || formData?.address?.addressline1 || "",
+  );
+  const [addressline2, setAddressline2] = useState(
+    renewApplication?.address?.addressline2 || renewApplication?.address?.addressLine2 || formData?.address?.addressline2 || "",
+  );
   const [propertyId, setpropertyId] = useState(renewApplication?.address?.propertyId || formData?.address?.propertyId || "");
   const [shouldFetchDetails, setShouldFetchDetails] = useState(false);
   const stateId = Digit.ULBService.getStateId();
@@ -58,24 +66,24 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
     {
       enabled: !!city,
     },
-    t
+    t,
   );
 
   // Fixing the locality data coming from the useboundarylocalities hook
   let structuredLocality = [];
-  fetchedLocalities && fetchedLocalities.map((local, index) => {
-    structuredLocality.push({i18nKey: local.i18nkey, code: local.code, label: local.label})
-  })
-
+  fetchedLocalities &&
+    fetchedLocalities.map((local, index) => {
+      structuredLocality.push({ i18nKey: local.i18nkey, code: local.code, label: local.label });
+    });
 
   const setAddressPincode = (e) => {
     const newPincode = e.target.value.slice(0, 6);
     setPincode(newPincode);
   };
 
-  const setPropertyId =(e)=> {
+  const setPropertyId = (e) => {
     setpropertyId(e.target.value);
-  }
+  };
 
   const setApplicantStreetName = (e) => {
     setStreetName(e.target.value);
@@ -90,65 +98,69 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
   };
 
   const sethouseName = (e) => {
-    setHouseName(e.target.value)
-  }
+    setHouseName(e.target.value);
+  };
 
   const setaddressline1 = (e) => {
-    setAddressline1(e.target.value)
-  }
+    setAddressline1(e.target.value);
+  };
 
   const setaddressline2 = (e) => {
-    setAddressline2(e.target.value)
-  }
+    setAddressline2(e.target.value);
+  };
 
   useEffect(() => {
-      if (showToast) {
-        const timer = setTimeout(() => setShowToast(null), 2000);
-        return () => clearTimeout(timer);
-      }
-    }, [showToast]);
-
+    if (showToast) {
+      const timer = setTimeout(() => setShowToast(null), 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [showToast]);
 
   // Use the hook at the top level of your component
-      const { isLoading, isError, data: applicationDetails, error } = Digit.Hooks.pt.useApplicationDetail(
-        t,
-        stateId,
-        propertyId,
-        shouldFetchDetails // Only fetch when this is true
-      );
-      // Function to handle search icon click
-      const handleSearchClick = () => {
-        if (propertyId) {
-          setShouldFetchDetails(true);
-        } else {
-          setShowToast({ error: true, label: t("PROPERTY_ID_REQUIRED") });
+  const {
+    isLoading,
+    isError,
+    data: applicationDetails,
+    error,
+  } = Digit.Hooks.pt.useApplicationDetail(
+    t,
+    stateId,
+    propertyId,
+    shouldFetchDetails, // Only fetch when this is true
+  );
+  // Function to handle search icon click
+  const handleSearchClick = () => {
+    if (propertyId) {
+      setShouldFetchDetails(true);
+    } else {
+      setShowToast({ error: true, label: t("PROPERTY_ID_REQUIRED") });
+    }
+  };
+  // Effect to handle the fetched data
+  useEffect(() => {
+    if (shouldFetchDetails) {
+      if (isLoading) {
+        setShowToast({ warning: true, label: t("PTR_LOADING_DETAILS") });
+      } else if (isError) {
+        setShowToast({ error: true, label: t("PTR_ERROR_FETCHING_DETAILS") });
+      } else if (applicationDetails) {
+        const streetNames = applicationDetails?.applicationData?.address?.street;
+        const houseNumber = applicationDetails?.applicationData?.address?.doorNo;
+        const pin = applicationDetails?.applicationData?.address?.pincode;
+
+        if (streetNames || houseNumber || pin) {
+          setHouseNo(houseNumber);
+          setStreetName(streetNames);
+          setPincode(pin);
         }
-      };
-      // Effect to handle the fetched data
-      useEffect(() => {
-        if (shouldFetchDetails) {
-          if (isLoading) {
-            setShowToast({ warning: true, label: t("PTR_LOADING_DETAILS") });
-          } else if (isError) {
-            setShowToast({ error: true, label: t("PTR_ERROR_FETCHING_DETAILS") });
-          } else if (applicationDetails) {
-            const streetNames = applicationDetails?.applicationData?.address?.street;
-            const houseNumber = applicationDetails?.applicationData?.address?.doorNo;
-            const pin =  applicationDetails?.applicationData?.address?.pincode;
-            
-            if (streetNames ||  houseNumber || pin) {
-              setHouseNo(houseNumber);
-              setStreetName(streetNames);
-              setPincode(pin);
-            }
-          }
-          setShouldFetchDetails(false);
-        }
-      }, [shouldFetchDetails, isLoading, isError, applicationDetails, error]);
+      }
+      setShouldFetchDetails(false);
+    }
+  }, [shouldFetchDetails, isLoading, isError, applicationDetails, error]);
 
   const goNext = () => {
-    let owner = formData.address ;
-    let ownerStep = { ...owner, pincode, city, locality, streetName, houseNo, landmark, houseName, addressline1, addressline2,propertyId };
+    let owner = formData.address;
+    let ownerStep = { ...owner, pincode, city, locality, streetName, houseNo, landmark, houseName, addressline1, addressline2, propertyId };
     onSelect(config.key, { ...formData[config.key], ...ownerStep }, false);
   };
 
@@ -162,11 +174,19 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
         onSelect={goNext}
         onSkip={onSkip}
         t={t}
-        isDisabled={!pincode || !city || !streetName || !houseNo || !landmark || (!(pathname.includes("revised") || pathname.includes("renew")) && !locality) || !addressline1 }
+        isDisabled={
+          !pincode ||
+          !city ||
+          !streetName ||
+          !houseNo ||
+          !landmark ||
+          (!(pathname.includes("revised") || pathname.includes("renew")) && !locality) ||
+          !addressline1
+        }
       >
         <div>
           <CardLabel>{`${t("PTR_PROPERTY_NO")}`}</CardLabel>
-            <div className="field-container">
+          <div className="field-container">
             <TextInput
               t={t}
               type={"text"}
@@ -184,9 +204,14 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
                 title: t("PT_NAME_ERROR_MESSAGE"),
               })}
             />
-            <div className={`input-search-icon-badge ${user.type === "EMPLOYEE" ? "right-52-pct" : "right-95-px"}`} onClick={handleSearchClick}> <SearchIcon /> </div>
+            <div className={`input-search-icon-badge ${user.type === "EMPLOYEE" ? "right-52-pct" : "right-95-px"}`} onClick={handleSearchClick}>
+              {" "}
+              <SearchIcon />{" "}
             </div>
-          <CardLabel>{`${t("PTR_HOUSE_NO")}`} <span className="check-page-link-button">*</span></CardLabel>
+          </div>
+          <CardLabel>
+            {`${t("PTR_HOUSE_NO")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextInput
             t={t}
             type={"text"}
@@ -206,7 +231,6 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
             })}
           />
 
-
           <CardLabel>{`${t("PTR_HOUSE_NAME")}`}</CardLabel>
           <TextInput
             t={t}
@@ -221,7 +245,9 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
             ValidationRequired={false}
           />
 
-          <CardLabel>{`${t("PTR_STREET_NAME")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("PTR_STREET_NAME")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextInput
             t={t}
             type={"text"}
@@ -240,7 +266,9 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
             })}
           />
 
-          <CardLabel>{`${t("PTR_ADDRESS_LINE1")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("PTR_ADDRESS_LINE1")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextInput
             t={t}
             type={"text"}
@@ -258,7 +286,6 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
               type: "textarea",
               title: t("SV_LANDMARK_ERROR_MESSAGE"),
             })}
-
           />
 
           <CardLabel>{`${t("PTR_ADDRESS_LINE2")}`}</CardLabel>
@@ -280,7 +307,9 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
               title: t("SV_LANDMARK_ERROR_MESSAGE"),
             })}
           />
-          <CardLabel>{`${t("PTR_LANDMARK")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("PTR_LANDMARK")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextArea
             t={t}
             type={"textarea"}
@@ -300,7 +329,9 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
             })}
           />
 
-          <CardLabel>{`${t("PTR_CITY")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("PTR_CITY")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <Controller
             control={control}
             name={"city"}
@@ -316,8 +347,7 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
                 t={t}
                 optionCardStyles={{
                   width: "100%",
-                  boxShadow:
-                    "0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12), 0 5px 5px -3px rgba(0, 0, 0, 0.2)",
+                  boxShadow: "0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12), 0 5px 5px -3px rgba(0, 0, 0, 0.2)",
                   position: "absolute",
                   zIndex: 20,
                   marginTop: "4px",
@@ -330,7 +360,9 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
               />
             )}
           />
-          <CardLabel>{`${t("PTR_LOCALITY")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("PTR_LOCALITY")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <Controller
             control={control}
             name={"locality"}
@@ -344,8 +376,7 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
                 option={structuredLocality}
                 optionCardStyles={{
                   width: "100%",
-                  boxShadow:
-                    "0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12), 0 5px 5px -3px rgba(0, 0, 0, 0.2)",
+                  boxShadow: "0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12), 0 5px 5px -3px rgba(0, 0, 0, 0.2)",
                   position: "absolute",
                   zIndex: 20,
                   marginTop: "4px",
@@ -361,7 +392,9 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
             )}
           />
 
-          <CardLabel>{`${t("PTR_ADDRESS_PINCODE")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("PTR_ADDRESS_PINCODE")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextInput
             t={t}
             type="text"
@@ -381,21 +414,11 @@ const PTRSelectAddress = ({ t, config, onSelect, formData, renewApplication }) =
             }}
             maxLength={6}
           />
-
-
         </div>
       </FormStep>
-      {showToast && (
-              <Toast
-                error={showToast.error}
-                warning={showToast.warning}
-                label={t(showToast.label)}
-                onClose={() => setShowToast(null)}
-              />
-            )}
+      {showToast && <Toast error={showToast.error} warning={showToast.warning} label={t(showToast.label)} onClose={() => setShowToast(null)} />}
     </React.Fragment>
   );
 };
 
 export default PTRSelectAddress;
-

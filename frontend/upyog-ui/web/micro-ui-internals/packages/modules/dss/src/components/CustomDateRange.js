@@ -1,9 +1,5 @@
-import { Calender } from "@nudmcdgnpm/digit-ui-react-components";
-import {
-  format,
-  startOfWeek,
-  endOfWeek
-} from "date-fns";
+import { Calender } from "@djb25/digit-ui-react-components";
+import { format, startOfWeek, endOfWeek } from "date-fns";
 import React, { useEffect, useCallback, useMemo, useRef, useState } from "react";
 import { DateRange } from "react-date-range";
 
@@ -59,7 +55,7 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
     startDate: values?.startDate && isValidDate(values.startDate) ? toValidDate(values.startDate) : new Date(),
     endDate: values?.endDate && isValidDate(values.endDate) ? toValidDate(values.endDate) : new Date(),
     interval: values?.interval || "",
-    title: values?.title || ""
+    title: values?.title || "",
   }));
   const [rangeType, setRangeType] = useState("year");
   const currentYear = useMemo(() => new Date().getFullYear(), []);
@@ -70,7 +66,10 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
   const [calenderDataEndDate, setCalenderDataEndDate] = useState();
   const [hoverYear, setHoverYear] = useState(null);
   const [calenderData, setCalenderData] = useState({
-    endDate: "", interval: "", startDate: "", title: ""
+    endDate: "",
+    interval: "",
+    startDate: "",
+    title: "",
   });
   const [calender, setCalender] = useState();
 
@@ -94,42 +93,45 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
           startDate: s,
           endDate: e,
           interval: values?.interval || "",
-          title: values?.title || ""
+          title: values?.title || "",
         };
       });
     }
   }, [values]);
 
-  const applySelection = useCallback((selection, filterTypeValue) => {
-    if (!selection || !isValidDate(selection.startDate) || !isValidDate(selection.endDate)) return;
-    const startDate = toValidDate(selection.startDate);
-    const endDate = toValidDate(selection.endDate);
-    const interval = selection.interval || getDuration(startDate, endDate);
-    const startFormatted = safeFormat(startDate, "MMM d, yyyy");
-    const endFormatted = safeFormat(endDate, "MMM d, yyyy");
-    const title = selection.title || `${startFormatted} - ${endFormatted}`;
+  const applySelection = useCallback(
+    (selection, filterTypeValue) => {
+      if (!selection || !isValidDate(selection.startDate) || !isValidDate(selection.endDate)) return;
+      const startDate = toValidDate(selection.startDate);
+      const endDate = toValidDate(selection.endDate);
+      const interval = selection.interval || getDuration(startDate, endDate);
+      const startFormatted = safeFormat(startDate, "MMM d, yyyy");
+      const endFormatted = safeFormat(endDate, "MMM d, yyyy");
+      const title = selection.title || `${startFormatted} - ${endFormatted}`;
 
-    const newRange = { startDate, endDate, interval, title };
-    const filterData = {
-      range: newRange,
-      requestDate: {
-        startDate: startDate.getTime(),
-        endDate: endDate.getTime(),
-        interval,
-        title
+      const newRange = { startDate, endDate, interval, title };
+      const filterData = {
+        range: newRange,
+        requestDate: {
+          startDate: startDate.getTime(),
+          endDate: endDate.getTime(),
+          interval,
+          title,
+        },
+      };
+
+      if (filterTypeValue) {
+        sessionStorage.setItem("customDateFilter", JSON.stringify({ filterType: filterTypeValue }));
       }
-    };
 
-    if (filterTypeValue) {
-      sessionStorage.setItem("customDateFilter", JSON.stringify({ filterType: filterTypeValue }));
-    }
-
-    setSelectionRange(newRange);
-    setIsModalOpen(false);
-    if (onFilterChange) {
-      onFilterChange(filterData);
-    }
-  }, [onFilterChange]);
+      setSelectionRange(newRange);
+      setIsModalOpen(false);
+      if (onFilterChange) {
+        onFilterChange(filterData);
+      }
+    },
+    [onFilterChange],
+  );
 
   useEffect(() => {
     if (isModalOpen) {
@@ -143,9 +145,11 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
           startDate: String(startFy),
           endDate: String(endFy),
           interval: "month",
-          title: selectionRange?.title || (startFy === endFy
-            ? `FY ${startFy}-${(startFy + 1).toString().slice(-2)}`
-            : `FY ${startFy}-${(startFy + 1).toString().slice(-2)} - FY ${endFy}-${(endFy + 1).toString().slice(-2)}`)
+          title:
+            selectionRange?.title ||
+            (startFy === endFy
+              ? `FY ${startFy}-${(startFy + 1).toString().slice(-2)}`
+              : `FY ${startFy}-${(startFy + 1).toString().slice(-2)} - FY ${endFy}-${(endFy + 1).toString().slice(-2)}`),
         });
         if (startFy < startYearRange || endFy > endYearRange) {
           const newEnd = Math.min(Math.max(endFy, startFy + 11), currentYear);
@@ -165,7 +169,7 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
           startDate: sStr,
           endDate: eStr,
           interval: "month",
-          title: selectionRange?.title || ""
+          title: selectionRange?.title || "",
         });
       }
     }
@@ -182,7 +186,7 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
           applySelection({ startDate, endDate, interval: "month", title }, "year");
         } else if (rangeType === "month" && calenderDataStartDate && !calenderDataEndDate) {
           let [tempYear, tempMonth] = String(calenderDataStartDate || "").split("-");
-          const months = { "Jan": 0, "Feb": 1, "Mar": 2, "Apr": 3, "May": 4, "Jun": 5, "Jul": 6, "Aug": 7, "Sep": 8, "Oct": 9, "Nov": 10, "Dec": 11 };
+          const months = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
           let s = new Date(parseInt(tempYear), months[tempMonth] || 0, 1, 0, 0, 0, 0);
           let end = new Date(parseInt(tempYear), (months[tempMonth] || 0) + 1, 0, 23, 59, 59, 999);
           const title = `${safeFormat(s, "MMM yyyy")} - ${safeFormat(end, "MMM yyyy")}`;
@@ -206,7 +210,7 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
       startDate: s,
       endDate: e,
       interval: "week",
-      title: `${safeFormat(s, "MMM d, yyyy")} - ${safeFormat(e, "MMM d, yyyy")}`
+      title: `${safeFormat(s, "MMM d, yyyy")} - ${safeFormat(e, "MMM d, yyyy")}`,
     };
 
     setSelectionRange(selection);
@@ -256,7 +260,7 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
   };
 
   const onYearsSelect = (event, selectedYear) => {
-    let year = selectedYear !== undefined ? String(selectedYear) : (event?.target?.textContent ? event.target.textContent.trim() : "");
+    let year = selectedYear !== undefined ? String(selectedYear) : event?.target?.textContent ? event.target.textContent.trim() : "";
     if (!year || isNaN(parseInt(year))) {
       let parts = (event?.target?.className || "").split(" ");
       for (let p of parts) {
@@ -291,9 +295,10 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
 
       const startDate = new Date(startYearNum, 3, 1, 0, 0, 0, 0);
       const endDate = new Date(endYearNum + 1, 2, 31, 23, 59, 59, 999);
-      const title = startYearNum === endYearNum
-        ? `FY ${startYearNum}-${(startYearNum + 1).toString().slice(-2)}`
-        : `FY ${startYearNum}-${(startYearNum + 1).toString().slice(-2)} - FY ${endYearNum}-${(endYearNum + 1).toString().slice(-2)}`;
+      const title =
+        startYearNum === endYearNum
+          ? `FY ${startYearNum}-${(startYearNum + 1).toString().slice(-2)}`
+          : `FY ${startYearNum}-${(startYearNum + 1).toString().slice(-2)} - FY ${endYearNum}-${(endYearNum + 1).toString().slice(-2)}`;
 
       tempCalenderData.startDate = String(startYearNum);
       tempCalenderData.endDate = String(endYearNum);
@@ -305,12 +310,15 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
       setHoverYear(null);
 
       setTimeout(() => {
-        applySelection({
-          startDate,
-          endDate,
-          interval: "month",
-          title
-        }, "year");
+        applySelection(
+          {
+            startDate,
+            endDate,
+            interval: "month",
+            title,
+          },
+          "year",
+        );
       }, 150);
     }
   };
@@ -336,7 +344,7 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
       tempCalenderData.endDate = year;
       let [tempStartYear, tempStartMonth] = String(tempCalenderData.startDate || "").split("-");
       let [tempEndYear, tempEndMonth] = String(tempCalenderData.endDate || "").split("-");
-      const months = { "Jan": 0, "Feb": 1, "Mar": 2, "Apr": 3, "May": 4, "Jun": 5, "Jul": 6, "Aug": 7, "Sep": 8, "Oct": 9, "Nov": 10, "Dec": 11 };
+      const months = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
 
       let startDate = new Date(parseInt(tempStartYear), months[tempStartMonth] || 0, 1, 0, 0, 0, 0);
       let endMonthIdx = months[tempEndMonth] !== undefined ? months[tempEndMonth] + 1 : 1;
@@ -358,12 +366,15 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
       setCalenderDataEndDate(tempCalenderData.endDate);
 
       setTimeout(() => {
-        applySelection({
-          startDate,
-          endDate,
-          interval: "month",
-          title
-        }, "month");
+        applySelection(
+          {
+            startDate,
+            endDate,
+            interval: "month",
+            title,
+          },
+          "month",
+        );
       }, 150);
     }
   };
@@ -373,7 +384,7 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
     let dispayRange = [];
     if (type === "month") {
       let monthList = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      const months = { "Jan": 0, "Feb": 1, "Mar": 2, "Apr": 3, "May": 4, "Jun": 5, "Jul": 6, "Aug": 7, "Sep": 8, "Oct": 9, "Nov": 10, "Dec": 11 };
+      const months = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
       monthList.forEach((ele) => {
         let isSelected = false;
         const currentItem = `${monthCurrentYear}-${ele}`;
@@ -396,7 +407,7 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
             className={`range-box ${currentItem} ${isSelected ? "selected dss-range-box--selected" : "dss-range-box--unselected"} dss-range-box-base`}
           >
             {ele}
-          </div>
+          </div>,
         );
       });
     } else if (type === "year") {
@@ -434,7 +445,7 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
             className={`range-box ${y} ${isSelected ? "selected dss-range-box--selected" : "dss-range-box--unselected"} dss-range-box-base`}
           >
             {y}
-          </div>
+          </div>,
         );
       }
     }
@@ -460,14 +471,32 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
           <div className="options-card dss-custom-date-range-wrapper">
             <div className="rdrDateRangePickerWrapper pickerShadow">
               <div className="rdrDefinedRangesWrapper dss-custom-date-range-wrapper-2">
-                <button type="button" className={`rdrStaticRange ${rangeType === "week" ? "font-weight-bold" : "font-weight-normal"}`} onClick={() => selectRangeType("week")}>
-                  <span tabIndex="-1" className="rdrStaticRangeLabel">By Weeks</span>
+                <button
+                  type="button"
+                  className={`rdrStaticRange ${rangeType === "week" ? "font-weight-bold" : "font-weight-normal"}`}
+                  onClick={() => selectRangeType("week")}
+                >
+                  <span tabIndex="-1" className="rdrStaticRangeLabel">
+                    By Weeks
+                  </span>
                 </button>
-                <button type="button" className={`rdrStaticRange ${rangeType === "month" ? "font-weight-bold" : "font-weight-normal"}`} onClick={() => selectRangeType("month")}>
-                  <span tabIndex="-1" className="rdrStaticRangeLabel">By Months</span>
+                <button
+                  type="button"
+                  className={`rdrStaticRange ${rangeType === "month" ? "font-weight-bold" : "font-weight-normal"}`}
+                  onClick={() => selectRangeType("month")}
+                >
+                  <span tabIndex="-1" className="rdrStaticRangeLabel">
+                    By Months
+                  </span>
                 </button>
-                <button type="button" className={`rdrStaticRange ${rangeType === "year" ? "font-weight-bold" : "font-weight-normal"}`} onClick={() => selectRangeType("year")}>
-                  <span tabIndex="-1" className="rdrStaticRangeLabel">By Years</span>
+                <button
+                  type="button"
+                  className={`rdrStaticRange ${rangeType === "year" ? "font-weight-bold" : "font-weight-normal"}`}
+                  onClick={() => selectRangeType("year")}
+                >
+                  <span tabIndex="-1" className="rdrStaticRangeLabel">
+                    By Years
+                  </span>
                 </button>
               </div>
               <div className="rdrCalendarWrapper rdrDateRangeWrapper">
@@ -475,12 +504,7 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
                   {/* Condition for Week Type Date Range */}
                   {rangeType === "week" ? (
                     <React.Fragment>
-                      <DateRange
-                        editableDateInputs={true}
-                        onChange={handleSelect}
-                        moveRangeOnFirstSelection={false}
-                        ranges={[selectionRange]}
-                      />
+                      <DateRange editableDateInputs={true} onChange={handleSelect} moveRangeOnFirstSelection={false} ranges={[selectionRange]} />
                     </React.Fragment>
                   ) : null}
                   {/* Condition for Months Type Date Range */}
@@ -518,9 +542,11 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
                         <span className="rdrDateInput rdrDateDisplayItem rdrDateDisplayItemActive dss-custom-date-range-wrapper-4">
                           {calenderDataEndDate
                             ? `FY ${calenderDataEndDate}-${(parseInt(calenderDataEndDate) + 1).toString().slice(-2)}`
-                            : (hoverYear && calenderDataStartDate
+                            : hoverYear && calenderDataStartDate
                               ? `FY ${hoverYear}-${(parseInt(hoverYear) + 1).toString().slice(-2)}`
-                              : (calenderDataStartDate ? t("DSS_SELECT_END_YEAR", "Select End Year") : ""))}
+                              : calenderDataStartDate
+                                ? t("DSS_SELECT_END_YEAR", "Select End Year")
+                                : ""}
                         </span>
                       </div>
                       <div className="dss-custom-date-range-wrapper-5">
@@ -528,7 +554,9 @@ const SelectCustomDateRange = ({ values, onFilterChange, t }) => {
                           <button type="button" className="rdrNextPrevButton rdrPprevButton" onClick={decreaseYearRange}>
                             <i></i>
                           </button>
-                          <span className="rdrMonthAndYearPickers">{startYearRange} - {endYearRange}</span>
+                          <span className="rdrMonthAndYearPickers">
+                            {startYearRange} - {endYearRange}
+                          </span>
                           <button type="button" className="rdrNextPrevButton rdrNextButton" onClick={increaseYearRange}>
                             <i></i>
                           </button>

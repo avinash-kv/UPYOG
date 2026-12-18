@@ -1,4 +1,4 @@
-import { Banner, Card, CardText, SubmitBar, ActionBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, CardText, SubmitBar, ActionBar } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -22,7 +22,9 @@ const WSDisconnectionResponse = (props) => {
   const onMakePayment = () => {
     const isWater = filters?.applicationNumber?.includes("WS");
     const businessService = isWater ? "WS.DISCONNECTION" : "SW.DISCONNECTION";
-    navigate(`/digit-ui/employee/payment/collect/${businessService}/${filters?.applicationNumber}/${tenantId}?tenantId=${tenantId}&ISWSAPP&applicationNumber=${filters?.applicationNumber}&IsDisconnectionFlow=true`);
+    navigate(
+      `/digit-ui/employee/payment/collect/${businessService}/${filters?.applicationNumber}/${tenantId}?tenantId=${tenantId}&ISWSAPP&applicationNumber=${filters?.applicationNumber}&IsDisconnectionFlow=true`,
+    );
   };
 
   const onSubmit = () => {

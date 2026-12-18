@@ -2,8 +2,8 @@
  * Displays the list of NOC applications created by the logged-in citizen with search, status overview,
  * and pagination support.
  */
-import { Header, Loader,Card, CardLabel, TextInput, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
-import React, {useState, useEffect} from "react";
+import { Header, Loader, Card, CardLabel, TextInput, SubmitBar } from "@djb25/digit-ui-react-components";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import NocApplication from "./NocApplication";
@@ -30,13 +30,15 @@ export const NocMyApplications = () => {
     : { limit: "10", offset: "0", mobileNumber: user?.mobileNumber, tenantId };
 
   useEffect(() => {
-      setFilters(filter1);
-    }, [filter]);
+    setFilters(filter1);
+  }, [filter]);
 
   const { isLoading, isError, error, data } = Digit.Hooks.noc.useFireNOCSearch(tenantId, filters);
-  const { FireNOCs: applicationsList=[] } = data || {};
+  const { FireNOCs: applicationsList = [] } = data || {};
 
-  const sortedApplications = [...applicationsList].sort((a, b) => (b?.fireNOCDetails?.applicationDate || 0) - (a?.fireNOCDetails?.applicationDate || 0));
+  const sortedApplications = [...applicationsList].sort(
+    (a, b) => (b?.fireNOCDetails?.applicationDate || 0) - (a?.fireNOCDetails?.applicationDate || 0),
+  );
 
   const handleSearch = () => {
     const trimmedSearchTerm = searchTerm.trim();
@@ -44,7 +46,7 @@ export const NocMyApplications = () => {
       ...filter1,
       applicationNumber: trimmedSearchTerm || null,
     };
-    
+
     // Update the filters state to trigger refetch
     setFilters(searchFilters);
   };
@@ -55,7 +57,7 @@ export const NocMyApplications = () => {
 
   return (
     <React.Fragment>
-     <Header>{`${t("NOC_MY_APPLICATIONS_HEADER")} ${sortedApplications.length ? `(${sortedApplications.length})` : ""}`}</Header>
+      <Header>{`${t("NOC_MY_APPLICATIONS_HEADER")} ${sortedApplications.length ? `(${sortedApplications.length})` : ""}`}</Header>
       <Card>
         <div className="fn-myapps-container">
           <div className="fn-myapps-search-row">
@@ -72,9 +74,14 @@ export const NocMyApplications = () => {
             </div>
             <div>
               <div className="fn-myapps-search-btn-wrap">
-              <SubmitBar label={t("ES_COMMON_SEARCH")} onSubmit={handleSearch} />
-              <p className="link fn-myapps-clear-link"
-                      onClick={() => {setSearchTerm("") }}>{t(`ES_COMMON_CLEAR_ALL`)}
+                <SubmitBar label={t("ES_COMMON_SEARCH")} onSubmit={handleSearch} />
+                <p
+                  className="link fn-myapps-clear-link"
+                  onClick={() => {
+                    setSearchTerm("");
+                  }}
+                >
+                  {t(`ES_COMMON_CLEAR_ALL`)}
                 </p>
               </div>
             </div>
@@ -82,39 +89,26 @@ export const NocMyApplications = () => {
         </div>
       </Card>
 
-    <div>
-      {sortedApplications.length > 0 &&
-        sortedApplications.map((application, index) => (
-          <div key={application?.applicationNumber || index}>
-            <NocApplication
-              application={application}
-              tenantId={user?.permanentCity}
-            />
+      <div>
+        {sortedApplications.length > 0 &&
+          sortedApplications.map((application, index) => (
+            <div key={application?.applicationNumber || index}>
+              <NocApplication application={application} tenantId={user?.permanentCity} />
+            </div>
+          ))}
+
+        {sortedApplications.length === 0 && <p className="noc-index-top-spacing">{t("NOC_NO_APPLICATION_FOUND_MSG")}</p>}
+
+        {applicationsList.length !== 0 && (
+          <div>
+            <p className="noc-index-top-spacing">
+              <span className="link">
+                <Link to={`/upyog-ui/citizen/firenoc/my-applications/${t1}`}>{t("NOC_LOAD_MORE_MSG")}</Link>
+              </span>
+            </p>
           </div>
-        ))}
-
-      {sortedApplications.length === 0 && (
-        <p className="noc-index-top-spacing">
-          {t(
-            "NOC_NO_APPLICATION_FOUND_MSG"
-          )}
-        </p>
-      )}
-
-      {applicationsList.length !==0 && (
-        <div>
-          <p className="noc-index-top-spacing">
-            <span className="link">
-              <Link
-                to={`/upyog-ui/citizen/firenoc/my-applications/${t1}`}
-              >
-                {t("NOC_LOAD_MORE_MSG")}
-              </Link>
-            </span>
-          </p>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
     </React.Fragment>
   );
 };

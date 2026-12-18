@@ -1,6 +1,12 @@
 import {
-  CardLabel, CardLabelError, CitizenInfoLabel, Dropdown, FormStep, LabelFieldPair, RadioButtons
-} from "@nudmcdgnpm/digit-ui-react-components";
+  CardLabel,
+  CardLabelError,
+  CitizenInfoLabel,
+  Dropdown,
+  FormStep,
+  LabelFieldPair,
+  RadioButtons,
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -10,12 +16,13 @@ const PropertyUsageType = ({ t, config, onSelect, userType, formData, formState,
   const [usageCategoryMajor, setPropertyPurpose] = useState(
     formData?.usageCategoryMajor && formData?.usageCategoryMajor?.code === "NONRESIDENTIAL.OTHERS"
       ? { code: `${formData?.usageCategoryMajor?.code}`, i18nKey: `PROPERTYTAX_BILLING_SLAB_OTHERS` }
-      : formData?.usageCategoryMajor
+      : formData?.usageCategoryMajor,
   );
-  
+
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = tenantId.split(".")[0];
-  const { data: Menu = { }, isLoading: menuLoading } = Digit.Hooks.pt.usePropertyMDMS(stateId, "PropertyTax", "UsageCategory") || { };
+  const { data: Menu = {}, isLoading: menuLoading } =
+    Digit.Hooks.pt.usePropertyMDMS(stateId, "PropertyTax", "UsageCategory") || {};
   let usagecat = [];
   usagecat = Menu?.PropertyTax?.UsageCategory || [];
   let i;
@@ -58,7 +65,6 @@ const PropertyUsageType = ({ t, config, onSelect, userType, formData, formState,
   }, [menuLoading]);
 
   const onSkip = () => onSelect();
-
 
   function selectPropertyPurpose(value) {
     setPropertyPurpose(value);
@@ -120,13 +126,18 @@ const PropertyUsageType = ({ t, config, onSelect, userType, formData, formState,
             optionsKey="i18nKey"
             isMandatory={config.isMandatory}
             //options={menu}
-            options={usageCategoryMajorMenu(usagecat) || { }}
+            options={usageCategoryMajorMenu(usagecat) || {}}
             selectedOption={usageCategoryMajor}
             onSelect={selectPropertyPurpose}
           />
         </div>
       </FormStep>
-      {<CitizenInfoLabel info={t("CS_FILE_APPLICATION_INFO_LABEL")} text={t("PT_USAGE_TYPE_INFO_MSG", usageCategoryMajor)} />}
+      {
+        <CitizenInfoLabel
+          info={t("CS_FILE_APPLICATION_INFO_LABEL")}
+          text={t("PT_USAGE_TYPE_INFO_MSG", usageCategoryMajor)}
+        />
+      }
     </React.Fragment>
   );
 };

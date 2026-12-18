@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Loader, CitizenHomeCard, WSICon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, CitizenHomeCard, WSICon } from "@djb25/digit-ui-react-components";
 import CitizenApp from "./pages/citizen";
 import EmployeeApp from "./pages/employee";
 

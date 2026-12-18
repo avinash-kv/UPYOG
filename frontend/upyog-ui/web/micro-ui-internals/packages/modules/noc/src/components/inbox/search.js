@@ -11,15 +11,14 @@ import {
   MobileNumber,
   Dropdown,
   Localities,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 
 import { useTranslation } from "react-i18next";
 
 const fieldComponents = {
   date: DatePicker,
   mobileNumber: MobileNumber,
-  dropdown: Dropdown
-
+  dropdown: Dropdown,
 };
 
 /**
@@ -138,25 +137,16 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
                       )}
                     </span>
                     {formState?.dirtyFields?.[input.name] ? (
-                      <span className="search-field-error inbox-search-form-error">
-                        {formState?.errors?.[input.name]?.message}
-                      </span>
+                      <span className="search-field-error inbox-search-form-error">{formState?.errors?.[input.name]?.message}</span>
                     ) : null}
                   </div>
                 ))}
 
               {type === "desktop" && !mobileView && (
                 <div className="search-action-wrapper search-submit-wrappers">
-                  <SubmitBar
-                    className="submit-bar-search"
-                    label={t("ES_COMMON_SEARCH")}
-                    disabled={!!Object.keys(formState.errors).length}
-                    submit
-                  />
+                  <SubmitBar className="submit-bar-search" label={t("ES_COMMON_SEARCH")} disabled={!!Object.keys(formState.errors).length} submit />
 
-                  <div className="search-clear-all-wrapper">
-                    {clearAll()}
-                  </div>
+                  <div className="search-clear-all-wrapper">{clearAll()}</div>
                 </div>
               )}
             </div>
@@ -164,9 +154,7 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
         </div>
         {(type === "mobile" || mobileView) && (
           <ActionBar className="clear-search-container">
-            <button className="clear-search action-bar-flex-item">
-              {clearAll(mobileView)}
-            </button>
+            <button className="clear-search action-bar-flex-item">{clearAll(mobileView)}</button>
             <SubmitBar
               disabled={!!Object.keys(formState.errors).length}
               label={t("ES_COMMON_SEARCH")}

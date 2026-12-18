@@ -1,4 +1,4 @@
-import { Banner, Card, CardText, LinkButton, LinkLabel, Loader, Row, StatusTable, SubmitBar, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, CardText, LinkButton, LinkLabel, Loader, Row, StatusTable, SubmitBar, Toast } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
@@ -61,7 +61,7 @@ const BannerPicker = (props) => {
  */
 const EWASTEAcknowledgement = () => {
   const { t } = useTranslation();
-  const {state} = useLocation();
+  const { state } = useLocation();
   const [errorToast, setErrorToast] = useState(null);
   const { data: storeData } = Digit.Hooks.useStore.getInitData();
   const { tenants } = storeData || {};
@@ -81,28 +81,19 @@ const EWASTEAcknowledgement = () => {
     Digit.Utils.pdf.generateTable(data);
   };
 
-   const isLoading = !state;
-   const isSuccess = state?.isSuccess;
- 
-   if (!state) {
-     return <Loader />;
-   }
+  const isLoading = !state;
+  const isSuccess = state?.isSuccess;
+
+  if (!state) {
+    return <Loader />;
+  }
 
   return isLoading ? (
     <Loader />
-  ) : 
-  (
+  ) : (
     <Card>
-      <BannerPicker t={t} data={application} isSuccess={isSuccess}  isLoading={isLoading}/>
-      <StatusTable>
-        {isSuccess && (
-          <Row
-            rowContainerStyle={rowContainerStyle}
-            last       
-            textStyle={{ whiteSpace: "pre", width: "60%" }}
-          />
-        )}
-      </StatusTable>
+      <BannerPicker t={t} data={application} isSuccess={isSuccess} isLoading={isLoading} />
+      <StatusTable>{isSuccess && <Row rowContainerStyle={rowContainerStyle} last textStyle={{ whiteSpace: "pre", width: "60%" }} />}</StatusTable>
       {isSuccess && <SubmitBar label={t("EWASTE_DOWNLOAD_ACK_FORM")} onSubmit={handleDownloadPdf} />}
       {errorToast && <Toast error label={errorToast} onClose={() => setErrorToast(null)} />}
       <Link to={`/upyog-ui/citizen`}>

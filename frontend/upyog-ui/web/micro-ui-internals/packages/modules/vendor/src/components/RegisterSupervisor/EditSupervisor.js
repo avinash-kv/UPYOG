@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { FormComposer, Loader, Toast, VerticalTimeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Loader, Toast, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import SupervisorConfig from "../../config/SupervisorConfig";
 
 const EditSupervisor = () => {
@@ -23,50 +23,31 @@ const EditSupervisor = () => {
   const [defaultValues, setDefaultValues] = useState({});
   const [supervisorDetails, setSupervisorDetails] = useState({});
 
-  const {
-    data: supervisorSearchResponse,
-    isLoading,
-  } = Digit.Hooks.fsm.useSupervisorSearch(
-    tenantId,
-    { ids: supervisorId },
-    { staleTime: Infinity }
-  );
+  const { data: supervisorSearchResponse, isLoading } = Digit.Hooks.fsm.useSupervisorSearch(tenantId, { ids: supervisorId }, { staleTime: Infinity });
 
   const { mutate } = Digit.Hooks.fsm.useSupervisorUpdate(tenantId);
 
   const [genderMenu, setGenderMenu] = useState([]);
   const stateId = Digit.ULBService.getStateId();
 
-  const { data: genderTypeData } = Digit.Hooks.obps.useMDMS(
-    stateId,
-    "common-masters",
-    ["GenderType"]
-  );
+  const { data: genderTypeData } = Digit.Hooks.obps.useMDMS(stateId, "common-masters", ["GenderType"]);
 
   useEffect(() => {
     if (genderTypeData && genderTypeData["common-masters"]?.GenderType?.length) {
-      const menuItems = genderTypeData["common-masters"].GenderType
-        .filter((data) => data.active)
-        .map((genderDetails) => ({
-          i18nKey: `COMMON_GENDER_${genderDetails.code}`,
-          code: `${genderDetails.code}`,
-          value: `${genderDetails.code}`,
-        }));
+      const menuItems = genderTypeData["common-masters"].GenderType.filter((data) => data.active).map((genderDetails) => ({
+        i18nKey: `COMMON_GENDER_${genderDetails.code}`,
+        code: `${genderDetails.code}`,
+        value: `${genderDetails.code}`,
+      }));
 
       setGenderMenu(menuItems);
     }
   }, [genderTypeData]);
 
-  const Config = React.useMemo(
-    () => SupervisorConfig(t, genderMenu, true),
-    [t, genderMenu]
-  );
+  const Config = React.useMemo(() => SupervisorConfig(t, genderMenu, true), [t, genderMenu]);
 
   useEffect(() => {
-    if (
-      supervisorSearchResponse?.supervisors &&
-      supervisorSearchResponse.supervisors.length > 0
-    ) {
+    if (supervisorSearchResponse?.supervisors && supervisorSearchResponse.supervisors.length > 0) {
       const details = supervisorSearchResponse.supervisors[0];
 
       setSupervisorDetails(details);
@@ -83,11 +64,8 @@ const EditSupervisor = () => {
               i18nKey: `COMMON_GENDER_${details.owner.gender}`,
             }
           : null,
-        dob:
-          details?.owner?.dob &&
-          Digit.DateUtils.ConvertTimestampToDate(details.owner.dob, "yyyy-MM-dd"),
-        correspondenceAddress:
-          details?.correspondenceAddress || details?.owner?.correspondenceAddress,
+        dob: details?.owner?.dob && Digit.DateUtils.ConvertTimestampToDate(details.owner.dob, "yyyy-MM-dd"),
+        correspondenceAddress: details?.correspondenceAddress || details?.owner?.correspondenceAddress,
         description: details?.description,
         zoneIds: details?.assignedZoneId,
       };
@@ -105,10 +83,7 @@ const EditSupervisor = () => {
     let age = today.getFullYear() - dob.getFullYear();
     const monthDifference = today.getMonth() - dob.getMonth();
 
-    if (
-      monthDifference < 0 ||
-      (monthDifference === 0 && today.getDate() < dob.getDate())
-    ) {
+    if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < dob.getDate())) {
       age--;
     }
 
@@ -154,23 +129,17 @@ const EditSupervisor = () => {
       supervisor: {
         ...supervisorDetails,
         description: data?.description || supervisorDetails?.description || "",
-        assignedZoneId:
-          data?.zoneIds || supervisorDetails?.assignedZoneId || null,
-        correspondenceAddress:
-          data?.correspondenceAddress || supervisorDetails?.correspondenceAddress,
+        assignedZoneId: data?.zoneIds || supervisorDetails?.assignedZoneId || null,
+        correspondenceAddress: data?.correspondenceAddress || supervisorDetails?.correspondenceAddress,
         owner: {
           ...supervisorDetails.owner,
           name: data?.fullName || supervisorDetails.owner?.name,
           fatherOrHusbandName: "Static Father",
           relationship: "FATHER",
-          gender:
-            data?.gender?.code || supervisorDetails.owner?.gender || "OTHERS",
-          dob: data?.dob
-            ? new Date(data.dob).getTime()
-            : supervisorDetails.owner?.dob,
+          gender: data?.gender?.code || supervisorDetails.owner?.gender || "OTHERS",
+          dob: data?.dob ? new Date(data.dob).getTime() : supervisorDetails.owner?.dob,
           emailId: data?.emailId || supervisorDetails.owner?.emailId,
-          mobileNumber:
-            data?.mobileNumber || supervisorDetails.owner?.mobileNumber,
+          mobileNumber: data?.mobileNumber || supervisorDetails.owner?.mobileNumber,
         },
       },
     };
@@ -185,18 +154,15 @@ const EditSupervisor = () => {
           queryKey: ["SUPERVISOR_SEARCH"],
         });
 
-        navigate(
-          `/digit-ui/${userType.toLowerCase()}/vendor/registry/supervisor-details/${supervisorId}`,
-          {
-            state: {
-              showSuccessToast: true,
-              message: {
-                key: "success",
-                action: "UPDATE_SUPERVISOR",
-              },
+        navigate(`/digit-ui/${userType.toLowerCase()}/vendor/registry/supervisor-details/${supervisorId}`, {
+          state: {
+            showSuccessToast: true,
+            message: {
+              key: "success",
+              action: "UPDATE_SUPERVISOR",
             },
-          }
-        );
+          },
+        });
       },
     });
   };
@@ -243,11 +209,7 @@ const EditSupervisor = () => {
         {showToast && (
           <Toast
             error={showToast.key === "error"}
-            label={t(
-              showToast.key === "success"
-                ? `ES_VENDOR_${showToast.action}_SUCCESS`
-                : showToast.action
-            )}
+            label={t(showToast.key === "success" ? `ES_VENDOR_${showToast.action}_SUCCESS` : showToast.action)}
             onClose={closeToast}
             duration={5000}
           />

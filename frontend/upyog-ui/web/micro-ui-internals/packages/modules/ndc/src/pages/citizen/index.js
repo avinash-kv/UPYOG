@@ -1,4 +1,4 @@
-import { BreadCrumb, AppContainer, BackButton, PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { BreadCrumb, AppContainer, BackButton, PrivateRoute } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -39,15 +39,43 @@ const App = () => {
     <span className={"chb-citizen ndc-width-100-pad"}>
       <AppContainer>
         {!isResponse ? (
-          <div className={window.location.href.includes("application-overview") || isMobile ? 'ndc-margin-left-10' : ''}>
+          <div className={window.location.href.includes("application-overview") || isMobile ? "ndc-margin-left-10" : ""}>
             <NDCBreadCrumbs location={location} />
           </div>
         ) : null}
         <Routes>
-          <Route path="new-application/*" element={<PrivateRoute><NewNDCStepForm /></PrivateRoute>} />
-          <Route path="my-application/*" element={<PrivateRoute><MyApplications /></PrivateRoute>} />
-          <Route path="response/:id" element={<PrivateRoute><NDCResponseCitizen /></PrivateRoute>} />
-          <Route path="search/application-overview/:id" element={<PrivateRoute><ApplicationOverview /></PrivateRoute>} />
+          <Route
+            path="new-application/*"
+            element={
+              <PrivateRoute>
+                <NewNDCStepForm />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="my-application/*"
+            element={
+              <PrivateRoute>
+                <MyApplications />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="response/:id"
+            element={
+              <PrivateRoute>
+                <NDCResponseCitizen />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="search/application-overview/:id"
+            element={
+              <PrivateRoute>
+                <ApplicationOverview />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </AppContainer>
     </span>

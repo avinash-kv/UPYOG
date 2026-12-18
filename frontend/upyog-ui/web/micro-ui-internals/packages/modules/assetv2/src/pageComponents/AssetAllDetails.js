@@ -10,13 +10,13 @@ import {
   UploadFile,
   Toast,
   LabelFieldPair,
-  TextArea
-} from "@nudmcdgnpm/digit-ui-react-components";
+  TextArea,
+} from "@djb25/digit-ui-react-components";
 import { Controller, useForm } from "react-hook-form";
 import exifr from "exifr";
 import { assetStyles } from "../utils/assetStyles";
 import { validateMandatoryFields } from "../utils";
-import { MarkOnMap } from "@nudmcdgnpm/upyog-ui-module-gis";
+import { MarkOnMap } from "@djb25/upyog-ui-module-gis";
 
 const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
   const { control } = useForm({
@@ -76,10 +76,10 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
     formData?.assetDetails
       ? formData?.assetDetails
       : {
-        assetParentCategory: formData?.asset?.assettype?.code,
-        geometry: formData?.assetDetails?.geometry || null,
-        area: formData?.assetDetails?.area || null,
-      }
+          assetParentCategory: formData?.asset?.assettype?.code,
+          geometry: formData?.assetDetails?.geometry || null,
+          area: formData?.assetDetails?.area || null,
+        },
   );
 
   const cities = allCities?.filter((city) => city.code === tenantId);
@@ -90,7 +90,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
     {
       enabled: !!tenantId,
     },
-    t
+    t,
   );
 
   useEffect(() => {
@@ -152,7 +152,6 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
       return activeData;
     },
   });
-
 
   const { data: sourceofFinanceMDMS } = Digit.Hooks.useEnabledMDMS(Digit.ULBService.getStateId(), "ASSETV2", [{ name: "SourceFinance" }], {
     select: (data) => {
@@ -242,12 +241,11 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
       .map((category) => category.fields) // Extract the fields array
       .flat() // Flatten the fields array
       .filter((field) => field.active === true && field.isNeeded !== false); // Filter by active status
-  };
+  }
 
   const isFormValid = useMemo(() => {
     return validateMandatoryFields(formJson, assetDetails);
   }, [formJson, assetDetails]); // Dependencies: recalculate when these change
-
 
   useEffect(() => {
     if (documentData?.ASSET?.Documents) {
@@ -334,7 +332,6 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
     setAssetdescription(e.target.value);
   }
 
-
   const additionalNumberValidation = (e) => {
     if (e.key === "-" || e.key === "e" || e.key === "E") {
       e.preventDefault();
@@ -353,12 +350,8 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
     }
   };
 
-
-
   // below line will check if mode of Acquistion is any one of them, than it will return the boolena value
   const isCostFieldsDisable = ["DONATED", "GIFTED"].includes(assetDetails?.modeOfPossessionOrAcquisition?.code);
-
-
 
   // Set State Dynamically!
   const handleInputChange = (e) => {
@@ -449,7 +442,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
         (error) => {
           console.error("Error getting location:", error);
           alert("Unable to retrieve your location. Please check your browser settings.");
-        }
+        },
       );
     } else {
       alert("Geolocation is not supported by your browser.");
@@ -487,10 +480,8 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
 
   const onSkip = () => onSelect();
 
-
   return (
     <React.Fragment>
-
       <FormStep
         config={config}
         onSelect={goNext}
@@ -502,7 +493,11 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
           !financialYear ||
           !Department ||
           !isFormValid ||
-          !address?.plotNumber || !address?.city || !address?.locality || !address?.addressLineOne || !address?.addressLineTwo
+          !address?.plotNumber ||
+          !address?.city ||
+          !address?.locality ||
+          !address?.addressLineOne ||
+          !address?.addressLineTwo
         }
       >
         <div>
@@ -513,10 +508,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                 <span className="assetv2-asset-all-details-required-asterisk">*</span>
                 <div className="tooltip" style={assetStyles.toolTip}>
                   <InfoBannerIcon />
-                  <span
-                    className="tooltiptext"
-                    style={assetStyles.toolTipText}
-                  >
+                  <span className="tooltiptext" style={assetStyles.toolTipText}>
                     {`${t(`AST_WHICH_FINANCIAL_YEAR`)}`}
                   </span>
                 </div>
@@ -527,7 +519,15 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                 defaultValue={financialYear}
                 rules={{ required: t("CORE_COMMON_REQUIRED_ERRMSG") }}
                 render={({ field }) => (
-                  <Dropdown selected={financialYear} select={setfinancialYear} option={financal} optionKey="i18nKey" placeholder={"Select"} t={t} className="assetv2-asset-all-details-wrapper" />
+                  <Dropdown
+                    selected={financialYear}
+                    select={setfinancialYear}
+                    option={financal}
+                    optionKey="i18nKey"
+                    placeholder={"Select"}
+                    t={t}
+                    className="assetv2-asset-all-details-wrapper"
+                  />
                 )}
               />
             </div>
@@ -536,10 +536,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                 {t("AST_DEPARTMENT")} <span className="assetv2-asset-all-details-required-asterisk">*</span>
                 <div className="tooltip" style={assetStyles.toolTip}>
                   <InfoBannerIcon />
-                  <span
-                    className="tooltiptext"
-                    style={assetStyles.toolTipText}
-                  >
+                  <span className="tooltiptext" style={assetStyles.toolTipText}>
                     {`${t(`AST_PROCURED_DEPARTMENT`)}`}
                   </span>
                 </div>
@@ -577,7 +574,15 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                 defaultValue={assettype}
                 rules={{ required: t("CORE_COMMON_REQUIRED_ERRMSG") }}
                 render={(props) => (
-                  <Dropdown selected={assettype} select={setassettype} option={asset_type} optionKey="i18nKey" placeholder={"Select"} t={t} className="assetv2-asset-all-details-wrapper" />
+                  <Dropdown
+                    selected={assettype}
+                    select={setassettype}
+                    option={asset_type}
+                    optionKey="i18nKey"
+                    placeholder={"Select"}
+                    t={t}
+                    className="assetv2-asset-all-details-wrapper"
+                  />
                 )}
               />
             </div>
@@ -740,11 +745,9 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                             // pattern: /^[0-9]*$/,
                             type: "number",
                             title: t("PT_NAME_ERROR_MESSAGE"),
-
                           }}
                           className="assetv2-asset-all-details-wrapper"
                         />
-
                       ) : row.type === "dropdown" ? (
                         <Controller
                           control={control}
@@ -819,10 +822,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                   }}
                   placeholder={t("AST_LAT_LONG_PLACEHOLDERS")}
                 />
-                <div
-                  className="butt-icon assetv2-asset-all-details-clickable"
-                  onClick={() => fetchCurrentLocation("location")}
-                >
+                <div className="butt-icon assetv2-asset-all-details-clickable" onClick={() => fetchCurrentLocation("location")}>
                   <LocationIcon styles={{ width: "16px", border: "none" }} className="fill-path-primary-main" />
                 </div>
               </div>
@@ -969,29 +969,29 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                 {`${t("ASSET_CITY")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
               </div>
               <Controller
-  control={control}
-  name={"city"}
-  defaultValue={address?.city || ""}
-  rules={{ required: t("CORE_COMMON_REQUIRED_ERRMSG") }}
-  render={({ field }) => (
-    <Dropdown
-      selected={address?.city}
-      select={(value) => {
-        field.onChange(value);
-        setAddress((prev) => ({
-          ...prev,
-          city: value,
-        }));
-      }}
-      option={allCities}
-      optionKey="code"
-      t={t}
-      placeholder={"Select"}
-      className="assetv2-asset-all-details-wrapper"
-      disable={true}
-    />
-  )}
-/>
+                control={control}
+                name={"city"}
+                defaultValue={address?.city || ""}
+                rules={{ required: t("CORE_COMMON_REQUIRED_ERRMSG") }}
+                render={({ field }) => (
+                  <Dropdown
+                    selected={address?.city}
+                    select={(value) => {
+                      field.onChange(value);
+                      setAddress((prev) => ({
+                        ...prev,
+                        city: value,
+                      }));
+                    }}
+                    option={allCities}
+                    optionKey="code"
+                    t={t}
+                    placeholder={"Select"}
+                    className="assetv2-asset-all-details-wrapper"
+                    disable={true}
+                  />
+                )}
+              />
             </div>
             <div>
               <div>
@@ -999,32 +999,32 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
               </div>
 
               <Controller
-  control={control}
-  name={"locality"}
-  defaultValue={address?.locality || ""}
-  rules={{ required: t("CORE_COMMON_REQUIRED_ERRMSG") }}
-  render={({ field }) => (
-    <Dropdown
-      selected={address?.locality}
-      select={(value) => {
-        field.onChange(value);
-        setAddress((prev) => ({
-          ...prev,
-          locality: value,
-        }));
-      }}
-      option={structuredLocality}
-      optionCardStyles={{
-        overflowY: "auto",
-        maxHeight: "300px",
-      }}
-      optionKey="i18nKey"
-      t={t}
-      placeholder={"Select"}
-      className="assetv2-asset-all-details-wrapper"
-    />
-  )}
-/>
+                control={control}
+                name={"locality"}
+                defaultValue={address?.locality || ""}
+                rules={{ required: t("CORE_COMMON_REQUIRED_ERRMSG") }}
+                render={({ field }) => (
+                  <Dropdown
+                    selected={address?.locality}
+                    select={(value) => {
+                      field.onChange(value);
+                      setAddress((prev) => ({
+                        ...prev,
+                        locality: value,
+                      }));
+                    }}
+                    option={structuredLocality}
+                    optionCardStyles={{
+                      overflowY: "auto",
+                      maxHeight: "300px",
+                    }}
+                    optionKey="i18nKey"
+                    t={t}
+                    placeholder={"Select"}
+                    className="assetv2-asset-all-details-wrapper"
+                  />
+                )}
+              />
             </div>
           </div>
         </React.Fragment>
@@ -1143,9 +1143,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                 <div>
                   <div>{`${t("AST_COST_CONSTRUCTION")}`}</div>
                   <div style={assetStyles.rupeeIconPostions}>
-                    <span style={assetStyles.rupeeIcon}>
-                      ₹
-                    </span>
+                    <span style={assetStyles.rupeeIcon}>₹</span>
                     <TextInput
                       t={t}
                       type={"text"}
@@ -1173,11 +1171,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                 {t("AST_SOURCE_FINANCE")}
                 <div className="tooltip" style={assetStyles.toolTip}>
                   <InfoBannerIcon />
-                  <span
-                    className="tooltiptext assetv2-asset-all-details-bottom-spacing"
-                  >
-                    {`${t(`AST_SOURCE_OF_FUNDING`)}`}
-                  </span>
+                  <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t(`AST_SOURCE_OF_FUNDING`)}`}</span>
                 </div>
               </div>
               <Controller
@@ -1209,9 +1203,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                 </div>
               </div>
               <div style={assetStyles.rupeeIconPostions}>
-                <span style={assetStyles.rupeeIcon}>
-                  ₹
-                </span>
+                <span style={assetStyles.rupeeIcon}>₹</span>
                 <TextInput
                   t={t}
                   // type={"number"}
@@ -1227,7 +1219,6 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                     // pattern: /^[0-9]*$/,
                     type: "number",
                     title: t("PT_NAME_ERROR_MESSAGE"),
-
                   }}
                   className="assetv2-asset-all-details-spacing"
                   disabled={isCostFieldsDisable}
@@ -1248,9 +1239,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                 </div>
               </div>
               <div style={assetStyles.rupeeIconPostions}>
-                <span style={assetStyles.rupeeIcon}>
-                  ₹
-                </span>
+                <span style={assetStyles.rupeeIcon}>₹</span>
                 <TextInput
                   t={t}
                   type={"text"}
@@ -1285,9 +1274,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                 </div>
               </div>
               <div style={assetStyles.rupeeIconPostions}>
-                <span style={assetStyles.rupeeIcon}>
-                  ₹
-                </span>
+                <span style={assetStyles.rupeeIcon}>₹</span>
                 <TextInput
                   t={t}
                   type={"number"}
@@ -1321,9 +1308,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                 </div>
               </div>
               <div style={assetStyles.rupeeIconPostions}>
-                <span style={assetStyles.rupeeIcon}>
-                  ₹
-                </span>
+                <span style={assetStyles.rupeeIcon}>₹</span>
                 <TextInput
                   t={t}
                   type={"number"}
@@ -1357,9 +1342,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                 </div>
               </div>
               <div style={assetStyles.rupeeIconPostions}>
-                <span style={assetStyles.rupeeIcon}>
-                  ₹
-                </span>
+                <span style={assetStyles.rupeeIcon}>₹</span>
                 <TextInput
                   t={t}
                   type={"number"}
@@ -1405,7 +1388,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                     className="assetv2-asset-all-details-wrapper"
                     rules={{
                       required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-                      validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG"))
+                      validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
                     }}
                   />
                 </div>
@@ -1542,10 +1525,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                               title: t("VALID_LAT_LONG"),
                             })}
                           />
-                          <div
-                            className="butt-icon assetv2-asset-all-details-clickable-2"
-                            onClick={() => fetchCurrentLocation(row.name)}
-                          >
+                          <div className="butt-icon assetv2-asset-all-details-clickable-2" onClick={() => fetchCurrentLocation(row.name)}>
                             <LocationIcon styles={{ width: "16px", border: "none" }} className="fill-path-primary-main" />
                           </div>
                         </div>
@@ -1640,11 +1620,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                         />
                       ) : row.type === "num" ? (
                         <div style={assetStyles.rupeeIconPostions}>
-                          {row.name === "improvementCost" && (
-                            <span style={assetStyles.rupeeIcon}>
-                              ₹
-                            </span>
-                          )}
+                          {row.name === "improvementCost" && <span style={assetStyles.rupeeIcon}>₹</span>}
                           <TextInput
                             t={t}
                             type={"number"}
@@ -1685,27 +1661,26 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
                             title: t("PT_NAME_ERROR_MESSAGE"),
                           })}
                         />
-                      ) :
-                        (
-                          <TextInput
-                            t={t}
-                            type={row.type}
-                            isMandatory={row.isMandatory}
-                            optionKey="i18nKey"
-                            onKeyPress={specialCharacterValidation}
-                            name={row.name}
-                            value={assetDetails[row.name] || ""}
-                            onChange={handleInputChange}
-                            {...(validation = {
-                              isRequired: row.isMandatory,
-                              pattern: regexPattern(row.columnType),
-                              type: row.columnType,
-                              title: t("PT_NAME_ERROR_MESSAGE"),
-                            })}
-                            className="assetv2-asset-all-details-wrapper"
-                            readOnly={row.isReadOnly}
-                          />
-                        )}
+                      ) : (
+                        <TextInput
+                          t={t}
+                          type={row.type}
+                          isMandatory={row.isMandatory}
+                          optionKey="i18nKey"
+                          onKeyPress={specialCharacterValidation}
+                          name={row.name}
+                          value={assetDetails[row.name] || ""}
+                          onChange={handleInputChange}
+                          {...(validation = {
+                            isRequired: row.isMandatory,
+                            pattern: regexPattern(row.columnType),
+                            type: row.columnType,
+                            title: t("PT_NAME_ERROR_MESSAGE"),
+                          })}
+                          className="assetv2-asset-all-details-wrapper"
+                          readOnly={row.isReadOnly}
+                        />
+                      )}
                     </div>
                   );
                 })}
@@ -1747,7 +1722,7 @@ function DocumentUploadField({ t, document: doc, setDocuments, setError, documen
       ? { ...filteredDocument, active: doc?.active === true, code: filteredDocument?.documentType }
       : doc?.dropdownData?.length === 1
         ? doc?.dropdownData[0]
-        : {}
+        : {},
   );
 
   const [file, setFile] = useState(null);
@@ -1756,43 +1731,39 @@ function DocumentUploadField({ t, document: doc, setDocuments, setError, documen
   const [longitude, setLongitude] = useState(formData?.longitude || null);
   const [isUploading, setIsUploading] = useState(false);
 
-  const LoadingSpinner = () => (
-    <div
-      className="loading-spinner assetv2-asset-all-details-wrapper-3"
-    />
-  );
+  const LoadingSpinner = () => <div className="loading-spinner assetv2-asset-all-details-wrapper-3" />;
 
   const extractGeoLocation = async (file) => {
-  try {
-    const gpsData = await exifr.gps(file);
+    try {
+      const gpsData = await exifr.gps(file);
 
-    if (gpsData?.latitude && gpsData?.longitude) {
-      return {
-        latitude: gpsData.latitude,
-        longitude: gpsData.longitude,
-      };
+      if (gpsData?.latitude && gpsData?.longitude) {
+        return {
+          latitude: gpsData.latitude,
+          longitude: gpsData.longitude,
+        };
+      }
+
+      return { latitude: null, longitude: null };
+    } catch (error) {
+      console.warn("EXIF extraction failed:", error);
+      return { latitude: null, longitude: null };
     }
-
-    return { latitude: null, longitude: null };
-  } catch (error) {
-    console.warn("EXIF extraction failed:", error);
-    return { latitude: null, longitude: null };
-  }
-};
+  };
 
   const handleFileUpload = async (e) => {
-  const file = e.target.files[0];
-  setFile(file);
+    const file = e.target.files[0];
+    setFile(file);
 
-  const { latitude, longitude } = await extractGeoLocation(file);
+    const { latitude, longitude } = await extractGeoLocation(file);
 
-  setLatitude(latitude);
-  setLongitude(longitude);
+    setLatitude(latitude);
+    setLongitude(longitude);
 
-  if (doc?.code === "OWNER.ASSETPHOTO" && (!latitude || !longitude)) {
-    setError("Please upload a photo with location details");
-  }
-};
+    if (doc?.code === "OWNER.ASSETPHOTO" && (!latitude || !longitude)) {
+      setError("Please upload a photo with location details");
+    }
+  };
 
   useEffect(() => {
     (async () => {

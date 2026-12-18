@@ -5,7 +5,7 @@ This module handles citizen engagement features in the upyog-UI project — incl
 ## Install
 
 ```bash
-npm install --save @upyog/digit-ui-module-engagement
+npm install --save @djb25/digit-ui-module-engagement
 ```
 
 ## Add as a dependency
@@ -13,7 +13,7 @@ npm install --save @upyog/digit-ui-module-engagement
 In your `frontend/upyog-ui/web/package.json`, add:
 
 ```json
-"@upyog/digit-ui-module-engagement": "^1.8.0"
+"@djb25/digit-ui-module-engagement": "^1.8.0"
 ```
 
 ## Usage
@@ -25,7 +25,7 @@ frontend/upyog-ui/web/src/App.js
 ```
 
 ```jsx
-import { EngagementModule, initEngagementComponents } from "@upyog/digit-ui-module-engagement";
+import { EngagementModule, initEngagementComponents } from "@djb25/digit-ui-module-engagement";
 
 // Call this during app initialization to register all engagement components
 initEngagementComponents();
@@ -36,16 +36,16 @@ const enabledModules = ["Engagement"];
 
 ## Key Dependencies
 
-| Package | Version |
-|---|---|
-| react | 19.0.0 |
-| react-dom | 19.0.0 |
-| react-router-dom | 6.28.0 |
-| react-i18next | ^14.0.0 |
-| @tanstack/react-query | ^5.0.0 |
-| react-hook-form | ^7.51.0 |
-| recharts | ^2.10.0 |
-| react-time-picker | 4.2.1 |
+| Package               | Version |
+| --------------------- | ------- |
+| react                 | 19.0.0  |
+| react-dom             | 19.0.0  |
+| react-router-dom      | 6.28.0  |
+| react-i18next         | ^14.0.0 |
+| @tanstack/react-query | ^5.0.0  |
+| react-hook-form       | ^7.51.0 |
+| recharts              | ^2.10.0 |
+| react-time-picker     | 4.2.1   |
 
 ## Changelog
 

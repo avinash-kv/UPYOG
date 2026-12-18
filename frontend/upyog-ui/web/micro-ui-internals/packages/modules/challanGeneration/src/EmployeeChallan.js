@@ -10,7 +10,7 @@ import {
   Toast,
   MultiLink,
   DownloadBtnCommon,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -46,9 +46,7 @@ const EmployeeChallan = (props) => {
       case "UPDATE_CHALLAN":
         return navigate(`/upyog-ui/employee/mcollect/modify-challan/${challanno}`);
       case "BUTTON_PAY":
-        return navigate(
-          `/upyog-ui/employee/payment/collect/${challanDetails?.businessService}/${challanno}/${tenantId}?workflow=mcollect`
-        );
+        return navigate(`/upyog-ui/employee/payment/collect/${challanDetails?.businessService}/${challanno}/${tenantId}?workflow=mcollect`);
       default:
         break;
     }
@@ -72,7 +70,7 @@ const EmployeeChallan = (props) => {
           let LastModifiedTime = Digit.SessionStorage.set("isMcollectAppChanged", challan.challanNo);
           navigate(
             `/upyog-ui/employee/challan-generation/acknowledgement?purpose=challan&status=success&tenantId=${challan?.tenantId}&serviceCategory=${challan.businessService}&challanNumber=${challan.challanNo}&applicationStatus=${challan.applicationStatus}`,
-            { from: url }
+            { from: url },
           );
         }
       })
@@ -132,7 +130,6 @@ const EmployeeChallan = (props) => {
 
   const workflowActions = ["CANCEL_CHALLAN", "UPDATE_CHALLAN", "BUTTON_PAY"];
 
-
   return (
     <React.Fragment>
       <div className={"employee-application-details cg-employee-application-details"}>
@@ -151,22 +148,30 @@ const EmployeeChallan = (props) => {
         <Card>
           <StatusTable className="cg-status-padding">
             <Row label={`${t("UC_CHALLAN_NO")}`} text={challanno} />
-              <hr className="cg-hr-small" />
+            <hr className="cg-hr-small" />
             {challanBillDetails?.map((data) => {
               return (
-                  <Row label={t(stringReplaceAll(data?.taxHeadCode, ".", "_"))} text={<span className="cg-white-space-pre">{`₹${data?.amount}` || 0}</span>} />
+                <Row
+                  label={t(stringReplaceAll(data?.taxHeadCode, ".", "_"))}
+                  text={<span className="cg-white-space-pre">{`₹${data?.amount}` || 0}</span>}
+                />
               );
             })}
-              <hr className="cg-hr-small" />
-              <Row label={<b className="cg-total-label">{t("PAYMENT_CS_TOTAL_AMOUNT_DUE")}</b>} text={<span className="cg-total-text">{`₹${totalDueAmount}`}</span>} />
+            <hr className="cg-hr-small" />
+            <Row
+              label={<b className="cg-total-label">{t("PAYMENT_CS_TOTAL_AMOUNT_DUE")}</b>}
+              text={<span className="cg-total-text">{`₹${totalDueAmount}`}</span>}
+            />
           </StatusTable>
-            <div className="cg-section-title">{t("SERVICEDETAILS")}</div>
+          <div className="cg-section-title">{t("SERVICEDETAILS")}</div>
           <StatusTable>
             <Row
               label={`${t("UC_SERVICE_CATEGORY_LABEL")}`}
-              text={<span className="cg-white-space-pre">{t(
-                `BILLINGSERVICE_BUSINESSSERVICE_${stringReplaceAll(challanDetails?.businessService?.toUpperCase(), ".", "_")}` || t("CS_NA")
-              )}</span>}
+              text={
+                <span className="cg-white-space-pre">
+                  {t(`BILLINGSERVICE_BUSINESSSERVICE_${stringReplaceAll(challanDetails?.businessService?.toUpperCase(), ".", "_")}` || t("CS_NA"))}
+                </span>
+              }
             />
             <Row label={`${t("UC_FROM_DATE_LABEL")}`} text={convertEpochToDate(challanDetails?.taxPeriodFrom) || t("CS_NA")} />
             <Row label={`${t("UC_TO_DATE_LABEL")}`} text={convertEpochToDate(challanDetails?.taxPeriodTo) || t("CS_NA")} />
@@ -186,7 +191,7 @@ const EmployeeChallan = (props) => {
               text={`${t(
                 `${stringReplaceAll(challanDetails?.address?.tenantId?.toUpperCase(), ".", "_")}_REVENUE_${
                   challanDetails?.address?.locality?.code
-                }` || t("CS_NA")
+                }` || t("CS_NA"),
               )}`}
             />
           </StatusTable>

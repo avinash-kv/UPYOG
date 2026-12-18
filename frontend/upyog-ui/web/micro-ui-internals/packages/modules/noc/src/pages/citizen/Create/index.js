@@ -1,4 +1,4 @@
-/** 
+/**
  * Manages the NOC citizen application creation lifecycle, routing through configured steps,
  * persisting form state in session storage, and handling step navigation to check page and acknowledgement.
  */
@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { newConfig as newConfigNOC } from "../../../config/config";
 import { convertToFireNOCPayload } from "../../../utils";
-import { Loader, Timeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Timeline } from "@djb25/digit-ui-react-components";
 
 import CheckPageLocal from "./CheckPage";
 import NOCAcknowledgementLocal from "./NOCAcknowledgement";
@@ -66,12 +66,12 @@ const CreateNoc = ({ parentRoute }) => {
       const updatedParams = {
         ...params,
         ownershipCategory: data.ownershipCategory,
-        owners: { ...params.owners, owners: data.owners }
+        owners: { ...params.owners, owners: data.owners },
       };
       if (!params?.applicationNumber) {
         const formdata = convertToFireNOCPayload(updatedParams, {
           action: "INITIATE",
-          isUpdate: false
+          isUpdate: false,
         });
         createMutation.mutate(formdata, {
           onSuccess: (res) => {
@@ -81,7 +81,7 @@ const CreateNoc = ({ parentRoute }) => {
                 ...updatedParams,
                 id: createdApp.id,
                 applicationNumber: createdApp.fireNOCDetails?.applicationNumber,
-                existingApplication: createdApp
+                existingApplication: createdApp,
               });
             } else {
               setParams(updatedParams);
@@ -93,7 +93,7 @@ const CreateNoc = ({ parentRoute }) => {
         const formdata = convertToFireNOCPayload(updatedParams, {
           action: "INITIATE",
           isUpdate: true,
-          existingApplication: params.existingApplication
+          existingApplication: params.existingApplication,
         });
         updateMutation.mutate(formdata, {
           onSuccess: (res) => {
@@ -103,7 +103,7 @@ const CreateNoc = ({ parentRoute }) => {
                 ...updatedParams,
                 id: updatedApp.id,
                 applicationNumber: updatedApp.fireNOCDetails?.applicationNumber,
-                existingApplication: updatedApp
+                existingApplication: updatedApp,
               });
             } else {
               setParams(updatedParams);
@@ -132,35 +132,32 @@ const CreateNoc = ({ parentRoute }) => {
     <React.Fragment>
       <Timeline config={config} />
       <Routes>
-      {config?.map((routeObj, index) => {
-        const { component, texts, inputs, key, isSkipEnabled, isMandatory } = routeObj;
-        const Component = typeof component === "string"
-          ? Digit.ComponentRegistryService.getComponent(component)
-          : component;
-        if (!Component) return null;
-        return (
-          <Route
-            path={`${routeObj.route}`}
-            key={index}
-            element={
-              <Component
-                config={{ texts, inputs, key, isSkipEnabled, isMandatory }}
-                onSelect={handleSelect}
-                t={t}
-                formData={params}
-                userType="citizen"
-              />
-            }
-          />
-        );
-      })}
-      <Route path={`check`} element={<CheckPage onSubmit={() => navigate("acknowledgement", { replace: true })} value={params} />} />
-      <Route path={`acknowledgement`} element={<NocAcknowledgement data={params} clearParams={clearParams} />} />
-      <Route path="*" element={<Navigate to={`${config.indexRoute}`} />} />
-    </Routes>
+        {config?.map((routeObj, index) => {
+          const { component, texts, inputs, key, isSkipEnabled, isMandatory } = routeObj;
+          const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
+          if (!Component) return null;
+          return (
+            <Route
+              path={`${routeObj.route}`}
+              key={index}
+              element={
+                <Component
+                  config={{ texts, inputs, key, isSkipEnabled, isMandatory }}
+                  onSelect={handleSelect}
+                  t={t}
+                  formData={params}
+                  userType="citizen"
+                />
+              }
+            />
+          );
+        })}
+        <Route path={`check`} element={<CheckPage onSubmit={() => navigate("acknowledgement", { replace: true })} value={params} />} />
+        <Route path={`acknowledgement`} element={<NocAcknowledgement data={params} clearParams={clearParams} />} />
+        <Route path="*" element={<Navigate to={`${config.indexRoute}`} />} />
+      </Routes>
     </React.Fragment>
   );
 };
 
 export default CreateNoc;
-

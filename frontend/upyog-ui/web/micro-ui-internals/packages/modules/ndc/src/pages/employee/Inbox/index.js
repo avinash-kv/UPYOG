@@ -1,7 +1,7 @@
 import "../../../../css/ndc.css";
 import React, { Fragment, useCallback, useMemo, useReducer, useState, useEffect } from "react";
 
-import { InboxComposer, ComplaintIcon, Header } from "@nudmcdgnpm/digit-ui-react-components";
+import { InboxComposer, ComplaintIcon, Header } from "@djb25/digit-ui-react-components";
 
 import { useTranslation } from "react-i18next";
 
@@ -490,7 +490,7 @@ const Inbox = ({ parentRoute }) => {
       {/* =====================================================
           NDC INBOX OVERRIDE CSS
           ===================================================== */}
-<Header>
+      <Header>
         {t("ES_COMMON_INBOX")}
 
         {totalCount ? <p className="inbox-count">{totalCount}</p> : null}

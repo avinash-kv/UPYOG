@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Modal, Toast, ButtonSelector, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Modal, Toast, ButtonSelector, Loader } from "@djb25/digit-ui-react-components";
 import FitterSandbox from "../../../../../templates/ApplicationDetails/Modal/FitterSandbox";
 
 const WSExecuteDisconnection = () => {

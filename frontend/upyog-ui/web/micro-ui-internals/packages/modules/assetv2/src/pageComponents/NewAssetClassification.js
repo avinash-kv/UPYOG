@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { FormStep, TextInput, CardLabel, InfoBannerIcon, Dropdown, TextArea } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep, TextInput, CardLabel, InfoBannerIcon, Dropdown, TextArea } from "@djb25/digit-ui-react-components";
 import { useLocation } from "react-router-dom";
 import Timeline from "../components/ASTTimeline";
 import { Controller, useForm } from "react-hook-form";
@@ -25,47 +25,47 @@ const NewAssetClassification = ({ t, config, onSelect, userType, formData }) => 
 
   // data set priveis
   const [assetclassification, setassetclassification] = useState(
-    (formData.asset && formData.asset[index] && formData.asset[index].assetclassification) || formData?.asset?.assetclassification || ""
+    (formData.asset && formData.asset[index] && formData.asset[index].assetclassification) || formData?.asset?.assetclassification || "",
   );
   const [assettype, setassettype] = useState(
-    (formData.asset && formData.asset[index] && formData.asset[index].assettype) || formData?.asset?.assettype || ""
+    (formData.asset && formData.asset[index] && formData.asset[index].assettype) || formData?.asset?.assettype || "",
   );
   const [assetsubtype, setassetsubtype] = useState(
-    (formData.asset && formData.asset[index] && formData.asset[index].assetsubtype) || formData?.asset?.assetsubtype || ""
+    (formData.asset && formData.asset[index] && formData.asset[index].assetsubtype) || formData?.asset?.assetsubtype || "",
   );
 
   const [assetparentsubCategory, setassetparentsubCategory] = useState(
-    (formData.asset && formData.asset[index] && formData.asset[index].assetparentsubCategory) || formData?.asset?.assetparentsubCategory || ""
+    (formData.asset && formData.asset[index] && formData.asset[index].assetparentsubCategory) || formData?.asset?.assetparentsubCategory || "",
   );
 
   const [BookPagereference, setBookPagereference] = useState(
-    (formData.asset && formData.asset[index] && formData.asset[index].BookPagereference) || formData?.asset?.BookPagereference || ""
+    (formData.asset && formData.asset[index] && formData.asset[index].BookPagereference) || formData?.asset?.BookPagereference || "",
   );
   const [AssetName, setAssetName] = useState(
-    (formData.asset && formData.asset[index] && formData.asset[index].AssetName) || formData?.asset?.AssetName || ""
+    (formData.asset && formData.asset[index] && formData.asset[index].AssetName) || formData?.asset?.AssetName || "",
   );
   const [Assetdescription, setAssetdescription] = useState(
-    (formData.asset && formData.asset[index] && formData.asset[index].Assetdescription) || formData?.asset?.Assetdescription || ""
+    (formData.asset && formData.asset[index] && formData.asset[index].Assetdescription) || formData?.asset?.Assetdescription || "",
   );
   const [Department, setDepartment] = useState(
-    (formData.asset && formData.asset[index] && formData.asset[index].Department) || formData?.asset?.Department || ""
+    (formData.asset && formData.asset[index] && formData.asset[index].Department) || formData?.asset?.Department || "",
   );
 
   const [assetsOfType, setAssetsOfType] = useState(
-    (formData.asset && formData.asset[index] && formData.asset[index].assetsOfType) || formData?.asset?.assetsOfType || ""
+    (formData.asset && formData.asset[index] && formData.asset[index].assetsOfType) || formData?.asset?.assetsOfType || "",
   );
   const [assetsUsage, setAssetsUsage] = useState(
-    (formData.asset && formData.asset[index] && formData.asset[index].assetsUsage) || formData?.asset?.assetsUsage || ""
+    (formData.asset && formData.asset[index] && formData.asset[index].assetsUsage) || formData?.asset?.assetsUsage || "",
   );
   const [assetAssignable, setAssetAssignable] = useState(
-    (formData.asset && formData.asset[index] && formData.asset[index].assetAssignable) || formData?.asset?.assetAssignable || ""
+    (formData.asset && formData.asset[index] && formData.asset[index].assetAssignable) || formData?.asset?.assetAssignable || "",
   );
 
   const [financialYear, setfinancialYear] = useState(
-    (formData.asset && formData.asset[index] && formData.asset[index].financialYear) || formData?.asset?.financialYear || initialFinancialYear
+    (formData.asset && formData.asset[index] && formData.asset[index].financialYear) || formData?.asset?.financialYear || initialFinancialYear,
   );
   const [sourceOfFinance, setsourceOfFinance] = useState(
-    (formData.asset && formData.asset[index] && formData.asset[index].sourceOfFinance) || formData?.asset?.sourceOfFinance || ""
+    (formData.asset && formData.asset[index] && formData.asset[index].sourceOfFinance) || formData?.asset?.sourceOfFinance || "",
   );
 
   const tenantId = Digit.ULBService.getCurrentTenantId();
@@ -155,20 +155,19 @@ const NewAssetClassification = ({ t, config, onSelect, userType, formData }) => 
 
   Menu_Asset &&
     Menu_Asset.map((asset_mdms) => {
-      if(asset_mdms?.code===assettype?.assetClassification){
-      menu_Asset.push({ i18nKey: `${asset_mdms.name}`, code: `${asset_mdms.code}`, value: `${asset_mdms.name}` });
-      
+      if (asset_mdms?.code === assettype?.assetClassification) {
+        menu_Asset.push({ i18nKey: `${asset_mdms.name}`, code: `${asset_mdms.code}`, value: `${asset_mdms.name}` });
       }
     });
 
   Asset_Type &&
     Asset_Type.map((asset_type_mdms) => {
-        asset_type.push({
-          i18nKey: `${asset_type_mdms.name}`,
-          code: `${asset_type_mdms.code}`,
-          value: `${asset_type_mdms.name}`,
-          assetClassification: `${asset_type_mdms.assetClassification}`,
-        });
+      asset_type.push({
+        i18nKey: `${asset_type_mdms.name}`,
+        code: `${asset_type_mdms.code}`,
+        value: `${asset_type_mdms.name}`,
+        assetClassification: `${asset_type_mdms.assetClassification}`,
+      });
     });
 
   Asset_Sub_Type &&
@@ -300,34 +299,23 @@ const NewAssetClassification = ({ t, config, onSelect, userType, formData }) => 
       assetCurrentUsage.push({ i18nKey: `${assT.code}`, code: `${assT.code}`, value: `${assT.name}` });
     });
 
-    // This is use for Asset Assigned / Not Assigned menu
-    let assetAssignableMenu = [
-      {i18nKey: 'YES', code: 'YES', value: 'YES'},
-      {i18nKey: 'NO', code: 'NO', value: 'NO'},
-    ];
-  
-    
+  // This is use for Asset Assigned / Not Assigned menu
+  let assetAssignableMenu = [
+    { i18nKey: "YES", code: "YES", value: "YES" },
+    { i18nKey: "NO", code: "NO", value: "NO" },
+  ];
+
   return (
     <React.Fragment>
       {/* {window.location.href.includes("/employee") ? <Timeline currentStep={1} /> : null} */}
 
-      <FormStep
-        config={config}
-        onSelect={goNext}
-        onSkip={onSkip}
-        t={t}
-        isDisabled={!assetclassification || !assetsubtype || !BookPagereference}
-      >
+      <FormStep config={config} onSelect={goNext} onSkip={onSkip} t={t} isDisabled={!assetclassification || !assetsubtype || !BookPagereference}>
         <div>
           <div>
             {t("AST_FINANCIAL_YEAR")} <span className="assetv2-asset-all-details-required-asterisk">*</span>
             <div className="tooltip assetv2-new-asset-spacing">
               <InfoBannerIcon />
-              <span
-                className="tooltiptext assetv2-asset-all-details-bottom-spacing"
-              >
-                {`${t(`AST_WHICH_FINANCIAL_YEAR`)}`}
-              </span>
+              <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t(`AST_WHICH_FINANCIAL_YEAR`)}`}</span>
             </div>
           </div>
 
@@ -353,11 +341,7 @@ const NewAssetClassification = ({ t, config, onSelect, userType, formData }) => 
             {t("AST_SOURCE_FINANCE")} <span className="assetv2-asset-all-details-required-asterisk">*</span>
             <div className="tooltip assetv2-new-asset-spacing">
               <InfoBannerIcon />
-              <span
-                className="tooltiptext assetv2-asset-all-details-bottom-spacing"
-              >
-                {`${t(`AST_SOURCE_OF_FUNDING`)}`}
-              </span>
+              <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t(`AST_SOURCE_OF_FUNDING`)}`}</span>
             </div>
           </div>
           <Controller
@@ -378,7 +362,9 @@ const NewAssetClassification = ({ t, config, onSelect, userType, formData }) => 
             )}
           />
 
-          <div>{`${t("AST_PARENT_CATEGORY")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span></div>
+          <div>
+            {`${t("AST_PARENT_CATEGORY")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+          </div>
           <Controller
             control={control}
             name={"assettype"}
@@ -401,11 +387,7 @@ const NewAssetClassification = ({ t, config, onSelect, userType, formData }) => 
             {t("AST_CATEGORY")} <span className="assetv2-asset-all-details-required-asterisk">*</span>
             <div className="tooltip assetv2-new-asset-spacing">
               <InfoBannerIcon />
-              <span
-                className="tooltiptext assetv2-asset-all-details-bottom-spacing"
-              >
-                {`${t(`AST_CLASSIFICATION_ASSET`)}`}
-              </span>
+              <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t(`AST_CLASSIFICATION_ASSET`)}`}</span>
             </div>
           </div>
           <Controller
@@ -426,8 +408,10 @@ const NewAssetClassification = ({ t, config, onSelect, userType, formData }) => 
               />
             )}
           />
-        
-          <div>{`${t("AST_SUB_CATEGORY")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span></div>
+
+          <div>
+            {`${t("AST_SUB_CATEGORY")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+          </div>
           <Controller
             control={control}
             name={"assetsubtype"}
@@ -487,11 +471,7 @@ const NewAssetClassification = ({ t, config, onSelect, userType, formData }) => 
             {t("AST_BOOK_REF_SERIAL_NUM")} <span className="assetv2-asset-all-details-required-asterisk">*</span>
             <div className="tooltip assetv2-new-asset-spacing">
               <InfoBannerIcon />
-              <span
-                className="tooltiptext assetv2-asset-all-details-bottom-spacing"
-              >
-                {`${t(`AST_BOOK_REF_NUMBER`)}`}
-              </span>
+              <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t(`AST_BOOK_REF_NUMBER`)}`}</span>
             </div>
           </div>
           <TextInput
@@ -512,7 +492,9 @@ const NewAssetClassification = ({ t, config, onSelect, userType, formData }) => 
             })}
           />
 
-          <div>{`${t("AST_NAME")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span> </div>
+          <div>
+            {`${t("AST_NAME")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>{" "}
+          </div>
           <TextInput
             t={t}
             type={"text"}
@@ -535,11 +517,7 @@ const NewAssetClassification = ({ t, config, onSelect, userType, formData }) => 
             {t("ASSET_DESCRIPTION")}
             <div className="tooltip assetv2-new-asset-spacing">
               <InfoBannerIcon />
-              <span
-                className="tooltiptext assetv2-asset-all-details-bottom-spacing"
-              >
-                {`${t(`AST_ANY_DESCRIPTION`)}`}
-              </span>
+              <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t(`AST_ANY_DESCRIPTION`)}`}</span>
             </div>
           </div>
 
@@ -566,11 +544,7 @@ const NewAssetClassification = ({ t, config, onSelect, userType, formData }) => 
             {t("AST_DEPARTMENT")} <span className="assetv2-asset-all-details-required-asterisk">*</span>
             <div className="tooltip assetv2-new-asset-spacing">
               <InfoBannerIcon />
-              <span
-                className="tooltiptext assetv2-asset-all-details-bottom-spacing"
-              >
-                {`${t(`AST_PROCURED_DEPARTMENT`)}`}
-              </span>
+              <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t(`AST_PROCURED_DEPARTMENT`)}`}</span>
             </div>
           </div>
           <Controller
@@ -591,7 +565,9 @@ const NewAssetClassification = ({ t, config, onSelect, userType, formData }) => 
             )}
           />
 
-          <div>{t("AST_USAGE")} <span className="assetv2-asset-all-details-required-asterisk">*</span></div>
+          <div>
+            {t("AST_USAGE")} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+          </div>
           <Controller
             control={control}
             name={"assetsUsage"}
@@ -610,7 +586,9 @@ const NewAssetClassification = ({ t, config, onSelect, userType, formData }) => 
             )}
           />
 
-          <div>{t("AST_STATUS_ASSIGNABLE")} <span className="assetv2-asset-all-details-required-asterisk">*</span> </div>
+          <div>
+            {t("AST_STATUS_ASSIGNABLE")} <span className="assetv2-asset-all-details-required-asterisk">*</span>{" "}
+          </div>
           <Controller
             control={control}
             name={"assetAssignable"}

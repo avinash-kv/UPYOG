@@ -1,5 +1,5 @@
 import React, { useMemo, useCallback, useReducer } from "react";
-import { InboxComposer } from "@nudmcdgnpm/digit-ui-react-components";
+import { InboxComposer } from "@djb25/digit-ui-react-components";
 import SupervisorInboxTableConfig from "../hook/SupervisorInboxTableConfig";
 import SearchFormFieldsComponents from "./SearchFormFieldsComponent";
 import { formInitValue, formReducer } from "../../../vendor/src/config/tableConfig";

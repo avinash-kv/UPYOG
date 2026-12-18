@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { TelePhone, DisplayPhotos } from "@nudmcdgnpm/digit-ui-react-components";
+import { TelePhone, DisplayPhotos } from "@djb25/digit-ui-react-components";
 
 const TOKEN = {
   textPri: "#1e293b",

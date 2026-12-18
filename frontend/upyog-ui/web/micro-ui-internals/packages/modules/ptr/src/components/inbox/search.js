@@ -11,14 +11,14 @@ import {
   MobileNumber,
   Dropdown,
   Localities,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 
 import { useTranslation } from "react-i18next";
 
 const fieldComponents = {
   date: DatePicker,
   mobileNumber: MobileNumber,
-  dropdown: Dropdown
+  dropdown: Dropdown,
   //   Locality: (props) => (
   //     <Localities
   //       tenantId={Digit.ULBService.getCurrentTenantId()}
@@ -57,7 +57,7 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
       return data?.["PetService"]?.["PetType"]?.map((petone) => ({
         i18nKey: `PTR_PET_${petone.code}`,
         code: `${petone.code}`,
-        value: `${petone.name}`
+        value: `${petone.name}`,
       }));
     },
   });
@@ -85,9 +85,6 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
   //     }
   //   });
   // }, [form, formState, setError, clearErrors]);
-
-
-
 
   const onSubmitInput = (data) => {
     if (!data.mobileNumber) {
@@ -197,11 +194,7 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
                       )}
                     </span>
                     {formState?.dirtyFields?.[input.name] ? (
-                      <span
-                        className="inbox-search-form-error ptr-search-top-spacing"
-                      >
-                        {formState?.errors?.[input.name]?.message}
-                      </span>
+                      <span className="inbox-search-form-error ptr-search-top-spacing">{formState?.errors?.[input.name]?.message}</span>
                     ) : null}
                   </div>
                 ))}
@@ -214,12 +207,7 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
 
               {type === "desktop" && !mobileView && (
                 <div className="search-submit-wrapper ptr-search-spacing-2">
-                  <SubmitBar
-                    className="submit-bar-search"
-                    label={t("ES_COMMON_SEARCH")}
-                    disabled={!!Object.keys(formState.errors).length}
-                    submit
-                  />
+                  <SubmitBar className="submit-bar-search" label={t("ES_COMMON_SEARCH")} disabled={!!Object.keys(formState.errors).length} submit />
                   {!isInboxPage && <div>{clearAll()}</div>}
                 </div>
               )}
@@ -228,10 +216,13 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
         </div>
         {(type === "mobile" || mobileView) && (
           <ActionBar className="clear-search-container">
-            <button className="clear-search ptr-ptrdesktop-inbox-wrapper">
-              {clearAll(mobileView)}
-            </button>
-            <SubmitBar disabled={!!Object.keys(formState.errors).length} label={t("ES_COMMON_SEARCH")} className="ptr-ptrdesktop-inbox-wrapper" submit={true} />
+            <button className="clear-search ptr-ptrdesktop-inbox-wrapper">{clearAll(mobileView)}</button>
+            <SubmitBar
+              disabled={!!Object.keys(formState.errors).length}
+              label={t("ES_COMMON_SEARCH")}
+              className="ptr-ptrdesktop-inbox-wrapper"
+              submit={true}
+            />
           </ActionBar>
         )}
       </React.Fragment>

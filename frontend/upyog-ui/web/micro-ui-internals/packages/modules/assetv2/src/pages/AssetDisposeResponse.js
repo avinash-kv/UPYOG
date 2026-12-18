@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Card, Banner, SubmitBar, Loader, Toast, ActionBar } from "@nudmcdgnpm/digit-ui-react-components";
-import { Link, useLocation,  } from "react-router-dom";
+import { Card, Banner, SubmitBar, Loader, Toast, ActionBar } from "@djb25/digit-ui-react-components";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -43,7 +43,6 @@ const AssetDisposeResponse = (props) => {
     if (AssetDisposal && AssetDisposal.ResponseInfo.status === "successful") {
       setSuccessData(AssetDisposal.AssetDisposals[0]);
       setApplicationDetail(applicationNo);
-
     }
   }, [AssetDisposal, applicationDetail]);
 
@@ -56,18 +55,12 @@ const AssetDisposeResponse = (props) => {
     <div>
       <Card>
         {successData ? (
-          <BannerPicker
-            t={t}
-            data={successData}
-            action={props.action}
-            isSuccess={true}
-            isEmployee={props.parentRoute.includes("employee")}
-          />
+          <BannerPicker t={t} data={successData} action={props.action} isSuccess={true} isEmployee={props.parentRoute.includes("employee")} />
         ) : (
           <Loader />
         )}
         <div className="assetv2-asset-dispose-response-flex-row">
-          <Link to={`${props.parentRoute}/assetservice/applicationsearch/application-details/${applicationDetail}`} >
+          <Link to={`${props.parentRoute}/assetservice/applicationsearch/application-details/${applicationDetail}`}>
             <SubmitBar label={t("AST_DISPOSEL_LIST")} />
           </Link>
         </div>

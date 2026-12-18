@@ -1,4 +1,4 @@
-import { CardLabel, LabelFieldPair, TextInput, FieldLabelWithTooltip } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, LabelFieldPair, TextInput, FieldLabelWithTooltip } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 
 const WSActivationCommentsDetails = ({ t, config, userType, formData, onSelect }) => {

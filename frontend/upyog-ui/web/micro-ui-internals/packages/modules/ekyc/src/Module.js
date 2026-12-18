@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useMatch, Navigate, useLocation } from "react-router-dom";
-import { CitizenHomeCard, DocumentIcon, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { CitizenHomeCard, DocumentIcon, Loader } from "@djb25/digit-ui-react-components";
 import EKYCCard from "./components/EKYCCard";
 import Inbox from "./components/Dashboard";
 import EmployeeApp from "./pages/employee";

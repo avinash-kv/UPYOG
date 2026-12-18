@@ -1,17 +1,28 @@
-import { Card, CardSubHeader, Header, LinkButton, Loader, Row, StatusTable, MultiLink, PopUp, Toast, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import {
+  Card,
+  CardSubHeader,
+  Header,
+  LinkButton,
+  Loader,
+  Row,
+  StatusTable,
+  MultiLink,
+  PopUp,
+  Toast,
+  SubmitBar,
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams, } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import getPTAcknowledgementData from "../../getPTAcknowledgementData";
 import PropertyDocument from "../../pageComponents/PropertyDocument";
 import PTWFApplicationTimeline from "../../pageComponents/PTWFApplicationTimeline";
 import { getCityLocale, getPropertyTypeLocale, propertyCardBodyStyle, getMohallaLocale, pdfDownloadLink } from "../../utils";
 import PTCitizenFeedbackPopUp from "../../pageComponents/PTCitizenFeedbackPopUp";
-//import PTCitizenFeedback from "@upyog/digit-ui-module-core/src/components/PTCitizenFeedback";
+//import PTCitizenFeedback from "@djb25/digit-ui-module-core/src/components/PTCitizenFeedback";
 
 import get from "lodash/get";
 import { size } from "lodash";
-
 
 const PTApplicationDetails = () => {
   const { t } = useTranslation();
@@ -27,7 +38,7 @@ const PTApplicationDetails = () => {
   const { tenants } = storeData || {};
   const { isLoading, isError, error, data } = Digit.Hooks.pt.usePropertySearch(
     { filters: { acknowledgementIds, tenantId } },
-    { filters: { acknowledgementIds, tenantId } }
+    { filters: { acknowledgementIds, tenantId } },
   );
   const [billAmount, setBillAmount] = useState(null);
   const [billStatus, setBillStatus] = useState(null);
@@ -36,16 +47,22 @@ const PTApplicationDetails = () => {
     tenantId: tenantId,
     code: [`PT_${data?.Properties?.[0]?.creationReason}`],
     module: ["PT"],
-    referenceIds: [data?.Properties?.[0]?.acknowldgementNumber]
+    referenceIds: [data?.Properties?.[0]?.acknowldgementNumber],
     //removing thid as of now sending ack no in referenceId
     // attributes: {
     //         "attributeCode": "referenceId",
     //         "value": data?.Properties?.[0]?.acknowldgementNumber,
     //     }
-  }
+  };
 
-  const { isLoading: serviceloading, error: serviceerror, data: servicedata } = Digit.Hooks.pt.useServiceSearchCF({ filters: { serviceSearchArgs } }, { filters: { serviceSearchArgs }, enabled: data?.Properties?.[0]?.acknowldgementNumber ? true : false, cacheTime: 0 });
-
+  const {
+    isLoading: serviceloading,
+    error: serviceerror,
+    data: servicedata,
+  } = Digit.Hooks.pt.useServiceSearchCF(
+    { filters: { serviceSearchArgs } },
+    { filters: { serviceSearchArgs }, enabled: data?.Properties?.[0]?.acknowldgementNumber ? true : false, cacheTime: 0 },
+  );
 
   const properties = get(data, "Properties", []);
   const propertyId = get(data, "Properties[0].propertyId", []);
@@ -54,9 +71,13 @@ const PTApplicationDetails = () => {
   sessionStorage.setItem("pt-property", JSON.stringify(application));
 
   useMemo(() => {
-    if ((data?.Properties?.[0]?.status === "ACTIVE" || data?.Properties?.[0]?.status === "INACTIVE") && popup == false && servicedata?.Service?.length == 0)
+    if (
+      (data?.Properties?.[0]?.status === "ACTIVE" || data?.Properties?.[0]?.status === "INACTIVE") &&
+      popup == false &&
+      servicedata?.Service?.length == 0
+    )
       setpopup(true);
-  }, [data, servicedata])
+  }, [data, servicedata]);
 
   useEffect(() => {
     const fetchBillDetails = async () => {
@@ -75,7 +96,11 @@ const PTApplicationDetails = () => {
     fetchBillDetails();
   }, [tenantId, acknowledgementIds, property]);
 
-  const { isLoading: auditDataLoading, isError: isAuditError, data: auditResponse } = Digit.Hooks.pt.usePropertySearch(
+  const {
+    isLoading: auditDataLoading,
+    isError: isAuditError,
+    data: auditResponse,
+  } = Digit.Hooks.pt.usePropertySearch(
     {
       tenantId,
       filters: { propertyIds: propertyId, audit: true },
@@ -84,7 +109,7 @@ const PTApplicationDetails = () => {
       enabled: true,
       // select: (d) =>
       //   d.Properties.filter((e) => e.status === "ACTIVE")?.sort((a, b) => b.auditDetails.lastModifiedTime - a.auditDetails.lastModifiedTime),
-    }
+    },
   );
 
   const { data: reciept_data, isLoading: recieptDataLoading } = Digit.Hooks.useRecieptSearch(
@@ -94,7 +119,7 @@ const PTApplicationDetails = () => {
       consumerCodes: acknowledgementIds,
       isEmployee: false,
     },
-    { enabled: acknowledgementIds ? true : false }
+    { enabled: acknowledgementIds ? true : false },
   );
 
   if (!property.workflow) {
@@ -214,8 +239,7 @@ const PTApplicationDetails = () => {
     if (response !== null) {
       const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: response.filestoreIds[0] });
       window.open(fileStore[response?.filestoreIds[0]], "_blank");
-    }
-    else {
+    } else {
       response = await Digit.PaymentService.generatePdf(tenantId, { Payments: [{ ...payments }] }, "property-receipt");
       const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: response.filestoreIds[0] });
       window.open(fileStore[response?.filestoreIds[0]], "_blank");
@@ -223,9 +247,9 @@ const PTApplicationDetails = () => {
   }
 
   const handleViewTimeline = () => {
-    const timelineSection = document.getElementById('timeline');
+    const timelineSection = document.getElementById("timeline");
     if (timelineSection) {
-      timelineSection.scrollIntoView({ behavior: 'smooth' });
+      timelineSection.scrollIntoView({ behavior: "smooth" });
     }
     setViewTimeline(true);
   };
@@ -241,7 +265,7 @@ const PTApplicationDetails = () => {
     const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: response.filestoreIds[0] });
     window.open(fileStore[response?.filestoreIds[0]], "_blank");
   };
-  state
+  state;
   let dowloadOptions = [];
 
   dowloadOptions.push({
@@ -278,7 +302,16 @@ const PTApplicationDetails = () => {
             />
           )}
           <button type="button" className="pt-app-view-timeline-btn" onClick={handleViewTimeline}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>
@@ -300,18 +333,14 @@ const PTApplicationDetails = () => {
             )}
           </div>
           <div className="pt-app-status-wrap">
-            <span className={`pt-app-status-pill status-${statusClass}`}>
-              {t(`PT_COMMON_${property?.status || "INWORKFLOW"}`)}
-            </span>
+            <span className={`pt-app-status-pill status-${statusClass}`}>{t(`PT_COMMON_${property?.status || "INWORKFLOW"}`)}</span>
           </div>
         </div>
 
         <div className="pt-app-hero-kpi-grid">
           <div className="pt-app-kpi-item">
             <div className="pt-app-kpi-label">{t("PT_APPLICATION_CHANNEL_LABEL")}</div>
-            <div className="pt-app-kpi-val">
-              {t(`ES_APPLICATION_DETAILS_APPLICATION_CHANNEL_${property?.channel}`) || t("CS_NA")}
-            </div>
+            <div className="pt-app-kpi-val">{t(`ES_APPLICATION_DETAILS_APPLICATION_CHANNEL_${property?.channel}`) || t("CS_NA")}</div>
           </div>
           {isPropertyTransfer ? (
             <>
@@ -327,9 +356,7 @@ const PTApplicationDetails = () => {
           ) : (
             <div className="pt-app-kpi-item">
               <div className="pt-app-kpi-label">{t("PT_COMMON_TABLE_COL_APP_TYPE")}</div>
-              <div className="pt-app-kpi-val">
-                {property?.creationReason ? t(`PT.${property.creationReason}`) : t("CS_NA")}
-              </div>
+              <div className="pt-app-kpi-val">{property?.creationReason ? t(`PT.${property.creationReason}`) : t("CS_NA")}</div>
             </div>
           )}
         </div>
@@ -361,9 +388,7 @@ const PTApplicationDetails = () => {
             <span className="pt-app-data-value">{property?.address?.street || t("CS_NA")}</span>
           </div>
           <div className="pt-app-data-item">
-            <span className="pt-app-data-label">
-              {isPropertyTransfer ? t("PT_DOOR_OR_HOUSE") : t("PT_PROPERTY_ADDRESS_COLONY_NAME")}
-            </span>
+            <span className="pt-app-data-label">{isPropertyTransfer ? t("PT_DOOR_OR_HOUSE") : t("PT_PROPERTY_ADDRESS_COLONY_NAME")}</span>
             <span className="pt-app-data-value">
               {(isPropertyTransfer ? property?.address?.doorNo : property?.address?.buildingName) || t("CS_NA")}
             </span>
@@ -389,7 +414,9 @@ const PTApplicationDetails = () => {
                     <div key={index} className="pt-app-owner-card">
                       <div className="pt-app-owner-header">
                         <span className="pt-app-owner-badge badge-transferor">
-                          {transferorOwners.length > 1 ? `${t("PT_TRANSFEROR_HEADER")} ${index + 1}` : t("PT_TRANSFEROR_DETAILS_LABEL") || t("PT_MUTATION_TRANSFEROR_DETAILS")}
+                          {transferorOwners.length > 1
+                            ? `${t("PT_TRANSFEROR_HEADER")} ${index + 1}`
+                            : t("PT_TRANSFEROR_DETAILS_LABEL") || t("PT_MUTATION_TRANSFEROR_DETAILS")}
                         </span>
                       </div>
                       <div className="pt-app-data-grid">
@@ -440,7 +467,9 @@ const PTApplicationDetails = () => {
                       <div key={index} className="pt-app-owner-card">
                         <div className="pt-app-owner-header">
                           <span className="pt-app-owner-badge badge-transferee">
-                            {transfereeOwners.length > 1 ? `${t("PT_TRANSFEREE_HEADER")} ${index + 1}` : t("PT_TRANSFEREE_DETAILS_LABEL") || t("PT_MUTATION_TRANSFEREE_DETAILS")}
+                            {transfereeOwners.length > 1
+                              ? `${t("PT_TRANSFEREE_HEADER")} ${index + 1}`
+                              : t("PT_TRANSFEREE_DETAILS_LABEL") || t("PT_MUTATION_TRANSFEREE_DETAILS")}
                           </span>
                         </div>
                         <div className="pt-app-data-grid">
@@ -489,7 +518,9 @@ const PTApplicationDetails = () => {
                       <div key={index} className="pt-app-owner-card">
                         <div className="pt-app-owner-header">
                           <span className="pt-app-owner-badge badge-transferee">
-                            {transfereeOwners.length > 1 ? `${t("PT_TRANSFEREE_HEADER")} ${index + 1}` : t("PT_TRANSFEREE_DETAILS_LABEL") || t("PT_MUTATION_TRANSFEREE_DETAILS")}
+                            {transfereeOwners.length > 1
+                              ? `${t("PT_TRANSFEREE_HEADER")} ${index + 1}`
+                              : t("PT_TRANSFEREE_DETAILS_LABEL") || t("PT_MUTATION_TRANSFEREE_DETAILS")}
                           </span>
                         </div>
                         <div className="pt-app-data-grid">
@@ -577,7 +608,9 @@ const PTApplicationDetails = () => {
               </div>
               <div className="pt-app-data-item">
                 <span className="pt-app-data-label">{t("PT_PROP_MARKET_VALUE")}</span>
-                <span className="pt-app-data-value">{property?.additionalDetails?.marketValue ? `₹${property.additionalDetails.marketValue}` : t("CS_NA")}</span>
+                <span className="pt-app-data-value">
+                  {property?.additionalDetails?.marketValue ? `₹${property.additionalDetails.marketValue}` : t("CS_NA")}
+                </span>
               </div>
               <div className="pt-app-data-item">
                 <span className="pt-app-data-label">{t("PT_REG_NUMBER")}</span>
@@ -589,7 +622,9 @@ const PTApplicationDetails = () => {
               </div>
               <div className="pt-app-data-item">
                 <span className="pt-app-data-label">{t("PT_REG_DOC_VALUE")}</span>
-                <span className="pt-app-data-value">{property?.additionalDetails?.documentValue ? `₹${property.additionalDetails.documentValue}` : t("CS_NA")}</span>
+                <span className="pt-app-data-value">
+                  {property?.additionalDetails?.documentValue ? `₹${property.additionalDetails.documentValue}` : t("CS_NA")}
+                </span>
               </div>
               <div className="pt-app-data-item">
                 <span className="pt-app-data-label">{t("PT_REMARKS")}</span>
@@ -614,7 +649,7 @@ const PTApplicationDetails = () => {
                 <span className="pt-app-data-value">
                   {t(
                     (property?.usageCategory !== "RESIDENTIAL" ? "COMMON_PROPUSGTYPE_NONRESIDENTIAL_" : "COMMON_PROPSUBUSGTYPE_") +
-                      (property?.usageCategory?.split(".")[1] ? property?.usageCategory?.split(".")[1] : property?.usageCategory)
+                      (property?.usageCategory?.split(".")[1] ? property?.usageCategory?.split(".")[1] : property?.usageCategory),
                   ) || t("CS_NA")}
                 </span>
               </div>
@@ -669,11 +704,7 @@ const PTApplicationDetails = () => {
                   }
                   return (
                     <div key={index} className="pt-app-floor-group">
-                      {isNewFloor && (
-                        <div className="pt-app-floor-title">
-                          {t(`PROPERTYTAX_FLOOR_${unit?.floorNo}`)}
-                        </div>
-                      )}
+                      {isNewFloor && <div className="pt-app-floor-title">{t(`PROPERTYTAX_FLOOR_${unit?.floorNo}`)}</div>}
                       <div className="pt-app-unit-card">
                         <div className="pt-app-unit-title">
                           {t("ES_APPLICATION_DETAILS_UNIT")} {i}
@@ -684,7 +715,7 @@ const PTApplicationDetails = () => {
                             <span className="pt-app-data-value">
                               {t(
                                 (property?.usageCategory !== "RESIDENTIAL" ? "COMMON_PROPUSGTYPE_NONRESIDENTIAL_" : "COMMON_PROPUSGTYPE_") +
-                                  (property?.usageCategory?.split(".")[1] ? property?.usageCategory?.split(".")[1] : property?.usageCategory)
+                                  (property?.usageCategory?.split(".")[1] ? property?.usageCategory?.split(".")[1] : property?.usageCategory),
                               ) || t("CS_NA")}
                             </span>
                           </div>
@@ -694,7 +725,9 @@ const PTApplicationDetails = () => {
                           </div>
                           <div className="pt-app-data-item">
                             <span className="pt-app-data-label">{t("PT_BUILTUP_AREA_LABEL")}</span>
-                            <span className="pt-app-data-value">{unit?.constructionDetail?.builtUpArea ? `${unit?.constructionDetail?.builtUpArea} sq.ft` : t("CS_NA")}</span>
+                            <span className="pt-app-data-value">
+                              {unit?.constructionDetail?.builtUpArea ? `${unit?.constructionDetail?.builtUpArea} sq.ft` : t("CS_NA")}
+                            </span>
                           </div>
                           {unit.occupancyType == "RENTED" && (
                             <div className="pt-app-data-item">
@@ -725,7 +758,9 @@ const PTApplicationDetails = () => {
                   <div key={index} className="pt-app-owner-card">
                     <div className="pt-app-owner-header">
                       <span className="pt-app-owner-badge">
-                        {owners.length > 1 ? `${t("PT_OWNER_SUB_HEADER")} ${index + 1}` : t("PT_OWNER_DETAILS_LABEL") || t("PT_COMMON_PROPERTY_OWNERSHIP_DETAILS_HEADER")}
+                        {owners.length > 1
+                          ? `${t("PT_OWNER_SUB_HEADER")} ${index + 1}`
+                          : t("PT_OWNER_DETAILS_LABEL") || t("PT_COMMON_PROPERTY_OWNERSHIP_DETAILS_HEADER")}
                       </span>
                     </div>
                     <div className="pt-app-data-grid">
@@ -795,7 +830,9 @@ const PTApplicationDetails = () => {
         <div className="pt-app-section-header">
           <div className="pt-app-section-title-wrap">
             <span className="pt-app-section-accent-bar" />
-            <h2 className="pt-app-section-title">{t("CS_APPLICATION_DETAILS_APPLICATION_TIMELINE") || t("PT_APPLICATION_TIMELINE") || "Application Timeline"}</h2>
+            <h2 className="pt-app-section-title">
+              {t("CS_APPLICATION_DETAILS_APPLICATION_TIMELINE") || t("PT_APPLICATION_TIMELINE") || "Application Timeline"}
+            </h2>
           </div>
         </div>
         <PTWFApplicationTimeline application={application} id={acknowledgementIds} userType={"citizen"} />

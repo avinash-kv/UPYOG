@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, Menu, AddIcon, TextInput, Dropdown, Label, SubmitBar, Toast, ToggleSwitch } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Menu, AddIcon, TextInput, Dropdown, Label, SubmitBar, Toast, ToggleSwitch } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import LocalityModal from "./LocalityModal";

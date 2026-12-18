@@ -1,4 +1,4 @@
-import { AppContainer, BackButton, PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, BackButton, PrivateRoute } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { Route, Routes } from "react-router-dom";
 import { shouldHideBackButton } from "../../utils";
@@ -17,9 +17,30 @@ const App = () => {
       <AppContainer>
         {!shouldHideBackButton(hideBackButtonConfig) ? <BackButton>Back</BackButton> : ""}
         <Routes>
-          <Route path="bookad/*" element={<PrivateRoute><ADSCreate /></PrivateRoute>} />
-          <Route path="myBookings/*" element={<PrivateRoute><ADSMyApplications /></PrivateRoute>} />
-          <Route path="application/:acknowledgementIds/:tenantId" element={<PrivateRoute><ADSApplicationDetails /></PrivateRoute>} />
+          <Route
+            path="bookad/*"
+            element={
+              <PrivateRoute>
+                <ADSCreate />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="myBookings/*"
+            element={
+              <PrivateRoute>
+                <ADSMyApplications />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="application/:acknowledgementIds/:tenantId"
+            element={
+              <PrivateRoute>
+                <ADSApplicationDetails />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </AppContainer>
     </span>

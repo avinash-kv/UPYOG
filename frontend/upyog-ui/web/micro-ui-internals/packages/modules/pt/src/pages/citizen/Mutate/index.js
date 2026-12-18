@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Route, useLocation,  Routes, Navigate } from "react-router-dom";
+import { Route, useLocation, Routes, Navigate } from "react-router-dom";
 import { newConfigMutate } from "../../../config/Mutate/config";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 
 import { useTranslation } from "react-i18next";
 import CheckPage from "./CheckPage";
@@ -95,9 +95,9 @@ const MutationCitizen = (props) => {
         creationReason: "MUTATION",
         owners: [
           ...originalProperty.owners?.map((e) => ({ ...e, status: "INACTIVE" })),
-          ...ownersArray.map((owner,index) => ({
+          ...ownersArray.map((owner, index) => ({
             ...owner,
-            additionalDetails:{ownerSequence:index, ownerName:owner?.name},
+            additionalDetails: { ownerSequence: index, ownerName: owner?.name },
             documents: Object.keys(owner.documents).map((key) => {
               const { documentType, fileStoreId } = owner.documents[key];
               return { documentType: documentType.code, fileStoreId };
@@ -119,9 +119,9 @@ const MutationCitizen = (props) => {
           marketValue: Number(additionalDetails?.marketValue),
           owners: [
             ...originalProperty.owners?.map((e) => ({ ...e, status: "INACTIVE" })),
-            ...ownersArray.map((owner,index) => ({
+            ...ownersArray.map((owner, index) => ({
               ...owner,
-              additionalDetails:{ownerSequence:index, ownerName:owner?.name},
+              additionalDetails: { ownerSequence: index, ownerName: owner?.name },
               documents: Object.keys(owner.documents).map((key) => {
                 const { documentType, fileStoreId } = owner.documents[key];
                 return { documentType: documentType.code, fileStoreId };
@@ -136,12 +136,14 @@ const MutationCitizen = (props) => {
           ],
         },
         ownershipCategory: ownershipCategory.code,
-        documents:  [
-           ...(originalProperty?.documents && originalProperty?.documents?.length > 0 ? originalProperty?.documents?.map((oldDoc) => {
-            if (mutationDocs?.PropertyTax?.MutationDocuments.some((mut) => oldDoc.documentType.includes(mut.code))) {
-              return { ...oldDoc, status: "INACTIVE" };
-            } else return oldDoc;
-          }):[]) ,
+        documents: [
+          ...(originalProperty?.documents && originalProperty?.documents?.length > 0
+            ? originalProperty?.documents?.map((oldDoc) => {
+                if (mutationDocs?.PropertyTax?.MutationDocuments.some((mut) => oldDoc.documentType.includes(mut.code))) {
+                  return { ...oldDoc, status: "INACTIVE" };
+                } else return oldDoc;
+              })
+            : []),
           ...newDocs,
         ],
         workflow: { action: "OPEN", businessService: "PT.MUTATION", moduleName: "PT", tenantId: originalProperty.tenantId },
@@ -158,10 +160,10 @@ const MutationCitizen = (props) => {
       };
 
       data.Property.owners = data.Property.owners?.map((owner) =>
-        owner.status === "INACTIVE" ? { ...owner, altContactNumber: ownersArray[0].altContactNumber } : owner
+        owner.status === "INACTIVE" ? { ...owner, altContactNumber: ownersArray[0].altContactNumber } : owner,
       );
     } else {
-      data.Property.institution=null;
+      data.Property.institution = null;
     }
     return data;
   };
@@ -191,7 +193,7 @@ const MutationCitizen = (props) => {
         setAckData(null);
         setAckError(err);
         navigate(`acknowledgement`);
-      }
+      },
     });
   };
 
@@ -224,7 +226,14 @@ const MutationCitizen = (props) => {
               key={index}
               element={
                 Component ? (
-                  <Component config={routeObj} onSelect={handleSelect} onSkip={handleSkip} t={t} formData={params} clearParams={() => clearParams()} />
+                  <Component
+                    config={routeObj}
+                    onSelect={handleSelect}
+                    onSkip={handleSkip}
+                    t={t}
+                    formData={params}
+                    clearParams={() => clearParams()}
+                  />
                 ) : (
                   <div>Component not found</div>
                 )
@@ -235,14 +244,7 @@ const MutationCitizen = (props) => {
         <Route path={`check/*`} element={<CheckPage onSubmit={mutateProperty} value={params} />} />
         <Route
           path={`acknowledgement/*`}
-          element={
-            <PTAcknowledgement
-              ackData={ackData}
-              isPending={mutation.isPending}
-              error={ackError}
-              onSuccess={onSuccess}
-            />
-          }
+          element={<PTAcknowledgement ackData={ackData} isPending={mutation.isPending} error={ackError} onSuccess={onSuccess} />}
         />
         <Route path="*" element={<Navigate to={`${config.indexRoute}`} replace />} />
       </Routes>

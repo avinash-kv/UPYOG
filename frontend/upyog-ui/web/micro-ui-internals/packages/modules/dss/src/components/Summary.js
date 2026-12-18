@@ -1,4 +1,4 @@
-import { Card, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Loader } from "@djb25/digit-ui-react-components";
 import React, { useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowDownwardElement } from "./ArrowDownward";
@@ -14,14 +14,12 @@ const MetricData = ({ t, data }) => {
         {`${Digit.Utils.dss.formatter(data?.headerValue, data?.headerSymbol, value?.denomination, true, t)}`}
       </p>
       {data?.insight && (
-        <div
-          className="dss-summary-fullwidth"
-        >
+        <div className="dss-summary-fullwidth">
           {data?.insight?.indicator === "upper_green" ? ArrowUpwardElement("10px") : ArrowDownwardElement("10px")}
           <p className={`${data?.insight.colorCode} dss-generic-chart-wrapper-2`}>
             {insight?.[0] &&
               `${Digit.Utils.dss.formatter(insight[0], "number", value?.denomination, true, t)}% ${t(
-                Digit.Utils.locale.getTransformedLocale("DSS" + insight?.[1] || "")
+                Digit.Utils.locale.getTransformedLocale("DSS" + insight?.[1] || ""),
               )}`}
           </p>
         </div>
@@ -63,10 +61,7 @@ const Chart = ({ data }) => {
       <div className={`tooltip`}>
         {typeof name == "string" && name}
         {Array.isArray(name) && name?.filter((ele) => ele)?.map((ele) => <div className="dss-generic-chart-wrapper-2">{ele}</div>)}
-        <span className="dss-white-pre dss-metric-chart-wrapper">
-          {" "}
-          {showDate?.[id]?.todaysDate}
-        </span>
+        <span className="dss-white-pre dss-metric-chart-wrapper"> {showDate?.[id]?.todaysDate}</span>
         <span className={`tooltiptext dss-tooltip-metric-box ${t(`TIP_${data.name}`).length < 30 ? "width-fit-content" : "width-400"}`}>
           <span className="dss-metric-chart-text-style">{t(`TIP_${data.name}`)}</span>
           <span className="dss-metric-chart-wrapper-2"> {showDate?.[id]?.lastUpdatedTime}</span>

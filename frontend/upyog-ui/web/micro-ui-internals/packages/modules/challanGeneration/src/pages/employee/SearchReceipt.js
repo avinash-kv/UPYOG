@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 
 // UI components
-import { Card, TextInput, Header, ActionBar, SubmitBar, Loader, InfoIcon, Toast, Dropdown, Table } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, TextInput, Header, ActionBar, SubmitBar, Loader, InfoIcon, Toast, Dropdown, Table } from "@djb25/digit-ui-react-components";
 
 // React Hook Form for form handling
 import { useForm, FormProvider, Controller } from "react-hook-form";
@@ -21,17 +21,16 @@ import { useTranslation } from "react-i18next";
  * - Enables PDF download of receipts
  */
 const SearchReceipt = () => {
-
   const { t } = useTranslation();
   const navigate = Digit.Hooks.useCustomNavigate();
   const tenantId = Digit.ULBService.getCurrentTenantId();
 
   // ===================== STATE =====================
 
-  const [isLoading, setIsLoading] = useState(false);       // Loader state
-  const [showToast, setShowToast] = useState(null);        // Toast messages
-  const [tableData, setTableData] = useState([]);          // Table data (search results)
-  const [hasSearched, setHasSearched] = useState(false);   // Flag to show "No Records Found"
+  const [isLoading, setIsLoading] = useState(false); // Loader state
+  const [showToast, setShowToast] = useState(null); // Toast messages
+  const [tableData, setTableData] = useState([]); // Table data (search results)
+  const [hasSearched, setHasSearched] = useState(false); // Flag to show "No Records Found"
 
   // ===================== FETCH SERVICE TYPES =====================
 
@@ -46,7 +45,7 @@ const SearchReceipt = () => {
       select: (data) => {
         return data?.["BillingService"]?.["BusinessService"];
       },
-    }
+    },
   );
 
   // ===================== FORM SETUP =====================
@@ -97,16 +96,11 @@ const SearchReceipt = () => {
 
     try {
       // Call API to search receipts
-      const response = await Digit.ChallanGenerationService.recieptSearch(
-        tenantId,
-        businessService,
-        filteredData
-      );
+      const response = await Digit.ChallanGenerationService.recieptSearch(tenantId, businessService, filteredData);
 
       // Store results in table
       setTableData(response?.Payments);
       setIsLoading(false);
-
     } catch (error) {
       setIsLoading(false);
     }
@@ -128,17 +122,12 @@ const SearchReceipt = () => {
 
     try {
       // Generate PDF
-      const response = await Digit.ChallanGenerationService.generatePdf(
-        tenantId,
-        { Payments: [{ ...rowData }] },
-        "consolidatedreceiptold"
-      );
+      const response = await Digit.ChallanGenerationService.generatePdf(tenantId, { Payments: [{ ...rowData }] }, "consolidatedreceiptold");
 
       setIsLoading(false);
 
       // Fetch file using filestoreId
       fileFetch(response?.filestoreIds?.[0]);
-
     } catch (error) {
       setIsLoading(false);
     }
@@ -151,24 +140,18 @@ const SearchReceipt = () => {
     setIsLoading(true);
 
     try {
-      const response = await Digit.ChallanGenerationService.file_fetch(
-        tenantId,
-        fileStoreId
-      );
+      const response = await Digit.ChallanGenerationService.file_fetch(tenantId, fileStoreId);
 
       setIsLoading(false);
 
       // Extract file URL
-      const fileUrl =
-        response?.[fileStoreId] ||
-        response?.fileStoreIds?.[0]?.url;
+      const fileUrl = response?.[fileStoreId] || response?.fileStoreIds?.[0]?.url;
 
       if (fileUrl) {
         window.open(fileUrl, "_blank"); // open PDF
       } else {
         console.error("File URL not found");
       }
-
     } catch (error) {
       setIsLoading(false);
     }
@@ -184,62 +167,58 @@ const SearchReceipt = () => {
   /**
    * Table columns definition
    */
-  const columns = useMemo(() => [
-    {
-      Header: "Receipt No",
-      accessor: (row) => {
-        const receiptNumber = row?.paymentDetails?.[0]?.receiptNumber;
+  const columns = useMemo(
+    () => [
+      {
+        Header: "Receipt No",
+        accessor: (row) => {
+          const receiptNumber = row?.paymentDetails?.[0]?.receiptNumber;
 
-        // Clickable receipt → triggers PDF download
-        return (
-          <span className="cell-text cg-link-blue-pointer" onClick={() => downloadPDF(row)}>
-            {receiptNumber}
-          </span>
-        );
+          // Clickable receipt → triggers PDF download
+          return (
+            <span className="cell-text cg-link-blue-pointer" onClick={() => downloadPDF(row)}>
+              {receiptNumber}
+            </span>
+          );
+        },
       },
-    },
-    {
-      Header: "Consumer Code/Application No/Challan No",
-      accessor: (row) =>
-        GetCell(row?.paymentDetails?.[0]?.bill?.consumerCode),
-    },
-    {
-      Header: "Consumer Name",
-      accessor: (row) => GetCell(row?.paidBy),
-    },
-    {
-      Header: "Service Type",
-      accessor: (row) =>
-        GetCell(row?.paymentDetails?.[0]?.businessService),
-    },
-    {
-      Header: "Receipt Date",
-      accessor: (row) =>
-        GetCell(row?.paymentDetails?.[0]?.receiptNumber),
-    },
-    {
-      Header: "Amount Paid[INR]",
-      accessor: (row) =>
-        GetCell(row?.paymentDetails?.[0]?.bill?.totalAmount),
-    },
-  ], []);
+      {
+        Header: "Consumer Code/Application No/Challan No",
+        accessor: (row) => GetCell(row?.paymentDetails?.[0]?.bill?.consumerCode),
+      },
+      {
+        Header: "Consumer Name",
+        accessor: (row) => GetCell(row?.paidBy),
+      },
+      {
+        Header: "Service Type",
+        accessor: (row) => GetCell(row?.paymentDetails?.[0]?.businessService),
+      },
+      {
+        Header: "Receipt Date",
+        accessor: (row) => GetCell(row?.paymentDetails?.[0]?.receiptNumber),
+      },
+      {
+        Header: "Amount Paid[INR]",
+        accessor: (row) => GetCell(row?.paymentDetails?.[0]?.bill?.totalAmount),
+      },
+    ],
+    [],
+  );
 
   // ===================== UI =====================
 
   return (
     <React.Fragment>
-
       {/* Page Header */}
       <div className={"employee-application-details"}>
         <Header>Search Receipts</Header>
       </div>
 
       <div className="card">
-
         {/* ===================== SEARCH FORM ===================== */}
         <FormProvider {...methods}>
           <form onSubmit={handleSubmit(onSubmit)}>
-
             {/* Receipt Number */}
             <label>Receipt No</label>
             <TextInput name="receiptNumbers" inputRef={register()} />
@@ -249,15 +228,7 @@ const SearchReceipt = () => {
               control={control}
               name="businessServices"
               rules={{ required: t("REQUIRED_FIELD") }}
-              render={(props) => (
-                <Dropdown
-                  option={EmployeeStatusData}
-                  select={props.onChange}
-                  optionKey="code"
-                  selected={props.value}
-                  t={t}
-                />
-              )}
+              render={(props) => <Dropdown option={EmployeeStatusData} select={props.onChange} optionKey="code" selected={props.value} t={t} />}
             />
 
             {/* Consumer Code */}
@@ -272,26 +243,13 @@ const SearchReceipt = () => {
         </FormProvider>
 
         {/* ===================== RESULTS TABLE ===================== */}
-        {tableData?.length > 0 ? (
-          <Table data={tableData} columns={columns} />
-        ) : (
-          hasSearched && !isLoading && (
-            <div>No Records Found</div>
-          )
-        )}
+        {tableData?.length > 0 ? <Table data={tableData} columns={columns} /> : hasSearched && !isLoading && <div>No Records Found</div>}
 
         {/* Loader */}
         {isLoading && <Loader />}
 
         {/* Toast */}
-        {showToast && (
-          <Toast
-            error={showToast.isError}
-            label={t(showToast.label)}
-            onClose={closeToast}
-          />
-        )}
-
+        {showToast && <Toast error={showToast.isError} label={t(showToast.label)} onClose={closeToast} />}
       </div>
     </React.Fragment>
   );

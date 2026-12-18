@@ -1,14 +1,7 @@
-import { Dropdown, UploadFile } from "@nudmcdgnpm/digit-ui-react-components";
+import { Dropdown, UploadFile } from "@djb25/digit-ui-react-components";
 import React from "react";
 
-export const configFireNocApproverApplication = ({
-  t,
-  action,
-  selectFile,
-  uploadedFile,
-  setUploadedFile,
-  businessService,
-}) => {
+export const configFireNocApproverApplication = ({ t, action, selectFile, uploadedFile, setUploadedFile, businessService }) => {
   return {
     label: {
       heading: `WF_${action?.action}_APPLICATION`,
@@ -17,14 +10,14 @@ export const configFireNocApproverApplication = ({
     },
     form: [
       {
-        body: [  
+        body: [
           {
             label: t("ES_FN_ACTION_COMMENTS"),
             type: "textarea",
             populators: {
               name: "comments",
             },
-          }
+          },
         ],
       },
     ],

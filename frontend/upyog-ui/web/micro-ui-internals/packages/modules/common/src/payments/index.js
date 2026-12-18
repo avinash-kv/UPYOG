@@ -1,10 +1,9 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import CitizenPayment from "./citizen";
 import { getKeyNotesConfig } from "./citizen/keynotesConfig";
 import EmployeePayment from "./employee";
-
 
 export const PaymentModule = ({ deltaConfig = {}, stateCode, cityCode, moduleCode = "Payment", userType }) => {
   const { path, url } = Digit.Hooks.useModuleBasePath();

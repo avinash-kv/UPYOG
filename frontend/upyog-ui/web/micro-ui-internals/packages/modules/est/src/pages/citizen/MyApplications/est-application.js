@@ -5,14 +5,7 @@
  * fetchBill runs only on EST_MAKE_PAYMENT (consumerCode = allotmentNo).
  */
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  Card,
-  Row,
-  StatusTable,
-  SubmitBar,
-  Toast,
-  optionCode,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Row, StatusTable, SubmitBar, Toast, optionCode } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { getApplicationDetailsPath, getCitizenPaymentPath } from "../../../utils/estRoutes";
 import {
@@ -56,25 +49,13 @@ const EstateApplication = ({ application, allotment = null, tenantId }) => {
     return translateOrCode(t, "EST_ALLOTMENT_TYPE", code);
   }, [row, t]);
 
-  const billingCycleLabel = useMemo(
-    () => toBillingCycleLabel(row?.billingCycle ?? "MONTHLY", t),
-    [row, t]
-  );
+  const billingCycleLabel = useMemo(() => toBillingCycleLabel(row?.billingCycle ?? "MONTHLY", t), [row, t]);
 
-  const nextPaymentDueLabel =
-    formatEstDueDate(getAllotmentDueDate(row)) || "N/A";
-  const agreementStartDate =
-    formatEstDueDate(
-      row?.agreementStartDate ?? row?.additionalDetails?.agreementStartDate
-    ) || "N/A";
-  const agreementEndDate =
-    formatEstDueDate(
-      row?.agreementEndDate ?? row?.additionalDetails?.agreementEndDate
-    ) || "N/A";
+  const nextPaymentDueLabel = formatEstDueDate(getAllotmentDueDate(row)) || "N/A";
+  const agreementStartDate = formatEstDueDate(row?.agreementStartDate ?? row?.additionalDetails?.agreementStartDate) || "N/A";
+  const agreementEndDate = formatEstDueDate(row?.agreementEndDate ?? row?.additionalDetails?.agreementEndDate) || "N/A";
 
-  const paymentStatusCode = normalizeCitizenPaymentStatus(
-    getAllotmentPaymentStatus(row)
-  );
+  const paymentStatusCode = normalizeCitizenPaymentStatus(getAllotmentPaymentStatus(row));
   const isPaid = isAllotmentPaymentPaid(row);
   const canMakePayment = Boolean(billTenantId && allotmentNo && !isPaid);
 
@@ -118,47 +99,23 @@ const EstateApplication = ({ application, allotment = null, tenantId }) => {
   return (
     <Card className={styles["est-myapps__card"]}>
       <StatusTable>
-        <Row
-          className="border-none"
-          label={t("EST_ALLOTMENT_NUMBER")}
-          text={allotmentNo || "N/A"}
-        />
+        <Row className="border-none" label={t("EST_ALLOTMENT_NUMBER")} text={allotmentNo || "N/A"} />
         <Row className="border-none" label={t("EST_ALLOTMENT_TYPE")} text={allotmentTypeLabel} />
         <Row className="border-none" label={t("EST_ALLOTTEE_NAME")} text={row?.alloteeName || "N/A"} />
         <Row className="border-none" label={t("EST_BILLING_CYCLE")} text={billingCycleLabel} />
-        <Row
-          className="border-none"
-          label={t("EST_MONTHLY_RENT_IN_INR")}
-          text={`₹${row?.monthlyRent || 0}`}
-        />
+        <Row className="border-none" label={t("EST_MONTHLY_RENT_IN_INR")} text={`₹${row?.monthlyRent || 0}`} />
         <Row
           className="border-none"
           label={t("PT_COMMON_TABLE_COL_STATUS_LABEL")}
           text={translateOrCode(t, "EST_PAYMENT_STATUS", paymentStatusCode)}
         />
-        <Row
-          className="border-none"
-          label={t("EST_AGREEMENT_START_DATE")}
-          text={agreementStartDate}
-        />
-        <Row
-          className="border-none"
-          label={t("EST_AGREEMENT_END_DATE")}
-          text={agreementEndDate}
-        />
-        <Row
-          className="border-none"
-          label={t("EST_NEXT_PAYMENT_DUE_DATE")}
-          text={nextPaymentDueLabel}
-        />
+        <Row className="border-none" label={t("EST_AGREEMENT_START_DATE")} text={agreementStartDate} />
+        <Row className="border-none" label={t("EST_AGREEMENT_END_DATE")} text={agreementEndDate} />
+        <Row className="border-none" label={t("EST_NEXT_PAYMENT_DUE_DATE")} text={nextPaymentDueLabel} />
       </StatusTable>
 
       <div className={styles["est-myapps__actions"]}>
-        <SubmitBar
-          label={t("EST_VIEW_SUMMARY")}
-          onSubmit={handleViewSummary}
-          className={styles["est-myapps__action-btn"]}
-        />
+        <SubmitBar label={t("EST_VIEW_SUMMARY")} onSubmit={handleViewSummary} className={styles["est-myapps__action-btn"]} />
         {canMakePayment ? (
           <SubmitBar
             label={t("EST_MAKE_PAYMENT")}
@@ -169,13 +126,7 @@ const EstateApplication = ({ application, allotment = null, tenantId }) => {
         ) : null}
       </div>
 
-      {showToast ? (
-        <Toast
-          error={showToast.error}
-          label={showToast.label}
-          onClose={() => setShowToast(null)}
-        />
-      ) : null}
+      {showToast ? <Toast error={showToast.error} label={showToast.label} onClose={() => setShowToast(null)} /> : null}
     </Card>
   );
 };

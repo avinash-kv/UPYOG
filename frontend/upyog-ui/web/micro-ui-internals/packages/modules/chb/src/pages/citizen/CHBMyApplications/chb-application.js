@@ -1,40 +1,39 @@
-import { Card, KeyNote, SubmitBar,Toast,CardSubHeader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, KeyNote, SubmitBar, Toast, CardSubHeader } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 
 import { useTranslation } from "react-i18next";
-import { Link,  } from "react-router-dom";
-
+import { Link } from "react-router-dom";
 
 /**
  * ChbApplication Component
- * 
+ *
  * This component is responsible for rendering the details of a specific CHB application in the citizen portal.
  * It displays application details, handles slot search functionality, and manages toast notifications.
- * 
+ *
  * Props:
  * - `application`: The application object containing details such as booking ID, tenant ID, community hall code, and booking slot details.
  * - `tenantId`: The tenant ID associated with the application.
  * - `buttonLabel`: The label for the action button displayed in the component.
- * 
+ *
  * Hooks:
  * - `useTranslation`: Provides the `t` function for internationalization.
  * - `useHistory`: Provides navigation functionality within the application.
  * - `Digit.Hooks.chb.useChbSlotSearch`: Custom hook to fetch slot search data for the given application.
- * 
+ *
  * State Variables:
  * - `showToast`: State variable to manage the visibility of toast notifications.
- * 
+ *
  * Variables:
  * - `slotSearchData`: The fetched slot search data for the application.
  * - `refetch`: Function to manually trigger the slot search data fetch.
- * 
+ *
  * Logic:
  * - Initializes the `showToast` state to manage toast notifications.
  * - Uses the `useChbSlotSearch` hook to fetch slot search data based on the application details.
  *    - Filters include booking ID, community hall code, booking dates, and hall code.
  *    - The `enabled` flag is set to `false` to disable automatic fetching.
  * - Placeholder for timer logic to manage time remaining for the application (commented out).
- * 
+ *
  * Returns:
  * - A card component displaying the application details, with an action button and toast notifications.
  */
@@ -52,7 +51,7 @@ const ChbApplication = ({ application, tenantId, buttonLabel }) => {
       consumerCodes: application?.bookingNo,
       isEmployee: false,
     },
-    { enabled: !!(isCancelled && application?.bookingNo) }
+    { enabled: !!(isCancelled && application?.bookingNo) },
   );
 
   const payment = recieptData?.Payments?.[0];
@@ -73,7 +72,7 @@ const ChbApplication = ({ application, tenantId, buttonLabel }) => {
     {},
     {
       enabled: !!(isCancelled && isOnlinePayment && originalTxnId),
-    }
+    },
   );
 
   const refund = refundData?.Refund?.[0] || refundData?.Refunds?.[0] || refundData?.[0];
@@ -83,18 +82,18 @@ const ChbApplication = ({ application, tenantId, buttonLabel }) => {
   const { data: slotSearchData, refetch } = Digit.Hooks.chb.useChbSlotSearch({
     tenantId: application?.tenantId,
     filters: {
-      bookingId:application?.bookingId,
+      bookingId: application?.bookingId,
       venueCode: application?.venueCode,
       bookingStartDate: application?.bookingSlotDetails?.[0]?.bookingDate,
       bookingEndDate: application?.bookingSlotDetails?.[application.bookingSlotDetails.length - 1]?.bookingDate,
       unitCode: application?.bookingSlotDetails?.[0]?.unitCode,
-      isTimerRequired:true,
-      fromTime:application?.bookingSlotDetails?.[0]?.bookingFromTime,
-      toTime:application?.bookingSlotDetails?.[0]?.bookingToTime
+      isTimerRequired: true,
+      fromTime: application?.bookingSlotDetails?.[0]?.bookingFromTime,
+      toTime: application?.bookingSlotDetails?.[0]?.bookingToTime,
     },
     enabled: false, // Disable automatic refetch
   });
- 
+
   const getBookingDateRange = (bookingSlotDetails) => {
     if (!bookingSlotDetails || bookingSlotDetails.length === 0) {
       return t("CS_NA");
@@ -109,37 +108,36 @@ const ChbApplication = ({ application, tenantId, buttonLabel }) => {
     }
   };
 
-  
   const handleMakePayment = async () => {
     try {
-    const result = await refetch();
-    let SlotSearchData={
-      tenantId: application?.tenantId,
-      bookingId:application?.bookingId,
-      venueCode: application?.venueCode,
-      bookingStartDate: application?.bookingSlotDetails?.[0]?.bookingDate,
-      bookingEndDate: application?.bookingSlotDetails?.[application.bookingSlotDetails.length - 1]?.bookingDate,
-      unitCode: application?.bookingSlotDetails?.[0]?.unitCode,
-      isTimerRequired:true,
-      fromTime:application?.bookingSlotDetails?.[0]?.bookingFromTime,
-      toTime:application?.bookingSlotDetails?.[0]?.bookingToTime
+      const result = await refetch();
+      let SlotSearchData = {
+        tenantId: application?.tenantId,
+        bookingId: application?.bookingId,
+        venueCode: application?.venueCode,
+        bookingStartDate: application?.bookingSlotDetails?.[0]?.bookingDate,
+        bookingEndDate: application?.bookingSlotDetails?.[application.bookingSlotDetails.length - 1]?.bookingDate,
+        unitCode: application?.bookingSlotDetails?.[0]?.unitCode,
+        isTimerRequired: true,
+        fromTime: application?.bookingSlotDetails?.[0]?.bookingFromTime,
+        toTime: application?.bookingSlotDetails?.[0]?.bookingToTime,
+      };
+      const isSlotBooked = result?.data?.hallSlotAvailabiltityDetails?.some((slot) => slot.slotStaus === "BOOKED");
 
-    }
-    const isSlotBooked = result?.data?.hallSlotAvailabiltityDetails?.some(
-      (slot) => slot.slotStaus === "BOOKED"
-    );
-
-
-    if (isSlotBooked) {
-      setShowToast({ error: true, label: t("CHB_COMMUNITY_HALL_ALREADY_BOOKED") });
-    } else {
-      navigate(`/upyog-ui/citizen/payment/my-bills/${"chb-services"}/${application?.bookingNo}`,
-        {
-        state: { tenantId: application?.tenantId, bookingNo: application?.bookingNo,timerValue:result?.data?.timerValue ,SlotSearchData:application },
-    });
-    }
-  } catch (error) {
-    setShowToast({ error: true, label: t("CS_SOMETHING_WENT_WRONG") });
+      if (isSlotBooked) {
+        setShowToast({ error: true, label: t("CHB_COMMUNITY_HALL_ALREADY_BOOKED") });
+      } else {
+        navigate(`/upyog-ui/citizen/payment/my-bills/${"chb-services"}/${application?.bookingNo}`, {
+          state: {
+            tenantId: application?.tenantId,
+            bookingNo: application?.bookingNo,
+            timerValue: result?.data?.timerValue,
+            SlotSearchData: application,
+          },
+        });
+      }
+    } catch (error) {
+      setShowToast({ error: true, label: t("CS_SOMETHING_WENT_WRONG") });
     }
   };
   useEffect(() => {
@@ -154,7 +152,6 @@ const ChbApplication = ({ application, tenantId, buttonLabel }) => {
 
   return (
     <Card>
-
       <KeyNote keyValue={t("CHB_BOOKING_NO")} note={application?.bookingNo} />
       <KeyNote keyValue={t("CHB_APPLICANT_NAME")} note={application?.applicantDetail?.applicantName} />
       <KeyNote keyValue={t("CHB_VENUE_NAME")} note={t(`${application?.venueCode}`)} />
@@ -164,12 +161,14 @@ const ChbApplication = ({ application, tenantId, buttonLabel }) => {
         <KeyNote
           keyValue={t("CHB_REFUND_STATUS") || "Refund Status"}
           note={
-            <span className={`chb-refund-status-text ${(refundStatus?.toUpperCase() === "SUCCESS" || refundStatus?.toUpperCase() === "SUCCESSFUL" || refundStatus?.toUpperCase() === "COMPLETED" || refundStatus?.toUpperCase() === "REFUNDED") ? "status-success" : (refundStatus?.toUpperCase() === "INITIATED" || refundStatus?.toUpperCase() === "IN_PROGRESS" || refundStatus?.toUpperCase() === "INPROGRESS") ? "status-pending" : refundStatus ? "status-default" : "status-failed"}`}>
+            <span
+              className={`chb-refund-status-text ${refundStatus?.toUpperCase() === "SUCCESS" || refundStatus?.toUpperCase() === "SUCCESSFUL" || refundStatus?.toUpperCase() === "COMPLETED" || refundStatus?.toUpperCase() === "REFUNDED" ? "status-success" : refundStatus?.toUpperCase() === "INITIATED" || refundStatus?.toUpperCase() === "IN_PROGRESS" || refundStatus?.toUpperCase() === "INPROGRESS" ? "status-pending" : refundStatus ? "status-default" : "status-failed"}`}
+            >
               {refundStatus
                 ? refundStatus
                 : isOnlinePayment
-                ? t("CHB_REFUND_NOT_INITIATED") || t("CHB_REFUND_NOT_INITIATED")
-                : t("CHB_OFFLINE_PAYMENT_NO_REFUND") || t("CHB_OFFLINE_PAYMENT_NO_REFUND")}
+                  ? t("CHB_REFUND_NOT_INITIATED") || t("CHB_REFUND_NOT_INITIATED")
+                  : t("CHB_OFFLINE_PAYMENT_NO_REFUND") || t("CHB_OFFLINE_PAYMENT_NO_REFUND")}
             </span>
           }
         />
@@ -177,21 +176,23 @@ const ChbApplication = ({ application, tenantId, buttonLabel }) => {
       <div>
         <Link to={`/upyog-ui/citizen/chb/application/${application?.bookingNo}/${application?.tenantId}`}>
           <SubmitBar label={buttonLabel} />
-        </Link> 
-        {(application.bookingStatus === "BOOKING_CREATED" || application.bookingStatus === "PAYMENT_FAILED" || application.bookingStatus === "PENDING_FOR_PAYMENT") && (
-        <SubmitBar label={t("CS_APPLICATION_DETAILS_MAKE_PAYMENT")} onSubmit={handleMakePayment}  className="chb-chbsearch-hall-spacing-2"/>
+        </Link>
+        {(application.bookingStatus === "BOOKING_CREATED" ||
+          application.bookingStatus === "PAYMENT_FAILED" ||
+          application.bookingStatus === "PENDING_FOR_PAYMENT") && (
+          <SubmitBar label={t("CS_APPLICATION_DETAILS_MAKE_PAYMENT")} onSubmit={handleMakePayment} className="chb-chbsearch-hall-spacing-2" />
         )}
       </div>
       {showToast && (
-      <Toast
-        error={showToast.error}
-        warning={showToast.warning}
-        label={t(showToast.label)}
-        onClose={() => {
-          setShowToast(null);
-        }}
-      />
-    )}
+        <Toast
+          error={showToast.error}
+          warning={showToast.warning}
+          label={t(showToast.label)}
+          onClose={() => {
+            setShowToast(null);
+          }}
+        />
+      )}
     </Card>
   );
 };

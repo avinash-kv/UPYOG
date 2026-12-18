@@ -14,7 +14,7 @@ import {
   CardSectionHeader,
   CardCaption,
   ActionBar,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
 

@@ -1,4 +1,4 @@
-import { Header, MultiLink, Button, SubmitBar, EditIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, MultiLink, Button, SubmitBar, EditIcon } from "@djb25/digit-ui-react-components";
 import WTEditApplicationModal from "../../components/WTEditApplicationModal";
 import TripImages from "../../components/TripImages";
 import _ from "lodash";

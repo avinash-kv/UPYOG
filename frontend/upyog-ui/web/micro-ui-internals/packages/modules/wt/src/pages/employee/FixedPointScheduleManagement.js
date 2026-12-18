@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Card, Dropdown, SubmitBar, Toast, CardLabel, Label } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Dropdown, SubmitBar, Toast, CardLabel, Label } from "@djb25/digit-ui-react-components";
 import AddTripModal from "../../components/AddTripModal";
 import ApplicationTable from "../../components/inbox/ApplicationTable";
 import { sanitizeForCsv } from "../../utils";

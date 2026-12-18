@@ -1,5 +1,5 @@
 import React from "react";
-import { LocationSearchCard } from "@nudmcdgnpm/digit-ui-react-components";
+import { LocationSearchCard } from "@djb25/digit-ui-react-components";
 
 const SelectGeolocation = ({ onSelect, onSkip, value, t }) => {
   let pincode = "";

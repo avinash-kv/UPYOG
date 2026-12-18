@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { FormStep, RadioButtons, LabelFieldPair, CardLabel, TextInput, CheckBox } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep, RadioButtons, LabelFieldPair, CardLabel, TextInput, CheckBox } from "@djb25/digit-ui-react-components";
 import Timeline from "../../components/TLTimeline";
 
 const PTPropertyUnderStateAquire = ({ ...props }) => {
@@ -14,7 +14,7 @@ const PTPropertyUnderStateAquire = ({ ...props }) => {
     if (userType === "employee") {
       if (!isPropertyUnderGovtPossession) {
         setError(config.key, {
-          type: "Required"
+          type: "Required",
         });
       } else if (errors?.[config.key]) clearErrors(config.key);
       goNext();
@@ -24,29 +24,36 @@ const PTPropertyUnderStateAquire = ({ ...props }) => {
     onSelect(config.key, {
       ...formData?.[config.key],
       isPropertyUnderGovtPossession,
-      govtAcquisitionDetails
+      govtAcquisitionDetails,
     });
   };
   const onSkip = () => {};
   function setPropertyUnderGovtPossession(e) {
     if (e.target.checked == true) {
       setSelected({
-        code: "YES"
+        code: "YES",
       });
     } else {
       setSelected({
-        code: "NO"
+        code: "NO",
       });
     }
   }
   if (userType === "employee") {
-    return <React.Fragment>
+    return (
+      <React.Fragment>
         <LabelFieldPair className="pt-under-state-aquire-link-col-flex">
           {/* <CardLabel className="card-label-smaller">
             {t("PT_MUTATION_STATE_ACQUISITION") + " *"}
            </CardLabel> */}
           <div className="field pt-under-state-aquire-label">
-            <CheckBox label={`${t("PT_MUTATION_STATE_ACQUISITION")}` + <span className="check-page-link-button"> *</span>} name={"isPropertyUnderGovtPossession"} onChange={setPropertyUnderGovtPossession} checked={isPropertyUnderGovtPossession?.code === "YES" ? true : false} className="pt-under-state-aquire-link-bold" />
+            <CheckBox
+              label={`${t("PT_MUTATION_STATE_ACQUISITION")}` + <span className="check-page-link-button"> *</span>}
+              name={"isPropertyUnderGovtPossession"}
+              onChange={setPropertyUnderGovtPossession}
+              checked={isPropertyUnderGovtPossession?.code === "YES" ? true : false}
+              className="pt-under-state-aquire-link-bold"
+            />
             {/* <RadioButtons
               innerStyles={{ paddingRight: "250px" }}
               t={t}
@@ -64,24 +71,42 @@ const PTPropertyUnderStateAquire = ({ ...props }) => {
         </LabelFieldPair>
 
         <LabelFieldPair>
-          <CardLabel className="card-label-smaller pt-under-state-aquire-label-bold">
-            {t("PT_MUTATION_GOVT_ACQUISITION_DETAILS")}
-          </CardLabel>
+          <CardLabel className="card-label-smaller pt-under-state-aquire-label-bold">{t("PT_MUTATION_GOVT_ACQUISITION_DETAILS")}</CardLabel>
           <div className="field">
-            <TextInput disable={isPropertyUnderGovtPossession?.code !== "YES"} value={govtAcquisitionDetails} onChange={e => setReason(e.target.value)} />
+            <TextInput
+              disable={isPropertyUnderGovtPossession?.code !== "YES"}
+              value={govtAcquisitionDetails}
+              onChange={(e) => setReason(e.target.value)}
+            />
           </div>
         </LabelFieldPair>
-      </React.Fragment>;
+      </React.Fragment>
+    );
   }
-  return <React.Fragment>
+  return (
+    <React.Fragment>
       <Timeline currentStep={2} flow="PT_MUTATE" />
       <FormStep t={t} config={config} onSelect={goNext} onSkip={onSkip} isDisabled={!isPropertyUnderGovtPossession?.code}>
-        <RadioButtons t={t} optionsKey="i18nKey" isMandatory={config.isMandatory} options={menu} selectedOption={isPropertyUnderGovtPossession} onSelect={v => {
-        setSelected(v);
-      }} labelKey="PT_MUTATION_STATE_ACQUISITION" isDependent={true} />
+        <RadioButtons
+          t={t}
+          optionsKey="i18nKey"
+          isMandatory={config.isMandatory}
+          options={menu}
+          selectedOption={isPropertyUnderGovtPossession}
+          onSelect={(v) => {
+            setSelected(v);
+          }}
+          labelKey="PT_MUTATION_STATE_ACQUISITION"
+          isDependent={true}
+        />
         <CardLabel>{t("PT_MUTATION_GOVT_ACQUISITION_DETAILS")}</CardLabel>
-        <TextInput disable={isPropertyUnderGovtPossession?.code !== "YES"} value={govtAcquisitionDetails} onChange={e => setReason(e.target.value)} />
+        <TextInput
+          disable={isPropertyUnderGovtPossession?.code !== "YES"}
+          value={govtAcquisitionDetails}
+          onChange={(e) => setReason(e.target.value)}
+        />
       </FormStep>
-    </React.Fragment>;
+    </React.Fragment>
+  );
 };
 export default PTPropertyUnderStateAquire;

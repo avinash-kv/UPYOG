@@ -1,38 +1,24 @@
 import React, { useEffect, useState } from "react";
-import { CardLabel, LabelFieldPair, Dropdown, UploadFile, Toast, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, LabelFieldPair, Dropdown, UploadFile, Toast, Loader } from "@djb25/digit-ui-react-components";
 import { useLocation } from "react-router-dom";
 
-const TLDocumentsEmployee = ({
-  t,
-  config,
-  onSelect,
-  userType,
-  formData,
-  setError: setFormError,
-  clearErrors: clearFormErrors,
-  formState
-}) => {
+const TLDocumentsEmployee = ({ t, config, onSelect, userType, formData, setError: setFormError, clearErrors: clearFormErrors, formState }) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
   const [documents, setDocuments] = useState(formData?.documents?.documents || []);
   const [error, setError] = useState(null);
   const [previousLicenseDetails, setPreviousLicenseDetails] = useState(formData?.tradedetils1 || []);
   let action = "create";
-  const {
-    pathname
-  } = useLocation();
+  const { pathname } = useLocation();
   const isEditScreen = pathname.includes("/modify-application/");
   if (isEditScreen) action = "update";
-  const {
-    isLoading,
-    data: documentsData
-  } = Digit.Hooks.pt.usePropertyMDMS(stateId, "TradeLicense", ["documentObj"]);
+  const { isLoading, data: documentsData } = Digit.Hooks.pt.usePropertyMDMS(stateId, "TradeLicense", ["documentObj"]);
   const ckeckingLocation = window.location.href.includes("renew-application-details");
   const tlDocuments = documentsData?.TradeLicense?.documentObj;
   const tlDocumentsList = tlDocuments?.["0"]?.allowedDocs;
   let finalTlDocumentsList = [];
   if (tlDocumentsList && tlDocumentsList.length > 0) {
-    tlDocumentsList?.map(data => {
+    tlDocumentsList?.map((data) => {
       if ((!ckeckingLocation || previousLicenseDetails?.action == "SENDBACKTOCITIZEN") && data?.applicationType?.includes("NEW")) {
         finalTlDocumentsList.push(data);
       } else if (ckeckingLocation && previousLicenseDetails?.action != "SENDBACKTOCITIZEN" && data?.applicationType?.includes("RENEWAL")) {
@@ -42,7 +28,7 @@ const TLDocumentsEmployee = ({
   }
   const goNext = () => {
     onSelect(config.key, {
-      documents
+      documents,
     });
   };
   useEffect(() => {
@@ -51,12 +37,31 @@ const TLDocumentsEmployee = ({
   if (isLoading) {
     return <Loader />;
   }
-  return <div>
+  return (
+    <div>
       {finalTlDocumentsList?.map((document, index) => {
-      return <SelectDocument key={index} document={document} action={action} t={t} id={`tl-doc-${index}`} error={error} setError={setError} setDocuments={setDocuments} documents={documents} formData={formData} setFormError={setFormError} clearFormErrors={clearFormErrors} config={config} formState={formState} />;
-    })}
+        return (
+          <SelectDocument
+            key={index}
+            document={document}
+            action={action}
+            t={t}
+            id={`tl-doc-${index}`}
+            error={error}
+            setError={setError}
+            setDocuments={setDocuments}
+            documents={documents}
+            formData={formData}
+            setFormError={setFormError}
+            clearFormErrors={clearFormErrors}
+            config={config}
+            formState={formState}
+          />
+        );
+      })}
       {error && <Toast label={error} onClose={() => setError(null)} error />}
-    </div>;
+    </div>
+  );
 };
 function SelectDocument({
   t,
@@ -72,9 +77,9 @@ function SelectDocument({
   config,
   formState,
   fromRawData,
-  id
+  id,
 }) {
-  const filteredDocument = documents?.filter(item => item?.documentType);
+  const filteredDocument = documents?.filter((item) => item?.documentType);
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const [selectedDocument, setSelectedDocument] = useState("");
   const [file, setFile] = useState(null);
@@ -83,7 +88,7 @@ function SelectDocument({
   function selectfile(e, key) {
     e.target.files[0].documentType = key;
     setSelectedDocument({
-      documentType: key
+      documentType: key,
     });
     setFile(e.target.files[0]);
   }
@@ -94,7 +99,7 @@ function SelectDocument({
     if (!type.includes(doc.documentType)) {
       type.push(doc.documentType);
       setFormError(config.key, {
-        type
+        type,
       });
     }
   };
@@ -102,37 +107,43 @@ function SelectDocument({
     let type = formState.errors?.[config.key]?.type;
     if (!Array.isArray(type)) type = [];
     if (type.includes(doc?.documentType)) {
-      type = type.filter(e => e != doc?.documentType);
+      type = type.filter((e) => e != doc?.documentType);
       if (!type.length) {
         clearFormErrors(config.key);
       } else {
         setFormError(config.key, {
-          type
+          type,
         });
       }
     }
   };
   useEffect(() => {
     if (selectedDocument?.documentType) {
-      setDocuments(prev => {
-        const filteredDocumentsByDocumentType = prev?.filter(item => item?.documentType !== selectedDocument?.documentType);
+      setDocuments((prev) => {
+        const filteredDocumentsByDocumentType = prev?.filter((item) => item?.documentType !== selectedDocument?.documentType);
         if (uploadedFile?.length === 0 || uploadedFile === null) {
           return filteredDocumentsByDocumentType;
         }
-        const filteredDocumentsByFileStoreId = filteredDocumentsByDocumentType?.filter(item => item?.fileStoreId !== uploadedFile);
+        const filteredDocumentsByFileStoreId = filteredDocumentsByDocumentType?.filter((item) => item?.fileStoreId !== uploadedFile);
         if (selectedDocument?.id) {
-          return [...filteredDocumentsByFileStoreId, {
-            documentType: selectedDocument?.documentType,
-            fileStoreId: uploadedFile,
-            tenantId: tenantId,
-            id: selectedDocument?.id
-          }];
+          return [
+            ...filteredDocumentsByFileStoreId,
+            {
+              documentType: selectedDocument?.documentType,
+              fileStoreId: uploadedFile,
+              tenantId: tenantId,
+              id: selectedDocument?.id,
+            },
+          ];
         } else {
-          return [...filteredDocumentsByFileStoreId, {
-            documentType: selectedDocument?.documentType,
-            fileStoreId: uploadedFile,
-            tenantId: tenantId
-          }];
+          return [
+            ...filteredDocumentsByFileStoreId,
+            {
+              documentType: selectedDocument?.documentType,
+              fileStoreId: uploadedFile,
+              tenantId: tenantId,
+            },
+          ];
         }
       });
     }
@@ -180,37 +191,49 @@ function SelectDocument({
         if (doc?.documentType === formData?.documents?.documents?.[i]?.documentType) {
           setSelectedDocument({
             documentType: formData?.documents?.documents?.[i]?.documentType,
-            id: formData?.documents?.documents?.[i]?.id
+            id: formData?.documents?.documents?.[i]?.id,
           });
           setUploadedFile(formData?.documents?.documents?.[i]?.fileStoreId);
         }
       }
     }
   }, [doc]);
-  return <div className="tl-documents-employee-mb-md">
+  return (
+    <div className="tl-documents-employee-mb-md">
       <LabelFieldPair>
         <CardLabel className="card-label-smaller">
-          {doc?.documentType != "OLDLICENCENO" ? <React.Fragment>
-                {t(`TL_NEW_${doc?.documentType.replaceAll(".", "_")}`)}<span className="check-page-link-button"> *</span>
-            </React.Fragment> : <React.Fragment>
-            {t(`TL_NEW_${doc?.documentType.replaceAll(".", "_")}`)}
-            </React.Fragment>}
+          {doc?.documentType != "OLDLICENCENO" ? (
+            <React.Fragment>
+              {t(`TL_NEW_${doc?.documentType.replaceAll(".", "_")}`)}
+              <span className="check-page-link-button"> *</span>
+            </React.Fragment>
+          ) : (
+            <React.Fragment>{t(`TL_NEW_${doc?.documentType.replaceAll(".", "_")}`)}</React.Fragment>
+          )}
         </CardLabel>
         <div className="field">
-          <UploadFile id={id} onUpload={e => {
-          selectfile(e, doc?.documentType.replaceAll(".", "_"));
-        }} onDelete={() => {
-          setUploadedFile(null);
-        }} message={uploadedFile ? `1 ${t(`CS_ACTION_FILEUPLOADED`)}` : t(`CS_ACTION_NO_FILEUPLOADED`)} textStyles={{
-          width: "100%"
-        }} inputStyles={{
-          width: "280px"
-        }}
-        // disabled={enabledActions?.[action].disableUpload || !selectedDocument?.code}
-        buttonType="button" />
+          <UploadFile
+            id={id}
+            onUpload={(e) => {
+              selectfile(e, doc?.documentType.replaceAll(".", "_"));
+            }}
+            onDelete={() => {
+              setUploadedFile(null);
+            }}
+            message={uploadedFile ? `1 ${t(`CS_ACTION_FILEUPLOADED`)}` : t(`CS_ACTION_NO_FILEUPLOADED`)}
+            textStyles={{
+              width: "100%",
+            }}
+            inputStyles={{
+              width: "280px",
+            }}
+            // disabled={enabledActions?.[action].disableUpload || !selectedDocument?.code}
+            buttonType="button"
+          />
           <div className="tl-documents-employee-text-sm-mt-sm">{t("CS_FILE_SIZE_RESTRICTIONS_TL")}</div>
         </div>
       </LabelFieldPair>
-    </div>;
+    </div>
+  );
 }
 export default TLDocumentsEmployee;

@@ -1,4 +1,4 @@
-import { DetailsCard, Loader, Table } from "@nudmcdgnpm/digit-ui-react-components";
+import { DetailsCard, Loader, Table } from "@djb25/digit-ui-react-components";
 import React, { memo, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 

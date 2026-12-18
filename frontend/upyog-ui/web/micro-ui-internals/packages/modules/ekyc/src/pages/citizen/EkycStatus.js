@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams, useNavigate } from "react-router-dom";
-import { Card, Loader, StatusTable, Row, SubmitBar, ActionBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Loader, StatusTable, Row, SubmitBar, ActionBar } from "@djb25/digit-ui-react-components";
 
 const EkycStatus = () => {
   const { t } = useTranslation();

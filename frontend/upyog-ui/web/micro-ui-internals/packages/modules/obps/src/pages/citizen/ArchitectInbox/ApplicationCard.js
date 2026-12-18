@@ -1,23 +1,11 @@
-import { Card, DetailsCard, FilterAction, Loader, PopUp, SearchAction } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, DetailsCard, FilterAction, Loader, PopUp, SearchAction } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 
 import Filter from "./Filter";
 import Search from "./Search";
 import SortBy from "./SortBy";
 
-const ApplicationCard = ({
-  searchFields,
-  searchParams,
-  statusMap,
-  sortParams = {},
-  onSort,
-  onFilterChange,
-  onSearch,
-  t,
-  data,
-  idKey,
-  isLoading
-}) => {
+const ApplicationCard = ({ searchFields, searchParams, statusMap, sortParams = {}, onSort, onFilterChange, onSearch, t, data, idKey, isLoading }) => {
   const [type, setType] = useState("");
   const navigate = Digit.Hooks.useCustomNavigate();
   const [popup, setPopup] = useState(false);
@@ -38,8 +26,8 @@ const ApplicationCard = ({
   };
 
   let result;
-  if(isLoading){
-    return <Loader/>
+  if (isLoading) {
+    return <Loader />;
   }
   if (data?.length === 0) {
     result = (
@@ -53,9 +41,16 @@ const ApplicationCard = ({
           ))}
       </Card>
     );
-  }
-  else if (data && data?.length > 0) {
-    result = <DetailsCard data={data} handleSelect={(e) => {}} handleDetailCardClick={(e) => { navigate(`/upyog-ui/citizen/obps/bpa/${e?.[idKey]}`); }} />
+  } else if (data && data?.length > 0) {
+    result = (
+      <DetailsCard
+        data={data}
+        handleSelect={(e) => {}}
+        handleDetailCardClick={(e) => {
+          navigate(`/upyog-ui/citizen/obps/bpa/${e?.[idKey]}`);
+        }}
+      />
+    );
   }
 
   return (
@@ -90,14 +85,7 @@ const ApplicationCard = ({
         <PopUp>
           {type === "SEARCH" && (
             <div className="popup-module w-fullwidth">
-              <Search
-                t={t}
-                type="mobile"
-                onClose={handlePopupClose}
-                onSearch={onSearch}
-                searchParams={searchParams}
-                searchFields={searchFields}
-              />
+              <Search t={t} type="mobile" onClose={handlePopupClose} onSearch={onSearch} searchParams={searchParams} searchFields={searchFields} />
             </div>
           )}
           {type === "FILTER" && (
@@ -110,7 +98,7 @@ const ApplicationCard = ({
                   type="mobile"
                   searchParams={searchParams}
                   statuses={statusMap}
-                // removeParam={removeParam}
+                  // removeParam={removeParam}
                 />
               }
             </div>
@@ -123,7 +111,7 @@ const ApplicationCard = ({
         </PopUp>
       )}
     </React.Fragment>
-  )
-}
+  );
+};
 
 export default ApplicationCard;

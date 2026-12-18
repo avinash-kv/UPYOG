@@ -12,7 +12,7 @@ import {
   Menu,
   Toast,
   ImageViewer,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 
 import ActionModal from "./Modal";
 import TLCaption from "../../../components/TLCaption";

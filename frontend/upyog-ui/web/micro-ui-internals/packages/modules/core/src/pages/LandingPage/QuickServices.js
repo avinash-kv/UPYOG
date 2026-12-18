@@ -6,7 +6,7 @@ import RainWaterHarvestingIcon from "./icons/RWHIcon";
 import AddServiceIcon from "./icons/SeviceIcon";
 import GrievanceIcon from "./icons/GrievanceIcon";
 import { useTranslation } from "react-i18next";
-import { Card } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card } from "@djb25/digit-ui-react-components";
 
 const QuickServices = () => {
   const { t } = useTranslation();
@@ -16,7 +16,7 @@ const QuickServices = () => {
     { icon: <MutationIcon />, label: "Apply for Mutation" },
     { icon: <GrievanceIcon />, label: "Apply for Grievance" },
     { icon: <AddServiceIcon />, label: "Add Service" },
-    { icon: <RainWaterHarvestingIcon />, label: "Rain Water Harvesting" }
+    { icon: <RainWaterHarvestingIcon />, label: "Rain Water Harvesting" },
   ];
 
   return (

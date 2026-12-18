@@ -81,17 +81,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  Card,
-  CardHeader,
-  CardSubHeader,
-  StatusTable,
-  Row,
-  LinkButton,
-  SubmitBar,
-  CheckBox,
-  EditIcon,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardHeader, CardSubHeader, StatusTable, Row, LinkButton, SubmitBar, CheckBox, EditIcon } from "@djb25/digit-ui-react-components";
 import {
   buildSummarySections,
   collectFormFileEntries,
@@ -174,10 +164,7 @@ const DynamicCheckPage = ({
    *
    * @returns {object}
    */
-  const formValues = useMemo(
-    () => extractWizardFormValues(value, config?.key, payloadKey),
-    [value, config, payloadKey]
-  );
+  const formValues = useMemo(() => extractWizardFormValues(value, config?.key, payloadKey), [value, config, payloadKey]);
 
   /**
    * Splits routeConfig.form into:
@@ -186,10 +173,7 @@ const DynamicCheckPage = ({
    *
    * @returns {{ sections: object[], fileFields: object[] }}
    */
-  const { sections, fileFields } = useMemo(
-    () => buildSummarySections(routeConfig?.form || []),
-    [routeConfig]
-  );
+  const { sections, fileFields } = useMemo(() => buildSummarySections(routeConfig?.form || []), [routeConfig]);
 
   /**
    * Uploaded file entries derived from fileFields + formValues
@@ -197,10 +181,7 @@ const DynamicCheckPage = ({
    *
    * @returns {object[]}
    */
-  const uploadedFiles = useMemo(
-    () => collectFormFileEntries(fileFields, formValues, t),
-    [fileFields, formValues, t]
-  );
+  const uploadedFiles = useMemo(() => collectFormFileEntries(fileFields, formValues, t), [fileFields, formValues, t]);
 
   /**
    * Resolves a summary cell's display text for one field config
@@ -209,8 +190,7 @@ const DynamicCheckPage = ({
    * @param {object} fc - Leaf field config from a summary section.
    * @returns {string}
    */
-  const resolveValue = (fc) =>
-    resolveSummaryFieldValue(fc, { formValues, extraData, formatDate, checkNA, t });
+  const resolveValue = (fc) => resolveSummaryFieldValue(fc, { formValues, extraData, formatDate, checkNA, t });
 
   /**
    * Fetches download URLs for uploaded filestore ids and builds previewDocs.
@@ -223,17 +203,16 @@ const DynamicCheckPage = ({
 
     if (uploadedFiles.length === 0) {
       if (mounted) setPreviewDocs([]);
-      return () => { mounted = false; };
+      return () => {
+        mounted = false;
+      };
     }
 
     const filestoreIds = uploadedFiles.map((f) => f.id);
-    const idToLabelMap = Object.fromEntries(
-      uploadedFiles.map((f) => [f.id, f.label])
-    );
+    const idToLabelMap = Object.fromEntries(uploadedFiles.map((f) => [f.id, f.label]));
 
     setLoadingDocs(true);
-    const tenantId =
-      Digit.ULBService.getCurrentTenantId() || Digit.ULBService.getStateId();
+    const tenantId = Digit.ULBService.getCurrentTenantId() || Digit.ULBService.getStateId();
 
     Digit.UploadServices.Filefetch(filestoreIds, tenantId)
       .then((res) => {
@@ -275,7 +254,9 @@ const DynamicCheckPage = ({
       })
       .finally(() => mounted && setLoadingDocs(false));
 
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [uploadedFiles]);
 
   /**
@@ -285,21 +266,15 @@ const DynamicCheckPage = ({
 
   return (
     <Card>
-      <CardHeader>
-        {t(summaryHeaderCode || routeConfig?.texts?.header || "CS_COMMON_SUMMARY")}
-      </CardHeader>
+      <CardHeader>{t(summaryHeaderCode || routeConfig?.texts?.header || "CS_COMMON_SUMMARY")}</CardHeader>
 
       {sections.map((section, sIdx) => {
-        const fieldsToShow = section.fields.filter(
-          (fc) => resolveValue(fc) !== "NA" && resolveValue(fc) !== t("CS_COMMON_NA")
-        );
+        const fieldsToShow = section.fields.filter((fc) => resolveValue(fc) !== "NA" && resolveValue(fc) !== t("CS_COMMON_NA"));
         if (fieldsToShow.length === 0) return null;
 
         return (
           <React.Fragment key={section.headerCode || `section-${sIdx}`}>
-            <CardSubHeader>
-              {t(section.headerCode || defaultSectionHeaderCode)}
-            </CardSubHeader>
+            <CardSubHeader>{t(section.headerCode || defaultSectionHeaderCode)}</CardSubHeader>
             <StatusTable>
               {fieldsToShow.map((fc, fIdx) => (
                 <Row
@@ -307,9 +282,9 @@ const DynamicCheckPage = ({
                   label={t(resolveFieldLabelKey(fc, formValues))}
                   text={resolveValue(fc)}
                   actionButton={
-                    !viewOnly && sIdx === 0 && fIdx === 0 && editRoute
-                      ? <ActionButton jumpTo={editRoute} editNavigationState={editNavigationState} />
-                      : undefined
+                    !viewOnly && sIdx === 0 && fIdx === 0 && editRoute ? (
+                      <ActionButton jumpTo={editRoute} editNavigationState={editNavigationState} />
+                    ) : undefined
                   }
                 />
               ))}
@@ -325,22 +300,14 @@ const DynamicCheckPage = ({
             <div className="dynamic-check-page__loading">{t("CS_LOADING")}</div>
           ) : previewDocs.length > 0 && DocumentPreview ? (
             <div className="dynamic-check-page__preview">
-              <DocumentPreview
-                documents={previewDocs}
-                pdfSize={48}
-                labelWidth={220}
-                useThumbnails
-                thumbSize={80}
-              />
+              <DocumentPreview documents={previewDocs} pdfSize={48} labelWidth={220} useThumbnails thumbSize={80} />
             </div>
           ) : (
             <div className="dynamic-check-page__file-list">
               {uploadedFiles.map((file) => (
                 <div key={file.id} className="dynamic-check-page__file-item">
                   <div className="dynamic-check-page__file-label">{file.label}</div>
-                  {file.fileName && file.fileName !== file.id ? (
-                    <div className="dynamic-check-page__file-ref">{file.fileName}</div>
-                  ) : null}
+                  {file.fileName && file.fileName !== file.id ? <div className="dynamic-check-page__file-ref">{file.fileName}</div> : null}
                 </div>
               ))}
             </div>
@@ -351,19 +318,11 @@ const DynamicCheckPage = ({
       {!viewOnly && (
         <>
           <div className="dynamic-check-page__declaration">
-            <CheckBox
-              label={t(declarationCode)}
-              onChange={handleAgreeChange}
-              value={agree}
-            />
+            <CheckBox label={t(declarationCode)} onChange={handleAgreeChange} value={agree} />
           </div>
 
           <div className="dynamic-check-page__submit">
-            <SubmitBar
-              label={t(submitLabelCode)}
-              onSubmit={onSubmit}
-              disabled={!agree || isSubmitting}
-            />
+            <SubmitBar label={t(submitLabelCode)} onSubmit={onSubmit} disabled={!agree || isSubmitting} />
           </div>
         </>
       )}

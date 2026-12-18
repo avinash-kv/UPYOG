@@ -1,32 +1,27 @@
-import { ActionLinks, CardSectionHeader, CheckPoint, ConnectingCheckPoints, Loader, SubmitBar, LinkButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { ActionLinks, CardSectionHeader, CheckPoint, ConnectingCheckPoints, Loader, SubmitBar, LinkButton } from "@djb25/digit-ui-react-components";
 import React, { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 //TODO : make it a react component
 import TLWFCaption from "./TLWFCaption";
 
-const TLWFApplicationTimeline = props => {
-  const {
-    t
-  } = useTranslation();
+const TLWFApplicationTimeline = (props) => {
+  const { t } = useTranslation();
   const businessService = props.application?.businessService;
-  const {
-    isLoading,
-    data
-  } = Digit.Hooks.useWorkflowDetails({
+  const { isLoading, data } = Digit.Hooks.useWorkflowDetails({
     tenantId: props.application?.tenantId,
     id: props.id,
-    moduleCode: businessService
+    moduleCode: businessService,
   });
   const [showAllTimeline, setShowAllTimeline] = useState(false);
   function OpenImage(imageSource, index, thumbnailsToShow) {
     window.open(thumbnailsToShow?.fullImage?.[0], "_blank");
   }
-  const getTimelineCaptions = checkpoint => {
+  const getTimelineCaptions = (checkpoint) => {
     if (checkpoint.state === "INITIATE") {
       const caption = {
         date: Digit.DateUtils.ConvertTimestampToDate(props.application?.auditDetails?.createdTime),
-        source: props.application?.tradeLicenseDetail?.channel || ""
+        source: props.application?.tradeLicenseDetail?.channel || "",
       };
       return <TLWFCaption data={caption} />;
     } else {
@@ -42,7 +37,7 @@ const TLWFApplicationTimeline = props => {
         mobileNumber: checkpoint?.assignes?.[0]?.mobileNumber,
         comment: t(checkpoint?.comment),
         wfComment: checkpoint.wfComment,
-        thumbnailsToShow: checkpoint?.thumbnailsToShow
+        thumbnailsToShow: checkpoint?.thumbnailsToShow,
       };
       return <TLWFCaption data={caption} OpenImage={OpenImage} />;
     }
@@ -51,24 +46,45 @@ const TLWFApplicationTimeline = props => {
     return <Loader />;
   }
   const toggleTimeline = () => {
-    setShowAllTimeline(prev => !prev);
+    setShowAllTimeline((prev) => !prev);
   };
-  return <React.Fragment>
-      {!isLoading && <Fragment>
-          {data?.timeline?.length > 0 && <CardSectionHeader className="tl-tlwf-application-timeline-card">
-              {t("CS_APPLICATION_DETAILS_APPLICATION_TIMELINE")}
-            </CardSectionHeader>}
-          {data?.timeline && data?.timeline?.length === 1 ? <CheckPoint isCompleted={true} label={t(data?.timeline[0]?.state && `WF_${businessService}_${data.timeline[0].state}` || "NA")} customChild={getTimelineCaptions(data?.timeline[0])} /> : <ConnectingCheckPoints>
-              {data?.timeline && data?.timeline.slice(0, showAllTimeline ? data.timeline.length : 2).map((checkpoint, index, arr) => {
-          return <React.Fragment key={index}>
-                      <CheckPoint keyValue={index} isCompleted={index === 0} label={checkpoint.state ? t(`WF_NEW${businessService}_${checkpoint.state}`) : "NA"} customChild={getTimelineCaptions(checkpoint)} />
-                    </React.Fragment>;
-        })}
-            </ConnectingCheckPoints>}
-          {data?.timeline?.length > 2 && <LinkButton label={showAllTimeline ? t("COLLAPSE") : t("VIEW_TIMELINE")} onClick={toggleTimeline}>
-            </LinkButton>}
-        </Fragment>}
+  return (
+    <React.Fragment>
+      {!isLoading && (
+        <Fragment>
+          {data?.timeline?.length > 0 && (
+            <CardSectionHeader className="tl-tlwf-application-timeline-card">{t("CS_APPLICATION_DETAILS_APPLICATION_TIMELINE")}</CardSectionHeader>
+          )}
+          {data?.timeline && data?.timeline?.length === 1 ? (
+            <CheckPoint
+              isCompleted={true}
+              label={t((data?.timeline[0]?.state && `WF_${businessService}_${data.timeline[0].state}`) || "NA")}
+              customChild={getTimelineCaptions(data?.timeline[0])}
+            />
+          ) : (
+            <ConnectingCheckPoints>
+              {data?.timeline &&
+                data?.timeline.slice(0, showAllTimeline ? data.timeline.length : 2).map((checkpoint, index, arr) => {
+                  return (
+                    <React.Fragment key={index}>
+                      <CheckPoint
+                        keyValue={index}
+                        isCompleted={index === 0}
+                        label={checkpoint.state ? t(`WF_NEW${businessService}_${checkpoint.state}`) : "NA"}
+                        customChild={getTimelineCaptions(checkpoint)}
+                      />
+                    </React.Fragment>
+                  );
+                })}
+            </ConnectingCheckPoints>
+          )}
+          {data?.timeline?.length > 2 && (
+            <LinkButton label={showAllTimeline ? t("COLLAPSE") : t("VIEW_TIMELINE")} onClick={toggleTimeline}></LinkButton>
+          )}
+        </Fragment>
+      )}
       {/* {data && showNextActions(data?.nextActions)} */}
-    </React.Fragment>;
+    </React.Fragment>
+  );
 };
 export default TLWFApplicationTimeline;

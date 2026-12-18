@@ -7,7 +7,7 @@ import {
   CitizenHomeCard,
   CHBIcon,
   PropertyHouse,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -86,19 +86,194 @@ const App = () => {
           />
           <div className="employee-form-content abcd">
             <Routes>
-              <Route path="inbox/*" element={<PrivateRoute>{Digit.UserService.hasAccess(["WT_VENDOR"]) ? <Inbox useNewInboxAPI parentRoute={path} moduleCode="WT" businessService="watertanker" filterComponent="WT_INBOX_FILTER" initialStates={inboxInitialStateWT} isInbox /> : <Navigate replace to="/digit-ui/access-denied" />}</PrivateRoute>} />
-              <Route path="mt/inbox/*" element={<PrivateRoute>{Digit.UserService.hasAccess(["MT_VENDOR"]) ? <Inbox useNewInboxAPI parentRoute={path} businessService="mobileToilet" moduleCode="MT" filterComponent="WT_INBOX_FILTER" initialStates={inboxInitialStateMT} isInbox /> : <Navigate replace to="/digit-ui/access-denied" />}</PrivateRoute>} />
-              <Route path="request-service/*" element={<PrivateRoute><WTCreate /></PrivateRoute>} />
-              <Route path="status/*" element={<PrivateRoute><WTMyApplications /></PrivateRoute>} />
-              <Route path="booking/waterTanker/:acknowledgementIds/:tenantId" element={<PrivateRoute><WTApplicationDetails /></PrivateRoute>} />
-              <Route path="booking/mobileToilet/:acknowledgementIds/:tenantId" element={<PrivateRoute><MTApplicationDetails /></PrivateRoute>} />
-              <Route path="booking/treePruning/:acknowledgementIds/:tenantId" element={<PrivateRoute><TPApplicationDetails /></PrivateRoute>} />
-              <Route path="booking-details/:id" element={<PrivateRoute>{Digit.UserService.hasAccess(["WT_VENDOR", "MT_VENDOR"]) ? <ApplicationDetails parentRoute={path} /> : <Navigate replace to="/digit-ui/access-denied" />}</PrivateRoute>} />
-              <Route path="bookingsearch/booking-details/:id" element={<PrivateRoute>{Digit.UserService.hasAccess(["WT_VENDOR", "MT_VENDOR"]) ? <ApplicationDetails parentRoute={path} /> : <Navigate replace to="/digit-ui/access-denied" />}</PrivateRoute>} />
-              <Route path="wt-Vendor" element={<PrivateRoute>{Digit.UserService.hasAccess(["WT_VENDOR"]) ? <div style={{ display: "flex", gap: "24px", flexWrap: "wrap", width: "100%", padding: "8px 0" }}><CitizenHomeCard header={t("WT_MODULE_NAME")} links={[{ i18nKey: t("ES_COMMON_INBOX"), link: `${APPLICATION_PATH}/citizen/wt/inbox` }, { i18nKey: t("ES_COMMON_APPLICATION_SEARCH"), link: `${APPLICATION_PATH}/citizen/wt/my-bookings` }, { i18nKey: t("WT_REQUEST_TANKER"), link: `${APPLICATION_PATH}/citizen/wt/request-service` }]} Icon={() => <CHBIcon className="fill-path-primary-main" />} /><CitizenHomeCard header={t("TITLE_VENDOR_MANAGEMENT")} links={[{ i18nKey: t("SEARCH_VENDOR"), link: `${APPLICATION_PATH}/citizen/vendor/search-vendor` }]} Icon={() => <PropertyHouse className="fill-path-primary-main" />} /></div> : <Navigate replace to={{ pathname: `${APPLICATION_PATH}/citizen/login`, state: { from: `${path}/wt-Vendor`, role: "WT_VENDOR" } }} />}</PrivateRoute>} />
-              <Route path="mt-Vendor" element={<PrivateRoute>{Digit.UserService.hasAccess(["MT_VENDOR"]) ? <div style={{ display: "flex", gap: "24px", flexWrap: "wrap", width: "100%", padding: "8px 0" }}><CitizenHomeCard header={t("ACTION_TEST_MT")} links={[{ i18nKey: t("ES_COMMON_INBOX"), link: `${APPLICATION_PATH}/citizen/wt/mt/inbox` }, { i18nKey: t("ES_COMMON_APPLICATION_SEARCH"), link: `${APPLICATION_PATH}/citizen/wt/mt/my-bookings` }, { i18nKey: t("MT_REQUEST_TANKER"), link: `${APPLICATION_PATH}/citizen/wt/request-service` }]} Icon={() => <CHBIcon className="fill-path-primary-main" />} /><CitizenHomeCard header={t("TITLE_VENDOR_MANAGEMENT")} links={[{ i18nKey: t("SEARCH_VENDOR"), link: `${APPLICATION_PATH}/citizen/vendor/search-vendor` }]} Icon={() => <PropertyHouse className="fill-path-primary-main" />} /></div> : <Navigate replace to={{ pathname: `${APPLICATION_PATH}/citizen/login`, state: { from: `${path}/mt-Vendor`, role: "MT_VENDOR" } }} />}</PrivateRoute>} />
-              <Route path="my-bookings/*" element={<PrivateRoute>{Digit.UserService.hasAccess(["WT_VENDOR"]) ? <SearchApp parentRoute={path} moduleCode="WT" /> : <Navigate replace to="/digit-ui/access-denied" />}</PrivateRoute>} />
-              <Route path="mt/my-bookings/*" element={<PrivateRoute>{Digit.UserService.hasAccess(["MT_VENDOR"]) ? <SearchApp parentRoute={path} moduleCode="MT" /> : <Navigate replace to="/digit-ui/access-denied" />}</PrivateRoute>} />
+              <Route
+                path="inbox/*"
+                element={
+                  <PrivateRoute>
+                    {Digit.UserService.hasAccess(["WT_VENDOR"]) ? (
+                      <Inbox
+                        useNewInboxAPI
+                        parentRoute={path}
+                        moduleCode="WT"
+                        businessService="watertanker"
+                        filterComponent="WT_INBOX_FILTER"
+                        initialStates={inboxInitialStateWT}
+                        isInbox
+                      />
+                    ) : (
+                      <Navigate replace to="/digit-ui/access-denied" />
+                    )}
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="mt/inbox/*"
+                element={
+                  <PrivateRoute>
+                    {Digit.UserService.hasAccess(["MT_VENDOR"]) ? (
+                      <Inbox
+                        useNewInboxAPI
+                        parentRoute={path}
+                        businessService="mobileToilet"
+                        moduleCode="MT"
+                        filterComponent="WT_INBOX_FILTER"
+                        initialStates={inboxInitialStateMT}
+                        isInbox
+                      />
+                    ) : (
+                      <Navigate replace to="/digit-ui/access-denied" />
+                    )}
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="request-service/*"
+                element={
+                  <PrivateRoute>
+                    <WTCreate />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="status/*"
+                element={
+                  <PrivateRoute>
+                    <WTMyApplications />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="booking/waterTanker/:acknowledgementIds/:tenantId"
+                element={
+                  <PrivateRoute>
+                    <WTApplicationDetails />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="booking/mobileToilet/:acknowledgementIds/:tenantId"
+                element={
+                  <PrivateRoute>
+                    <MTApplicationDetails />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="booking/treePruning/:acknowledgementIds/:tenantId"
+                element={
+                  <PrivateRoute>
+                    <TPApplicationDetails />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="booking-details/:id"
+                element={
+                  <PrivateRoute>
+                    {Digit.UserService.hasAccess(["WT_VENDOR", "MT_VENDOR"]) ? (
+                      <ApplicationDetails parentRoute={path} />
+                    ) : (
+                      <Navigate replace to="/digit-ui/access-denied" />
+                    )}
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="bookingsearch/booking-details/:id"
+                element={
+                  <PrivateRoute>
+                    {Digit.UserService.hasAccess(["WT_VENDOR", "MT_VENDOR"]) ? (
+                      <ApplicationDetails parentRoute={path} />
+                    ) : (
+                      <Navigate replace to="/digit-ui/access-denied" />
+                    )}
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="wt-Vendor"
+                element={
+                  <PrivateRoute>
+                    {Digit.UserService.hasAccess(["WT_VENDOR"]) ? (
+                      <div style={{ display: "flex", gap: "24px", flexWrap: "wrap", width: "100%", padding: "8px 0" }}>
+                        <CitizenHomeCard
+                          header={t("WT_MODULE_NAME")}
+                          links={[
+                            { i18nKey: t("ES_COMMON_INBOX"), link: `${APPLICATION_PATH}/citizen/wt/inbox` },
+                            { i18nKey: t("ES_COMMON_APPLICATION_SEARCH"), link: `${APPLICATION_PATH}/citizen/wt/my-bookings` },
+                            { i18nKey: t("WT_REQUEST_TANKER"), link: `${APPLICATION_PATH}/citizen/wt/request-service` },
+                          ]}
+                          Icon={() => <CHBIcon className="fill-path-primary-main" />}
+                        />
+                        <CitizenHomeCard
+                          header={t("TITLE_VENDOR_MANAGEMENT")}
+                          links={[{ i18nKey: t("SEARCH_VENDOR"), link: `${APPLICATION_PATH}/citizen/vendor/search-vendor` }]}
+                          Icon={() => <PropertyHouse className="fill-path-primary-main" />}
+                        />
+                      </div>
+                    ) : (
+                      <Navigate
+                        replace
+                        to={{ pathname: `${APPLICATION_PATH}/citizen/login`, state: { from: `${path}/wt-Vendor`, role: "WT_VENDOR" } }}
+                      />
+                    )}
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="mt-Vendor"
+                element={
+                  <PrivateRoute>
+                    {Digit.UserService.hasAccess(["MT_VENDOR"]) ? (
+                      <div style={{ display: "flex", gap: "24px", flexWrap: "wrap", width: "100%", padding: "8px 0" }}>
+                        <CitizenHomeCard
+                          header={t("ACTION_TEST_MT")}
+                          links={[
+                            { i18nKey: t("ES_COMMON_INBOX"), link: `${APPLICATION_PATH}/citizen/wt/mt/inbox` },
+                            { i18nKey: t("ES_COMMON_APPLICATION_SEARCH"), link: `${APPLICATION_PATH}/citizen/wt/mt/my-bookings` },
+                            { i18nKey: t("MT_REQUEST_TANKER"), link: `${APPLICATION_PATH}/citizen/wt/request-service` },
+                          ]}
+                          Icon={() => <CHBIcon className="fill-path-primary-main" />}
+                        />
+                        <CitizenHomeCard
+                          header={t("TITLE_VENDOR_MANAGEMENT")}
+                          links={[{ i18nKey: t("SEARCH_VENDOR"), link: `${APPLICATION_PATH}/citizen/vendor/search-vendor` }]}
+                          Icon={() => <PropertyHouse className="fill-path-primary-main" />}
+                        />
+                      </div>
+                    ) : (
+                      <Navigate
+                        replace
+                        to={{ pathname: `${APPLICATION_PATH}/citizen/login`, state: { from: `${path}/mt-Vendor`, role: "MT_VENDOR" } }}
+                      />
+                    )}
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="my-bookings/*"
+                element={
+                  <PrivateRoute>
+                    {Digit.UserService.hasAccess(["WT_VENDOR"]) ? (
+                      <SearchApp parentRoute={path} moduleCode="WT" />
+                    ) : (
+                      <Navigate replace to="/digit-ui/access-denied" />
+                    )}
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="mt/my-bookings/*"
+                element={
+                  <PrivateRoute>
+                    {Digit.UserService.hasAccess(["MT_VENDOR"]) ? (
+                      <SearchApp parentRoute={path} moduleCode="MT" />
+                    ) : (
+                      <Navigate replace to="/digit-ui/access-denied" />
+                    )}
+                  </PrivateRoute>
+                }
+              />
               <Route path="*" element={<Navigate replace to="wt-Vendor" />} />
             </Routes>
           </div>

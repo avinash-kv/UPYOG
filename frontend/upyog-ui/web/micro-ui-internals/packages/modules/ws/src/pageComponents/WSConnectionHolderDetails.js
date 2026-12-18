@@ -10,7 +10,7 @@ import {
   WrapUnMaskComponent,
   FormStep,
   FieldLabelWithTooltip,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import Timeline from "../components/Timeline";
 import _ from "lodash";
 import React, { useEffect, useState } from "react";

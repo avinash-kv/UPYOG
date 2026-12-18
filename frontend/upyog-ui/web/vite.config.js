@@ -60,7 +60,7 @@
  *
  * Why this matters:
  * - Allows importing internal packages like:
- *      import Something from "@upyog/digit-ui-react-components";
+ *      import Something from "@djb25/digit-ui-react-components";
  * - Prevents Vite from resolving them from node_modules.
  * - Ensures local development uses latest source/build.
  *
@@ -173,7 +173,6 @@ import { apiPaths } from "./setupProxy";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const isProd = mode === "production";
@@ -181,9 +180,7 @@ export default defineConfig(({ mode }) => {
   const proxyTarget = env.REACT_APP_PROXY_API || "https://upyog.niua.org";
   const assetsTarget = env.REACT_APP_PROXY_ASSETS || proxyTarget;
 
-
   const packagesRoot = path.resolve(__dirname, "micro-ui-internals/packages");
-
 
   function getAliases() {
     const aliases = {};
@@ -201,9 +198,7 @@ export default defineConfig(({ mode }) => {
      *   "micro-ui-internals/packages/modules/ads" → "ads"
      *   "micro-ui-internals/packages/libraries"   → "libraries"
      */
-    const activeWorkspaces = new Set(
-      workspaces.map(ws => ws.split("/").pop())
-    );
+    const activeWorkspaces = new Set(workspaces.map((ws) => ws.split("/").pop()));
 
     /**
      * Registers a Vite alias for a package if and only if it is listed
@@ -223,9 +218,7 @@ export default defineConfig(({ mode }) => {
       const packageName = pkgDir.split("/").pop();
       if (!activeWorkspaces.has(packageName)) return;
 
-      const entry = main
-        ? path.join(pkgDir, main)
-        : path.join(pkgDir, "src", "index.js");
+      const entry = main ? path.join(pkgDir, main) : path.join(pkgDir, "src", "index.js");
 
       if (fs.existsSync(entry)) {
         aliases[name] = entry;
@@ -239,8 +232,8 @@ export default defineConfig(({ mode }) => {
     const modulesDir = path.join(packagesRoot, "modules");
     if (fs.existsSync(modulesDir)) {
       fs.readdirSync(modulesDir)
-        .map(pkg => path.join(modulesDir, pkg))
-        .filter(pkgDir => fs.statSync(pkgDir).isDirectory())
+        .map((pkg) => path.join(modulesDir, pkg))
+        .filter((pkgDir) => fs.statSync(pkgDir).isDirectory())
         .forEach(register);
     }
 
@@ -255,11 +248,10 @@ export default defineConfig(({ mode }) => {
       path.join(packagesRoot, "css"),
     ];
 
-    sharedPackages.filter(pkgDir => fs.existsSync(pkgDir)).forEach(register);
+    sharedPackages.filter((pkgDir) => fs.existsSync(pkgDir)).forEach(register);
 
     return aliases;
   }
-
 
   const moduleAliases = getAliases();
 
@@ -283,13 +275,15 @@ export default defineConfig(({ mode }) => {
         resolveId(source) {
           if (source.endsWith(virtualCssSuffix)) {
             const clean = source.startsWith("/digit-ui/") ? source.slice("/digit-ui".length) : source;
-            const candidate = clean.startsWith("/") ? path.resolve(__dirname, "." + clean) : path.resolve(__dirname, clean);
+            const candidate = clean.startsWith("/")
+              ? path.resolve(__dirname, "." + clean)
+              : path.resolve(__dirname, clean);
             if (fs.existsSync(candidate.slice(0, -virtualCssSuffix.length))) {
               return candidate;
             }
           }
-          if (source.startsWith("@nudmcdgnpm/upyog-css/src/") && source.endsWith(".scss")) {
-            const rel = source.slice("@nudmcdgnpm/upyog-css/src/".length);
+          if (source.startsWith("@djb25/upyog-css/src/") && source.endsWith(".scss")) {
+            const rel = source.slice("@djb25/upyog-css/src/".length);
             const target = path.resolve(cssSrcRoot, rel);
             if (fs.existsSync(target)) {
               return target + virtualCssSuffix;
@@ -407,7 +401,15 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: moduleAliases,
       preserveSymlinks: true,
-      dedupe: ["react", "react-dom", "@tanstack/react-query", "react-router-dom", "i18next", "react-i18next", "@nudmcdgnpm/digit-ui-react-components"],
+      dedupe: [
+        "react",
+        "react-dom",
+        "@tanstack/react-query",
+        "react-router-dom",
+        "i18next",
+        "react-i18next",
+        "@djb25/digit-ui-react-components",
+      ],
     },
 
     esbuild: {
@@ -428,10 +430,7 @@ export default defineConfig(({ mode }) => {
       watch: {
         usePolling: process.env.VITE_USE_POLLING === "true",
         ignored: ["**/node_modules/**", "**/dist/**", "**/build/**", "**/.git/**"],
-        include: [
-          path.resolve(__dirname, "micro-ui-internals/packages/**"),
-          path.resolve(__dirname, "src/**"),
-        ],
+        include: [path.resolve(__dirname, "micro-ui-internals/packages/**"), path.resolve(__dirname, "src/**")],
       },
       hmr: true,
     },
@@ -447,7 +446,6 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
-
 
     optimizeDeps: {
       include: [

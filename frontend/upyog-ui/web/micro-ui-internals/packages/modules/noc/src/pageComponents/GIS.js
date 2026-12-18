@@ -3,7 +3,7 @@
 and select geographical location details (latitude, longitude, pincode, place name) for an NOC application.
  */
 import React, { useState } from "react";
-import { LocationSearchCard } from "@nudmcdgnpm/digit-ui-react-components";
+import { LocationSearchCard } from "@djb25/digit-ui-react-components";
 
 const GIS = ({ t, onSelect, formData = {}, handleRemove, onSave }) => {
   const [pincode, setPincode] = useState(formData?.location?.pincode || "");

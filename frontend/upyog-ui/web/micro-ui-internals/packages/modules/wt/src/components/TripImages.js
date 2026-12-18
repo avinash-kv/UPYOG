@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ViewsIcon, Modal, Card } from "@nudmcdgnpm/digit-ui-react-components";
+import { ViewsIcon, Modal, Card } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
 const TripImages = ({ startFileStoreId, endFileStoreId }) => {

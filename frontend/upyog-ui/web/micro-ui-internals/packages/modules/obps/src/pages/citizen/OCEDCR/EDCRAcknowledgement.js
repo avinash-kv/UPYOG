@@ -1,6 +1,6 @@
-import { Banner, Card, CardText, LinkButton, SubmitBar, Toast } from "@nudmcdgnpm/digit-ui-react-components";
-import React, { useState, useEffect }  from "react";
-import { Link,  } from "react-router-dom";
+import { Banner, Card, CardText, LinkButton, SubmitBar, Toast } from "@djb25/digit-ui-react-components";
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 const EDCRAcknowledgement = (props) => {
@@ -8,8 +8,8 @@ const EDCRAcknowledgement = (props) => {
   const navigate = Digit.Hooks.useCustomNavigate();
   const [showToast, setShowToast] = useState(false);
 
-  useEffect(() => { 
-    if (props?.data?.type == "ERROR" && !showToast) setShowToast(true); 
+  useEffect(() => {
+    if (props?.data?.type == "ERROR" && !showToast) setShowToast(true);
   }, [props?.data?.data]);
 
   if (props?.data?.type == "ERROR") {
@@ -25,15 +25,15 @@ const EDCRAcknowledgement = (props) => {
           className="obps-edcracknowledgement-fullwidth"
         />
         <div className="obps-edcracknowledgement-container-padding">
-          <Link to={`/upyog-ui/citizen`} >
+          <Link to={`/upyog-ui/citizen`}>
             <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
           </Link>
         </div>
-        {showToast ? <Toast error={"error"} label={t(props?.data?.data)} onClose={() => setShowToast(null)} isDleteBtn={true}/> : null}
+        {showToast ? <Toast error={"error"} label={t(props?.data?.data)} onClose={() => setShowToast(null)} isDleteBtn={true} /> : null}
       </Card>
-    )
+    );
   }
-  
+
   sessionStorage.setItem("isEDCRDisable", JSON.stringify(true));
   sessionStorage.setItem("isPermitApplication", true);
   const edcrData = props?.data?.[0];
@@ -44,11 +44,11 @@ const EDCRAcknowledgement = (props) => {
 
   useEffect(() => {
     if (!homePageUrlLinksLoading && homePageUrlLinks?.BPA?.homePageUrlLinks?.length > 0) {
-      homePageUrlLinks?.BPA?.homePageUrlLinks?.map(linkData => {
+      homePageUrlLinks?.BPA?.homePageUrlLinks?.map((linkData) => {
         if (linkData?.applicationType === edcrData?.appliactionType && linkData?.serviceType === edcrData?.applicationSubType) {
           setBpaLinks({
             linkData: linkData,
-            edcrNumber: edcrData?.edcrNumber
+            edcrNumber: edcrData?.edcrNumber,
           });
         }
       });
@@ -56,7 +56,7 @@ const EDCRAcknowledgement = (props) => {
   }, [!homePageUrlLinksLoading]);
 
   const printReciept = async () => {
-    var win = window.open(edcrData.planReport, '_blank');
+    var win = window.open(edcrData.planReport, "_blank");
     if (win) {
       win.focus();
     }
@@ -64,7 +64,7 @@ const EDCRAcknowledgement = (props) => {
 
   return (
     <div>
-      {edcrData?.status == "Accepted" ?
+      {edcrData?.status == "Accepted" ? (
         <Card className="obps-edcracknowledgement-card">
           <Banner
             message={t("BPA_OC_EDCR_ACKNOWLEDGEMENT_SUCCESS_MESSAGE_LABEL")}
@@ -84,16 +84,27 @@ const EDCRAcknowledgement = (props) => {
             {t("EDCR_DOWNLOAD_SCRUTINY_REPORT_LABEL")}
           </div>
           <div className="obps-edcracknowledgement-container-padding-2">
-          <Link to={{pathname: `/upyog-ui/citizen/obps/${bpaLinks?.linkData?.flow?.toLowerCase()}/${edcrData?.appliactionType?.toLowerCase()}/${edcrData?.applicationSubType?.toLowerCase()}/docs-required`, state: bpaLinks}} replace >
-              <SubmitBar label={t("BPA_APPLY_OC_FOR_BPA_LABEL")} className={"oc-aknowledgement-screen"} onSubmit={() => (sessionStorage.setItem("clickOnBPAApplyAfterEDCR",true))}/>
+            <Link
+              to={{
+                pathname: `/upyog-ui/citizen/obps/${bpaLinks?.linkData?.flow?.toLowerCase()}/${edcrData?.appliactionType?.toLowerCase()}/${edcrData?.applicationSubType?.toLowerCase()}/docs-required`,
+                state: bpaLinks,
+              }}
+              replace
+            >
+              <SubmitBar
+                label={t("BPA_APPLY_OC_FOR_BPA_LABEL")}
+                className={"oc-aknowledgement-screen"}
+                onSubmit={() => sessionStorage.setItem("clickOnBPAApplyAfterEDCR", true)}
+              />
             </Link>
           </div>
           <div className="obps-edcracknowledgement-top-spacing-2">
-            <Link to={`/upyog-ui/citizen`} >
+            <Link to={`/upyog-ui/citizen`}>
               <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} />
             </Link>
           </div>
-        </Card> :
+        </Card>
+      ) : (
         <Card className="obps-edcracknowledgement-card">
           <Banner
             message={t("BPA_OC_EDCR_ACKNOWLEDGEMENT_REJECTED_MESSAGE_LABEL")}
@@ -113,12 +124,12 @@ const EDCRAcknowledgement = (props) => {
             {t("EDCR_DOWNLOAD_SCRUTINY_REPORT_LABEL")}
           </div>
           <div className="obps-edcracknowledgement-container-padding-3">
-            <Link to={`/upyog-ui/citizen`} >
+            <Link to={`/upyog-ui/citizen`}>
               <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
             </Link>
           </div>
         </Card>
-      }
+      )}
     </div>
   );
 };

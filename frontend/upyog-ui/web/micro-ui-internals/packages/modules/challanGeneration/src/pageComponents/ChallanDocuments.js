@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CardLabel, UploadFile, Toast, LabelFieldPair, ActionBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, UploadFile, Toast, LabelFieldPair, ActionBar } from "@djb25/digit-ui-react-components";
 import { Loader } from "../components/Loader";
 import exifr from "exifr";
 
@@ -217,8 +217,6 @@ function CGSelectDocument({ t, document: doc, setDocuments, setError, documents,
   const [isHidden, setHidden] = useState(false);
 
   const [isUploading, setIsUploading] = useState(false);
-
-
 
   const hasValue = (value) => {
     return value !== null && value !== undefined && value !== "";
@@ -586,7 +584,6 @@ function CGSelectDocument({ t, document: doc, setDocuments, setError, documents,
       </LabelFieldPair>
 
       {isUploading && <Loader page={true} />}
-
     </div>
   );
 }

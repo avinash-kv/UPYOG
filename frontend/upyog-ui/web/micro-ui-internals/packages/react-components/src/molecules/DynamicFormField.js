@@ -70,21 +70,8 @@
  */
 
 import React, { useMemo } from "react";
-import {
-  CardLabel,
-  Dropdown,
-  TextInput,
-  DatePicker,
-  UploadFile,
-} from "@nudmcdgnpm/digit-ui-react-components";
-import {
-  toInputDate,
-  resolveFieldLabelKey,
-  getFieldWatchNames,
-  optionCode,
-  enrichDropdownSelection,
-  isFieldVisible,
-} from "../utilities/formUtils";
+import { CardLabel, Dropdown, TextInput, DatePicker, UploadFile } from "@djb25/digit-ui-react-components";
+import { toInputDate, resolveFieldLabelKey, getFieldWatchNames, optionCode, enrichDropdownSelection, isFieldVisible } from "../utilities/formUtils";
 import { formatDurationDisplay } from "../utilities/validators";
 
 /** Resolve DatePicker `min` from field.minDate ("today" or yyyy-MM-dd). */
@@ -112,9 +99,7 @@ const FieldLabel = ({ text, required, hasError, unit }) => (
   <CardLabel className={hasError ? "dynamic-form-field__label--error" : undefined}>
     {text}
     {unit && <span className="dynamic-form-field__unit"> {unit}</span>}
-    {required && (
-      <span className="astericColor dynamic-form-field__required"> *</span>
-    )}
+    {required && <span className="astericColor dynamic-form-field__required"> *</span>}
   </CardLabel>
 );
 
@@ -126,10 +111,7 @@ const FieldLabel = ({ text, required, hasError, unit }) => (
  * @param {string}  props.message Already-translated error text.
  * @returns {JSX.Element|null}
  */
-const FieldError = ({ show, message }) =>
-  show ? (
-    <p className="dynamic-form-field__error">{message}</p>
-  ) : null;
+const FieldError = ({ show, message }) => (show ? <p className="dynamic-form-field__error">{message}</p> : null);
 
 /**
  * Decorative magnifying-glass SVG for the lookup / search-card button.
@@ -229,20 +211,13 @@ const DynamicFormField = ({
    * @returns {RegExp|null}
    */
   const sanitizeRegex = useMemo(
-    () =>
-      validation.regex
-        ? new RegExp(validation.regex.pattern, validation.regex.flags || "")
-        : null,
-    [validation.regex]
+    () => (validation.regex ? new RegExp(validation.regex.pattern, validation.regex.flags || "") : null),
+    [validation.regex],
   );
 
   // ── Non-leaf: section header ─────────────────────────────────────────
   if (fieldConfig.type === "sectionHeader") {
-    return (
-      <h2 className="dynamic-form-field__section-header">
-        {t(fieldConfig.label?.code || fieldConfig.key)}
-      </h2>
-    );
+    return <h2 className="dynamic-form-field__section-header">{t(fieldConfig.label?.code || fieldConfig.key)}</h2>;
   }
 
   // ── Non-leaf: group of children in a row (respects visibleWhen) ──────
@@ -250,10 +225,7 @@ const DynamicFormField = ({
     if (!isFieldVisible(fieldConfig, formData)) return null;
     return (
       <div className="dynamic-form-field__group">
-        <FieldLabel
-          text={t(fieldConfig.label?.code || fieldConfig.key)}
-          unit={fieldConfig.label?.unit}
-        />
+        <FieldLabel text={t(fieldConfig.label?.code || fieldConfig.key)} unit={fieldConfig.label?.unit} />
         <div className="dynamic-form-field__group-row">
           {(fieldConfig.children || []).map((child) => (
             <DynamicFormField
@@ -309,9 +281,7 @@ const DynamicFormField = ({
     // Prefer the option object from the current list (stable reference by code).
     // String codes / stale objects otherwise leave Dropdown selectedVal blank.
     const selectedCode = optionCode(value);
-    const selected =
-      (selectedCode && options.find((o) => optionCode(o) === selectedCode)) ||
-      (value && typeof value === "object" ? value : null);
+    const selected = (selectedCode && options.find((o) => optionCode(o) === selectedCode)) || (value && typeof value === "object" ? value : null);
 
     return (
       <>
@@ -339,17 +309,9 @@ const DynamicFormField = ({
     return (
       <>
         <FieldLabel text={t(labelKey)} required={validation.required} hasError={hasError} />
-        <div
-          className="field dynamic-form-field__radio-group"
-          data-field-error={hasError ? "true" : undefined}
-        >
+        <div className="field dynamic-form-field__radio-group" data-field-error={hasError ? "true" : undefined}>
           {options.map((opt) => (
-            <label
-              key={opt.code}
-              className={`dynamic-form-field__radio-label${
-                radioDisabled ? ` dynamic-form-field__radio-label--disabled` : ""
-              }`}
-            >
+            <label key={opt.code} className={`dynamic-form-field__radio-label${radioDisabled ? ` dynamic-form-field__radio-label--disabled` : ""}`}>
               <input
                 type="radio"
                 name={name}
@@ -388,14 +350,9 @@ const DynamicFormField = ({
 
   // ── file upload ──────────────────────────────────────────────────────
   if (type === "file") {
-    const fileRef =
-      typeof value === "string"
-        ? value
-        : value?.filestoreId || value?.fileStoreId || value?.documentuuid;
+    const fileRef = typeof value === "string" ? value : value?.filestoreId || value?.fileStoreId || value?.documentuuid;
     const hasUploaded = Boolean(fileRef);
-    const uploadedLabel =
-      (typeof value === "object" && (value?.fileName || value?.name)) ||
-      t("CS_ACTION_FILEUPLOADED");
+    const uploadedLabel = (typeof value === "object" && (value?.fileName || value?.name)) || t("CS_ACTION_FILEUPLOADED");
 
     return (
       <>
@@ -422,17 +379,11 @@ const DynamicFormField = ({
       <>
         <FieldLabel text={t(labelKey)} required={validation.required} hasError={hasError} unit={textUnit} />
         <div className="field" data-field-error={hasError ? "true" : undefined}>
-          <div
-            className={`dynamic-form-field__lookup${
-              showSearchTextButton ? " dynamic-form-field__lookup--with-button" : ""
-            }`}
-          >
+          <div className={`dynamic-form-field__lookup${showSearchTextButton ? " dynamic-form-field__lookup--with-button" : ""}`}>
             <TextInput
               placeholder={t(placeholder || "")}
               value={value || ""}
-              onChange={(e) =>
-                applyTextInputChange(e, { name, sanitizeRegex, validation, onChange })
-              }
+              onChange={(e) => applyTextInputChange(e, { name, sanitizeRegex, validation, onChange })}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
@@ -445,23 +396,12 @@ const DynamicFormField = ({
             />
             <button
               type="button"
-              className={
-                showSearchTextButton
-                  ? "dynamic-form-field__lookup-btn"
-                  : "dynamic-form-field__lookup-icon"
-              }
-              disabled={
-                isDisabled ||
-                validation.disabled ||
-                isFieldSearching ||
-                !String(value || "").trim()
-              }
+              className={showSearchTextButton ? "dynamic-form-field__lookup-btn" : "dynamic-form-field__lookup-icon"}
+              disabled={isDisabled || validation.disabled || isFieldSearching || !String(value || "").trim()}
               onClick={() => onFieldSearch?.(name)}
               aria-label={t(field.searchButtonLabel || "ES_COMMON_SEARCH")}
             >
-              {showSearchTextButton
-                ? t(field.searchButtonLabel || "ES_COMMON_SEARCH")
-                : <SearchIcon />}
+              {showSearchTextButton ? t(field.searchButtonLabel || "ES_COMMON_SEARCH") : <SearchIcon />}
             </button>
           </div>
           <FieldError show={hasError} message={errorMsg} />
@@ -475,14 +415,8 @@ const DynamicFormField = ({
                   className="dynamic-form-field__suggest-item"
                   onClick={() => onSelectSearchResult?.(name, match)}
                 >
-                  <span className="dynamic-form-field__suggest-no">
-                    {match.label || match.estateNo}
-                  </span>
-                  {match.subtitle ? (
-                    <span className="dynamic-form-field__suggest-sub">
-                      {match.subtitle}
-                    </span>
-                  ) : null}
+                  <span className="dynamic-form-field__suggest-no">{match.label || match.estateNo}</span>
+                  {match.subtitle ? <span className="dynamic-form-field__suggest-sub">{match.subtitle}</span> : null}
                 </button>
               ))}
             </div>
@@ -518,11 +452,7 @@ const DynamicFormField = ({
                   <span>{t(panelForField.prefill.city)}</span>
                 </div>
               )}
-              <button
-                type="button"
-                className="dynamic-form-field__select-button"
-                onClick={() => onSelectSearchResult?.(name)}
-              >
+              <button type="button" className="dynamic-form-field__select-button" onClick={() => onSelectSearchResult?.(name)}>
                 {t(field.selectLabel || "CS_COMMON_SELECT")}
               </button>
             </div>
@@ -530,14 +460,8 @@ const DynamicFormField = ({
 
           {panelForField?.status === "notFound" && (
             <div className="dynamic-form-field__not-found">
-              <p className="dynamic-form-field__not-found-text">
-                {t(field.notFoundLabel || "CS_COMMON_NOT_FOUND")}
-              </p>
-              <button
-                type="button"
-                className="dynamic-form-field__create-button"
-                onClick={() => onCreateNewFromSearch?.(name)}
-              >
+              <p className="dynamic-form-field__not-found-text">{t(field.notFoundLabel || "CS_COMMON_NOT_FOUND")}</p>
+              <button type="button" className="dynamic-form-field__create-button" onClick={() => onCreateNewFromSearch?.(name)}>
                 {t(field.createNewLabel || "CS_COMMON_CREATE_NEW")}
               </button>
             </div>
@@ -555,9 +479,7 @@ const DynamicFormField = ({
         <TextInput
           placeholder={t(placeholder || "")}
           value={textDisplayValue || ""}
-          onChange={(e) =>
-            applyTextInputChange(e, { name, sanitizeRegex, validation, onChange })
-          }
+          onChange={(e) => applyTextInputChange(e, { name, sanitizeRegex, validation, onChange })}
           disabled={isDisabled || validation.disabled}
           readOnly={validation.readOnly}
           errorStyle={hasError}
@@ -623,11 +545,7 @@ const areEqual = (prev, next) => {
     return false;
   }
   const names = collectNames(next.fieldConfig);
-  return names.every(
-    (n) =>
-      watchValueEqual(prev.formData[n], next.formData[n]) &&
-      prev.errors[n] === next.errors[n]
-  );
+  return names.every((n) => watchValueEqual(prev.formData[n], next.formData[n]) && prev.errors[n] === next.errors[n]);
 };
 
 export default React.memo(DynamicFormField, areEqual);

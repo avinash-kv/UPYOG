@@ -1,11 +1,10 @@
 {
-  "name": "@upyog/digit-ui-module-mcollect",
-  "version": "3.10.0",
+  "name": "@djb25/digit-ui-module-mcollect",
+  "version": "1.0.0",
   "license": "MIT",
   "description": "Digit Misc Collections Module",
   "main": "src/Module.js",
   "source": "src/Module.js",
-
   "peerDependencies": {
     "react": "19.2.0",
     "react-dom": "19.2.0",
@@ -14,7 +13,7 @@
     "react-i18next": "14.0.0"
   },
   "dependencies": {
-    "@nudmcdgnpm/digit-ui-react-components": "4.0.5",
+    "@djb25/digit-ui-react-components": "4.0.5",
     "lodash.merge": "^4.6.2",
     "react-hook-form": "^7.51.0"
   }

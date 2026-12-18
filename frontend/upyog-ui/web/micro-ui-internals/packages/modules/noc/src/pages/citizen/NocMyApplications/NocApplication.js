@@ -2,7 +2,7 @@
  * Renders an application card displaying key NOC details (building name, application number, owner, status)
  * along with action buttons to view application details or complete pending payments.
  */
-import { Card, KeyNote, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, KeyNote, SubmitBar } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -29,10 +29,12 @@ const NocApplication = ({ application, tenantId }) => {
         <SubmitBar label={t("NOC_VIEW_DETAILS")} />
       </Link>
       {status === "PENDINGPAYMENT" && (
-        <Link to={{
-          pathname: `/upyog-ui/citizen/payment/collect/FIRENOC/${applicationNumber}`,
-          state: { tenantId: application?.tenantId }
-        }}>
+        <Link
+          to={{
+            pathname: `/upyog-ui/citizen/payment/collect/FIRENOC/${applicationNumber}`,
+            state: { tenantId: application?.tenantId },
+          }}
+        >
           <div className="noc-search-applications-top-spacing">
             <SubmitBar label={t("COMMON_MAKE_PAYMENT")} />
           </div>

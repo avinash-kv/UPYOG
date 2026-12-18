@@ -1,5 +1,5 @@
 import React from "react";
-import { LabelFieldPair, CardLabel, CardLabelError, DatePicker, CustomTooltip } from "@nudmcdgnpm/digit-ui-react-components";
+import { LabelFieldPair, CardLabel, CardLabelError, DatePicker, CustomTooltip } from "@djb25/digit-ui-react-components";
 // import { useLocation } from "react-router-dom";
 import { convertEpochToDate } from "../Utils/index";
 

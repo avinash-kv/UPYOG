@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Header, Loader, Card, SubmitBar, Table } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, Loader, Card, SubmitBar, Table } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { getPropertyTypeLocale } from "../../../utils";

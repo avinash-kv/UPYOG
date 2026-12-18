@@ -2,13 +2,13 @@ import "../../../../../css/ndc.css";
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 //
-import { FormComposer, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Toast } from "@djb25/digit-ui-react-components";
 import { updateNDCForm } from "../../../../redux/actions/NDCFormActions";
 import _ from "lodash";
 
 const NewNDCStepFormTwo = ({ config, onGoNext, onBackClick, t }) => {
   const currentStepData = useSelector((state) =>
-    state.ndc.NDCForm.formData && state.ndc.NDCForm.formData[config.key] ? state.ndc.NDCForm.formData[config.key] : {}
+    state.ndc.NDCForm.formData && state.ndc.NDCForm.formData[config.key] ? state.ndc.NDCForm.formData[config.key] : {},
   );
   const dispatch = useDispatch();
   const stateId = Digit.ULBService.getStateId();
@@ -18,7 +18,7 @@ const NewNDCStepFormTwo = ({ config, onGoNext, onBackClick, t }) => {
   function goNext(finaldata) {
     const missingFields = validation(finaldata);
     if (missingFields.length > 0) {
-      setError(`${t("NDC_MESSAGE_"+missingFields[0].replace(".", "_").toUpperCase())}`);
+      setError(`${t("NDC_MESSAGE_" + missingFields[0].replace(".", "_").toUpperCase())}`);
       setShowToast(true);
       setTimeout(() => {
         setShowToast(false);
@@ -45,7 +45,6 @@ const NewNDCStepFormTwo = ({ config, onGoNext, onBackClick, t }) => {
       // Step 2: Extract uploaded documentTypes
       const uploadedDocs = documentsData.map((doc) => doc.documentType);
 
-
       // Step 3: Identify missing required document codes
       const missingDocs = requiredDocs.filter((reqDoc) => !uploadedDocs.includes(reqDoc));
 
@@ -62,7 +61,6 @@ const NewNDCStepFormTwo = ({ config, onGoNext, onBackClick, t }) => {
       dispatch(updateNDCForm(config.key, data));
     }
   };
-
 
   return (
     <React.Fragment>

@@ -1,4 +1,4 @@
-import { CardLabelError, SearchField, SearchForm, SubmitBar, TextInput, Localities, MobileNumber } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabelError, SearchField, SearchForm, SubmitBar, TextInput, Localities, MobileNumber } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 
@@ -110,7 +110,10 @@ const SearchPTID = ({ tenantId, t, onSubmit, onReset, searchBy, PTSearchFields, 
               );
             })}
         </div>
-        <div className="formcomposer-section-button" style={{ marginTop: "16px", display: "flex", justifyContent: "flex-end", alignItems: "center", width: "100%", gap: "16px" }}>
+        <div
+          className="formcomposer-section-button"
+          style={{ marginTop: "16px", display: "flex", justifyContent: "flex-end", alignItems: "center", width: "100%", gap: "16px" }}
+        >
           <div className="pt-search-action-reset generic-button clear-search" style={{ margin: 0 }}>
             <p
               onClick={() => {

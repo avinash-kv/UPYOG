@@ -1,4 +1,4 @@
-import { Banner, Card, LinkButton, Loader, Row, StatusTable, SubmitBar, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, LinkButton, Loader, Row, StatusTable, SubmitBar, Toast } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
@@ -34,11 +34,11 @@ const BannerPicker = (props) => {
 
 /**
  * GCAcknowledgement Component
- * 
+ *
  * Displays the acknowledgment/receipt after a GC application is submitted or updated.
  * Shows a success or failure banner with the application number. Provides navigation
  * back to the home page and a download acknowledgement button for successful applications.
- * 
+ *
  * Handles both citizen and employee user types with appropriate navigation paths.
  */
 const GCAcknowledgement = () => {
@@ -50,27 +50,25 @@ const GCAcknowledgement = () => {
   const [showToast, setShowToast] = useState(null);
   const { data: storeData } = Digit.Hooks.useStore.getInitData();
   const { tenants = [] } = storeData || {};
- 
+
   const handleMakePayment = async () => {
     try {
       const applicationNo = state?.data?.garbageAccounts?.[0].grbgApplication?.applicationNo;
-      
-      if(user.type === "CITIZEN") {
-        navigate(
-          `/upyog-ui/citizen/payment/my-bills/${"gc-services"}/${applicationNo}`,
-          { state: { tenantId: tenantId, applicationNo: applicationNo } }
-        );
-      } else if(user.type === "EMPLOYEE") {
-        navigate(
-          `/upyog-ui/employee/payment/collect/${"gc-services"}/${applicationNo}`,
-          { state: { tenantId: tenantId, applicationNo: applicationNo } }
-        );
+
+      if (user.type === "CITIZEN") {
+        navigate(`/upyog-ui/citizen/payment/my-bills/${"gc-services"}/${applicationNo}`, {
+          state: { tenantId: tenantId, applicationNo: applicationNo },
+        });
+      } else if (user.type === "EMPLOYEE") {
+        navigate(`/upyog-ui/employee/payment/collect/${"gc-services"}/${applicationNo}`, {
+          state: { tenantId: tenantId, applicationNo: applicationNo },
+        });
       }
     } catch (error) {
       setShowToast({ error: true, label: t("CS_SOMETHING_WENT_WRONG") });
     }
   };
-  
+
   useEffect(() => {
     if (showToast) {
       const timer = setTimeout(() => {
@@ -103,9 +101,7 @@ const GCAcknowledgement = () => {
   ) : (
     <Card>
       <BannerPicker t={t} data={state?.data} isSuccess={isSuccess} isLoading={isLoading} />
-      <StatusTable>
-        {isSuccess && <Row rowContainerStyle={rowContainerStyle} last textStyle={{ whiteSpace: "pre", width: "60%" }} />}
-      </StatusTable>
+      <StatusTable>{isSuccess && <Row rowContainerStyle={rowContainerStyle} last textStyle={{ whiteSpace: "pre", width: "60%" }} />}</StatusTable>
 
       {isSuccess && <SubmitBar label={t("CS_COMMON_DOWNLOAD_ACKNOWLEDGEMENT")} onSubmit={handleDownloadPdf} />}
 
@@ -119,9 +115,7 @@ const GCAcknowledgement = () => {
         </Link>
       )}
 
-      {showToast && (
-        <Toast error={showToast.error} warning={showToast.warning} label={t(showToast.label)} onClose={() => setShowToast(null)} />
-      )}
+      {showToast && <Toast error={showToast.error} warning={showToast.warning} label={t(showToast.label)} onClose={() => setShowToast(null)} />}
     </Card>
   );
 };

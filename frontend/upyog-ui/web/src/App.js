@@ -1,46 +1,46 @@
 import React from "react";
 
-import { initPGRComponents, PGRReducers } from "@upyog/digit-ui-module-pgr";
-import { initFSMComponents } from "@upyog/digit-ui-module-fsm";
-import { PTModule, PTLinks, PTComponents, initPTComponents } from "@upyog/digit-ui-module-pt";
-import { MCollectModule, MCollectLinks, initMCollectComponents } from "@upyog/digit-ui-module-mcollect";
-import { initDSSComponents } from "@upyog/digit-ui-module-dss";
-import { PaymentModule, PaymentLinks, paymentConfigs } from "@upyog/digit-ui-module-common";
-import { DigitUI } from "@upyog/digit-ui-module-core";
-import { initLibraries } from "@upyog/digit-ui-libraries";
-import { HRMSModule, initHRMSComponents } from "@upyog/digit-ui-module-hrms";
-import { TLModule, TLLinks, initTLComponents } from "@upyog/digit-ui-module-tl";
+import { initPGRComponents, PGRReducers } from "@djb25/digit-ui-module-pgr";
+import { initFSMComponents } from "@djb25/digit-ui-module-fsm";
+import { PTModule, PTLinks, PTComponents, initPTComponents } from "@djb25/digit-ui-module-pt";
+import { MCollectModule, MCollectLinks, initMCollectComponents } from "@djb25/digit-ui-module-mcollect";
+import { initDSSComponents } from "@djb25/digit-ui-module-dss";
+import { PaymentModule, PaymentLinks, paymentConfigs } from "@djb25/digit-ui-module-common";
+import { DigitUI } from "@djb25/digit-ui-module-core";
+import { initLibraries } from "@djb25/digit-ui-libraries";
+import { HRMSModule, initHRMSComponents } from "@djb25/digit-ui-module-hrms";
+import { TLModule, TLLinks, initTLComponents } from "@djb25/digit-ui-module-tl";
 import {
   ChallanGenerationModule,
   initChallanGenerationComponents,
   ChallanReducers,
-} from "@nudmcdgnpm/digit-ui-module-challangeneration";
-import { initReceiptsComponents, ReceiptsModule } from "@upyog/digit-ui-module-receipts";
-import { initOBPSComponents } from "@upyog/digit-ui-module-obps";
-import { initNOCComponents } from "@upyog/digit-ui-module-noc";
-import { initEngagementComponents } from "@upyog/digit-ui-module-engagement";
-import { initWSComponents } from "@upyog/digit-ui-module-ws";
+} from "@djb25/digit-ui-module-challangeneration";
+import { initReceiptsComponents, ReceiptsModule } from "@djb25/digit-ui-module-receipts";
+import { initOBPSComponents } from "@djb25/digit-ui-module-obps";
+import { initNOCComponents } from "@djb25/digit-ui-module-noc";
+import { initEngagementComponents } from "@djb25/digit-ui-module-engagement";
+import { initWSComponents } from "@djb25/digit-ui-module-ws";
 // import { initCustomisationComponents } from "./Customisations";
-import { initCommonPTComponents } from "@upyog/digit-ui-module-commonpt";
-import { initBillsComponents } from "@upyog/digit-ui-module-bills";
-import { PTRModule, PTRLinks, PTRComponents } from "@upyog/upyog-ui-module-ptr";
-import { ASSETComponents, ASSETLinks, ASSETModule } from "@upyog/upyog-ui-module-asset";
+import { initCommonPTComponents } from "@djb25/digit-ui-module-commonpt";
+import { initBillsComponents } from "@djb25/digit-ui-module-bills";
+import { PTRModule, PTRLinks, PTRComponents } from "@djb25/upyog-ui-module-ptr";
+import { ASSETComponents, ASSETLinks, ASSETModule } from "@djb25/upyog-ui-module-asset";
 
-import { EWModule, EWLinks, EWComponents } from "@upyog/upyog-ui-module-ew";
+import { EWModule, EWLinks, EWComponents } from "@djb25/upyog-ui-module-ew";
 
-import { CHBModule, CHBLinks, CHBComponents } from "@upyog/upyog-ui-module-chb";
-import { ADSModule, ADSLinks, ADSComponents } from "@nudmcdgnpm/upyog-ui-module-ads";
-import { WTModule, WTLinks, WTComponents } from "@upyog/upyog-ui-module-wt";
-import { VENDORComponents, VENDORLinks, VENDORModule } from "@upyog/upyog-ui-module-vendor";
-import { PGRAIComponents, PGRAILinks, PGRAIModule } from "@upyog/upyog-ui-module-pgrai";
-import { ASSETV2Components, ASSETV2Links, ASSETV2Module } from "@nudmcdgnpm/upyog-ui-module-asset-v2";
-import { GISComponents, GISLinks, GISModule } from "@nudmcdgnpm/upyog-ui-module-gis";
-import { ESTComponents, ESTLinks, ESTModule } from "@nudmcdgnpm/upyog-ui-module-est";
-import { initNDCComponents, NDCReducers } from "@nudmcdgnpm/upyog-ui-module-ndc";
-import { GCModule, GCComponents } from "@nudmcdgnpm/upyog-ui-module-gc";
-import { FinanceModule, FinanceComponents } from "@nudmcdgnpm/upyog-ui-module-finance";
-import { initReportsComponents } from "@nudmcdgnpm/digit-ui-module-reports";
-import { initEkycComponents, EkycModule } from "@upyog/digit-ui-module-ekyc";
+import { CHBModule, CHBLinks, CHBComponents } from "@djb25/upyog-ui-module-chb";
+import { ADSModule, ADSLinks, ADSComponents } from "@djb25/upyog-ui-module-ads";
+import { WTModule, WTLinks, WTComponents } from "@djb25/upyog-ui-module-wt";
+import { VENDORComponents, VENDORLinks, VENDORModule } from "@djb25/upyog-ui-module-vendor";
+import { PGRAIComponents, PGRAILinks, PGRAIModule } from "@djb25/upyog-ui-module-pgrai";
+import { ASSETV2Components, ASSETV2Links, ASSETV2Module } from "@djb25/upyog-ui-module-asset-v2";
+import { GISComponents, GISLinks, GISModule } from "@djb25/upyog-ui-module-gis";
+import { ESTComponents, ESTLinks, ESTModule } from "@djb25/upyog-ui-module-est";
+import { initNDCComponents, NDCReducers } from "@djb25/upyog-ui-module-ndc";
+import { GCModule, GCComponents } from "@djb25/upyog-ui-module-gc";
+import { FinanceModule, FinanceComponents } from "@djb25/upyog-ui-module-finance";
+import { initReportsComponents } from "@djb25/digit-ui-module-reports";
+import { initEkycComponents, EkycModule } from "@djb25/digit-ui-module-ekyc";
 
 // import "leaflet/dist/leaflet.css";
 // import "leaflet-draw/dist/leaflet.draw.css";

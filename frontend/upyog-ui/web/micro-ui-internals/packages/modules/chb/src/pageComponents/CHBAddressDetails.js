@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { FormStep, TextInput, CardLabel, Card, CardSubHeader, TextArea, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep, TextInput, CardLabel, Card, CardSubHeader, TextArea, Toast } from "@djb25/digit-ui-react-components";
 import { useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import Timeline from "../components/CHBTimeline";
@@ -8,10 +8,10 @@ import { TimerValues } from "../components/TimerValues";
 
 /**
  * CHBAddressDetails Component
- * 
+ *
  * This component is responsible for rendering the address details form for the CHB module.
  * It allows users to input and manage address-related information such as pincode, city, locality, street name, house number, and landmark.
- * 
+ *
  * Props:
  * - `t`: Translation function for internationalization.
  * - `config`: Configuration object for the form step.
@@ -19,7 +19,7 @@ import { TimerValues } from "../components/TimerValues";
  * - `userType`: Type of the user (e.g., employee or citizen).
  * - `formData`: Existing form data to prefill the fields.
  * - `value`: Default value for the form fields.
- * 
+ *
  * State Variables:
  * - `pincode`, `city`, `locality`, `streetName`, `houseNo`, `landmark`: State variables to manage address fields.
  * - `localities`: List of localities fetched based on the selected city.
@@ -31,22 +31,44 @@ const CHBAddressDetails = ({ t, config, onSelect, userType, formData, value = fo
   const allCities = Digit.Hooks.chb.useTenants();
   let validation = {};
   const user = Digit.UserService.getUser().info;
-  const [pincode, setPincode] = useState((formData.address && formData.address[index] && formData.address[index].pincode) || formData?.address?.pincode || value?.existingDataSet?.address?.pincode || "");
+  const [pincode, setPincode] = useState(
+    (formData.address && formData.address[index] && formData.address[index].pincode) ||
+      formData?.address?.pincode ||
+      value?.existingDataSet?.address?.pincode ||
+      "",
+  );
   const [city, setCity] = useState((formData.address && formData.address[index] && formData.address[index].city) || formData?.address?.city || "");
-  const [locality, setLocality] = useState((formData.address && formData.address[index] && formData.address[index].locality) || formData?.address?.locality || "");
-  const [streetName, setStreetName] = useState((formData.address && formData.address[index] && formData.address[index].streetName) || formData?.address?.streetName || value?.existingDataSet?.address?.streetName  || "");
-  const [houseNo, setHouseNo] = useState((formData.address && formData.address[index] && formData.address[index].houseNo) || formData?.address?.houseNo || value?.existingDataSet?.address?.houseNo  || "");
-  const [landmark, setLandmark] = useState((formData.address && formData.address[index] && formData.address[index].landmark) || formData?.address?.landmark || value?.existingDataSet?.address?.landmark  || "");
+  const [locality, setLocality] = useState(
+    (formData.address && formData.address[index] && formData.address[index].locality) || formData?.address?.locality || "",
+  );
+  const [streetName, setStreetName] = useState(
+    (formData.address && formData.address[index] && formData.address[index].streetName) ||
+      formData?.address?.streetName ||
+      value?.existingDataSet?.address?.streetName ||
+      "",
+  );
+  const [houseNo, setHouseNo] = useState(
+    (formData.address && formData.address[index] && formData.address[index].houseNo) ||
+      formData?.address?.houseNo ||
+      value?.existingDataSet?.address?.houseNo ||
+      "",
+  );
+  const [landmark, setLandmark] = useState(
+    (formData.address && formData.address[index] && formData.address[index].landmark) ||
+      formData?.address?.landmark ||
+      value?.existingDataSet?.address?.landmark ||
+      "",
+  );
 
   const [localities, setLocalities] = useState([]);
-  const [showToast, setShowToast] = useState(null);  // State for Toast
+  const [showToast, setShowToast] = useState(null); // State for Toast
   const { data: fetchedLocalities, isLoading: isLoadingLocalities } = Digit.Hooks.useBoundaryLocalities(
     city?.code,
     "revenue",
     {
       enabled: !!city,
     },
-    t
+    t,
   );
 
   useEffect(() => {
@@ -58,17 +80,17 @@ const CHBAddressDetails = ({ t, config, onSelect, userType, formData, value = fo
         if (matchedLocality) {
           setLocality(matchedLocality);
         } else {
-          setLocality(null);  // Clear locality if no match found
+          setLocality(null); // Clear locality if no match found
         }
       } else {
-        setCity(null);  // Clear city if no match found
-        setLocality(null);  // Clear locality if no match found
+        setCity(null); // Clear city if no match found
+        setLocality(null); // Clear locality if no match found
         setShowToast({ error: true, label: t("CHB_PINCODE_INVALID") });
       }
     } else {
-      setCity(null);  // Clear city when pincode is less than 6
-      setLocality(null);  // Clear locality when pincode is less than 6
-      setLocalities([]);  // Clear localities list when pincode is less than 6
+      setCity(null); // Clear city when pincode is less than 6
+      setLocality(null); // Clear locality when pincode is less than 6
+      setLocalities([]); // Clear localities list when pincode is less than 6
     }
   }, [pincode, allCities, fetchedLocalities]);
 
@@ -92,8 +114,8 @@ const CHBAddressDetails = ({ t, config, onSelect, userType, formData, value = fo
         setLocality(filteredLocalityList[0]);
       }
     } else {
-      setLocalities([]);  // Clear localities list when city is empty
-      setLocality(null);  // Clear locality when city is empty
+      setLocalities([]); // Clear localities list when city is empty
+      setLocality(null); // Clear locality when city is empty
     }
   }, [city, formData?.address?.pincode, fetchedLocalities, formData]);
 
@@ -109,9 +131,9 @@ const CHBAddressDetails = ({ t, config, onSelect, userType, formData, value = fo
     setPincode(newPincode);
 
     if (newPincode.length < 6) {
-      setCity(null);       // Clear city
-      setLocality(null);   // Clear locality
-      setLocalities([]);   // Clear localities list
+      setCity(null); // Clear city
+      setLocality(null); // Clear locality
+      setLocalities([]); // Clear localities list
     }
   };
 
@@ -131,7 +153,6 @@ const CHBAddressDetails = ({ t, config, onSelect, userType, formData, value = fo
     let owner = formData.address && formData.address[index];
     let ownerStep = { ...owner, pincode, city, locality, streetName, houseNo, landmark };
     onSelect(config.key, { ...formData[config.key], ...ownerStep }, false, index);
-
   };
 
   const { control } = useForm();
@@ -169,14 +190,16 @@ const CHBAddressDetails = ({ t, config, onSelect, userType, formData, value = fo
       {window.location.href.includes("/citizen") ? <Timeline currentStep={3} /> : <Timeline currentStep={3} />}
       <Card>
         <CardSubHeader>
-        <div className="chb-chbaddress-details-fullwidth">
-          {value?.bookingSlotDetails && value.bookingSlotDetails.length > 0
-            ? formatSlotDetails(value.bookingSlotDetails)
-            : null}
-          <TimerValues timerValues={value?.existingDataSet?.timervalue?.timervalue} SlotSearchData={value?.searchData} draftId={value?.existingDataSet?.draftId} />
+          <div className="chb-chbaddress-details-fullwidth">
+            {value?.bookingSlotDetails && value.bookingSlotDetails.length > 0 ? formatSlotDetails(value.bookingSlotDetails) : null}
+            <TimerValues
+              timerValues={value?.existingDataSet?.timervalue?.timervalue}
+              SlotSearchData={value?.searchData}
+              draftId={value?.existingDataSet?.draftId}
+            />
           </div>
         </CardSubHeader>
-        <ChbCancellationPolicy slotDetail={value?.bookingSlotDetails} SlotSearchData={value}/>
+        <ChbCancellationPolicy slotDetail={value?.bookingSlotDetails} SlotSearchData={value} />
       </Card>
       <FormStep
         config={config}
@@ -186,7 +209,9 @@ const CHBAddressDetails = ({ t, config, onSelect, userType, formData, value = fo
         isDisabled={!pincode || !city || !streetName || !houseNo || !landmark || !locality}
       >
         <div>
-          <CardLabel>{`${t("CHB_PINCODE")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("CHB_PINCODE")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextInput
             t={t}
             type="text"
@@ -206,7 +231,9 @@ const CHBAddressDetails = ({ t, config, onSelect, userType, formData, value = fo
             minLength={6}
             maxLength={6}
           />
-          <CardLabel>{`${t("CHB_CITY")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("CHB_CITY")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextInput
             t={t}
             type={"text"}
@@ -219,7 +246,9 @@ const CHBAddressDetails = ({ t, config, onSelect, userType, formData, value = fo
             onChange={setCity}
             disabled={true}
           />
-          <CardLabel>{`${t("CHB_LOCALITY")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("CHB_LOCALITY")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextInput
             t={t}
             type={"text"}
@@ -232,7 +261,9 @@ const CHBAddressDetails = ({ t, config, onSelect, userType, formData, value = fo
             onChange={selectLocality}
             disabled={true}
           />
-          <CardLabel>{`${t("CHB_STREET_NAME")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("CHB_STREET_NAME")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextInput
             t={t}
             type={"text"}
@@ -250,7 +281,9 @@ const CHBAddressDetails = ({ t, config, onSelect, userType, formData, value = fo
               title: t("CHB_STREET_NAME_ERROR_MESSAGE"),
             })}
           />
-          <CardLabel>{`${t("CHB_HOUSE_NO")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("CHB_HOUSE_NO")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextInput
             t={t}
             type={"text"}
@@ -269,7 +302,9 @@ const CHBAddressDetails = ({ t, config, onSelect, userType, formData, value = fo
               title: t("CHB_HOUSE_NO_ERROR_MESSAGE"),
             })}
           />
-          <CardLabel>{`${t("CHB_LANDMARK")}`} <span className="check-page-link-button">*</span></CardLabel>
+          <CardLabel>
+            {`${t("CHB_LANDMARK")}`} <span className="check-page-link-button">*</span>
+          </CardLabel>
           <TextArea
             t={t}
             type={"textarea"}

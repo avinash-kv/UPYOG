@@ -1,4 +1,4 @@
-import { CardLabel, FormStep, TextInput } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, FormStep, TextInput } from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useEffect, useState } from "react";
 import Timeline from "../components/EWASTETimeline";
@@ -79,9 +79,9 @@ const EWASTECitizenAddress = ({ t, config, onSelect, userType, formData }) => {
       addressLine2,
       landmark,
       buildingName,
-      doorNo
+      doorNo,
     };
-    
+
     if (userType === "citizen") {
       onSelect(config.key, { ...formData[config.key], ...ownerStep }, false);
     } else {
@@ -123,7 +123,10 @@ const EWASTECitizenAddress = ({ t, config, onSelect, userType, formData }) => {
         />
 
         {/* Input field for house number */}
-        <CardLabel>{`${t("EWASTE_HOUSE_NO")}`}<span className="ew-ewastecitizen-address-required-asterisk">*</span></CardLabel>
+        <CardLabel>
+          {`${t("EWASTE_HOUSE_NO")}`}
+          <span className="ew-ewastecitizen-address-required-asterisk">*</span>
+        </CardLabel>
         <TextInput
           t={t}
           type={"text"}
@@ -156,7 +159,10 @@ const EWASTECitizenAddress = ({ t, config, onSelect, userType, formData }) => {
         />
 
         {/* Input field for address line 1 */}
-        <CardLabel>{`${t("EWASTE_ADDRESS_LINE1")}`}<span className="ew-ewastecitizen-address-required-asterisk">*</span></CardLabel>
+        <CardLabel>
+          {`${t("EWASTE_ADDRESS_LINE1")}`}
+          <span className="ew-ewastecitizen-address-required-asterisk">*</span>
+        </CardLabel>
         <TextInput
           t={t}
           type={"text"}

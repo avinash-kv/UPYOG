@@ -11,7 +11,7 @@
  * directly from payloadUtils.js and supply your own <module>FormConfig.js.
  */
 // estate package: utils/assetPayloadUtils.js
-import { buildApiPayload, getRequestInfo } from "@nudmcdgnpm/digit-ui-react-components";
+import { buildApiPayload, getRequestInfo } from "@djb25/digit-ui-react-components";
 import estateFormConfig from "../config/estateFormConfig";
 
 export const getEstateRequestInfo = (extra = {}) => {
@@ -19,5 +19,4 @@ export const getEstateRequestInfo = (extra = {}) => {
   return getRequestInfo(apiId || estateFormConfig.apiId, rest);
 };
 
-export const buildDynamicAssetPayload = (routeConfig, flatAsset, tenantId) =>
-  buildApiPayload(routeConfig, flatAsset, tenantId);
+export const buildDynamicAssetPayload = (routeConfig, flatAsset, tenantId) => buildApiPayload(routeConfig, flatAsset, tenantId);

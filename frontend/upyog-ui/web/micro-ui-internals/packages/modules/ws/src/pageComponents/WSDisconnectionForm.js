@@ -21,7 +21,7 @@ import {
   Dropdown,
   InfoIcon,
   Card,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import DisconnectTimeline from "../components/DisconnectTimeline";

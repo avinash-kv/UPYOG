@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { SubmitBar, ActionBar, Menu, CardLabel } from "@nudmcdgnpm/digit-ui-react-components";
+import { SubmitBar, ActionBar, Menu, CardLabel } from "@djb25/digit-ui-react-components";
 import { checkCameFromCitizenAction, getWSCurrentState, hasJEVerifiedInWorkflow } from "./WSApprovalChecklist";
 
 function ApplicationDetailsActionBar({

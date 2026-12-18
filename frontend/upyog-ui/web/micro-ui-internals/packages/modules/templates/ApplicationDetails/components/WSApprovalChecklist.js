@@ -1,5 +1,5 @@
 import React from "react";
-import { CardSubHeader, RadioButtons, TextArea, InfoBannerIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardSubHeader, RadioButtons, TextArea, InfoBannerIcon } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
 export const parseBool = (val) => {

@@ -1,17 +1,17 @@
 import {
-    CardLabel,
-    CardLabelError,
-    LabelFieldPair,
-    TextInput,
-    Toast,
-    Row,
-    StatusTable,
-    TextArea,
-    Dropdown,
-    CheckBox,
-    UploadFile,
-    InfoBannerIcon
-} from "@nudmcdgnpm/digit-ui-react-components";
+  CardLabel,
+  CardLabelError,
+  LabelFieldPair,
+  TextInput,
+  Toast,
+  Row,
+  StatusTable,
+  TextArea,
+  Dropdown,
+  CheckBox,
+  UploadFile,
+  InfoBannerIcon,
+} from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -31,22 +31,14 @@ const createAssetcommonforAll = () => ({
   disposedFacility: "",
   currentAgeOfAsset: "",
   assetId: "",
-  key: Date.now()
+  key: Date.now(),
 });
-const AssetDispose = ({
-  config,
-  onSelect,
-  formData,
-  formState,
-  clearErrors
-}) => {
-  const {
-    t
-  } = useTranslation();
+const AssetDispose = ({ config, onSelect, formData, formState, clearErrors }) => {
+  const { t } = useTranslation();
   const [disposeDetails, setdisposeDetails] = useState(formData?.disposeDetails || [createAssetcommonforAll()]);
   const [focusIndex, setFocusIndex] = useState({
     index: -1,
-    type: ""
+    type: "",
   });
   const [error, setError] = useState(null);
 
@@ -64,28 +56,21 @@ const AssetDispose = ({
     t,
     setError,
     clearErrors,
-    config
-  };
-  return <React.Fragment>
-            {disposeDetails.map((disposeDetails, index) => <OwnerForm key={disposeDetails.key} index={index} disposeDetails={disposeDetails} {...commonProps} />)}
-        </React.Fragment>;
-};
-const OwnerForm = _props => {
-  const {
-    disposeDetails,
-    focusIndex,
-    allAssets,
-    setdisposeDetails,
-    t,
     config,
-    setError,
-    clearErrors,
-    formState,
-    setFocusIndex
-  } = _props;
+  };
+  return (
+    <React.Fragment>
+      {disposeDetails.map((disposeDetails, index) => (
+        <OwnerForm key={disposeDetails.key} index={index} disposeDetails={disposeDetails} {...commonProps} />
+      ))}
+    </React.Fragment>
+  );
+};
+const OwnerForm = (_props) => {
+  const { disposeDetails, focusIndex, allAssets, setdisposeDetails, t, config, setError, clearErrors, formState, setFocusIndex } = _props;
   const [showToast, setShowToast] = useState(null);
   const [isDisposed, setIsDisposed] = useState(false);
-  const [currentAgeOfAsset, setCurrentAgeOfAsset] = useState('');
+  const [currentAgeOfAsset, setCurrentAgeOfAsset] = useState("");
   const {
     control,
     formState: localFormState,
@@ -94,43 +79,43 @@ const OwnerForm = _props => {
     clearErrors: clearLocalErrors,
     setValue,
     trigger,
-    register
+    register,
   } = useForm();
   const formValue = watch();
-  const {
-    errors
-  } = localFormState;
-  const {
-    id: applicationNo
-  } = useParams();
+  const { errors } = localFormState;
+  const { id: applicationNo } = useParams();
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const [part, setPart] = React.useState({});
   const [file, setFile] = useState(null);
   const [uploadedFile, setUploadedFile] = useState("");
   const [uploadError, setUploadError] = useState("");
   const [applicationData, setApplicationData] = useState({});
-  const {
-    data: applicationDetails
-  } = Digit.Hooks.asset.useAssetApplicationDetail(t, tenantId, applicationNo);
-  const {
-    data: assetDisposalMDMS
-  } = Digit.Hooks.useEnabledMDMS(Digit.ULBService.getStateId(), "ASSET", [{
-    name: "AssetDisposalType"
-  }], {
-    select: data => {
-      const formattedData = data?.["ASSET"]?.["AssetDisposalType"];
-      const activeData = formattedData?.filter(item => item.active === true);
-      return activeData;
-    }
-  });
+  const { data: applicationDetails } = Digit.Hooks.asset.useAssetApplicationDetail(t, tenantId, applicationNo);
+  const { data: assetDisposalMDMS } = Digit.Hooks.useEnabledMDMS(
+    Digit.ULBService.getStateId(),
+    "ASSET",
+    [
+      {
+        name: "AssetDisposalType",
+      },
+    ],
+    {
+      select: (data) => {
+        const formattedData = data?.["ASSET"]?.["AssetDisposalType"];
+        const activeData = formattedData?.filter((item) => item.active === true);
+        return activeData;
+      },
+    },
+  );
   let reasonDisposal = [];
-  assetDisposalMDMS && assetDisposalMDMS.map(row => {
-    reasonDisposal.push({
-      i18nKey: `AST_${row.code}`,
-      code: `${row.code}`,
-      value: `${row.name}`
+  assetDisposalMDMS &&
+    assetDisposalMDMS.map((row) => {
+      reasonDisposal.push({
+        i18nKey: `AST_${row.code}`,
+        code: `${row.code}`,
+        value: `${row.name}`,
+      });
     });
-  });
   useEffect(() => {
     if (applicationDetails) {
       const age = calculateAssetAge(applicationDetails?.applicationData?.applicationData?.purchaseDate);
@@ -145,21 +130,29 @@ const OwnerForm = _props => {
   useEffect(() => {
     if (!_.isEqual(part, formValue)) {
       setPart({
-        ...formValue
+        ...formValue,
       });
-      setdisposeDetails(prev => prev.map(o => o.key && o.key === disposeDetails.key ? {
-        ...o,
-        ...formValue /*, ..._ownerType*/
-      } : {
-        ...o
-      }));
+      setdisposeDetails((prev) =>
+        prev.map((o) =>
+          o.key && o.key === disposeDetails.key
+            ? {
+                ...o,
+                ...formValue /*, ..._ownerType*/,
+              }
+            : {
+                ...o,
+              },
+        ),
+      );
       trigger();
     }
   }, [formValue]);
   useEffect(() => {
-    if (Object.keys(errors).length && !_.isEqual(formState.errors[config.key]?.type || {}, errors)) setError(config.key, {
-      type: errors
-    });else if (!Object.keys(errors).length && formState.errors[config.key]) clearErrors(config.key);
+    if (Object.keys(errors).length && !_.isEqual(formState.errors[config.key]?.type || {}, errors))
+      setError(config.key, {
+        type: errors,
+      });
+    else if (!Object.keys(errors).length && formState.errors[config.key]) clearErrors(config.key);
   }, [errors]);
 
   // Function to toggle the visibility
@@ -185,7 +178,7 @@ const OwnerForm = _props => {
     if (uploadedFile) {
       setValue("fileStoreId", uploadedFile);
     }
-    console.log('test valie :- ', uploadedFile);
+    console.log("test valie :- ", uploadedFile);
   }, [uploadedFile, register, setValue]);
 
   // const reasonDisposal = [
@@ -217,23 +210,25 @@ const OwnerForm = _props => {
         setUploadedFile(null); // Clear previous successful upload
       } else {
         setError(""); // Clear any previous errors
-        Digit.UploadServices.Filestorage("ASSET", file, Digit.ULBService.getStateId()).then(response => {
-          console.log('Upload Response:', response);
-          if (response?.data?.files?.length > 0) {
-            setUploadedFile(response.data.files[0].fileStoreId);
-          } else {
-            setError(t("CS_FILE_UPLOAD_ERROR"));
-          }
-        }).catch(() => setError(t("CS_FILE_UPLOAD_ERROR")));
+        Digit.UploadServices.Filestorage("ASSET", file, Digit.ULBService.getStateId())
+          .then((response) => {
+            console.log("Upload Response:", response);
+            if (response?.data?.files?.length > 0) {
+              setUploadedFile(response.data.files[0].fileStoreId);
+            } else {
+              setError(t("CS_FILE_UPLOAD_ERROR"));
+            }
+          })
+          .catch(() => setError(t("CS_FILE_UPLOAD_ERROR")));
       }
     }
   }, [file, t]);
 
   // Sample function to handle file selection
-  const handleFileSelection = selectedFile => {
+  const handleFileSelection = (selectedFile) => {
     setFile(selectedFile);
   };
-  const selectFile = e => {
+  const selectFile = (e) => {
     const selectedFile = e.target.files[0];
     if (selectedFile) {
       // Example validation for file size (e.g., max 5MB)
@@ -242,17 +237,17 @@ const OwnerForm = _props => {
         return;
       }
 
-            // Set the file if validation passes
-            setFile(selectedFile);
-            setUploadError(""); // Clear any previous errors
-            // Optionally, you can call field.onChange(selectedFile) if needed
-        }
-    };
+      // Set the file if validation passes
+      setFile(selectedFile);
+      setUploadError(""); // Clear any previous errors
+      // Optionally, you can call field.onChange(selectedFile) if needed
+    }
+  };
 
-    const calculateResidualLife = () => {
-        let purchaseDate = applicationDetails?.applicationData?.applicationData?.purchaseDate; // in seconds
-        let lifeOfAsset = applicationDetails?.applicationData?.applicationData?.lifeOfAsset;   // in years
-        let currentDate = Date.now(); // in milliseconds
+  const calculateResidualLife = () => {
+    let purchaseDate = applicationDetails?.applicationData?.applicationData?.purchaseDate; // in seconds
+    let lifeOfAsset = applicationDetails?.applicationData?.applicationData?.lifeOfAsset; // in years
+    let currentDate = Date.now(); // in milliseconds
 
     // Convert purchaseDate from seconds to milliseconds
     let purchaseDateInMs = purchaseDate * 1000;
@@ -279,327 +274,323 @@ const OwnerForm = _props => {
     let days = Math.round(totalDaysInFractionalYear % 30.44);
     return `${years} years, ${months} months, ${days} days`;
   };
-  const Tooltip = ({
-    message,
-    children
-  }) => {
-    return <div onMouseEnter={e => {
-      const tooltip = e.currentTarget.querySelector(".tooltiptext");
-      tooltip.style.visibility = "visible";
-      tooltip.style.opacity = 1;
-    }} onMouseLeave={e => {
-      const tooltip = e.currentTarget.querySelector(".tooltiptext");
-      tooltip.style.visibility = "hidden";
-      tooltip.style.opacity = 0;
-    }} className="asset-dispose-link-relative">
-                {children}
-                <span className="tooltiptext asset-dispose-link-absolute-center-text">
-                    {message}
-                </span>
-            </div>;
+  const Tooltip = ({ message, children }) => {
+    return (
+      <div
+        onMouseEnter={(e) => {
+          const tooltip = e.currentTarget.querySelector(".tooltiptext");
+          tooltip.style.visibility = "visible";
+          tooltip.style.opacity = 1;
+        }}
+        onMouseLeave={(e) => {
+          const tooltip = e.currentTarget.querySelector(".tooltiptext");
+          tooltip.style.visibility = "hidden";
+          tooltip.style.opacity = 0;
+        }}
+        className="asset-dispose-link-relative"
+      >
+        {children}
+        <span className="tooltiptext asset-dispose-link-absolute-center-text">{message}</span>
+      </div>
+    );
   };
-  return <React.Fragment>
-            <div className="asset-dispose-item">
-                <div className="asset-dispose-bordered">
-                    {allAssets?.length > 2 ? <div className="asset-dispose-right-text-action">
-                            X
-                        </div> : null}
+  return (
+    <React.Fragment>
+      <div className="asset-dispose-item">
+        <div className="asset-dispose-bordered">
+          {allAssets?.length > 2 ? <div className="asset-dispose-right-text-action">X</div> : null}
 
-                    <StatusTable>
-                        <Row label={t("AST_NAME")} text={`${t(checkForNA(applicationDetails?.applicationData?.applicationData?.assetName))}`} />
-                    </StatusTable>
-                    <StatusTable>
-                        <Row label={t("AST_CURRENT_COST")} text={`${t(checkForNA(applicationDetails?.applicationData?.applicationData?.bookValue))}`} />
-                    </StatusTable>
-                    <StatusTable>
-                        <Row label={t("AST_LIFE")} text={`${t(checkForNA(applicationDetails?.applicationData?.applicationData?.lifeOfAsset))}`} />
-                    </StatusTable>
-                    <StatusTable>
-                        <Row label={t("AST_RESIDUAL_LIFE")} text={calculateResidualLife()} />
-                    </StatusTable>
-                    <LabelFieldPair>
-                        <CardLabel className="card-label-smaller">{t("AST_DISPOSAL_DATE")}</CardLabel>
-                        <div className="field">
-                            <Controller
-                                control={control}
-                                name={"disposalDate"}
-                                defaultValue={disposeDetails?.disposalDate}
-                                rules={{
-                                    required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-                                    validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
-                                }}
-                                render={({field}) => (
-                                    <TextInput
-                                        type="date"
-                                        value={field.value}
-                                        onChange={(e) => {
-                                            field.onChange(e.target.value);
-                                        }}
-                                        max={new Date().toISOString().split('T')[0]}
-                                    />
-                                )}
-                            />
-                        </div>
-                    </LabelFieldPair>
-
-
-                    <CardLabelError className="error-message">{localFormState?.touched?.employeeCode ? errors?.employeeCode?.message : ""}</CardLabelError>
-
-
-
-                    <LabelFieldPair>
-                        <CardLabel className="card-label-smaller">{t("AST_REASON_DISPOSAL")}
-                        <Tooltip message={t("TOOLTIP_AST_REASON_DISPOSAL")}>
-                            <div className="asset-dispose-label">
-                                <InfoBannerIcon className="asset-dispose-label-action" />
-                            </div>
-                            </Tooltip>
-                            </CardLabel>
-                        <Controller
-                            control={control}
-                            name={"reasonForDisposal"}
-                            defaultValue={disposeDetails?.reasonForDisposal}
-                            render={({field}) => (
-                                <Dropdown
-                                    className="form-field"
-                                    selected={field.value}
-                                    select={field.onChange}
-                                    onBlur={field.onBlur}
-                                    option={reasonDisposal}
-                                    optionKey="i18nKey"
-                                    t={t}
-                                />
-                            )}
-                        />
-                    </LabelFieldPair>
-                    <CardLabelError className="error-message">{localFormState?.touched?.designation ? errors?.designation?.message : ""}</CardLabelError>
-                    <LabelFieldPair>
-                        <CardLabel className="card-label-smaller">{t("AST_ADD_COMMENTS")}</CardLabel>
-                        <div className="field">
-                            <Controller
-                                control={control}
-                                name={"comments"}
-                                defaultValue={disposeDetails?.comments}
-                                rules={{
-                                    required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-                                    validate: { pattern: (val) => (/^[a-zA-Z\s]*$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")) },
-                                }}
-                                render={({field}) => (
-                                    <TextArea
-                                        type={"textarea"}
-                                        value={field.value}
-                                        autoFocus={focusIndex.index === disposeDetails?.key && focusIndex.type === "comments"}
-                                        onChange={(e) => {
-                                            field.onChange(e.target.value);
-                                            setFocusIndex({ index: disposeDetails.key, type: "comments" });
-                                        }}
-                                        onBlur={(e) => {
-                                            setFocusIndex({ index: -1 });
-                                            field.onBlur(e);
-                                        }}
-                                    />
-                                )}
-                            />
-                        </div>
-                    </LabelFieldPair>
-                    <CardLabelError className="error-message">{localFormState?.touched?.assignedUser ? errors?.assignedUser?.message : ""}</CardLabelError>
-                    <LabelFieldPair>
-                        <CardLabel className="card-label-smaller">{t("AST_AMOUNT_RECEIVED_DISPOSAL")}</CardLabel>
-                        <div className="field">
-                            <Controller
-                                control={control}
-                                name={"amountReceived"}
-                                defaultValue={disposeDetails?.amountReceived}
-                                rules={{
-                                    required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-                                    validate: {
-                                        pattern: (val) =>
-                                            /^[a-zA-Z0-9\s\-/]+$/.test(val) || t("ERR_DEFAULT_INPUT_FIELD_MSG")
-                                    },
-                                }}
-                                render={({field}) => (
-                                    <TextInput
-                                        value={field.value}
-                                        // disable={isEditScreen}
-                                        autoFocus={focusIndex.index === disposeDetails?.key && focusIndex.type === "amountReceived"}
-                                        onChange={(e) => {
-                                            field.onChange(e.target.value);
-                                            setFocusIndex({ index: disposeDetails.key, type: "amountReceived" });
-                                        }}
-                                        onBlur={(e) => {
-                                            setFocusIndex({ index: -1 });
-                                            field.onBlur(e);
-                                        }}
-                                    />
-                                )}
-                            />
-                        </div>
-                    </LabelFieldPair>
-                    <CardLabelError className="error-message">{localFormState?.touched?.employeeCode ? errors?.employeeCode?.message : ""}</CardLabelError>
-
-                    <LabelFieldPair>
-                        <CardLabel className="card-label-smaller">{t("AST_DISPOSAL_CODE")}
-                      
-                        </CardLabel>
-                        <div className="field asset-asset-dispose-top-spacing">
-                            <Controller
-                                control={control}
-                                name={"isAssetDisposedInFacility"}
-                                defaultValue={disposeDetails?.isAssetDisposedInFacility}
-                                rules={{
-                                    required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-                                    validate: {
-                                        pattern: (val) =>
-                                            /^[a-zA-Z0-9\s\-/]+$/.test(val) || t("ERR_DEFAULT_INPUT_FIELD_MSG")
-                                    },
-                                }}
-                                render={({field}) => (
-                                    <CheckBox
-                                        label={t(" If disposed in facility, amount received will become zero")}
-                                        onChange={toggleDisposed}
-                                        styles={{ height: "auto" }}
-                                        value={field.value}
-                                        checked={!isDisposed}
-                                    />
-                                )}
-                            />
-                        </div>
-                    </LabelFieldPair>
-                    <CardLabelError className="error-message">{localFormState?.touched?.employeeCode ? errors?.employeeCode?.message : ""}</CardLabelError>
-
-                    <LabelFieldPair>
-                        <CardLabel className="card-label-smaller">{t("AST_DISPOSE_RECIPT")}
-                       
-                        </CardLabel>
-                        <div className="field">
-                            <Controller
-                                control={control}
-                                name={"disposalFile"}
-                                render={({field}) => (
-                                    <UploadFile
-                                        id={"disposalFile"}
-                                        onUpload={selectFile}
-                                        onDelete={() => {
-                                            setFile(null);
-                                            field.onChange(null); // Clear the file in form state
-                                        }}
-                                        message={file ? `1 ${t(`CS_ACTION_FILEUPLOADED`)}` : t(`CS_ACTION_NO_FILEUPLOADED`)}
-                                        accept="image/*, .pdf, .png, .jpeg, .jpg"
-                                        buttonType="button"
-                                        error={uploadError || !file} // Show error if uploadError is not empty or no file
-                                    />
-                                )}
-                            />
-                        </div>
-                    </LabelFieldPair>
-
-                    {isDisposed && <div className="asset-dispose-mt-md">
-                            <LabelFieldPair>
-                                <CardLabel className="card-label-smaller">{t("AST_PURCHASER_NAME")}</CardLabel>
-                                <div className="field">
-                                    <Controller
-                                        control={control}
-                                        name={"purchaserName"}
-                                        defaultValue={disposeDetails?.purchaserName}
-                                        rules={{
-                                            required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-                                            validate: {
-                                                pattern: (val) =>
-                                                    /^[a-zA-Z0-9\s\-/]+$/.test(val) || t("ERR_DEFAULT_INPUT_FIELD_MSG")
-                                            },
-                                        }}
-                                        render={({field}) => (
-                                            <TextInput
-                                                value={field.value}
-                                                // disable={isEditScreen}
-                                                autoFocus={focusIndex.index === disposeDetails?.key && focusIndex.type === "purchaserName"}
-                                                onChange={(e) => {
-                                                    field.onChange(e.target.value);
-                                                    setFocusIndex({ index: disposeDetails.key, type: "purchaserName" });
-                                                }}
-                                                onBlur={(e) => {
-                                                    setFocusIndex({ index: -1 });
-                                                    field.onBlur(e);
-                                                }}
-                                            />
-                                        )}
-                                    />
-                                </div>
-                            </LabelFieldPair>
-                            <CardLabelError className="error-message">{localFormState?.touched?.employeeCode ? errors?.employeeCode?.message : ""}</CardLabelError>
-                            <LabelFieldPair>
-                                <CardLabel className="card-label-smaller">{t("AST_PAYMENT_MODE")}</CardLabel>
-                                <div className="field">
-                                    <Controller
-                                        control={control}
-                                        name={"paymentMode"}
-                                        defaultValue={disposeDetails?.paymentMode}
-                                        rules={{
-                                            required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-                                            validate: {
-                                                pattern: (val) =>
-                                                    /^[a-zA-Z0-9\s\-/]+$/.test(val) || t("ERR_DEFAULT_INPUT_FIELD_MSG")
-                                            },
-                                        }}
-                                        render={({field}) => (
-                                            <TextInput
-                                                value={field.value}
-                                                // disable={isEditScreen}
-                                                autoFocus={focusIndex.index === disposeDetails?.key && focusIndex.type === "paymentMode"}
-                                                onChange={(e) => {
-                                                    field.onChange(e.target.value);
-                                                    setFocusIndex({ index: disposeDetails.key, type: "paymentMode" });
-                                                }}
-                                                onBlur={(e) => {
-                                                    setFocusIndex({ index: -1 });
-                                                    field.onBlur(e);
-                                                }}
-                                            />
-                                        )}
-                                    />
-                                </div>
-                            </LabelFieldPair>
-                            <CardLabelError className="error-message">{localFormState?.touched?.employeeCode ? errors?.employeeCode?.message : ""}</CardLabelError>
-                            <LabelFieldPair>
-                                <CardLabel className="card-label-smaller">{t("AST_RECEIPT")}</CardLabel>
-                                <div className="field">
-                                    <Controller
-                                        control={control}
-                                        name={"receiptNumber"}
-                                        defaultValue={disposeDetails?.receiptNumber}
-                                        rules={{
-                                            required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-                                            validate: {
-                                                pattern: (val) =>
-                                                    /^[a-zA-Z0-9\s\-/]+$/.test(val) || t("ERR_DEFAULT_INPUT_FIELD_MSG")
-                                            },
-                                        }}
-                                        render={({field}) => (
-                                            <TextInput
-                                                value={field.value}
-                                                // disable={isEditScreen}
-                                                autoFocus={focusIndex.index === disposeDetails?.key && focusIndex.type === "receiptNumber"}
-                                                onChange={(e) => {
-                                                    field.onChange(e.target.value);
-                                                    setFocusIndex({ index: disposeDetails.key, type: "receiptNumber" });
-                                                }}
-                                                onBlur={(e) => {
-                                                    setFocusIndex({ index: -1 });
-                                                    field.onBlur(e);
-                                                }}
-                                            />
-                                        )}
-                                    />
-                                </div>
-                            </LabelFieldPair>
-                            <CardLabelError className="error-message">{localFormState?.touched?.employeeCode ? errors?.employeeCode?.message : ""}</CardLabelError>
-                        </div>
-                    }
-                </div>
+          <StatusTable>
+            <Row label={t("AST_NAME")} text={`${t(checkForNA(applicationDetails?.applicationData?.applicationData?.assetName))}`} />
+          </StatusTable>
+          <StatusTable>
+            <Row label={t("AST_CURRENT_COST")} text={`${t(checkForNA(applicationDetails?.applicationData?.applicationData?.bookValue))}`} />
+          </StatusTable>
+          <StatusTable>
+            <Row label={t("AST_LIFE")} text={`${t(checkForNA(applicationDetails?.applicationData?.applicationData?.lifeOfAsset))}`} />
+          </StatusTable>
+          <StatusTable>
+            <Row label={t("AST_RESIDUAL_LIFE")} text={calculateResidualLife()} />
+          </StatusTable>
+          <LabelFieldPair>
+            <CardLabel className="card-label-smaller">{t("AST_DISPOSAL_DATE")}</CardLabel>
+            <div className="field">
+              <Controller
+                control={control}
+                name={"disposalDate"}
+                defaultValue={disposeDetails?.disposalDate}
+                rules={{
+                  required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                  validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
+                }}
+                render={({ field }) => (
+                  <TextInput
+                    type="date"
+                    value={field.value}
+                    onChange={(e) => {
+                      field.onChange(e.target.value);
+                    }}
+                    max={new Date().toISOString().split("T")[0]}
+                  />
+                )}
+              />
             </div>
-            {showToast?.label && <Toast label={showToast?.label} onClose={w => {
-      setShowToast(x => null);
-    }} />}
-        </React.Fragment>;
+          </LabelFieldPair>
+
+          <CardLabelError className="error-message">{localFormState?.touched?.employeeCode ? errors?.employeeCode?.message : ""}</CardLabelError>
+
+          <LabelFieldPair>
+            <CardLabel className="card-label-smaller">
+              {t("AST_REASON_DISPOSAL")}
+              <Tooltip message={t("TOOLTIP_AST_REASON_DISPOSAL")}>
+                <div className="asset-dispose-label">
+                  <InfoBannerIcon className="asset-dispose-label-action" />
+                </div>
+              </Tooltip>
+            </CardLabel>
+            <Controller
+              control={control}
+              name={"reasonForDisposal"}
+              defaultValue={disposeDetails?.reasonForDisposal}
+              render={({ field }) => (
+                <Dropdown
+                  className="form-field"
+                  selected={field.value}
+                  select={field.onChange}
+                  onBlur={field.onBlur}
+                  option={reasonDisposal}
+                  optionKey="i18nKey"
+                  t={t}
+                />
+              )}
+            />
+          </LabelFieldPair>
+          <CardLabelError className="error-message">{localFormState?.touched?.designation ? errors?.designation?.message : ""}</CardLabelError>
+          <LabelFieldPair>
+            <CardLabel className="card-label-smaller">{t("AST_ADD_COMMENTS")}</CardLabel>
+            <div className="field">
+              <Controller
+                control={control}
+                name={"comments"}
+                defaultValue={disposeDetails?.comments}
+                rules={{
+                  required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                  validate: { pattern: (val) => (/^[a-zA-Z\s]*$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")) },
+                }}
+                render={({ field }) => (
+                  <TextArea
+                    type={"textarea"}
+                    value={field.value}
+                    autoFocus={focusIndex.index === disposeDetails?.key && focusIndex.type === "comments"}
+                    onChange={(e) => {
+                      field.onChange(e.target.value);
+                      setFocusIndex({ index: disposeDetails.key, type: "comments" });
+                    }}
+                    onBlur={(e) => {
+                      setFocusIndex({ index: -1 });
+                      field.onBlur(e);
+                    }}
+                  />
+                )}
+              />
+            </div>
+          </LabelFieldPair>
+          <CardLabelError className="error-message">{localFormState?.touched?.assignedUser ? errors?.assignedUser?.message : ""}</CardLabelError>
+          <LabelFieldPair>
+            <CardLabel className="card-label-smaller">{t("AST_AMOUNT_RECEIVED_DISPOSAL")}</CardLabel>
+            <div className="field">
+              <Controller
+                control={control}
+                name={"amountReceived"}
+                defaultValue={disposeDetails?.amountReceived}
+                rules={{
+                  required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                  validate: {
+                    pattern: (val) => /^[a-zA-Z0-9\s\-/]+$/.test(val) || t("ERR_DEFAULT_INPUT_FIELD_MSG"),
+                  },
+                }}
+                render={({ field }) => (
+                  <TextInput
+                    value={field.value}
+                    // disable={isEditScreen}
+                    autoFocus={focusIndex.index === disposeDetails?.key && focusIndex.type === "amountReceived"}
+                    onChange={(e) => {
+                      field.onChange(e.target.value);
+                      setFocusIndex({ index: disposeDetails.key, type: "amountReceived" });
+                    }}
+                    onBlur={(e) => {
+                      setFocusIndex({ index: -1 });
+                      field.onBlur(e);
+                    }}
+                  />
+                )}
+              />
+            </div>
+          </LabelFieldPair>
+          <CardLabelError className="error-message">{localFormState?.touched?.employeeCode ? errors?.employeeCode?.message : ""}</CardLabelError>
+
+          <LabelFieldPair>
+            <CardLabel className="card-label-smaller">{t("AST_DISPOSAL_CODE")}</CardLabel>
+            <div className="field asset-asset-dispose-top-spacing">
+              <Controller
+                control={control}
+                name={"isAssetDisposedInFacility"}
+                defaultValue={disposeDetails?.isAssetDisposedInFacility}
+                rules={{
+                  required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                  validate: {
+                    pattern: (val) => /^[a-zA-Z0-9\s\-/]+$/.test(val) || t("ERR_DEFAULT_INPUT_FIELD_MSG"),
+                  },
+                }}
+                render={({ field }) => (
+                  <CheckBox
+                    label={t(" If disposed in facility, amount received will become zero")}
+                    onChange={toggleDisposed}
+                    styles={{ height: "auto" }}
+                    value={field.value}
+                    checked={!isDisposed}
+                  />
+                )}
+              />
+            </div>
+          </LabelFieldPair>
+          <CardLabelError className="error-message">{localFormState?.touched?.employeeCode ? errors?.employeeCode?.message : ""}</CardLabelError>
+
+          <LabelFieldPair>
+            <CardLabel className="card-label-smaller">{t("AST_DISPOSE_RECIPT")}</CardLabel>
+            <div className="field">
+              <Controller
+                control={control}
+                name={"disposalFile"}
+                render={({ field }) => (
+                  <UploadFile
+                    id={"disposalFile"}
+                    onUpload={selectFile}
+                    onDelete={() => {
+                      setFile(null);
+                      field.onChange(null); // Clear the file in form state
+                    }}
+                    message={file ? `1 ${t(`CS_ACTION_FILEUPLOADED`)}` : t(`CS_ACTION_NO_FILEUPLOADED`)}
+                    accept="image/*, .pdf, .png, .jpeg, .jpg"
+                    buttonType="button"
+                    error={uploadError || !file} // Show error if uploadError is not empty or no file
+                  />
+                )}
+              />
+            </div>
+          </LabelFieldPair>
+
+          {isDisposed && (
+            <div className="asset-dispose-mt-md">
+              <LabelFieldPair>
+                <CardLabel className="card-label-smaller">{t("AST_PURCHASER_NAME")}</CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    name={"purchaserName"}
+                    defaultValue={disposeDetails?.purchaserName}
+                    rules={{
+                      required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                      validate: {
+                        pattern: (val) => /^[a-zA-Z0-9\s\-/]+$/.test(val) || t("ERR_DEFAULT_INPUT_FIELD_MSG"),
+                      },
+                    }}
+                    render={({ field }) => (
+                      <TextInput
+                        value={field.value}
+                        // disable={isEditScreen}
+                        autoFocus={focusIndex.index === disposeDetails?.key && focusIndex.type === "purchaserName"}
+                        onChange={(e) => {
+                          field.onChange(e.target.value);
+                          setFocusIndex({ index: disposeDetails.key, type: "purchaserName" });
+                        }}
+                        onBlur={(e) => {
+                          setFocusIndex({ index: -1 });
+                          field.onBlur(e);
+                        }}
+                      />
+                    )}
+                  />
+                </div>
+              </LabelFieldPair>
+              <CardLabelError className="error-message">{localFormState?.touched?.employeeCode ? errors?.employeeCode?.message : ""}</CardLabelError>
+              <LabelFieldPair>
+                <CardLabel className="card-label-smaller">{t("AST_PAYMENT_MODE")}</CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    name={"paymentMode"}
+                    defaultValue={disposeDetails?.paymentMode}
+                    rules={{
+                      required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                      validate: {
+                        pattern: (val) => /^[a-zA-Z0-9\s\-/]+$/.test(val) || t("ERR_DEFAULT_INPUT_FIELD_MSG"),
+                      },
+                    }}
+                    render={({ field }) => (
+                      <TextInput
+                        value={field.value}
+                        // disable={isEditScreen}
+                        autoFocus={focusIndex.index === disposeDetails?.key && focusIndex.type === "paymentMode"}
+                        onChange={(e) => {
+                          field.onChange(e.target.value);
+                          setFocusIndex({ index: disposeDetails.key, type: "paymentMode" });
+                        }}
+                        onBlur={(e) => {
+                          setFocusIndex({ index: -1 });
+                          field.onBlur(e);
+                        }}
+                      />
+                    )}
+                  />
+                </div>
+              </LabelFieldPair>
+              <CardLabelError className="error-message">{localFormState?.touched?.employeeCode ? errors?.employeeCode?.message : ""}</CardLabelError>
+              <LabelFieldPair>
+                <CardLabel className="card-label-smaller">{t("AST_RECEIPT")}</CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    name={"receiptNumber"}
+                    defaultValue={disposeDetails?.receiptNumber}
+                    rules={{
+                      required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                      validate: {
+                        pattern: (val) => /^[a-zA-Z0-9\s\-/]+$/.test(val) || t("ERR_DEFAULT_INPUT_FIELD_MSG"),
+                      },
+                    }}
+                    render={({ field }) => (
+                      <TextInput
+                        value={field.value}
+                        // disable={isEditScreen}
+                        autoFocus={focusIndex.index === disposeDetails?.key && focusIndex.type === "receiptNumber"}
+                        onChange={(e) => {
+                          field.onChange(e.target.value);
+                          setFocusIndex({ index: disposeDetails.key, type: "receiptNumber" });
+                        }}
+                        onBlur={(e) => {
+                          setFocusIndex({ index: -1 });
+                          field.onBlur(e);
+                        }}
+                      />
+                    )}
+                  />
+                </div>
+              </LabelFieldPair>
+              <CardLabelError className="error-message">{localFormState?.touched?.employeeCode ? errors?.employeeCode?.message : ""}</CardLabelError>
+            </div>
+          )}
+        </div>
+      </div>
+      {showToast?.label && (
+        <Toast
+          label={showToast?.label}
+          onClose={(w) => {
+            setShowToast((x) => null);
+          }}
+        />
+      )}
+    </React.Fragment>
+  );
 };
 export default AssetDispose;

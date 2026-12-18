@@ -1,13 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import React, { useState, useEffect } from "react";
+import { Toast } from "@djb25/digit-ui-react-components";
 
 const TimerServices = ({ businessService, t, timerValues, SlotSearchData = "", setTime }) => {
-
   /* Initialize with timerValues or fallback to 0 */
-  const [timeRemaining, setTimeRemaining] = useState(0); 
+  const [timeRemaining, setTimeRemaining] = useState(0);
   const [showToast, setShowToast] = useState(null);
   const [hasFetched, setHasFetched] = useState(false); /* To track if data has been fetched once */
-
 
   // Refetch logic for CHB (Community Hall Booking)
   const { refetch } = Digit.Hooks.chb.useChbSlotSearch({
@@ -61,9 +59,7 @@ const TimerServices = ({ businessService, t, timerValues, SlotSearchData = "", s
         } else if (businessService === "chb-services") {
           // Fetching data for Community Hall Booking Service
           const result = await refetch();
-          const isSlotBooked = result?.data?.hallSlotAvailabiltityDetails?.some(
-            (slot) => slot.slotStaus === "BOOKED"
-          );
+          const isSlotBooked = result?.data?.hallSlotAvailabiltityDetails?.some((slot) => slot.slotStaus === "BOOKED");
 
           if (isSlotBooked) {
             setShowToast({ error: true, label: t("CHB_COMMUNITY_HALL_ALREADY_BOOKED") });
@@ -81,7 +77,6 @@ const TimerServices = ({ businessService, t, timerValues, SlotSearchData = "", s
       fetchSlotData();
       setHasFetched(true); /* Mark that the data has been fetched once */
     }
-
   }, [businessService, SlotSearchData, refetch, t, timeRemaining, hasFetched, slotSearchData]);
 
   /* Timer decrement logic (every second) */
@@ -117,13 +112,12 @@ const TimerServices = ({ businessService, t, timerValues, SlotSearchData = "", s
   const formatTime = (seconds) => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
+    return `${minutes}:${remainingSeconds < 10 ? "0" : ""}${remainingSeconds}`;
   };
 
   return (
     <div>
       {t("CS_TIME_REMAINING")}: <span className="astericColor">{formatTime(timeRemaining)}</span>
-
       {/* Show Toast Message */}
       {showToast && (
         <Toast

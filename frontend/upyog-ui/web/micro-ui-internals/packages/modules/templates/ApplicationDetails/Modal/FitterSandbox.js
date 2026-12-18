@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { UploadFile, TextInput, Toast, ButtonSelector, ActionBar, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { UploadFile, TextInput, Toast, ButtonSelector, ActionBar, SubmitBar } from "@djb25/digit-ui-react-components";
 
 const FitterSandbox = ({ t, action, applicationData, submitAction, closeModal }) => {
   const [beforeImage, setBeforeImage] = useState(null);

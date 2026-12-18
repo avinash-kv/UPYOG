@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Card, TextInput, Header, SubmitBar, Loader, Toast, Dropdown, Table } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, TextInput, Header, SubmitBar, Loader, Toast, Dropdown, Table } from "@djb25/digit-ui-react-components";
 import { useForm, FormProvider, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -11,7 +11,6 @@ import { Link } from "react-router-dom";
  */
 
 const SearchChallan = (props) => {
-
   const { t } = useTranslation();
   const navigate = Digit.Hooks.useCustomNavigate();
   const tenantId = Digit.ULBService.getCurrentTenantId();
@@ -28,7 +27,7 @@ const SearchChallan = (props) => {
         const formattedData = data?.["BillingService"]?.["BusinessService"];
         return formattedData;
       },
-    }
+    },
   );
 
   const methods = useForm({
@@ -71,7 +70,6 @@ const SearchChallan = (props) => {
       }
       return acc;
     }, {});
-
 
     try {
       const response = await Digit.ChallanGenerationService.search({ tenantId, filters });
@@ -121,19 +119,16 @@ const SearchChallan = (props) => {
         disableSortBy: true,
         accessor: (row) => {
           const formattedStatus = row?.applicationStatus.toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
-          return (
-            <span className="cell-text cg-status-green">{formattedStatus}</span>
-          );
+          return <span className="cell-text cg-status-green">{formattedStatus}</span>;
         },
       },
     ],
-    []
+    [],
   );
 
   return (
     <React.Fragment>
-
-      <div className={"employee-application-details"} >
+      <div className={"employee-application-details"}>
         <Header>Search Challan</Header>
       </div>
 
@@ -178,7 +173,7 @@ const SearchChallan = (props) => {
               <div className="surveydetailsform-wrapper">
                 <label>Mobile No</label>
                 <div className="field-container">
-                    <span className="citizen-card-input citizen-card-input--front cg-flex-none">+91</span>
+                  <span className="citizen-card-input citizen-card-input--front cg-flex-none">+91</span>
                   <TextInput
                     name="mobileNumber"
                     type="text"
@@ -206,7 +201,7 @@ const SearchChallan = (props) => {
         </FormProvider>
 
         {tableData?.length > 0 && (
-          <div className="challan-search-table" >
+          <div className="challan-search-table">
             <Table
               t={t}
               data={tableData}

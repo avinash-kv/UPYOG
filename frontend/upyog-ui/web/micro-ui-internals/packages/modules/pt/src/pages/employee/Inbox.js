@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Header } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header } from "@djb25/digit-ui-react-components";
 
 import DesktopInbox from "../../components/DesktopInbox";
 import MobileInbox from "../../components/MobileInbox";
@@ -45,7 +45,14 @@ const Inbox = ({
     ? { limit: 100, offset: 0, sortBy: sortParams?.[0]?.id, sortOrder: sortParams?.[0]?.desc ? "DESC" : "ASC" }
     : { limit: pageSize, offset: pageOffset, sortBy: sortParams?.[0]?.id, sortOrder: sortParams?.[0]?.desc ? "DESC" : "ASC" };
 
-  const { isFetching, isLoading: hookLoading, searchResponseKey, data, searchFields, ...rest } = useNewInboxAPI
+  const {
+    isFetching,
+    isLoading: hookLoading,
+    searchResponseKey,
+    data,
+    searchFields,
+    ...rest
+  } = useNewInboxAPI
     ? Digit.Hooks.useNewInboxGeneral({
         tenantId,
         ModuleCode: moduleCode,
@@ -111,7 +118,7 @@ const Inbox = ({
             searchParams={searchParams}
             sortParams={sortParams}
             linkPrefix={`${parentRoute}/application-details/`}
-            tableConfig={rest?.tableConfig?res?.tableConfig:TableConfig(t)["PT"]}
+            tableConfig={rest?.tableConfig ? res?.tableConfig : TableConfig(t)["PT"]}
             filterComponent={filterComponent}
             EmptyResultInboxComp={EmptyResultInboxComp}
             useNewInboxAPI={useNewInboxAPI}
@@ -123,7 +130,7 @@ const Inbox = ({
         <div className="pt-employee-inbox-wrapper employee-inbox-module-wrapper pt-employee-inbox-desktop">
           {isInbox && <Header>{t("ES_COMMON_INBOX")}</Header>}
           {!isInbox && <Header>{t("SEARCH_PROPERTY")}</Header>}
-          
+
           <DesktopInbox
             moduleCode={moduleCode}
             data={data}

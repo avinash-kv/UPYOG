@@ -1,4 +1,4 @@
-import { BPAHomeIcon, BPAIcon, CitizenHomeCard, EDCRIcon, EmployeeModuleCard, Loader, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { BPAHomeIcon, BPAIcon, CitizenHomeCard, EDCRIcon, EmployeeModuleCard, Loader, Toast } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
@@ -11,7 +11,7 @@ const BPACitizenHomeScreen = ({ parentRoute }) => {
   const { data: stakeHolderDetails, isLoading: stakeHolderDetailsLoading } = Digit.Hooks.obps.useMDMS(
     stateCode,
     "StakeholderRegistraition",
-    "TradeTypetoRoleMapping"
+    "TradeTypetoRoleMapping",
   );
   const [bpaLinks, setBpaLinks] = useState([]);
   const state = Digit.ULBService.getStateId();
@@ -69,12 +69,12 @@ const BPACitizenHomeScreen = ({ parentRoute }) => {
     filters: { filterForm: {}, searchForm: {}, tableForm: { limit: 10, offset: 0 } },
   });
 
-  useEffect(()=>{
-    if (location.pathname === "/upyog-ui/citizen/obps/home"){
-      Digit.SessionStorage.del("OBPS.INBOX")
-      Digit.SessionStorage.del("STAKEHOLDER.INBOX")
+  useEffect(() => {
+    if (location.pathname === "/upyog-ui/citizen/obps/home") {
+      Digit.SessionStorage.del("OBPS.INBOX");
+      Digit.SessionStorage.del("STAKEHOLDER.INBOX");
     }
-  },[location.pathname])
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!bpaLoading) {
@@ -188,22 +188,16 @@ const BPACitizenHomeScreen = ({ parentRoute }) => {
   const homeScreen = (
     <div className="mainContent">
       {homeDetails.map((data, index) => {
-  return (
-    <div key={data?.name || data?.title || index}>
-      {data.name === "employeeCard" ? (
-        <EmployeeModuleCard {...data} />
-      ) : (
-        <CitizenHomeCard
-          header={data.title}
-          links={data.links}
-          Icon={() => data.Icon}
-          styles={data?.styles}
-        />
-      )}
-    </div>
-  );
-})}
-      
+        return (
+          <div key={data?.name || data?.title || index}>
+            {data.name === "employeeCard" ? (
+              <EmployeeModuleCard {...data} />
+            ) : (
+              <CitizenHomeCard header={data.title} links={data.links} Icon={() => data.Icon} styles={data?.styles} />
+            )}
+          </div>
+        );
+      })}
     </div>
   );
   sessionStorage.setItem("isPermitApplication", true);

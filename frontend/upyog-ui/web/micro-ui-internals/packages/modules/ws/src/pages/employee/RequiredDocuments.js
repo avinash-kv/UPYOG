@@ -1,15 +1,5 @@
 import React, { useRef } from "react";
-import {
-  ActionBar,
-  Card,
-  CardHeader,
-  CardLabel,
-  CardLabelDesc,
-  DownloadIcon,
-  Header,
-  Loader,
-  SubmitBar,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { ActionBar, Card, CardHeader, CardLabel, CardLabelDesc, DownloadIcon, Header, Loader, SubmitBar } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
 

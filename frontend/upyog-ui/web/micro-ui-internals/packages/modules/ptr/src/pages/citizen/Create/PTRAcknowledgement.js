@@ -4,15 +4,7 @@
  * Handles acknowledgement display for success and failure cases.
  */
 
-import {
-  Banner,
-  Card,
-  LinkButton,
-  Loader,
-  Row,
-  StatusTable,
-  SubmitBar,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, LinkButton, Loader, Row, StatusTable, SubmitBar } from "@djb25/digit-ui-react-components";
 
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -27,9 +19,7 @@ const GetActionMessage = (props) => {
   const { t } = useTranslation();
 
   if (props?.isSuccess) {
-    return window.location.href.includes("revised-application")
-      ? t("PTR_REVISED_SUCCESSFULLY")
-      : t("ES_PTR_RESPONSE_CREATE_ACTION");
+    return window.location.href.includes("revised-application") ? t("PTR_REVISED_SUCCESSFULLY") : t("ES_PTR_RESPONSE_CREATE_ACTION");
   }
 
   return t("CS_PTR_APPLICATION_FAILED");
@@ -50,10 +40,7 @@ const BannerPicker = (props) => {
   return (
     <Banner
       message={GetActionMessage(props)}
-      applicationNumber={
-        props?.data?.PetRegistrationApplications?.[0]
-          ?.applicationNumber || ""
-      }
+      applicationNumber={props?.data?.PetRegistrationApplications?.[0]?.applicationNumber || ""}
       info={props?.isSuccess ? props.t("PTR_APPLICATION_NO") : ""}
       successful={props?.isSuccess}
       className="ptr-ptracknowledgement-fullwidth"
@@ -69,8 +56,7 @@ const PTRAcknowledgement = () => {
 
   const user = Digit.UserService.getUser().info;
 
-  const { data: storeData } =
-    Digit.Hooks.useStore.getInitData();
+  const { data: storeData } = Digit.Hooks.useStore.getInitData();
 
   const { state } = useLocation();
 
@@ -80,20 +66,13 @@ const PTRAcknowledgement = () => {
    * Handles PDF download
    */
   const handleDownloadPdf = async () => {
-    const { PetRegistrationApplications = [] } =
-      state?.data || {};
+    const { PetRegistrationApplications = [] } = state?.data || {};
 
     let Pet = PetRegistrationApplications?.[0] || {};
 
-    const tenantInfo = tenants?.find(
-      (tenant) => tenant.code === Pet?.tenantId
-    );
+    const tenantInfo = tenants?.find((tenant) => tenant.code === Pet?.tenantId);
 
-    const data = await getPetAcknowledgementData(
-      { ...Pet },
-      tenantInfo,
-      t
-    );
+    const data = await getPetAcknowledgementData({ ...Pet }, tenantInfo, t);
 
     Digit.Utils.pdf.generate(data);
   };
@@ -103,30 +82,15 @@ const PTRAcknowledgement = () => {
     return <Loader />;
   }
 
- return (
+  return (
     <Card>
-      <BannerPicker
-        t={t}
-        data={state.data}
-        isSuccess={state.isSuccess}
-      />
+      <BannerPicker t={t} data={state.data} isSuccess={state.isSuccess} />
 
       <StatusTable>
-        {state?.isSuccess && (
-          <Row
-            rowContainerStyle={rowContainerStyle}
-            last
-            textStyle={{ whiteSpace: "pre", width: "60%" }}
-          />
-        )}
+        {state?.isSuccess && <Row rowContainerStyle={rowContainerStyle} last textStyle={{ whiteSpace: "pre", width: "60%" }} />}
       </StatusTable>
 
-      {state?.isSuccess && (
-        <SubmitBar
-          label={t("PTR_PET_DOWNLOAD_ACK_FORM")}
-          onSubmit={handleDownloadPdf}
-        />
-      )}
+      {state?.isSuccess && <SubmitBar label={t("PTR_PET_DOWNLOAD_ACK_FORM")} onSubmit={handleDownloadPdf} />}
 
       {user?.type === "CITIZEN" ? (
         <Link to={`/upyog-ui/citizen`}>

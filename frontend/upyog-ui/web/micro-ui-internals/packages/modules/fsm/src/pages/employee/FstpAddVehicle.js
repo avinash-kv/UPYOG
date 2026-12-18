@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FormStep, VerticalTimeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 

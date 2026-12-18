@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, CustomButton, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CustomButton, SubmitBar } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import Background from "../../../components/Background";

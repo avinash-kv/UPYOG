@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CardLabel, Dropdown, LabelFieldPair, MultiUploadWrapper, CardSubHeader } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, Dropdown, LabelFieldPair, MultiUploadWrapper, CardSubHeader } from "@djb25/digit-ui-react-components";
 import DocumentsPreview from "./DocumentsPreview";
 
 const BPADocuments = ({ t, formData, applicationData, docs, bpaActionsDetails }) => {

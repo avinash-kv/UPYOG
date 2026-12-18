@@ -1,7 +1,7 @@
 /**
  * Shared display helpers for citizen EST cards (My Applications / Payment History).
  */
-import { optionCode } from "@nudmcdgnpm/digit-ui-react-components";
+import { optionCode } from "@djb25/digit-ui-react-components";
 
 export const translateOrCode = (t, prefix, code) => {
   if (!code) return "N/A";
@@ -17,11 +17,7 @@ export const toBillingCycleLabel = (value, t) => {
 
 /** Backend dueDate from allotment search (Allotments[].dueDate). */
 export const getAllotmentDueDate = (application, allotment = application) =>
-  allotment?.dueDate ??
-  application?.dueDate ??
-  allotment?.additionalDetails?.dueDate ??
-  application?.additionalDetails?.dueDate ??
-  null;
+  allotment?.dueDate ?? application?.dueDate ?? allotment?.additionalDetails?.dueDate ?? application?.additionalDetails?.dueDate ?? null;
 
 /** Parse backend dueDate (dd-MM-yyyy, ISO, epoch, or Jackson [y,m,d] array). */
 export const parseEstDueDate = (value) => {
@@ -91,15 +87,8 @@ export const getBillAmountDue = (billData) => {
 };
 
 export const isNoDemandError = (err) => {
-  const code =
-    err?.response?.data?.Errors?.[0]?.code ||
-    err?.Errors?.[0]?.code ||
-    "";
-  return (
-    code === "EG_BS_BILL_NO_DEMANDS_FOUND" ||
-    code === "EMPTY_DEMANDS" ||
-    String(code).includes("NO_DEMAND")
-  );
+  const code = err?.response?.data?.Errors?.[0]?.code || err?.Errors?.[0]?.code || "";
+  return code === "EG_BS_BILL_NO_DEMANDS_FOUND" || code === "EMPTY_DEMANDS" || String(code).includes("NO_DEMAND");
 };
 
 /**
@@ -146,5 +135,4 @@ export const normalizeCitizenPaymentStatus = (status) => {
 
 /** True when Allotments[].status is PAID — Make Payment must be hidden. */
 export const isAllotmentPaymentPaid = (allotment, application = allotment) =>
-  normalizeCitizenPaymentStatus(getAllotmentPaymentStatus(allotment, application)) ===
-  "PAID";
+  normalizeCitizenPaymentStatus(getAllotmentPaymentStatus(allotment, application)) === "PAID";

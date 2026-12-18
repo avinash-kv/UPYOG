@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CitizenInfoLabel, Loader, Dropdown, FormStep, CardLabel, LabelFieldPair, RadioOrSelect } from "@nudmcdgnpm/digit-ui-react-components";
+import { CitizenInfoLabel, Loader, Dropdown, FormStep, CardLabel, LabelFieldPair, RadioOrSelect } from "@djb25/digit-ui-react-components";
 import Timeline from "../components/TLTimelineInFSM";
 import { useLocation } from "react-router-dom";
 

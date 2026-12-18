@@ -2,7 +2,7 @@ import React, { Suspense, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Route, useLocation, matchPath, Routes } from "react-router-dom";
 
-import { AppContainer, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper, Loader, NotFound } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper, Loader, NotFound } from "@djb25/digit-ui-react-components";
 
 import Inbox from "../../components/Inbox";
 import Review from "../../components/Review";

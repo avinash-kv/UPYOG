@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import Dashboard from "./Dashboard";

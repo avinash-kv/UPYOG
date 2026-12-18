@@ -3,7 +3,7 @@ import { io } from "socket.io-client";
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Dropdown, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Dropdown, Loader } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { reverseGeocode, getAreaName, calculateDistance as geoDistance } from "../utils/geocodingUtils";
 

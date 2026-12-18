@@ -1,4 +1,4 @@
-import { FormComposer, Loader, Modal } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Loader, Modal } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 
 import { configCancelConfig } from "./Modal/CancelConfig";
@@ -18,7 +18,7 @@ const BillCancelModal = ({ t, action, tenantId, closeModal, submitAction, applic
         selectedReason,
         Reasons,
         selectReason,
-      })
+      }),
     );
   }, [Reasons, selectedReason]);
 

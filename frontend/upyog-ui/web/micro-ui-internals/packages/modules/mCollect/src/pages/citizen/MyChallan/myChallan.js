@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { Header, ResponseComposer, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, ResponseComposer, Loader } from "@djb25/digit-ui-react-components";
 import PropTypes from "prop-types";
 import Axios from "axios";
-import { Link,  } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 const MyChallanResult = ({ template, header, actionButtonLabel }) => {
@@ -14,13 +14,10 @@ const MyChallanResult = ({ template, header, actionButtonLabel }) => {
 
   filters.mobileNumber = userInfo?.info?.mobileNumber;
 
-  const result = Digit.Hooks.mcollect.useMcollectSearchBill(
-    { tenantId, filters },
-    { enabled: !!(tenantId && filters.mobileNumber) }
-  );
+  const result = Digit.Hooks.mcollect.useMcollectSearchBill({ tenantId, filters }, { enabled: !!(tenantId && filters.mobileNumber) });
 
   const onSubmit = (data) => {
-   navigate(`/upyog-ui/citizen/payment/my-bills/${data?.businesService}/${data?.ChannelNo}?workflow=mcollect`);
+    navigate(`/upyog-ui/citizen/payment/my-bills/${data?.businesService}/${data?.ChannelNo}?workflow=mcollect`);
   };
 
   const payment = {};
@@ -50,7 +47,7 @@ const MyChallanResult = ({ template, header, actionButtonLabel }) => {
   const searchResults = result?.data?.Bills?.map((bill) => {
     return {
       businesService: bill.businessService,
-      total_due:bill.status === "ACTIVE" ? bill.totalAmount : 0 ,
+      total_due: bill.status === "ACTIVE" ? bill.totalAmount : 0,
       OwnerName: bill.payerName || t("CS_NA"),
       BillingPeriod: getBillingPeriod(bill.billDetails[0].fromPeriod, bill.billDetails[0].toPeriod),
       //bil_due__date: bill.billDetails[0].expiryDate || 0,
@@ -62,7 +59,7 @@ const MyChallanResult = ({ template, header, actionButtonLabel }) => {
         new Date(bill.billDetails[0].expiryDate).getFullYear().toString()
       }`,
       ChannelNo: bill?.consumerCode || t("CS_NA"),
-       ServiceCategory: bill.businessService ? t(bill.businessService.split(".")[bill.businessService.split(".").length - 1]) : t("CS_NA"),
+      ServiceCategory: bill.businessService ? t(bill.businessService.split(".")[bill.businessService.split(".").length - 1]) : t("CS_NA"),
     };
   });
 
@@ -70,13 +67,13 @@ const MyChallanResult = ({ template, header, actionButtonLabel }) => {
 
   return (
     <div className="mc-my-challan-top-spacing">
-      <div >
+      <div>
         {header && (
           <Header className="mc-my-challan-header">
             {t(header)} ({searchResults?.length})
           </Header>
         )}
-        <div >
+        <div>
           <ResponseComposer data={searchResults} template={template} actionButtonLabel={actionButtonLabel} onSubmit={onSubmit} />
         </div>
       </div>

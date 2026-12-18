@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, HomeIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, HomeIcon } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
 /*

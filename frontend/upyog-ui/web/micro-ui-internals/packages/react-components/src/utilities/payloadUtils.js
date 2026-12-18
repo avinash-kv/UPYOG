@@ -6,7 +6,7 @@
  * dateFormat, numericFields, per-field apiFieldName / excludeFromPayload).
  *
  * toDropdownOption / resolveOption live in formUtils — re-exported here for
- * backward-compatible imports from @nudmcdgnpm/digit-ui-react-components.
+ * backward-compatible imports from @djb25/digit-ui-react-components.
  *
  * Exports
  * -------
@@ -32,10 +32,7 @@ export { toDropdownOption, resolveOption };
  */
 export const getRequestInfo = (apiId = "Rainmaker", extra = {}) => {
   const ts = Date.now();
-  const lang =
-    (typeof Digit?.StoreData?.getCurrentLanguage === "function"
-      ? Digit.StoreData.getCurrentLanguage()
-      : null) || "en_IN";
+  const lang = (typeof Digit?.StoreData?.getCurrentLanguage === "function" ? Digit.StoreData.getCurrentLanguage() : null) || "en_IN";
 
   return {
     apiId: apiId || "Rainmaker",
@@ -134,10 +131,7 @@ const assignFieldValue = (payload, payloadKey, field, fieldConfig, flatData, rou
   }
 
   if (type === "date") {
-    payload[payloadKey] = formatDateForApi(
-      flatData[name],
-      field.dateFormat || defaultDateFormat
-    );
+    payload[payloadKey] = formatDateForApi(flatData[name], field.dateFormat || defaultDateFormat);
     return;
   }
 
@@ -147,9 +141,7 @@ const assignFieldValue = (payload, payloadKey, field, fieldConfig, flatData, rou
   }
 
   const raw = flatData[name] ?? "";
-  payload[payloadKey] = shouldCastNumeric(field, fieldConfig, routeConfig)
-    ? Number(raw) || 0
-    : raw;
+  payload[payloadKey] = shouldCastNumeric(field, fieldConfig, routeConfig) ? Number(raw) || 0 : raw;
 };
 
 /**
@@ -197,9 +189,7 @@ export const buildApiPayload = (routeConfig, flatData = {}, tenantId) => {
   (routeConfig?.form || []).forEach(processField);
 
   const staticFields =
-    typeof routeConfig?.staticFields === "function"
-      ? routeConfig.staticFields(tenantId, flatData)
-      : routeConfig?.staticFields || {};
+    typeof routeConfig?.staticFields === "function" ? routeConfig.staticFields(tenantId, flatData) : routeConfig?.staticFields || {};
 
   Object.assign(payload, staticFields, { tenantId });
 

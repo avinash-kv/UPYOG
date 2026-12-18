@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { DateRange, Modal, CloseSvg } from "@nudmcdgnpm/digit-ui-react-components";
+import { DateRange, Modal, CloseSvg } from "@djb25/digit-ui-react-components";
 import { differenceInCalendarDays, startOfDay } from "date-fns";
 
 const MAX_DATE_RANGE = 15;

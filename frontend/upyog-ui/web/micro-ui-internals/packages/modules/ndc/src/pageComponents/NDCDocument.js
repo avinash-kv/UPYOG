@@ -1,4 +1,4 @@
-import { PDFSvg } from "@nudmcdgnpm/digit-ui-react-components";
+import { PDFSvg } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { pdfDownloadLink } from "../utils";
@@ -12,11 +12,10 @@ function NDCDocument({ value = {} }) {
     {
       value,
     },
-    { value }
+    { value },
   );
   let documents = [];
   if (value?.workflowDocs) documents = value?.workflowDocs;
- 
 
   return (
     <div className="document-container">
@@ -37,9 +36,7 @@ function NDCDocument({ value = {} }) {
                       return text?.length > maxLength ? `${text.substring(0, maxLength)}...` : text;
                     })()}
                   </p>
-                  <div className="document-action-label">
-                    View
-                  </div>
+                  <div className="document-action-label">View</div>
                 </div>
               </a>
             );

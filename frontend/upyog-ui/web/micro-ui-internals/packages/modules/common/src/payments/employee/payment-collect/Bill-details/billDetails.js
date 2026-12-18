@@ -1,4 +1,4 @@
-import { CardSectionHeader, Loader, RadioButtons, Row, StatusTable, TextInput } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardSectionHeader, Loader, RadioButtons, Row, StatusTable, TextInput } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState, Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { BillDetailsKeyNoteConfig } from "./billDetailsConfig";
@@ -115,7 +115,7 @@ export const BillDetailsFormConfig = (props, t) => ({
       ],
     },
   ],
-  "WSReconnection": [
+  WSReconnection: [
     {
       head: t("COMMON_PAY_SCREEN_HEADER"),
       body: [
@@ -131,7 +131,7 @@ export const BillDetailsFormConfig = (props, t) => ({
       ],
     },
   ],
-  "SWReconnection": [
+  SWReconnection: [
     {
       head: t("COMMON_PAY_SCREEN_HEADER"),
       body: [
@@ -191,17 +191,17 @@ const BillDetails = ({ businessService, consumerCode, _amount, onChange }) => {
   const { isLoading: isDataLoading, data: applicationData } = Digit.Hooks.fsm.useSearch(
     tenantId,
     { applicationNos: consumerCode },
-    { staleTime: Infinity, enabled: businessService?.toUpperCase()?.includes("FSM") ? true : false }
+    { staleTime: Infinity, enabled: businessService?.toUpperCase()?.includes("FSM") ? true : false },
   );
   const [bill, setBill] = useState();
   const [showDetails, setShowDetails] = useState(true);
-  const { isLoading: isFSMLoading, isError, error, data: application, error: errorApplication } = Digit.Hooks.fsm.useApplicationDetail(
-    t,
-    tenantId,
-    consumerCode,
-    { enabled: checkFSM ? true : false },
-    "EMPLOYEE"
-  );
+  const {
+    isLoading: isFSMLoading,
+    isError,
+    error,
+    data: application,
+    error: errorApplication,
+  } = Digit.Hooks.fsm.useApplicationDetail(t, tenantId, consumerCode, { enabled: checkFSM ? true : false }, "EMPLOYEE");
   const yearWiseBills = bill?.billDetails?.sort((a, b) => b.fromPeriod - a.fromPeriod);
   const billDetails = yearWiseBills?.[0] || [];
   // const currentYear = new Date().getFullYear();
@@ -209,12 +209,12 @@ const BillDetails = ({ businessService, consumerCode, _amount, onChange }) => {
   const getTotalFSM = () => (application?.totalAmount ? application?.totalAmount : 0);
   const getAdvanceAmount = () => (applicationData?.advanceAmount ? applicationData?.advanceAmount : 0);
   const dueAmountTobePaid = () => {
-    if (bill?.businessService === "FSM.TRIP_CHARGES"){
+    if (bill?.businessService === "FSM.TRIP_CHARGES") {
       return bill?.totalAmount;
-    }else{
-      return bill?.totalAmount ? bill?.totalAmount - applicationData?.advanceAmount:0;
+    } else {
+      return bill?.totalAmount ? bill?.totalAmount - applicationData?.advanceAmount : 0;
     }
-  } 
+  };
   const getAmountPerTrip = () => (application?.additionalDetails?.tripAmount ? application?.additionalDetails?.tripAmount : 0);
 
   const arrears =
@@ -328,7 +328,7 @@ const BillDetails = ({ businessService, consumerCode, _amount, onChange }) => {
 
   const config = BillDetailsKeyNoteConfig()[ModuleWorkflow ? ModuleWorkflow : businessService];
   const getAdvanceAmountPaid = applicationData?.applicationStatus === "DSO_INPROGRESS";
-  console.log(bill,"bill")
+  console.log(bill, "bill");
   const renderArrearDetailsForWNS = () => {
     return (
       <table className="table-fixed-column-common-pay">
@@ -413,7 +413,8 @@ const BillDetails = ({ businessService, consumerCode, _amount, onChange }) => {
               />
             ))}
 
-          {(applicationData?.applicationStatus !== "PENDING_APPL_FEE_PAYMENT" || applicationData?.applicationStatus !== "PENDING_APPL_FEE_PAYMENT_CITIZEN") ? (
+          {applicationData?.applicationStatus !== "PENDING_APPL_FEE_PAYMENT" ||
+          applicationData?.applicationStatus !== "PENDING_APPL_FEE_PAYMENT_CITIZEN" ? (
             <Row
               label={t("FSM_DUE_AMOUNT_TO_BE_PAID")}
               textStyle={{ fontWeight: "bold", textAlign: "left" }}
@@ -545,9 +546,7 @@ const BillDetails = ({ businessService, consumerCode, _amount, onChange }) => {
             options={paymentRules.partPaymentAllowed ? [t("CS_PAYMENT_FULL_AMOUNT"), t("CS_PAYMENT_CUSTOM_AMOUNT")] : [t("CS_PAYMENT_FULL_AMOUNT")]}
           />
           <div className="cmn-bill-details-wrapper">
-            <span
-              className={`payment-amount-front ${paymentType === t("CS_PAYMENT_FULL_AMOUNT") ? "bill-details-border-gray" : "border-black"}`}
-            >
+            <span className={`payment-amount-front ${paymentType === t("CS_PAYMENT_FULL_AMOUNT") ? "bill-details-border-gray" : "border-black"}`}>
               ₹
             </span>
             {paymentType !== t("CS_PAYMENT_FULL_AMOUNT") ? (
@@ -555,7 +554,7 @@ const BillDetails = ({ businessService, consumerCode, _amount, onChange }) => {
                 className="text-indent-xl cmn-bill-details-wrapper-9"
                 onChange={(e) => onChangeAmount(e.target.value)}
                 value={amount}
-                disable={businessService === "WS" || "SW"?false:getTotal() === 0}
+                disable={businessService === "WS" || "SW" ? false : getTotal() === 0}
               />
             ) : (
               <TextInput className="text-indent-xl cmn-bill-details-wrapper-9" value={getTotal()} disable={true} />

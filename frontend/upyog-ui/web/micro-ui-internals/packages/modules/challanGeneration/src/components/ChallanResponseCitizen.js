@@ -1,4 +1,4 @@
-import { Banner, Card, CardText, ActionBar, SubmitBar, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, CardText, ActionBar, SubmitBar, Toast } from "@djb25/digit-ui-react-components";
 import React, { useState, Fragment, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { ChallanData, getLocationName } from "../utils";
@@ -96,7 +96,6 @@ const ChallanResponseCitizen = (props) => {
         navigate("/upyog-ui/employee/challangeneration/inbox");
         window.location.reload();
       }, 2000);
-
     } catch (error) {
       setLoader(false);
     }
@@ -107,7 +106,10 @@ const ChallanResponseCitizen = (props) => {
     setChbPermissionLoading(true);
     try {
       const applicationDetails = await Digit.ChallanGenerationService.search({ tenantId, filters: { challanNo: ndcCode } });
-      const location = await getLocationName(applicationDetails?.challans?.[0]?.additionalDetail?.latitude, applicationDetails?.challans?.[0]?.additionalDetail?.longitude)
+      const location = await getLocationName(
+        applicationDetails?.challans?.[0]?.additionalDetail?.latitude,
+        applicationDetails?.challans?.[0]?.additionalDetail?.longitude,
+      );
       const challan = {
         ...applicationDetails,
         ...challanEmpData,
@@ -154,7 +156,7 @@ const ChallanResponseCitizen = (props) => {
             </>
           )}
         </div>
-        <ActionBar className="challan-response-action-bar" >
+        <ActionBar className="challan-response-action-bar">
           <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} onSubmit={onSubmit} />
           <SubmitBar label={t("CHALLAN_PAY_LATER")} onSubmit={payLater} />
           <SubmitBar label={t("CS_APPLICATION_DETAILS_MAKE_PAYMENT")} onSubmit={handlePayment} />

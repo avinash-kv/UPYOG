@@ -1,6 +1,6 @@
 import React from "react";
-import { DatePicker } from "@nudmcdgnpm/digit-ui-react-components";
-import { RadioButtons } from "@nudmcdgnpm/digit-ui-react-components";
+import { DatePicker } from "@djb25/digit-ui-react-components";
+import { RadioButtons } from "@djb25/digit-ui-react-components";
 
 export const configCompleteApplication = ({ t, vehicle, vehicleCapacity, noOfTrips, applicationCreatedTime = 0, action, module }) => ({
   label: {

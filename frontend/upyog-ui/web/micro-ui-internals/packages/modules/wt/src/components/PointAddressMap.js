@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { MapContainer, TileLayer, Marker, Popup, useMap, Circle } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Dropdown, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Dropdown, Loader } from "@djb25/digit-ui-react-components";
 
 // Custom marker icons
 delete L.Icon.Default.prototype._getIconUrl;

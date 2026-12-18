@@ -1,10 +1,10 @@
-import { Card, Header, KeyNote, Loader, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Header, KeyNote, Loader, SubmitBar } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-// This component is responsible for displaying the list of applications submitted by the user in the Citizen portal. 
-// It fetches the applications using a custom hook and displays them in a paginated format. 
+// This component is responsible for displaying the list of applications submitted by the user in the Citizen portal.
+// It fetches the applications using a custom hook and displays them in a paginated format.
 // Each application card shows key details and provides links to view more details or make payments if applicable.
 const MyApplications = ({ view }) => {
   const { t } = useTranslation();
@@ -28,7 +28,6 @@ const MyApplications = ({ view }) => {
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentApplications = applicationsList.slice(indexOfFirstItem, indexOfLastItem);
 
-
   return (
     <React.Fragment>
       <Header>{t("TL_MY_APPLICATIONS_HEADER")}</Header>
@@ -41,13 +40,12 @@ const MyApplications = ({ view }) => {
           ?.join(", ");
         return (
           <div key={`card-${index}`}>
-           
             <Card>
               <KeyNote keyValue={t("BPA_APPLICATION_NUMBER_LABEL")} note={t(application?.Applications?.applicationNo)} />
               <KeyNote keyValue={t("TL_LOCALIZATION_OWNER_NAME")} note={t(ownerNames)} />
               <KeyNote keyValue={t("TL_HOME_SEARCH_RESULTS_APP_STATUS_LABEL")} note={t(application?.TL_HOME_SEARCH_RESULTS_APP_STATUS_LABEL)} />
 
-                <div className="action-button-myapplication">
+              <div className="action-button-myapplication">
                 <div className="ndc-margin-bottom-8">
                   <Link to={`/upyog-ui/citizen/ndc/search/application-overview/${application?.Applications?.applicationNo}`}>
                     <SubmitBar label={t("CS_VIEW_DETAILS")} />
@@ -67,15 +65,15 @@ const MyApplications = ({ view }) => {
         );
       })}
 
-      {!applicationsList.length && <p className="ndc-application-list" >{t("PTR_NO_APPLICATION_FOUND_MSG")}</p>}
+      {!applicationsList.length && <p className="ndc-application-list">{t("PTR_NO_APPLICATION_FOUND_MSG")}</p>}
 
       {/* Pagination Controls */}
       {applicationsList.length > itemsPerPage && (
-          <div className="ndc-application-overview-custom" >
+        <div className="ndc-application-overview-custom">
           <button
             disabled={currentPage === 1}
             onClick={() => setCurrentPage((prev) => prev - 1)}
-            className={currentPage === 1 ? 'ndc-cursor-not-allowed' : 'ndc-cursor-pointer'}
+            className={currentPage === 1 ? "ndc-cursor-not-allowed" : "ndc-cursor-pointer"}
           >
             &#8592; Prev
           </button>
@@ -87,7 +85,7 @@ const MyApplications = ({ view }) => {
           <button
             disabled={currentPage === totalPages}
             onClick={() => setCurrentPage((prev) => prev + 1)}
-            className={currentPage === totalPages ? 'ndc-cursor-not-allowed' : 'ndc-cursor-pointer'}
+            className={currentPage === totalPages ? "ndc-cursor-not-allowed" : "ndc-cursor-pointer"}
           >
             Next &#8594;
           </button>

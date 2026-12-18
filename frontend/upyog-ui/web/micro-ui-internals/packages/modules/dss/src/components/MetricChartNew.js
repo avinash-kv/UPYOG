@@ -1,4 +1,4 @@
-import { DownwardArrow, Rating, UpwardArrow } from "@nudmcdgnpm/digit-ui-react-components";
+import { DownwardArrow, Rating, UpwardArrow } from "@djb25/digit-ui-react-components";
 import React, { Fragment, useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import FilterContext from "./FilterContext";
@@ -13,18 +13,21 @@ const MetricData = ({ t, data, code, indexValuesWithStar }) => {
     <div>
       <p className="heading-m dss-metric-chart-new-spacing">
         {indexValuesWithStar?.includes(code) ? (
-          <Rating toolTipText={t("COMMON_RATING_LABEL")} currentRating={Math.round(data?.headerValue * 10) / 10} styles={{ width: "unset", marginBottom:"unset" }} starStyles={{ width: "25px" }} />
+          <Rating
+            toolTipText={t("COMMON_RATING_LABEL")}
+            currentRating={Math.round(data?.headerValue * 10) / 10}
+            styles={{ width: "unset", marginBottom: "unset" }}
+            starStyles={{ width: "25px" }}
+          />
         ) : data?.headerName.includes("AVG") ? (
           `${Digit.Utils.dss.formatter(data?.headerValue, data?.headerSymbol, "Unit", true)} ${
-             code === "fsmtotalsludgetreated" || code === "totalSludgeTreated" ? t(`DSS_KL`) : ""
+            code === "fsmtotalsludgetreated" || code === "totalSludgeTreated" ? t(`DSS_KL`) : ""
           }`
-        ):
-        data?.headerName.includes("DSS_STATE_GDP_REVENUE_COLLECTION")
-       ? Digit.Utils.dss.formatter(data.headerValue, data.headerSymbol, "UnitGDP", true, t):
-        
-        (
+        ) : data?.headerName.includes("DSS_STATE_GDP_REVENUE_COLLECTION") ? (
+          Digit.Utils.dss.formatter(data.headerValue, data.headerSymbol, "UnitGDP", true, t)
+        ) : (
           `${Digit.Utils.dss.formatter(data?.headerValue, data?.headerSymbol, value?.denomination, true, t)} ${
-            code === "fsmtotalsludgetreated" || code === "totalSludgeTreated"? t(`DSS_KL`) : ""
+            code === "fsmtotalsludgetreated" || code === "totalSludgeTreated" ? t(`DSS_KL`) : ""
           }`
         )}
       </p>
@@ -45,7 +48,7 @@ const MetricData = ({ t, data, code, indexValuesWithStar }) => {
   );
 };
 
-const MetricChartRow = ({ data, setChartDenomination, index, moduleCode, indexValuesWithStar,imageSrc }) => {
+const MetricChartRow = ({ data, setChartDenomination, index, moduleCode, indexValuesWithStar, imageSrc }) => {
   const { id, chartType } = data;
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const { t } = useTranslation();
@@ -74,35 +77,33 @@ const MetricChartRow = ({ data, setChartDenomination, index, moduleCode, indexVa
         }));
       index === 0 && setChartDenomination(response?.responseData?.data?.[0]?.headerSymbol);
       if (response?.responseData?.visualizationCode.includes("todaysLastYearCollectionv3")) {
-
         const today = new Date();
         const previousYearDate = new Date(today.getFullYear() - 1, today.getMonth(), today.getDate());
         const previousYear = previousYearDate.getFullYear();
         const previousMonth = previousYearDate.getMonth() + 1; // Month is zero-based, so adding 1
         const previousDay = previousYearDate.getDate();
-        const formattedPreviousYearDate = `${previousDay < 10 ? '0' + previousDay : previousDay}/${previousMonth < 10 ? '0' + previousMonth : previousMonth}/${previousYear}`;
-       setShowDate(oldstate=>({...oldstate,[id]:{
-         todaysDate: formattedPreviousYearDate,
-         lastUpdatedTime: "",
-       }}));
-     }
-     if(response?.responseData?.visualizationCode == "StateGDPwiseTotalRevenueCollection")
-     {
-      response.responseData.data[0].headerSymbol = "amount"
-     }
+        const formattedPreviousYearDate = `${previousDay < 10 ? "0" + previousDay : previousDay}/${previousMonth < 10 ? "0" + previousMonth : previousMonth}/${previousYear}`;
+        setShowDate((oldstate) => ({
+          ...oldstate,
+          [id]: {
+            todaysDate: formattedPreviousYearDate,
+            lastUpdatedTime: "",
+          },
+        }));
+      }
+      if (response?.responseData?.visualizationCode == "StateGDPwiseTotalRevenueCollection") {
+        response.responseData.data[0].headerSymbol = "amount";
+      }
     } else {
-      
       setShowDate({});
     }
   }, [response]);
   useEffect(() => {
     if (response) {
-     if(response?.responseData?.visualizationCode == "StateGDPwiseTotalRevenueCollection")
-     {
-      response.responseData.data[0].headerSymbol = "amount"
-     }
-     
-    } 
+      if (response?.responseData?.visualizationCode == "StateGDPwiseTotalRevenueCollection") {
+        response.responseData.data[0].headerSymbol = "amount";
+      }
+    }
   }, []);
 
   if (isLoading) {
@@ -117,7 +118,6 @@ const MetricChartRow = ({ data, setChartDenomination, index, moduleCode, indexVa
           <span className={`tooltiptext dss-tooltip-metric-box ${t(`TIP_${data.name}`).length < 50 ? "width-200" : "width-400"}`}>
             <span className="dss-metric-chart-text-style">{t(`TIP_${data.name}`)}</span>
           </span>
-         
         </div>
         <span className="dss-generic-chart-wrapper-2">{t("DSS_NO_DATA")}</span>
       </div>
@@ -142,23 +142,30 @@ const MetricChartRow = ({ data, setChartDenomination, index, moduleCode, indexVa
     <div className="row dss-metric-chart-new-flex-container">
       <div className="dss-module-flex-container">
         <div className="dss-metric-chart-new-wrapper">
-      <div className={`tooltip`}>
-        {typeof name == "string" && name}
-        {Array.isArray(name) && name?.filter((ele) => ele)?.map((ele) => <div className="dss-generic-chart-wrapper-2">{ele}</div>)}
-        <span className="dss-white-pre" >
-          {" "}
-          {showDate?.[id]?.todaysDate}
-        </span>
-        <span className={`tooltiptext dss-tooltip-metric-box ${isMobile ? "width-auto height-auto" : t(`TIP_${data.name}`).length < 50 ? "width-200" : "width-400"}`}>
-          <span className="dss-metric-chart-text-style">{t(`TIP_${data.name}`)}</span>
-          <span className="dss-metric-chart-wrapper-2"> {showDate?.[id]?.lastUpdatedTime}</span>
-        </span>
-      </div>
-      <MetricData t={t} data={response?.responseData?.data?.[0]} code={response?.responseData?.visualizationCode} indexValuesWithStar={indexValuesWithStar} />
-      {/* <div>{`${displaySymbol(response.headerSymbol)} ${response.headerValue}`}</div> */}
-      </div>
-      <div className="dss-metric-chart-new-wrapper-2"><a href="https://imgbb.com/"><img src={imageSrc} alt="8" border="0" className="dss-metric-chart-new-fullwidth" /></a>
-      </div>
+          <div className={`tooltip`}>
+            {typeof name == "string" && name}
+            {Array.isArray(name) && name?.filter((ele) => ele)?.map((ele) => <div className="dss-generic-chart-wrapper-2">{ele}</div>)}
+            <span className="dss-white-pre"> {showDate?.[id]?.todaysDate}</span>
+            <span
+              className={`tooltiptext dss-tooltip-metric-box ${isMobile ? "width-auto height-auto" : t(`TIP_${data.name}`).length < 50 ? "width-200" : "width-400"}`}
+            >
+              <span className="dss-metric-chart-text-style">{t(`TIP_${data.name}`)}</span>
+              <span className="dss-metric-chart-wrapper-2"> {showDate?.[id]?.lastUpdatedTime}</span>
+            </span>
+          </div>
+          <MetricData
+            t={t}
+            data={response?.responseData?.data?.[0]}
+            code={response?.responseData?.visualizationCode}
+            indexValuesWithStar={indexValuesWithStar}
+          />
+          {/* <div>{`${displaySymbol(response.headerSymbol)} ${response.headerValue}`}</div> */}
+        </div>
+        <div className="dss-metric-chart-new-wrapper-2">
+          <a href="https://imgbb.com/">
+            <img src={imageSrc} alt="8" border="0" className="dss-metric-chart-new-fullwidth" />
+          </a>
+        </div>
       </div>
     </div>
   );
@@ -172,17 +179,41 @@ const MetricChartNew = ({ data, setChartDenomination, moduleCode }) => {
     "nssPtCitizenFeedbackScore",
     "sdssPtCitizenFeedbackScore",
     "sdssOverviewCitizenFeedbackScore",
-    "AvgCitizenRating"
+    "AvgCitizenRating",
   ];
 
-  let url =["https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/7.png","https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/11.png","https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/8.png","https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/12.png","https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/9.png","https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/13.png","https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/10.png","https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/14.png"]
+  let url = [
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/7.png",
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/11.png",
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/8.png",
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/12.png",
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/9.png",
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/13.png",
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/10.png",
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/14.png",
+  ];
 
-  let url2=["https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/2.png","https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/3.png","https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/1.png","https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/4.png","https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/6.png","https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/6.png"]
+  let url2 = [
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/2.png",
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/3.png",
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/1.png",
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/4.png",
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/6.png",
+    "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/6.png",
+  ];
   return (
     <>
       <span className="chart-metric-wrapper">
         {charts.map((chart, index) => (
-          <MetricChartRow data={chart} key={index} index={index} moduleCode={moduleCode} setChartDenomination={setChartDenomination} indexValuesWithStar={indexValuesWithStar} imageSrc={charts.length == 8 ?url[index]:url2[index]}/>
+          <MetricChartRow
+            data={chart}
+            key={index}
+            index={index}
+            moduleCode={moduleCode}
+            setChartDenomination={setChartDenomination}
+            indexValuesWithStar={indexValuesWithStar}
+            imageSrc={charts.length == 8 ? url[index] : url2[index]}
+          />
         ))}
       </span>
     </>

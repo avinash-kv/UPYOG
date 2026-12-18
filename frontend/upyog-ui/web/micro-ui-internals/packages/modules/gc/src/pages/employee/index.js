@@ -1,4 +1,4 @@
-import { AppContainer, BreadCrumb, PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, BreadCrumb, PrivateRoute } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -20,7 +20,7 @@ const GCBreadCrumb = ({ location }) => {
       path: `/upyog-ui/employee/gc/application-details`,
       content: t("ES_GC_APPLICATION_DETAILS"),
       show: location.pathname.includes("application-details"),
-    }
+    },
   ];
 
   return <BreadCrumb crumbs={crumbs} spansFirst={true} />;
@@ -28,7 +28,7 @@ const GCBreadCrumb = ({ location }) => {
 
 /**
  * EmployeeApp Component
- * 
+ *
  * Defines the routing structure for the GC employee-facing pages.
  * Sets up routes for:
  * - `inbox`: Employee task inbox with filtering and pagination
@@ -36,7 +36,7 @@ const GCBreadCrumb = ({ location }) => {
  * - `search`: Search for applications by various criteria
  * - `new-application`: Create a new GC application
  * - `bills`: Placeholder for bills section
- * 
+ *
  * Includes breadcrumb navigation and redirects the root path to the inbox.
  */
 const EmployeeApp = ({ path, url, userType }) => {
@@ -70,20 +70,43 @@ const EmployeeApp = ({ path, url, userType }) => {
             path="inbox"
             element={
               <PrivateRoute>
-                <Inbox
-                  useNewInboxAPI={true}
-                  initialStates={inboxInitialState}
-                  parentRoute={url}
-                  isInbox={true}
-                  filterComponent="GC_INBOX_FILTER"
-                />
+                <Inbox useNewInboxAPI={true} initialStates={inboxInitialState} parentRoute={url} isInbox={true} filterComponent="GC_INBOX_FILTER" />
               </PrivateRoute>
             }
           />
-          <Route path="application-details/:applicationNo/*" element={<PrivateRoute><ApplicationDetails key={location.pathname} parentUrl={url} /></PrivateRoute>} />
-          <Route path="search" element={<PrivateRoute><Search /></PrivateRoute>} />
-          <Route path="new-application/*" element={<PrivateRoute><Create parentUrl={url} /></PrivateRoute>} />
-          <Route path="bills" element={<div className="gc-index-container-padding"><h1>{t("GC_BILLS")}</h1><p>{t("UNDER_CONSTRUCTION")}</p></div>} />
+          <Route
+            path="application-details/:applicationNo/*"
+            element={
+              <PrivateRoute>
+                <ApplicationDetails key={location.pathname} parentUrl={url} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="search"
+            element={
+              <PrivateRoute>
+                <Search />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="new-application/*"
+            element={
+              <PrivateRoute>
+                <Create parentUrl={url} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="bills"
+            element={
+              <div className="gc-index-container-padding">
+                <h1>{t("GC_BILLS")}</h1>
+                <p>{t("UNDER_CONSTRUCTION")}</p>
+              </div>
+            }
+          />
           {/* Default route to redirect to inbox */}
           <Route path="*" element={<Navigate to="inbox" replace />} />
         </Routes>

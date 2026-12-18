@@ -1,10 +1,9 @@
 {
-  "name": "@upyog/digit-ui-module-obps",
+  "name": "@djb25/digit-ui-module-obps",
   "version": "3.10.0",
   "description": "",
   "main": "src/Module.js",
   "source": "src/Module.js",
-
   "peerDependencies": {
     "react": "19.2.0",
     "react-dom": "19.2.0",
@@ -13,7 +12,7 @@
     "react-router-dom": "^6.23.0"
   },
   "dependencies": {
-    "@nudmcdgnpm/digit-ui-react-components": "4.0.5",
+    "@djb25/digit-ui-react-components": "4.0.5",
     "react-hook-form": "^7.51.0",
     "uuid": "9.0.1"
   },

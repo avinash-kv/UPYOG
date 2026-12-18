@@ -1,4 +1,4 @@
-/** 
+/**
  * Renders forms to collect building occupancy specs (no. of buildings, NBC codes, built-up area, height)
  * and location coordinates (via GIS integration, nearest fire station lookup, and Property ID matching).
  */
@@ -14,24 +14,19 @@ import {
   CardLabelError,
   CardHeader,
   Toast,
-SearchIcon
-} from "@nudmcdgnpm/digit-ui-react-components";
+  SearchIcon,
+} from "@djb25/digit-ui-react-components";
 import GIS from "./GIS";
 import { CurrentLocationIcon, ChooseLocationIcon } from "../utils";
 const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
   const stateId = Digit.ULBService.getStateId();
 
   // 1. Building MDMS and State
-  const { data: buildingTypes, isLoading: isBuildingTypesLoading } = Digit.Hooks.useCustomMDMS(
-    stateId,
-    "firenoc",
-    [{ name: "BuildingType" }],
-    {
-      select: (data) => {
-        return data?.["firenoc"]?.["BuildingType"] || [];
-      },
-    }
-  );
+  const { data: buildingTypes, isLoading: isBuildingTypesLoading } = Digit.Hooks.useCustomMDMS(stateId, "firenoc", [{ name: "BuildingType" }], {
+    select: (data) => {
+      return data?.["firenoc"]?.["BuildingType"] || [];
+    },
+  });
 
   const storedPropertyData = formData?.property;
 
@@ -45,11 +40,7 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
             i18nKey: `FIRENOC_BUILDINGTYPE_${usageTypeMajor}`,
           };
         } else if (!usageTypeMajor && b.buildingSubUsageType) {
-          const mCode = (
-            typeof b.buildingSubUsageType === "string"
-              ? b.buildingSubUsageType
-              : b.buildingSubUsageType.code
-          ).split(".")[0];
+          const mCode = (typeof b.buildingSubUsageType === "string" ? b.buildingSubUsageType : b.buildingSubUsageType.code).split(".")[0];
           usageTypeMajor = {
             code: mCode,
             i18nKey: `FIRENOC_BUILDINGTYPE_${mCode}`,
@@ -121,12 +112,16 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
   const [selectedCity, setSelectedCity] = useState(formData?.property?.location?.property?.city || formData?.location?.city || null);
   const [selectedLocality, setSelectedLocality] = useState(formData?.property?.location?.property?.locality || formData?.location?.locality || null);
   const [plotNo, setPlotNo] = useState(formData?.property?.location?.property?.plotNo || formData?.location?.plotNo || "");
-  const [locationBuildingName, setLocationBuildingName] = useState(formData?.property?.location?.property?.buildingName || formData?.location?.buildingName || "");
+  const [locationBuildingName, setLocationBuildingName] = useState(
+    formData?.property?.location?.property?.buildingName || formData?.location?.buildingName || "",
+  );
   const [streetName, setStreetName] = useState(formData?.property?.location?.property?.streetName || formData?.location?.streetName || "");
   const [pincode, setPincode] = useState(formData?.property?.location?.property?.pincode || formData?.location?.pincode || "");
   const [latitude, setLatitude] = useState(formData?.property?.location?.property?.latitude || formData?.location?.latitude || "");
   const [longitude, setLongitude] = useState(formData?.property?.location?.property?.longitude || formData?.location?.longitude || "");
-  const [selectedFireStation, setSelectedFireStation] = useState(formData?.property?.location?.property?.fireStation || formData?.location?.fireStation || null);
+  const [selectedFireStation, setSelectedFireStation] = useState(
+    formData?.property?.location?.property?.fireStation || formData?.location?.fireStation || null,
+  );
 
   const [isOpen, setIsOpen] = useState(false);
   const [error, setError] = useState(null);
@@ -144,7 +139,6 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
     }
   }, [error]);
 
-
   // Fetch localities
   const { data: fetchedLocalities, isLoading: isLocalitiesLoading } = Digit.Hooks.useBoundaryLocalities(
     selectedCity?.code,
@@ -152,28 +146,23 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
     {
       enabled: !!selectedCity,
     },
-    t
+    t,
   );
 
   // Fetch fire stations
-  const { data: fireStationsData, isLoading: isFireStationsLoading } = Digit.Hooks.useCustomMDMS(
-    stateId,
-    "firenoc",
-    [{ name: "FireStations" }],
-    {
-      select: (data) => {
-        const list = data?.firenoc?.FireStations || [];
-        return list
-          .filter((fs) => fs.active)
-          .map((fs) => ({
-            code: fs.code,
-            baseTenantId: fs.baseTenantId,
-            i18nKey: `FIRENOC_FIRESTATIONS_${fs.code.toUpperCase()}`,
-            name: t(`FIRENOC_FIRESTATIONS_${fs.code.toUpperCase()}`),
-          }));
-      },
-    }
-  );
+  const { data: fireStationsData, isLoading: isFireStationsLoading } = Digit.Hooks.useCustomMDMS(stateId, "firenoc", [{ name: "FireStations" }], {
+    select: (data) => {
+      const list = data?.firenoc?.FireStations || [];
+      return list
+        .filter((fs) => fs.active)
+        .map((fs) => ({
+          code: fs.code,
+          baseTenantId: fs.baseTenantId,
+          i18nKey: `FIRENOC_FIRESTATIONS_${fs.code.toUpperCase()}`,
+          name: t(`FIRENOC_FIRESTATIONS_${fs.code.toUpperCase()}`),
+        }));
+    },
+  });
 
   // Filter fire stations
   const filteredFirestations = useMemo(() => {
@@ -186,10 +175,7 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
     if (buildingTypes && buildingTypes.length > 0 && formState.length > 0) {
       let updated = false;
       const newState = formState.map((building) => {
-        if (
-          building.buildingSubUsageType &&
-          (!building.buildingSubUsageType.uom || building.buildingSubUsageType.uom.length === 0)
-        ) {
+        if (building.buildingSubUsageType && (!building.buildingSubUsageType.uom || building.buildingSubUsageType.uom.length === 0)) {
           const match = buildingTypes.find((bt) => bt.code === building.buildingSubUsageType.code);
           if (match) {
             updated = true;
@@ -370,7 +356,7 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
           }
         }
         return b;
-      })
+      }),
     );
 
     if (key === "name") {
@@ -401,7 +387,7 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
           };
         }
         return b;
-      })
+      }),
     );
   };
 
@@ -538,14 +524,14 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
           latitude,
           longitude,
           fireStation: selectedFireStation,
-        }
+        },
       };
 
       onSelect(config.key, {
         noOfBuildings,
         propertyType: { code: noOfBuildings },
         buildings: formState,
-        location: updatedData
+        location: updatedData,
       });
     }
   };
@@ -567,7 +553,7 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
         (error) => {
           console.error("Error getting location:", error);
           alert("Unable to retrieve your location. Please check your browser settings.");
-        }
+        },
       );
     } else {
       alert("Geolocation is not supported by your browser.");
@@ -599,14 +585,7 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
 
   return (
     <React.Fragment>
-
-      <FormStep
-        config={config}
-        onSelect={goNext}
-        onSkip={onSkip}
-        t={t}
-        isDisabled={false}
-      >
+      <FormStep config={config} onSelect={goNext} onSkip={onSkip} t={t} isDisabled={false}>
         {/* --- SECTION A: Building Specs --- */}
         <CardHeader className="noc-noc-document-details-bottom-spacing-3">{t("NOC_BUILDINGS_DETAILS_HEADER")}</CardHeader>
         <CardLabel>{t("NOC_NO_OF_BUILDINGS_LABEL")}</CardLabel>
@@ -628,14 +607,14 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
               style={
                 noOfBuildings === "MULTIPLE"
                   ? {
-                    border: "solid",
-                    borderRadius: "5px",
-                    padding: "15px",
-                    paddingTop: "20px",
-                    marginTop: "15px",
-                    borderColor: "#f3f3f3",
-                    background: "#FAFAFA",
-                  }
+                      border: "solid",
+                      borderRadius: "5px",
+                      padding: "15px",
+                      paddingTop: "20px",
+                      marginTop: "15px",
+                      borderColor: "#f3f3f3",
+                      background: "#FAFAFA",
+                    }
                   : {}
               }
             >
@@ -652,7 +631,9 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
                 )}
               </div>
 
-              <CardLabel>{t("NOC_PROPERTY_DETAILS_NAME_OF_BUILDING_LABEL")} <span className="astericColor">*</span></CardLabel>
+              <CardLabel>
+                {t("NOC_PROPERTY_DETAILS_NAME_OF_BUILDING_LABEL")} <span className="astericColor">*</span>
+              </CardLabel>
               <TextInput
                 t={t}
                 type="text"
@@ -668,7 +649,9 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
               />
               {bldgErrors?.[index] && <CardLabelError>{bldgErrors[index]}</CardLabelError>}
 
-              <CardLabel>{t("NOC_PROPERTY_DETAILS_BUILDING_USAGE_TYPE_LABEL")} <span className="astericColor">*</span></CardLabel>
+              <CardLabel>
+                {t("NOC_PROPERTY_DETAILS_BUILDING_USAGE_TYPE_LABEL")} <span className="astericColor">*</span>
+              </CardLabel>
               <Dropdown
                 t={t}
                 option={majorCategories}
@@ -677,7 +660,9 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
                 optionKey="i18nKey"
               />
 
-              <CardLabel>{t("NOC_PROPERTY_DETAILS_BUILDING_USAGE_SUBTYPE_LABEL")} <span className="astericColor">*</span></CardLabel>
+              <CardLabel>
+                {t("NOC_PROPERTY_DETAILS_BUILDING_USAGE_SUBTYPE_LABEL")} <span className="astericColor">*</span>
+              </CardLabel>
               <Dropdown
                 t={t}
                 option={subUsageOptions}
@@ -687,21 +672,25 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
                 disabled={!field.buildingUsageType}
               />
 
-              <CardLabel>{t("NOC_PROPERTY_DETAILS_NO_OF_FLOORS_LABEL")} <span className="astericColor">*</span></CardLabel>
+              <CardLabel>
+                {t("NOC_PROPERTY_DETAILS_NO_OF_FLOORS_LABEL")} <span className="astericColor">*</span>
+              </CardLabel>
               <Dropdown
                 t={t}
                 option={floorsOptions}
-                selected={floorsOptions.find(opt => opt.code === field.uomsMap?.NO_OF_FLOORS) || null}
+                selected={floorsOptions.find((opt) => opt.code === field.uomsMap?.NO_OF_FLOORS) || null}
                 select={(val) => handleEditBuildingUom(index, "NO_OF_FLOORS", val.code)}
                 optionKey="name"
                 placeholder={t("NOC_PROPERTY_DETAILS_NO_OF_FLOORS_PLACEHOLDER")}
               />
 
-              <CardLabel>{t("NOC_PROPERTY_DETAILS_NO_OF_BASEMENTS_LABEL")} <span className="astericColor">*</span></CardLabel>
+              <CardLabel>
+                {t("NOC_PROPERTY_DETAILS_NO_OF_BASEMENTS_LABEL")} <span className="astericColor">*</span>
+              </CardLabel>
               <Dropdown
                 t={t}
                 option={basementsOptions}
-                selected={basementsOptions.find(opt => opt.code === field.uomsMap?.NO_OF_BASEMENTS) || null}
+                selected={basementsOptions.find((opt) => opt.code === field.uomsMap?.NO_OF_BASEMENTS) || null}
                 select={(val) => handleEditBuildingUom(index, "NO_OF_BASEMENTS", val.code)}
                 optionKey="name"
                 placeholder={t("NOC_PROPERTY_DETAILS_NO_OF_BASEMENTS_PLACEHOLDER")}
@@ -771,7 +760,9 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
                 if (!["NO_OF_FLOORS", "NO_OF_BASEMENTS", "PLOT_SIZE", "BUILTUP_AREA", "HEIGHT_OF_BUILDING"].includes(uom)) {
                   return (
                     <React.Fragment key={uom}>
-                      <CardLabel>{t(`NOC_PROPERTY_DETAILS_${uom}_LABEL`)} <span className="astericColor">*</span></CardLabel>
+                      <CardLabel>
+                        {t(`NOC_PROPERTY_DETAILS_${uom}_LABEL`)} <span className="astericColor">*</span>
+                      </CardLabel>
                       <TextInput
                         t={t}
                         type="number"
@@ -796,11 +787,7 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
 
         {noOfBuildings === "MULTIPLE" && (
           <div className="noc-noc-property-details-top-spacing">
-            <button
-              type="button"
-              onClick={handleAddBuilding}
-              className="noc-noc-owner-details-clickable"
-            >
+            <button type="button" onClick={handleAddBuilding} className="noc-noc-owner-details-clickable">
               {t("NOC_ADD_BUILDING_LABEL")}
             </button>
           </div>
@@ -809,7 +796,9 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
         {/* --- SECTION B: Location Details --- */}
         <CardHeader className="noc-noc-property-details-header">{t("NOC_LOCATION_DETAILS_HEADER")}</CardHeader>
 
-        <CardLabel>{t("NOC_PROPERTY_CITY_LABEL")} <span className="astericColor">*</span></CardLabel>
+        <CardLabel>
+          {t("NOC_PROPERTY_CITY_LABEL")} <span className="astericColor">*</span>
+        </CardLabel>
         <Dropdown
           selected={selectedCity}
           option={allCities}
@@ -829,11 +818,16 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
             placeholder={t("NOC_PROPERTY_ID_PLACEHOLDER")}
             className="noc-fire-noc-desktop-inbox-wrapper"
           />
-          <div className="noc-noc-property-details-clickable" onClick={handlePropertySearch}> <SearchIcon /> </div>
+          <div className="noc-noc-property-details-clickable" onClick={handlePropertySearch}>
+            {" "}
+            <SearchIcon />{" "}
+          </div>
         </div>
         {fieldErrors.city && <CardLabelError>{fieldErrors.city}</CardLabelError>}
 
-        <CardLabel>{t("NOC_PROPERTY_DETAILS_MOHALLA_LABEL")} <span className="astericColor">*</span></CardLabel>
+        <CardLabel>
+          {t("NOC_PROPERTY_DETAILS_MOHALLA_LABEL")} <span className="astericColor">*</span>
+        </CardLabel>
         <Dropdown
           selected={selectedLocality}
           option={fetchedLocalities || []}
@@ -925,7 +919,9 @@ const NocPropertyDetails = ({ t, config, onSelect, userType, formData }) => {
           </div>
         </div>
 
-        <CardLabel>{t("NOC_PROPERTY_DETAILS_FIRESTATION_LABEL")} <span className="astericColor">*</span></CardLabel>
+        <CardLabel>
+          {t("NOC_PROPERTY_DETAILS_FIRESTATION_LABEL")} <span className="astericColor">*</span>
+        </CardLabel>
         <Dropdown
           selected={selectedFireStation}
           option={filteredFirestations}

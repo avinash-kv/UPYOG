@@ -1,4 +1,4 @@
-import { AppContainer, BackButton, PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, BackButton, PrivateRoute } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { Route, Routes } from "react-router-dom";
 import { shouldHideBackButton } from "../../utils";
@@ -12,16 +12,37 @@ const App = () => {
   const PGRAICreate = Digit?.ComponentRegistryService?.getComponent("PGRAICreate");
   const PGRAIApplicationDetails = Digit?.ComponentRegistryService?.getComponent("PGRAIMyApplications");
   const PGRApplicationDetails = Digit?.ComponentRegistryService?.getComponent("PGRApplicationDetails");
-//  to show back button on top left of the page in order to go back to previous page
-//this has been added in order show my bookings page
+  //  to show back button on top left of the page in order to go back to previous page
+  //this has been added in order show my bookings page
   return (
     <span className={`${"ads-citizen"} pgrai-acknowledgement-fullwidth`}>
       <AppContainer>
         {!shouldHideBackButton(hideBackButtonConfig) ? <BackButton>Back</BackButton> : ""}
         <Routes>
-          <Route path= "fileGrievance/*" element={<PrivateRoute><PGRAICreate /></PrivateRoute>} />
-          <Route path= "myGrievance/*" element={<PrivateRoute><PGRAIApplicationDetails /></PrivateRoute>} />
-          <Route path= "application/:acknowledgementIds/:tenantId" element={<PrivateRoute><PGRApplicationDetails /></PrivateRoute>} />
+          <Route
+            path="fileGrievance/*"
+            element={
+              <PrivateRoute>
+                <PGRAICreate />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="myGrievance/*"
+            element={
+              <PrivateRoute>
+                <PGRAIApplicationDetails />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="application/:acknowledgementIds/:tenantId"
+            element={
+              <PrivateRoute>
+                <PGRApplicationDetails />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </AppContainer>
     </span>

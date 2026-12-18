@@ -1,13 +1,13 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { CheckBox } from "@nudmcdgnpm/digit-ui-react-components";
+import { CheckBox } from "@djb25/digit-ui-react-components";
 
 const StatusCount = ({ status, searchParams, onAssignmentChange }) => {
   const { t } = useTranslation();
   const count = status?.count;
   return (
     <CheckBox
-      styles={{marginBottom: "21px"}}
+      styles={{ marginBottom: "21px" }}
       className="obps-status-count-top-spacing"
       onChange={(e) => onAssignmentChange(e, status?.statusid)}
       checked={searchParams?.applicationStatus?.filter((e) => e === status.statusid).length !== 0 ? true : false}

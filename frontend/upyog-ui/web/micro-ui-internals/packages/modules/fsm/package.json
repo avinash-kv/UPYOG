@@ -1,11 +1,10 @@
 {
-  "name": "@upyog/digit-ui-module-fsm",
-  "version": "3.10.0",
+  "name": "@djb25/digit-ui-module-fsm",
+  "version": "1.0.29",
   "license": "MIT",
   "main": "src/Module.js",
   "description": "Digit FSM Module",
   "source": "src/Module.js",
-
   "peerDependencies": {
     "react": "19.2.0",
     "react-dom": "19.2.0",
@@ -14,7 +13,7 @@
     "react-router-dom": "^6.23.0"
   },
   "dependencies": {
-    "@nudmcdgnpm/digit-ui-react-components": "4.0.5",
+    "@djb25/digit-ui-react-components": "4.0.5",
     "react-hook-form": "^7.51.0",
     "react-time-picker": "4.2.1"
   }

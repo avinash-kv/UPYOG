@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { PageBasedInput, Loader, RadioButtons, CardHeader } from "@nudmcdgnpm/digit-ui-react-components";
+import { PageBasedInput, Loader, RadioButtons, CardHeader } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -9,13 +9,13 @@ const LanguageSelection = () => {
 
   const { data: { languages, stateInfo } = {}, isLoading } = Digit.Hooks.useStore.getInitData();
   const selectedLanguage = Digit.StoreData.getCurrentLanguage();
-console.log("languageslanguages",languages)
+  console.log("languageslanguages", languages);
   const texts = useMemo(
     () => ({
       header: t("CS_COMMON_CHOOSE_LANGUAGE"),
       submitBarLabel: t("CORE_COMMON_CONTINUE"),
     }),
-    [t]
+    [t],
   );
 
   const RadioButtonProps = useMemo(
@@ -26,7 +26,7 @@ console.log("languageslanguages",languages)
       onSelect: (language) => Digit.LocalizationService.changeLanguage(language.value, stateInfo.code),
       selectedOption: languages?.filter((i) => i.value === selectedLanguage)[0],
     }),
-    [selectedLanguage, languages]
+    [selectedLanguage, languages],
   );
 
   function onSubmit() {

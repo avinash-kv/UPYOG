@@ -1,8 +1,8 @@
 /**
  * @file Inbox.js
- * @description This component renders the Inbox view for both desktop and mobile screens. 
+ * @description This component renders the Inbox view for both desktop and mobile screens.
  * It supports pagination, filtering, and sorting of data fetched from the backend.
- * 
+ *
  * @component
  * - Uses Digit's hooks (`useNewInboxGeneral` or `useInboxGeneral`) to fetch inbox data.
  * - Displays either `FireNocDesktopInbox` or `MobileInbox` based on the device type.
@@ -12,7 +12,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Header } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header } from "@djb25/digit-ui-react-components";
 
 import FireNocDesktopInbox from "../../../components/FireNocDesktopInbox";
 import MobileInbox from "../../../components/MobileInbox";
@@ -49,11 +49,18 @@ const FireNocInbox = ({
     ? { limit: 100, offset: 0, sortBy: sortParams?.[0]?.id, sortOrder: sortParams?.[0]?.desc ? "DESC" : "ASC" }
     : { limit: pageSize, offset: pageOffset, sortBy: sortParams?.[0]?.id, sortOrder: sortParams?.[0]?.desc ? "DESC" : "ASC" };
 
-  const { isFetching, isLoading: hookLoading, searchResponseKey, data, searchFields, ...rest } =  Digit.Hooks.useNewInboxGeneral({
-        tenantId,
-        ModuleCode: moduleCode,
-        filters: { ...searchParams, ...paginationParams, sortParams },
-      });
+  const {
+    isFetching,
+    isLoading: hookLoading,
+    searchResponseKey,
+    data,
+    searchFields,
+    ...rest
+  } = Digit.Hooks.useNewInboxGeneral({
+    tenantId,
+    ModuleCode: moduleCode,
+    filters: { ...searchParams, ...paginationParams, sortParams },
+  });
 
   useEffect(() => {
     setPageOffset(0);
@@ -100,7 +107,7 @@ const FireNocInbox = ({
           searchParams={searchParams}
           sortParams={sortParams}
           linkPrefix={`${parentRoute}/application-details/`}
-          tableConfig={rest?.tableConfig ? res?.tableConfig:TableConfig(t)["FIRENOC"]}
+          tableConfig={rest?.tableConfig ? res?.tableConfig : TableConfig(t)["FIRENOC"]}
           filterComponent={filterComponent}
           EmptyResultInboxComp={EmptyResultInboxComp}
           useNewInboxAPI={useNewInboxAPI}
@@ -111,12 +118,10 @@ const FireNocInbox = ({
       return (
         <div>
           {isInbox && <Header>{t("ES_COMMON_INBOX")}</Header>}
-         
-          
+
           <FireNocDesktopInbox
             moduleCode={moduleCode}
             data={data}
-            
             tableConfig={TableConfig(t)["FIRENOC"]}
             isLoading={hookLoading}
             defaultSearchParams={initialStates.searchParams}
@@ -146,4 +151,3 @@ const FireNocInbox = ({
 };
 
 export default FireNocInbox;
-

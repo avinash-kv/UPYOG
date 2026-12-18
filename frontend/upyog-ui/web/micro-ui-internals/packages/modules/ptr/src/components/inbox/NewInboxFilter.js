@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Dropdown, RadioButtons, ActionBar, RemoveableTag, CloseSvg, CheckBox, Localities, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Dropdown, RadioButtons, ActionBar, RemoveableTag, CloseSvg, CheckBox, Localities, SubmitBar } from "@djb25/digit-ui-react-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
@@ -17,7 +17,6 @@ const Filter = ({ searchParams, onFilterChange, defaultSearchParams, statusMap, 
       label: "PTR_NEW_REGISTRATION",
       value: "ptr",
     },
-    
   ];
 
   const localParamChange = (filterParam) => {
@@ -90,11 +89,8 @@ const Filter = ({ searchParams, onFilterChange, defaultSearchParams, statusMap, 
             )}
           </div>
           <div>
-            
             <div>
-              <div className="filter-label ptr-new-inbox-filter-text-style">
-                {t("ES_INBOX_LOCALITY")}:
-              </div>
+              <div className="filter-label ptr-new-inbox-filter-text-style">{t("ES_INBOX_LOCALITY")}:</div>
               <Localities selectLocality={selectLocality} tenantId={tenantId} boundaryType="revenue" />
               <div className="tag-container">
                 {_searchParams?.locality?.map((locality, index) => {
@@ -111,9 +107,7 @@ const Filter = ({ searchParams, onFilterChange, defaultSearchParams, statusMap, 
               </div>
             </div>
             <div>
-              <div className="filter-label ptr-new-inbox-filter-text-style">
-                {t("ES_PTR_APP_TYPE")}
-              </div>
+              <div className="filter-label ptr-new-inbox-filter-text-style">{t("ES_PTR_APP_TYPE")}</div>
               {ApplicationTypeMenu.map((e, index) => {
                 const checked = _searchParams?.services?.includes(e.value);
                 return (

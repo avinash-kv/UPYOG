@@ -17,8 +17,7 @@
 
  */
 
-
-import { PrivateRoute,BreadCrumb } from "@nudmcdgnpm/digit-ui-react-components";
+import { PrivateRoute, BreadCrumb } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, Routes, Route } from "react-router-dom";
@@ -26,7 +25,6 @@ import { PTRLinks } from "../../Module";
 import Inbox from "./Inbox";
 // import PaymentDetails from "./PaymentDetails";
 import SearchApp from "./SearchApp";
-
 
 const EmployeeApp = ({ path, url, userType }) => {
   const { t } = useTranslation();
@@ -41,18 +39,16 @@ const EmployeeApp = ({ path, url, userType }) => {
       services: ["ptr"],
       applicationStatus: [],
       locality: [],
-
     },
   };
 
   const searchMW = [];
 
-
   const PETBreadCrumbs = ({ location }) => {
     const { t } = useTranslation();
     const search = useLocation().search;
     const fromScreen = new URLSearchParams(search).get("from") || null;
-    const { from : fromScreen2 } = Digit.Hooks.useQueryParams();
+    const { from: fromScreen2 } = Digit.Hooks.useQueryParams();
     const crumbs = [
       {
         path: "/upyog-ui/employee",
@@ -67,18 +63,24 @@ const EmployeeApp = ({ path, url, userType }) => {
       {
         path: "/upyog-ui/employee/ptr/petservice/my-applications",
         content: t("ES_COMMON_APPLICATION_SEARCH"),
-        show: location.pathname.includes("/ptr/petservice/my-applications") || location.pathname.includes("/ptr/applicationsearch/application-details/") ? true : false,
+        show:
+          location.pathname.includes("/ptr/petservice/my-applications") || location.pathname.includes("/ptr/applicationsearch/application-details/")
+            ? true
+            : false,
       },
     ];
-  
-    return <BreadCrumb style={isMobile?{display:"flex"}:{}}  spanStyle={{maxWidth:"min-content"}} crumbs={crumbs} />;
-  }
+
+    return <BreadCrumb style={isMobile ? { display: "flex" } : {}} spanStyle={{ maxWidth: "min-content" }} crumbs={crumbs} />;
+  };
 
   const NewApplication = Digit?.ComponentRegistryService?.getComponent("PTRCreatePet");
   const EnhancedReport = Digit?.ComponentRegistryService?.getComponent("EnhancedReport");
   const ApplicationDetails = Digit?.ComponentRegistryService?.getComponent("ApplicationDetails");
   const isRes = window.location.href.includes("ptr/response");
-  const isNewRegistration = window.location.href.includes("new-application") || window.location.href.includes("modify-application") || window.location.href.includes("ptr/application-details");
+  const isNewRegistration =
+    window.location.href.includes("new-application") ||
+    window.location.href.includes("modify-application") ||
+    window.location.href.includes("ptr/application-details");
   return (
     <React.Fragment>
       <div className="ground-container">
@@ -88,9 +90,16 @@ const EmployeeApp = ({ path, url, userType }) => {
           </div>
         ) : null}
         <Routes>
-          <Route path={`/*`} element={<PrivateRoute><PTRLinks userType={userType} /></PrivateRoute>} />
           <Route
-            path= "petservice/inbox/*"
+            path={`/*`}
+            element={
+              <PrivateRoute>
+                <PTRLinks userType={userType} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="petservice/inbox/*"
             element={
               <PrivateRoute>
                 <Inbox
@@ -104,13 +113,48 @@ const EmployeeApp = ({ path, url, userType }) => {
               </PrivateRoute>
             }
           />
-          <Route path= "petservice/new-application/*" element={<PrivateRoute><NewApplication /></PrivateRoute>} />
-          <Route path= "petservice/revised-application/*" element={<PrivateRoute><NewApplication /></PrivateRoute>} />
-          <Route path= "petservice/application-details/:id" element={<PrivateRoute><ApplicationDetails /></PrivateRoute>} />
-          <Route path= "petservice/applicationsearch/application-details/:id" element={<PrivateRoute><ApplicationDetails /></PrivateRoute>} />
-          <Route path= "petservice/search/*" element={<PrivateRoute><SearchApp /></PrivateRoute>} />
           <Route
-            path= "searchold/*"
+            path="petservice/new-application/*"
+            element={
+              <PrivateRoute>
+                <NewApplication />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="petservice/revised-application/*"
+            element={
+              <PrivateRoute>
+                <NewApplication />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="petservice/application-details/:id"
+            element={
+              <PrivateRoute>
+                <ApplicationDetails />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="petservice/applicationsearch/application-details/:id"
+            element={
+              <PrivateRoute>
+                <ApplicationDetails />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="petservice/search/*"
+            element={
+              <PrivateRoute>
+                <SearchApp />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="searchold/*"
             element={
               <PrivateRoute>
                 <Inbox
@@ -123,9 +167,22 @@ const EmployeeApp = ({ path, url, userType }) => {
               </PrivateRoute>
             }
           />
-          <Route path= "petservice/my-applications/*" element={<PrivateRoute><SearchApp /></PrivateRoute>} />
-          <Route path="PetReport/*" element={<PrivateRoute><EnhancedReport parentRoute={path} moduleName="rainmaker-pet" reportName="PetReport" /></PrivateRoute>} />
-          
+          <Route
+            path="petservice/my-applications/*"
+            element={
+              <PrivateRoute>
+                <SearchApp />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="PetReport/*"
+            element={
+              <PrivateRoute>
+                <EnhancedReport parentRoute={path} moduleName="rainmaker-pet" reportName="PetReport" />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </div>
     </React.Fragment>

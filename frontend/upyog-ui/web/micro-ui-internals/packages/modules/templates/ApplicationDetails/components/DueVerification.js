@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { TextInput, Table, AddIcon, Toast, Dropdown, SearchIconSvg, RadioButtons, CardLabel } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, Table, AddIcon, Toast, Dropdown, SearchIconSvg, RadioButtons, CardLabel } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { hasDAVerifiedInWorkflow } from "./WSApprovalChecklist";
 

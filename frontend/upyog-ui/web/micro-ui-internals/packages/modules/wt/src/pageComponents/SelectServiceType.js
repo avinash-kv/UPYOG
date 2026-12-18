@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { CardLabel, Dropdown, LabelFieldPair, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, Dropdown, LabelFieldPair, Loader } from "@djb25/digit-ui-react-components";
 
 const SelectServiceType = ({ config, onSelect, t, userType, formData }) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();

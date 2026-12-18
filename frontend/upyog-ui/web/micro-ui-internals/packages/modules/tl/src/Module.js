@@ -1,4 +1,4 @@
-import { Header, CitizenHomeCard, CaseIcon, HomeLink } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, CitizenHomeCard, CaseIcon, HomeLink } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import TradeLicense from "../src/pageComponents/TradeLicense";
@@ -28,8 +28,8 @@ import TLCheckPage from "./pages/citizen/Create/CheckPage";
 import TLDocument from "./pageComponents/TLDocumets";
 import TLAcknowledgement from "./pages/citizen/Create/TLAcknowledgement";
 import TLMyApplications from "./pages/citizen/Applications/Application";
-import TradeLicenseList  from "./pages/citizen/Renewal/TradeLicenseList";
-import TLWFApplicationTimeline from "./pageComponents/TLWFApplicationTimeline";  
+import TradeLicenseList from "./pages/citizen/Renewal/TradeLicenseList";
+import TLWFApplicationTimeline from "./pageComponents/TLWFApplicationTimeline";
 import SelectOtherTradeDetails from "./pageComponents/SelectOtherTradeDetails";
 import TLSelectStreet from "./pageComponents/TLSelectStreet";
 import TLSelectLandmark from "./pageComponents/TLSelectLandMark";
@@ -43,14 +43,14 @@ import TLDocumentsEmployee from "./pageComponents/TLDocumentsEmployee";
 import TLCard from "./components/TLCard";
 import TLInfoLabel from "./pageComponents/TLInfoLabel";
 import SearchLicenseApplication from "./components/SearchApplication";
-import SearchLicense from "./components/SearchLicense"
+import SearchLicense from "./components/SearchLicense";
 import TL_INBOX_FILTER from "./components/inbox/InboxFilter";
 import NewApplication from "./pages/employee/NewApplication";
 import ReNewApplication from "./pages/employee/ReNewApplication";
 import Search from "./pages/employee/Search";
 import Response from "./pages/Response";
 
-import TLApplicationDetails from "./pages/citizen/Applications/ApplicationDetails"
+import TLApplicationDetails from "./pages/citizen/Applications/ApplicationDetails";
 import CreateTradeLicence from "./pages/citizen/Create";
 import EditTrade from "./pages/citizen/EditTrade";
 import { TLList } from "./pages/citizen/Renewal";
@@ -60,7 +60,7 @@ import SelectTradeUnitsInitial from "./pageComponents/SelectTradeUnitsInitial";
 import TLCitizenHomeScreen from "./pages/citizen/TLHome";
 import CitizenApp from "./pages/citizen";
 import EmployeeApp from "./pages/employee";
-import { ReportSearchApplication, EnhancedReport } from "@nudmcdgnpm/digit-ui-module-reports";
+import { ReportSearchApplication, EnhancedReport } from "@djb25/digit-ui-module-reports";
 
 export const TLModule = ({ stateCode, userType, tenants }) => {
   const { path, url } = Digit.Hooks.useModuleBasePath();
@@ -149,22 +149,22 @@ const componentsToRegister = {
   TLInfoLabel,
   TLWFApplicationTimeline,
   TLApplicationDetails,
-  TLCreateTradeLicence : CreateTradeLicence,
-  TLEditTrade : EditTrade,
+  TLCreateTradeLicence: CreateTradeLicence,
+  TLEditTrade: EditTrade,
   TLList,
-  TLRenewTrade : RenewTrade,
-  TLSearchTradeComponent : SearchTradeComponent,
-  TLNewApplication : NewApplication,
-  TLReNewApplication : ReNewApplication,
-  TLSearch : Search,
-  TLResponse : Response,
+  TLRenewTrade: RenewTrade,
+  TLSearchTradeComponent: SearchTradeComponent,
+  TLNewApplication: NewApplication,
+  TLReNewApplication: ReNewApplication,
+  TLSearch: Search,
+  TLResponse: Response,
   SelectOtherTradeDetails,
   SelectTradeUnitsInitial,
   TLCitizenHomeScreen,
   TLHome: TLCitizenHomeScreen,
   // CommonRedirect,
   EnhancedReport,
-  ReportSearchApplication
+  ReportSearchApplication,
 };
 
 export const initTLComponents = () => {

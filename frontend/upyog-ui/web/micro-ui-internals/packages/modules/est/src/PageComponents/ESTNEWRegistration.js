@@ -1,20 +1,10 @@
 import React, { useCallback } from "react";
-import { DynamicFormStep } from "@nudmcdgnpm/digit-ui-react-components";
+import { DynamicFormStep } from "@djb25/digit-ui-react-components";
 import estateFormConfig from "../config/estateFormConfig";
 import layoutStyles from "../styles/estEmployeeLayout.module.scss";
-import {
-  mapAssetSearchToRegistrationMatch,
-  searchExistingEstateAssets,
-} from "../utils";
+import { mapAssetSearchToRegistrationMatch, searchExistingEstateAssets } from "../utils";
 
-const NewRegistration = ({
-  onSelect,
-  config,
-  persistedData,
-  isEditMode,
-  editData,
-  t,
-}) => {
+const NewRegistration = ({ onSelect, config, persistedData, isEditMode, editData, t }) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();
 
   const handleFieldSearch = useCallback(
@@ -47,7 +37,7 @@ const NewRegistration = ({
         return { error: "CS_SOMETHING_WENT_WRONG" };
       }
     },
-    [tenantId]
+    [tenantId],
   );
 
   return (

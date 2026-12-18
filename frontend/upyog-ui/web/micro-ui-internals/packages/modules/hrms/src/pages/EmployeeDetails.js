@@ -1,4 +1,4 @@
-import { ActionBar, Card, CardSubHeader, DocumentSVG, Loader, Menu, Row, StatusTable, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { ActionBar, Card, CardSubHeader, DocumentSVG, Loader, Menu, Row, StatusTable, SubmitBar } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
@@ -109,7 +109,7 @@ const Details = () => {
                     label={t("HR_EFFECTIVE_DATE")}
                     text={convertEpochFormateToDate(
                       data?.Employees?.[0]?.deactivationDetails?.sort((a, b) => new Date(a.effectiveFrom) - new Date(b.effectiveFrom))[0]
-                        ?.effectiveFrom
+                        ?.effectiveFrom,
                     )}
                   />
                   <Row
@@ -118,7 +118,7 @@ const Details = () => {
                       t(
                         "EGOV_HRMS_DEACTIVATIONREASON_" +
                           data?.Employees?.[0]?.deactivationDetails?.sort((a, b) => new Date(a.effectiveFrom) - new Date(b.effectiveFrom))[0]
-                            .reasonForDeactivation
+                            .reasonForDeactivation,
                       ) || "NA"
                     }
                   />

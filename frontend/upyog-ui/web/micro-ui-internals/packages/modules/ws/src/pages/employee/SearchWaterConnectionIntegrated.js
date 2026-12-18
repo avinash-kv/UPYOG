@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect, useCallback, useMemo } from "react";
-import { SearchForm, Table, Card, Loader, Header, WrapUnMaskComponent } from "@nudmcdgnpm/digit-ui-react-components";
+import { SearchForm, Table, Card, Loader, Header, WrapUnMaskComponent } from "@djb25/digit-ui-react-components";
 import { useForm, Controller } from "react-hook-form";
 import SearchFields from "../../components/SearchWaterConnection/SearchFields2";
 import { useTranslation } from "react-i18next";

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormComposer, Loader, VerticalTimeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Loader, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import { useNavigate, useLocation } from "react-router-dom";
 
 const isConventionalSpecticTank = (tankDimension) => tankDimension === "lbd";

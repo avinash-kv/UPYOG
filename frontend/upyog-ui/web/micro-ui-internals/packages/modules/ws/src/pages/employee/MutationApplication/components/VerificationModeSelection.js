@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CheckBox, TextInput, Toast, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CheckBox, TextInput, Toast, Loader } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import * as func from "../../../../utils";
@@ -42,7 +42,9 @@ const VerificationModeSelection = ({
   const businessService = resolvedService.toUpperCase() === "SEWERAGE" ? "SW" : "WS";
 
   // Fetch application if not passed via props/state/session (e.g., direct link from My Applications or page reload)
-  const { isLoading: isFetchingApp, data: fetchedApp } = useQuery({ queryKey: ["WS_MUTATION_VERIFICATION_APP", targetAppNo, tenantId, businessService], queryFn: async () => {
+  const { isLoading: isFetchingApp, data: fetchedApp } = useQuery({
+    queryKey: ["WS_MUTATION_VERIFICATION_APP", targetAppNo, tenantId, businessService],
+    queryFn: async () => {
       const res = await Digit.WSService.search({
         tenantId,
         filters: { applicationNumber: targetAppNo },
@@ -50,8 +52,8 @@ const VerificationModeSelection = ({
       });
       return businessService === "WS" ? res?.WaterConnection?.[0] : res?.SewerageConnections?.[0];
     },
-      enabled: !!targetAppNo && !initialConnection?.id,
-     });
+    enabled: !!targetAppNo && !initialConnection?.id,
+  });
 
   const activeConnection = initialConnection?.id ? initialConnection : fetchedApp || initialConnection || {};
 
@@ -66,7 +68,9 @@ const VerificationModeSelection = ({
     activeConnection?.mobileNumber,
   );
 
-  const { isLoading: isFetchingExistingConn, data: existingConnData } = useQuery({ queryKey: ["WS_MUTATION_EXISTING_CONN_FOR_OTP", existingConnNo, tenantId, businessService], queryFn: async () => {
+  const { isLoading: isFetchingExistingConn, data: existingConnData } = useQuery({
+    queryKey: ["WS_MUTATION_EXISTING_CONN_FOR_OTP", existingConnNo, tenantId, businessService],
+    queryFn: async () => {
       const res = await Digit.WSService.search({
         tenantId,
         filters: { connectionNumber: existingConnNo, searchType: "CONNECTION" },
@@ -75,8 +79,8 @@ const VerificationModeSelection = ({
       const list = businessService === "WS" ? res?.WaterConnection : res?.SewerageConnections;
       return list?.find((c) => c.applicationStatus === "CONNECTION_ACTIVATED") || list?.[0] || null;
     },
-      enabled: !!existingConnNo && !hasExistingMobileOnApp,
-     });
+    enabled: !!existingConnNo && !hasExistingMobileOnApp,
+  });
 
   // Verification states
   const [selectedOption, setSelectedOption] = useState(null); // null | "OTP" | "WITHOUT_OTP"

@@ -1,4 +1,4 @@
-import { CitizenHomeCard, PTIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { CitizenHomeCard, PTIcon } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useMatch } from "react-router-dom";

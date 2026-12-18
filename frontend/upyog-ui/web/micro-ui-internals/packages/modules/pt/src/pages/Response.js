@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Card, Banner, CardText, SubmitBar, Loader, Toast, ActionBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Banner, CardText, SubmitBar, Loader, Toast, ActionBar } from "@djb25/digit-ui-react-components";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import getPTAcknowledgementData from "../getPTAcknowledgementData";
@@ -16,8 +16,15 @@ const GetLabel = (action, isSuccess, isEmployee, t) => {
 const DisplayText = (action, isSuccess, isEmployee, t) => {
   return GetMessage("DISPLAY", action, isSuccess, isEmployee, t);
 };
-const BannerPicker = props => {
-  return <Banner message={GetActionMessage(props?.data?.Properties?.[0]?.applicationStatus || props.action, props.isSuccess, props.isEmployee, props.t)} applicationNumber={props?.data?.Properties?.[0]?.acknowldgementNumber} info={GetLabel(props.data?.Properties?.[0]?.applicationStatus || props.action, props.isSuccess, props.isEmployee, props.t)} successful={props.isSuccess} />;
+const BannerPicker = (props) => {
+  return (
+    <Banner
+      message={GetActionMessage(props?.data?.Properties?.[0]?.applicationStatus || props.action, props.isSuccess, props.isEmployee, props.t)}
+      applicationNumber={props?.data?.Properties?.[0]?.acknowldgementNumber}
+      info={GetLabel(props.data?.Properties?.[0]?.applicationStatus || props.action, props.isSuccess, props.isEmployee, props.t)}
+      successful={props.isSuccess}
+    />
+  );
 };
 
 const Response = (props) => {
@@ -39,12 +46,16 @@ const Response = (props) => {
   const { data: storeData } = Digit.Hooks.useStore.getInitData();
   const { tenants } = storeData || {};
 
-  const { isLoading: auditDataLoading, isError: isAuditError, data: auditData } = Digit.Hooks.pt.usePropertySearch(
+  const {
+    isLoading: auditDataLoading,
+    isError: isAuditError,
+    data: auditData,
+  } = Digit.Hooks.pt.usePropertySearch(
     {
       tenantId,
       filters: { propertyIds: Property?.propertyId, audit: true },
     },
-    { enabled: enableAudit, select: (data) => data.Properties?.filter((e) => e.status === "ACTIVE") }
+    { enabled: enableAudit, select: (data) => data.Properties?.filter((e) => e.status === "ACTIVE") },
   );
 
   useEffect(() => {
@@ -57,13 +68,16 @@ const Response = (props) => {
     const { Properties = [] } = responseData || {};
     const propDetails = (Properties && Properties[0]) || {};
     const tenantInfo = tenants.find((tenant) => tenant.code === propDetails.tenantId);
-    
+
     let propTenantId = propDetails.tenantId || tenantId;
-    const propertyDetails = await Digit.PTService.search({ tenantId: propTenantId, filters: { propertyIds: propDetails?.propertyId, status: "INACTIVE" } });
+    const propertyDetails = await Digit.PTService.search({
+      tenantId: propTenantId,
+      filters: { propertyIds: propDetails?.propertyId, status: "INACTIVE" },
+    });
     propDetails.transferorDetails = propertyDetails?.Properties?.[0] || [];
     propDetails.isTransferor = true;
-    propDetails.transferorOwnershipCategory = propertyDetails?.Properties?.[0]?.ownershipCategory
-    
+    propDetails.transferorOwnershipCategory = propertyDetails?.Properties?.[0]?.ownershipCategory;
+
     const data = await getPTAcknowledgementData({ ...propDetails, auditData }, tenantInfo, t);
     Digit.Utils.pdf.generate(data);
   };
@@ -71,7 +85,8 @@ const Response = (props) => {
   if (!state) {
     return <Loader />;
   }
-  return <div>
+  return (
+    <div>
       <Card>
         <BannerPicker
           t={t}
@@ -81,12 +96,8 @@ const Response = (props) => {
           isLoading={false}
           isEmployee={props.parentRoute.includes("employee")}
         />
-        <CardText>
-          {DisplayText(action, isSuccess, props.parentRoute.includes("employee"), t)}
-        </CardText>
-        {isSuccess && (
-          <SubmitBar className="pt-response-btn" label={t("PT_DOWNLOAD_ACK_FORM")} onSubmit={handleDownloadPdf} />
-        )}
+        <CardText>{DisplayText(action, isSuccess, props.parentRoute.includes("employee"), t)}</CardText>
+        {isSuccess && <SubmitBar className="pt-response-btn" label={t("PT_DOWNLOAD_ACK_FORM")} onSubmit={handleDownloadPdf} />}
       </Card>
       {showToast && <Toast error={showToast.key === "error" ? true : false} label={error} onClose={closeToast} />}
       <ActionBar>
@@ -94,6 +105,7 @@ const Response = (props) => {
           <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
         </Link>
       </ActionBar>
-    </div>;
+    </div>
+  );
 };
 export default Response;

@@ -1,21 +1,45 @@
-import React, { useCallback, useMemo, useEffect, useState, useRef } from "react"
+import React, { useCallback, useMemo, useEffect, useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { TextInput, SubmitBar, ActionBar, DatePicker, SearchForm, Dropdown, SearchField, Table, Card, Loader, Header,Toast } from "@nudmcdgnpm/digit-ui-react-components";
-import { Link,  } from "react-router-dom";
-import jsPDF from 'jspdf';
-import QRCode from 'qrcode';
-import * as XLSX from 'xlsx';
+import {
+  TextInput,
+  SubmitBar,
+  ActionBar,
+  DatePicker,
+  SearchForm,
+  Dropdown,
+  SearchField,
+  Table,
+  Card,
+  Loader,
+  Header,
+  Toast,
+} from "@djb25/digit-ui-react-components";
+import { Link } from "react-router-dom";
+import jsPDF from "jspdf";
+import QRCode from "qrcode";
+import * as XLSX from "xlsx";
 import { toDateString } from "../utils";
 
-
-const ASSETSearchApplication = ({ isLoading, t, onSubmit, onClear, data, count, setShowToast, ActionBarStyle = {}, MenuStyle = {}, parentRoute, tenantId }) => {
+const ASSETSearchApplication = ({
+  isLoading,
+  t,
+  onSubmit,
+  onClear,
+  data,
+  count,
+  setShowToast,
+  ActionBarStyle = {},
+  MenuStyle = {},
+  parentRoute,
+  tenantId,
+}) => {
   const isMobile = window.Digit.Utils.browser.isMobile();
   const todaydate = new Date();
   const today = todaydate.toISOString().split("T")[0];
   const navigate = Digit.Hooks.useCustomNavigate();
   // Calculate the date 7 days ago
   const fromDate = new Date(todaydate);
-  fromDate.setDate(todaydate.getDate() - 7);  // Subtract 7 days from today
+  fromDate.setDate(todaydate.getDate() - 7); // Subtract 7 days from today
 
   // Convert fromDate to YYYY-MM-DD format
   const fromDateFormatted = fromDate.toISOString().split("T")[0];
@@ -29,34 +53,33 @@ const ASSETSearchApplication = ({ isLoading, t, onSubmit, onClear, data, count, 
       limit: !isMobile && 10,
       sortBy: "commencementDate",
       sortOrder: "DESC",
-    }
-  })
+    },
+  });
 
   useEffect(() => {
-    register("offset", 0)
-    register("limit", 10)
-    register("sortBy", "commencementDate")
-    register("sortOrder", "DESC")
+    register("offset", 0);
+    register("limit", 10);
+    register("sortBy", "commencementDate");
+    register("sortOrder", "DESC");
     setValue("fromDate", fromDateFormatted);
     setValue("toDate", today);
-  }, [register, setValue, today, fromDateFormatted])
+  }, [register, setValue, today, fromDateFormatted]);
 
   // Get base path
 
   var base_url = window.location.origin;
-  const { data: actionState } = Digit.Hooks.useEnabledMDMS(Digit.ULBService.getStateId(), "ASSET", [{ name: "Action" }],
-    {
-      select: (data) => {
-        const formattedData = data?.["ASSET"]?.["Action"]
-        return formattedData;
-      },
-    });
+  const { data: actionState } = Digit.Hooks.useEnabledMDMS(Digit.ULBService.getStateId(), "ASSET", [{ name: "Action" }], {
+    select: (data) => {
+      const formattedData = data?.["ASSET"]?.["Action"];
+      return formattedData;
+    },
+  });
   let action = [];
 
-  actionState && actionState.map((actionstate) => {
-    action.push({ i18nKey: `${actionstate.name}`, code: `${actionstate.code}`, value: `${actionstate.name}` })
-  })
-
+  actionState &&
+    actionState.map((actionstate) => {
+      action.push({ i18nKey: `${actionstate.name}`, code: `${actionstate.code}`, value: `${actionstate.name}` });
+    });
 
   const { data: actionDetail } = Digit.Hooks.useEnabledMDMS(Digit.ULBService.getStateId(), "ASSET", [{ name: "ActionOption" }], {
     select: (data) => {
@@ -66,13 +89,10 @@ const ASSETSearchApplication = ({ isLoading, t, onSubmit, onClear, data, count, 
     },
   });
 
- 
-
   const printReport = async (applicationNo) => {
-
     const applicationDetails = await Digit.ASSETService.search({
       tenantId,
-      filters: { applicationNo: applicationNo }
+      filters: { applicationNo: applicationNo },
     });
     let response = await Digit.PaymentService.generatePdf(tenantId, { Assets: [applicationDetails?.Assets?.[0]] }, "asset-report");
     const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: response.filestoreIds[0] });
@@ -94,14 +114,14 @@ const ASSETSearchApplication = ({ isLoading, t, onSubmit, onClear, data, count, 
           actionMdms.push({
             label: t(opt.code),
             link: `${normalizedUrl}${row?.original?.["applicationNo"]}`,
-            code: opt.code
+            code: opt.code,
           });
-        } else if ( opt.code !== "AST_RETURN" && opt.code !== "AST_ASSIGN") {
+        } else if (opt.code !== "AST_RETURN" && opt.code !== "AST_ASSIGN") {
           // Push other options unconditionally
           actionMdms.push({
             label: t(opt.code),
             link: `${normalizedUrl}${row?.original?.["applicationNo"]}`,
-            code: opt.code
+            code: opt.code,
           });
         }
       });
@@ -115,11 +135,14 @@ const ASSETSearchApplication = ({ isLoading, t, onSubmit, onClear, data, count, 
         Asset: {
           tenantId,
           id: assetId,
-          accountId: ""
-        }
+          accountId: "",
+        },
       });
-      if(applicationDetails)
-      navigate("/upyog-ui/employee/assetv2/assetservice/asset-process-depreciation-response", { replace: true, state: { ProcessDepreciation: applicationDetails,  applicationNo} });
+      if (applicationDetails)
+        navigate("/upyog-ui/employee/assetv2/assetservice/asset-process-depreciation-response", {
+          replace: true,
+          state: { ProcessDepreciation: applicationDetails, applicationNo },
+        });
     } catch (error) {
       setShowToast({ error: true, label: t("CS_SOMETHING_WENT_WRONG") });
     }
@@ -127,176 +150,181 @@ const ASSETSearchApplication = ({ isLoading, t, onSubmit, onClear, data, count, 
 
   const GetCell = (value) => <span className="cell-text">{value}</span>;
 
-  const columns = useMemo(() => ([
-    {
-      Header: t("ES_ASSET_RESPONSE_CREATE_LABEL"),
-      accessor: "applicationNo",
-      disableSortBy: true,
-      Cell: ({ row }) => {
-        return (
-          <div>
-            <span className="link">
-              <Link to={`/upyog-ui/employee/assetv2/assetservice/applicationsearch/application-details/${row.original?.["applicationNo"]}`}>
-                {row.original?.["applicationNo"]}
-              </Link>
-            </span>
-          </div>
-        );
+  const columns = useMemo(
+    () => [
+      {
+        Header: t("ES_ASSET_RESPONSE_CREATE_LABEL"),
+        accessor: "applicationNo",
+        disableSortBy: true,
+        Cell: ({ row }) => {
+          return (
+            <div>
+              <span className="link">
+                <Link to={`/upyog-ui/employee/assetv2/assetservice/applicationsearch/application-details/${row.original?.["applicationNo"]}`}>
+                  {row.original?.["applicationNo"]}
+                </Link>
+              </span>
+            </div>
+          );
+        },
       },
-    },
 
-
-    {
-      Header: t("AST_BOOK_REF_SERIAL_NUM"),
-      Cell: (row) => {
-        return GetCell(`${row?.row?.original?.["assetBookRefNo"]}`)
+      {
+        Header: t("AST_BOOK_REF_SERIAL_NUM"),
+        Cell: (row) => {
+          return GetCell(`${row?.row?.original?.["assetBookRefNo"]}`);
+        },
+        disableSortBy: true,
       },
-      disableSortBy: true,
-    },
-    {
-      Header: t("AST_PARENT_CATEGORY_LABEL"),
-      Cell: ({ row }) => {
-        return GetCell(`${row?.original?.["assetParentCategory"]}`)
+      {
+        Header: t("AST_PARENT_CATEGORY_LABEL"),
+        Cell: ({ row }) => {
+          return GetCell(`${row?.original?.["assetParentCategory"]}`);
+        },
+        disableSortBy: true,
       },
-      disableSortBy: true,
-
-    },
-    {
-      Header: t("AST_NAME_LABEL"),
-      Cell: ({ row }) => {
-        return GetCell(`${row?.original?.["assetName"]}`)
+      {
+        Header: t("AST_NAME_LABEL"),
+        Cell: ({ row }) => {
+          return GetCell(`${row?.original?.["assetName"]}`);
+        },
+        disableSortBy: true,
       },
-      disableSortBy: true,
-    },
-    {
-      Header: t("AST_DEPARTMENT_LABEL"),
-      Cell: ({ row }) => {
-        return GetCell(`${t('COMMON_MASTERS_DEPARTMENT_'+row?.original?.["department"])}`)
+      {
+        Header: t("AST_DEPARTMENT_LABEL"),
+        Cell: ({ row }) => {
+          return GetCell(`${t("COMMON_MASTERS_DEPARTMENT_" + row?.original?.["department"])}`);
+        },
+        disableSortBy: true,
       },
-      disableSortBy: true,
-    },
-    {
-      Header: t("AST_APPLICATION_STATUS"),
-      Cell: ({ row }) => {
-        return GetCell(`${row?.original?.["status"]}`)
+      {
+        Header: t("AST_APPLICATION_STATUS"),
+        Cell: ({ row }) => {
+          return GetCell(`${row?.original?.["status"]}`);
+        },
+        disableSortBy: true,
       },
-      disableSortBy: true,
-    },
-   
- //later will convert it into the action bar same as i have iused in ApplicationDetailsActionBar.js file in template
-    {
-      Header: t("AST_ACTIONS"),// take action button
-      Cell: ({ row }) => {
-        const [isMenuOpen, setIsMenuOpen] = useState(false);
-        const menuRef = useRef();
 
-        const toggleMenu = () => {
-          setIsMenuOpen((prev) => !prev);
-        };
+      //later will convert it into the action bar same as i have iused in ApplicationDetailsActionBar.js file in template
+      {
+        Header: t("AST_ACTIONS"), // take action button
+        Cell: ({ row }) => {
+          const [isMenuOpen, setIsMenuOpen] = useState(false);
+          const menuRef = useRef();
 
-        const closeMenu = (e) => {
-          if (menuRef.current && !menuRef.current.contains(e.target)) {
-            setIsMenuOpen(false);
-          }
-        };
-
-        React.useEffect(() => {
-          document.addEventListener("mousedown", closeMenu);
-          return () => {
-            document.removeEventListener("mousedown", closeMenu);
+          const toggleMenu = () => {
+            setIsMenuOpen((prev) => !prev);
           };
-        }, []);
-        const actionOptions = collectAction(row);
-     
-        // const actionOptions = [
-        //   {
-        //     label: row?.original?.assetAssignment?.isAssigned ? t("AST_RETURN") : t("AST_ASSIGN"),
-        //     link: row?.original?.assetAssignment?.isAssigned
-        //       ? `/upyog-ui/employee/asset/assetservice/return-assets/${row?.original?.["applicationNo"]}`
-        //       : `/upyog-ui/employee/asset/assetservice/assign-assets/${row?.original?.["applicationNo"]}`,
-        //   },
-        //   {
-        //     label: t("AST_DISPOSE"),
-        //     link: `/upyog-ui/employee/asset/assetservice/dispose-assets/${row?.original?.["applicationNo"]}`,
-        //   },
-        //   {
-        //     label: t("AST_DEPRECIATION"),
-        //     link: `/upyog-ui/employee/asset/assetservice/depreciate-assets/${row?.original?.["applicationNo"]}`,
-        //   },
-        // ];
 
-        return (
-          <div ref={menuRef}>
-            {row?.original?.status === "APPROVED" ? (
-              <React.Fragment>
-                <SubmitBar label={t("WF_TAKE_ACTION")} onSubmit={toggleMenu} />
-                {isMenuOpen && (
-                  <div className="assetv2-search-application-container-padding">
-                    {actionOptions
-                  .filter(option => {
-                    // Only show AST_CERTIFICATE if assetStatus is "0"
-                    if (row?.original?.assetStatus === "0") {
-                      return option.code === "AST_CERTIFICATE";
-                    }
-                    return true; // Show all options otherwise
-                  }) .map((option, index) => (
-                      option.code === "AST_CERTIFICATE" ? (
-                        <div
-                          key={index}  // Ensure each element has a unique key
-                          onClick={() => printReport(row.original?.["applicationNo"])}  // Wrap printReport in an arrow function
-                          className="assetv2-search-application-clickable"
-                        >
-                          {option.label}
-                        </div>
-                      ) : (option.code === "AST_DEPRECIATION" ) ?  
-                        (<div
-                          key={index}  // Ensure each element has a unique key
-                          onClick={() => processDepreciation(row.original?.["applicationNo"], row.original?.["id"])}  // Wrap printReport in an arrow function
-                          className="assetv2-search-application-clickable"
-                        >
-                          {option.label}
-                        </div>)
-                        : (
-                          <Link
-                            key={index}  // Add key for the Link element as well
-                            to={option.link}
-                            className="assetv2-search-application-container-padding-2"
-                          >
-                            {option.label}
-                          </Link>
-                        )
-                    ))}
-                  </div>
-                )}
-              </React.Fragment>
-            ) : (
-              t("AST_SHOULD_BE_APPROVED_FIRST")
-            )}
-          </div>
-        );
+          const closeMenu = (e) => {
+            if (menuRef.current && !menuRef.current.contains(e.target)) {
+              setIsMenuOpen(false);
+            }
+          };
+
+          React.useEffect(() => {
+            document.addEventListener("mousedown", closeMenu);
+            return () => {
+              document.removeEventListener("mousedown", closeMenu);
+            };
+          }, []);
+          const actionOptions = collectAction(row);
+
+          // const actionOptions = [
+          //   {
+          //     label: row?.original?.assetAssignment?.isAssigned ? t("AST_RETURN") : t("AST_ASSIGN"),
+          //     link: row?.original?.assetAssignment?.isAssigned
+          //       ? `/upyog-ui/employee/asset/assetservice/return-assets/${row?.original?.["applicationNo"]}`
+          //       : `/upyog-ui/employee/asset/assetservice/assign-assets/${row?.original?.["applicationNo"]}`,
+          //   },
+          //   {
+          //     label: t("AST_DISPOSE"),
+          //     link: `/upyog-ui/employee/asset/assetservice/dispose-assets/${row?.original?.["applicationNo"]}`,
+          //   },
+          //   {
+          //     label: t("AST_DEPRECIATION"),
+          //     link: `/upyog-ui/employee/asset/assetservice/depreciate-assets/${row?.original?.["applicationNo"]}`,
+          //   },
+          // ];
+
+          return (
+            <div ref={menuRef}>
+              {row?.original?.status === "APPROVED" ? (
+                <React.Fragment>
+                  <SubmitBar label={t("WF_TAKE_ACTION")} onSubmit={toggleMenu} />
+                  {isMenuOpen && (
+                    <div className="assetv2-search-application-container-padding">
+                      {actionOptions
+                        .filter((option) => {
+                          // Only show AST_CERTIFICATE if assetStatus is "0"
+                          if (row?.original?.assetStatus === "0") {
+                            return option.code === "AST_CERTIFICATE";
+                          }
+                          return true; // Show all options otherwise
+                        })
+                        .map((option, index) =>
+                          option.code === "AST_CERTIFICATE" ? (
+                            <div
+                              key={index} // Ensure each element has a unique key
+                              onClick={() => printReport(row.original?.["applicationNo"])} // Wrap printReport in an arrow function
+                              className="assetv2-search-application-clickable"
+                            >
+                              {option.label}
+                            </div>
+                          ) : option.code === "AST_DEPRECIATION" ? (
+                            <div
+                              key={index} // Ensure each element has a unique key
+                              onClick={() => processDepreciation(row.original?.["applicationNo"], row.original?.["id"])} // Wrap printReport in an arrow function
+                              className="assetv2-search-application-clickable"
+                            >
+                              {option.label}
+                            </div>
+                          ) : (
+                            <Link
+                              key={index} // Add key for the Link element as well
+                              to={option.link}
+                              className="assetv2-search-application-container-padding-2"
+                            >
+                              {option.label}
+                            </Link>
+                          ),
+                        )}
+                    </div>
+                  )}
+                </React.Fragment>
+              ) : (
+                t("AST_SHOULD_BE_APPROVED_FIRST")
+              )}
+            </div>
+          );
+        },
+        mobileCell: (original) => GetMobCell(original?.searchData?.["applicationNo"]),
       },
-      mobileCell: (original) => GetMobCell(original?.searchData?.["applicationNo"]),
-    },
-  ]), [actionDetail, t])
+    ],
+    [actionDetail, t],
+  );
 
-  const onSort = useCallback((args) => {
-    if (args.length === 0) return
-    setValue("sortBy", args.id)
-    setValue("sortOrder", args.desc ? "DESC" : "ASC")
-  }, [setValue])
+  const onSort = useCallback(
+    (args) => {
+      if (args.length === 0) return;
+      setValue("sortBy", args.id);
+      setValue("sortOrder", args.desc ? "DESC" : "ASC");
+    },
+    [setValue],
+  );
 
   function onPageSizeChange(e) {
-    setValue("limit", Number(e.target.value))
-    handleSubmit(onSubmit)()
+    setValue("limit", Number(e.target.value));
+    handleSubmit(onSubmit)();
   }
 
   function nextPage() {
-    setValue("offset", getValues("offset") + getValues("limit"))
-    handleSubmit(onSubmit)()
+    setValue("offset", getValues("offset") + getValues("limit"));
+    handleSubmit(onSubmit)();
   }
   function previousPage() {
-    setValue("offset", getValues("offset") - getValues("limit"))
-    handleSubmit(onSubmit)()
+    setValue("offset", getValues("offset") - getValues("limit"));
+    handleSubmit(onSubmit)();
   }
 
   const downloadQRReport = async () => {
@@ -312,7 +340,7 @@ const ASSETSearchApplication = ({ isLoading, t, onSubmit, onClear, data, count, 
     const batchSize = 3; // Define batch size to process and add in a page so that QR code generation and PDF creation don't overwhelm the system's memory.
     for (let i = 0; i < data.length; i += batchSize) {
       const batch = data.slice(i, i + batchSize);
-      console.log('comming data:- ', batch);
+      console.log("comming data:- ", batch);
       const qrPromises = batch.map(async (row, index) => {
         // const url = `https://niuatt.niua.in/upyog-ui/employee/asset/assetservice/applicationsearch/application-details/${row.applicationNo}`;
         const url = `${base_url}/upyog-ui/citizen/assets/services?tenantId=${tenantId}&applicationNo=${row.applicationNo}`;
@@ -320,7 +348,7 @@ const ASSETSearchApplication = ({ isLoading, t, onSubmit, onClear, data, count, 
         const yOffset = (index % batchSize) * 90;
 
         // Add QR code image
-        doc.addImage(qrCodeURL, 'JPEG', 10, 20 + yOffset, 50, 50);
+        doc.addImage(qrCodeURL, "JPEG", 10, 20 + yOffset, 50, 50);
 
         // Add details below QR code
         doc.setFontSize(12);
@@ -330,7 +358,6 @@ const ASSETSearchApplication = ({ isLoading, t, onSubmit, onClear, data, count, 
         doc.text(`Asset Name: ${row.assetName}`, 70, 60 + yOffset);
         doc.text(`Track: ${row.location}`, 70, 70 + yOffset);
         // doc.text(`Track Location: ${row.location}`, 70, 60 + yOffset);
-
 
         //  Add Track Location as a clickable hyperlink
         // const locationURL = `${row.location}`;
@@ -352,124 +379,119 @@ const ASSETSearchApplication = ({ isLoading, t, onSubmit, onClear, data, count, 
     doc.save("Asset-QR-Reports.pdf");
   };
   const downloadXLS = () => {
-    const tableColumn = columns.map(col => t(col.Header));
-    const tableRows = data.map(row => [
-      row.applicationNo,
-      row.assetClassification,
-      row.assetParentCategory,
-      row.assetName,
-      row.department
-    ]);
+    const tableColumn = columns.map((col) => t(col.Header));
+    const tableRows = data.map((row) => [row.applicationNo, row.assetClassification, row.assetParentCategory, row.assetName, row.department]);
     const worksheet = XLSX.utils.aoa_to_sheet([tableColumn, ...tableRows]);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Asset Report");
     XLSX.writeFile(workbook, "Asset-Reports.xlsx");
   };
 
-
-  return <React.Fragment>
-
-    <div>
-      <Header>{t("ASSET_APPLICATIONS")}</Header>
-      < Card className={"card-search-heading"}>
-        <span className="assetv2-search-application-wrapper">{t("Provide at least one parameter to search for an application")}</span>
-      </Card>
-      <SearchForm onSubmit={onSubmit} handleSubmit={handleSubmit}>
-        <SearchField>
-          <label>{t("AST_STATUS")}</label>
-          <Controller
-            control={control}
-            name="status"
-            render={({field}) => (
-              <Dropdown
-                selected={field.value}
-                select={field.onChange}
-                onBlur={field.onBlur}
-                option={action}
-                optionKey="i18nKey"
-                t={t}
-                disable={false}
-              />
-            )}
-          />
-        </SearchField>
-        <SearchField>
-          <label>{t("AST_APPLICATION_ID")}</label>
-          <Controller
-           control={control}
-           name="applicationNo"
-           render={({ field }) => (
-               <TextInput
-                   name={field.name}
-                   value={field.value}
-                   onChange={field.onChange}
-                   onBlur={field.onBlur}
-                   inputRef={field.ref}
-               />
-           )}
-          />
+  return (
+    <React.Fragment>
+      <div>
+        <Header>{t("ASSET_APPLICATIONS")}</Header>
+        <Card className={"card-search-heading"}>
+          <span className="assetv2-search-application-wrapper">{t("Provide at least one parameter to search for an application")}</span>
+        </Card>
+        <SearchForm onSubmit={onSubmit} handleSubmit={handleSubmit}>
+          <SearchField>
+            <label>{t("AST_STATUS")}</label>
+            <Controller
+              control={control}
+              name="status"
+              render={({ field }) => (
+                <Dropdown
+                  selected={field.value}
+                  select={field.onChange}
+                  onBlur={field.onBlur}
+                  option={action}
+                  optionKey="i18nKey"
+                  t={t}
+                  disable={false}
+                />
+              )}
+            />
+          </SearchField>
+          <SearchField>
+            <label>{t("AST_APPLICATION_ID")}</label>
+            <Controller
+              control={control}
+              name="applicationNo"
+              render={({ field }) => (
+                <TextInput name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} />
+              )}
+            />
           </SearchField>
 
-        <SearchField>
-          <label>{t("AST_FROM_DATE")}</label>
-          <Controller
-            render={({field}) => <DatePicker date={toDateString(field.value)} disabled={false} onChange={(val) => field.onChange(toDateString(val))} max={today} />}
-            name="fromDate"
-            control={control}
-          />
-        </SearchField>
-        <SearchField>
-          <label>{t("AST_TO_DATE")}</label>
-          <Controller
-            render={({field}) => <DatePicker date={toDateString(field.value)} disabled={false} onChange={(val) => field.onChange(toDateString(val))} max={today} />}
-            name="toDate"
-            control={control}
-          />
-        </SearchField>
-        <SearchField className="submit">
-          <SubmitBar label={t("ES_COMMON_SEARCH")} submit />
-          <p className="assetv2-search-application-top-spacing"
-            onClick={() => {
-              reset({
-                applicationNo: "",
-                fromDate: "",
-                toDate: "",
-                status: "",
-                offset: 0,
-                limit: 10,
-                sortBy: "commencementDate",
-                sortOrder: "DESC"
-              });
-              setShowToast(null);
-              onClear();
-            }}>{t(`ES_COMMON_CLEAR_ALL`)}</p>
-        </SearchField>
-      </SearchForm>
+          <SearchField>
+            <label>{t("AST_FROM_DATE")}</label>
+            <Controller
+              render={({ field }) => (
+                <DatePicker date={toDateString(field.value)} disabled={false} onChange={(val) => field.onChange(toDateString(val))} max={today} />
+              )}
+              name="fromDate"
+              control={control}
+            />
+          </SearchField>
+          <SearchField>
+            <label>{t("AST_TO_DATE")}</label>
+            <Controller
+              render={({ field }) => (
+                <DatePicker date={toDateString(field.value)} disabled={false} onChange={(val) => field.onChange(toDateString(val))} max={today} />
+              )}
+              name="toDate"
+              control={control}
+            />
+          </SearchField>
+          <SearchField className="submit">
+            <SubmitBar label={t("ES_COMMON_SEARCH")} submit />
+            <p
+              className="assetv2-search-application-top-spacing"
+              onClick={() => {
+                reset({
+                  applicationNo: "",
+                  fromDate: "",
+                  toDate: "",
+                  status: "",
+                  offset: 0,
+                  limit: 10,
+                  sortBy: "commencementDate",
+                  sortOrder: "DESC",
+                });
+                setShowToast(null);
+                onClear();
+              }}
+            >
+              {t(`ES_COMMON_CLEAR_ALL`)}
+            </p>
+          </SearchField>
+        </SearchForm>
 
-      <br></br>
-      {data !== "" ?
-        <div className="assetv2-search-application-flex-row">
-          {/* <button onClick={downloadXLS} style = {{ color: "maroon", border: "2px solid #333", padding: "10px 20px",cursor: "pointer"}}>Download XLS</button>  */}
-          <button onClick={downloadQRReport} className="assetv2-search-application-clickable-2">Download QR Report</button>
+        <br></br>
+        {data !== "" ? (
+          <div className="assetv2-search-application-flex-row">
+            {/* <button onClick={downloadXLS} style = {{ color: "maroon", border: "2px solid #333", padding: "10px 20px",cursor: "pointer"}}>Download XLS</button>  */}
+            <button onClick={downloadQRReport} className="assetv2-search-application-clickable-2">
+              Download QR Report
+            </button>
+          </div>
+        ) : (
+          ""
+        )}
 
-        </div>
-        : ""}
-
-      <br></br>
-      {!isLoading && data?.display ?
-        <Card className="assetv2-astdesktop-inbox-card">
-          {
-            t(data.display)
+        <br></br>
+        {!isLoading && data?.display ? (
+          <Card className="assetv2-astdesktop-inbox-card">
+            {t(data.display)
               .split("\\n")
               .map((text, index) => (
                 <p key={index} className="assetv2-astdesktop-inbox-centered">
                   {text}
                 </p>
-              ))
-          }
-        </Card>
-        :
-        (!isLoading && data !== "" ?
+              ))}
+          </Card>
+        ) : !isLoading && data !== "" ? (
           <Table
             t={t}
             data={data}
@@ -480,7 +502,7 @@ const ASSETSearchApplication = ({ isLoading, t, onSubmit, onClear, data, count, 
                 style: {
                   minWidth: cellInfo.column.Header === t("ASSET_INBOX_APPLICATION_NO") ? "240px" : "",
                   padding: "20px 18px",
-                  fontSize: "16px"
+                  fontSize: "16px",
                 },
               };
             }}
@@ -492,9 +514,13 @@ const ASSETSearchApplication = ({ isLoading, t, onSubmit, onClear, data, count, 
             onSort={onSort}
             disableSort={false}
             sortParams={[{ id: getValues("sortBy"), desc: getValues("sortOrder") === "DESC" ? true : false }]}
-          /> : data !== "" || isLoading && <Loader />)}
-    </div>
-  </React.Fragment>
-}
+          />
+        ) : (
+          data !== "" || (isLoading && <Loader />)
+        )}
+      </div>
+    </React.Fragment>
+  );
+};
 
-export default ASSETSearchApplication
+export default ASSETSearchApplication;

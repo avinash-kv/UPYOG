@@ -1,4 +1,4 @@
-/** 
+/**
  * Collects owner details (name, gender, mobile number, DOB, father/husband relationship).
  * Supports both single/multiple individual owners and institutional private/government categories.
  */
@@ -15,7 +15,7 @@ import {
   CardLabelError,
   Toast,
   MobileNumber,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 
 const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
   const stateId = Digit.ULBService.getStateId();
@@ -46,26 +46,21 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
 
         return { major, sub };
       },
-    }
+    },
   );
 
   // Load OwnerType (Special Categories) MDMS data
-  const { data: specialCategories, isLoading: isSpecialLoading } = Digit.Hooks.useCustomMDMS(
-    stateId,
-    "common-masters",
-    [{ name: "OwnerType" }],
-    {
-      select: (data) => {
-        const formattedData = data?.["common-masters"]?.["OwnerType"] || [];
-        return formattedData
-          .filter((cat) => cat.active)
-          .map((cat) => ({
-            code: cat.code,
-            i18nKey: `COMMON_MASTERS_OWNERTYPE_${cat.code}`,
-          }));
-      },
-    }
-  );
+  const { data: specialCategories, isLoading: isSpecialLoading } = Digit.Hooks.useCustomMDMS(stateId, "common-masters", [{ name: "OwnerType" }], {
+    select: (data) => {
+      const formattedData = data?.["common-masters"]?.["OwnerType"] || [];
+      return formattedData
+        .filter((cat) => cat.active)
+        .map((cat) => ({
+          code: cat.code,
+          i18nKey: `COMMON_MASTERS_OWNERTYPE_${cat.code}`,
+        }));
+    },
+  });
 
   const [selectedMajorCategory, setSelectedMajorCategory] = useState(() => {
     const saved = formData?.ownershipCategory?.ownerShipMajorType;
@@ -86,9 +81,7 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
 
   const filteredSubCategories = useMemo(() => {
     if (!selectedMajorCategory) return [];
-    return (ownershipData?.sub || []).filter(
-      (sub) => sub.parentCode === selectedMajorCategory.code
-    );
+    return (ownershipData?.sub || []).filter((sub) => sub.parentCode === selectedMajorCategory.code);
   }, [selectedMajorCategory, ownershipData]);
 
   const typeOfOwner = useMemo(() => {
@@ -122,31 +115,31 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
       case "MULTIOWNER":
         return initData?.length > 1
           ? initData.map((owner) => ({
-            name: owner?.name || "",
-            gender: owner?.gender,
-            mobileNumber: owner?.mobileNumber || "",
-            fatherOrHusbandName: owner?.fatherOrHusbandName || "",
-            emailId: owner?.emailId || "",
-            relationship: owner?.relationship,
-            dob: owner?.dob || "",
-            pan: owner?.pan || "",
-            correspondenceAddress: owner?.correspondenceAddress || "",
-            ownerType: owner?.ownerType,
-          }))
+              name: owner?.name || "",
+              gender: owner?.gender,
+              mobileNumber: owner?.mobileNumber || "",
+              fatherOrHusbandName: owner?.fatherOrHusbandName || "",
+              emailId: owner?.emailId || "",
+              relationship: owner?.relationship,
+              dob: owner?.dob || "",
+              pan: owner?.pan || "",
+              correspondenceAddress: owner?.correspondenceAddress || "",
+              ownerType: owner?.ownerType,
+            }))
           : [
-            {
-              name: "",
-              gender: null,
-              mobileNumber: "",
-              fatherOrHusbandName: "",
-              emailId: "",
-              relationship: null,
-              dob: "",
-              pan: "",
-              correspondenceAddress: "",
-              ownerType: null,
-            },
-          ];
+              {
+                name: "",
+                gender: null,
+                mobileNumber: "",
+                fatherOrHusbandName: "",
+                emailId: "",
+                relationship: null,
+                dob: "",
+                pan: "",
+                correspondenceAddress: "",
+                ownerType: null,
+              },
+            ];
       case "INSTITUTIONAL":
         return [
           {
@@ -300,7 +293,8 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
           errorMsg = t("CORE_COMMON_APPLICANT_MOBILE_NUMBER_INVALID");
         }
       } else if (key === "emailId") {
-        const emailRegex = /^(?=^.{1,64}$)((([^<>()\[\]\\.,;:\s$*@'"]+(\.[^<>()\[\]\\.,;:\s@'"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,})))$/i;
+        const emailRegex =
+          /^(?=^.{1,64}$)((([^<>()\[\]\\.,;:\s$*@'"]+(\.[^<>()\[\]\\.,;:\s@'"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,})))$/i;
         if (!emailRegex.test(value)) {
           errorMsg = t("NOC_EMAIL_ERROR_MESSAGE");
         }
@@ -312,7 +306,7 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
       } else if (key === "name" || key === "fatherOrHusbandName" || key === "institutionName" || key === "institutionDesignation") {
         const nameRegex = /^[^{0-9}^\$\"<>?\\\\~!@#$%^()+={}\[\]*,/_:;“”‘’]{1,50}$/i;
         if (!nameRegex.test(value)) {
-          errorMsg = (key === "institutionName") ? t("NOC_INSTITUTION_NAME_ERROR_MESSAGE") : t("NOC_NAME_ERROR_MESSAGE");
+          errorMsg = key === "institutionName" ? t("NOC_INSTITUTION_NAME_ERROR_MESSAGE") : t("NOC_NAME_ERROR_MESSAGE");
         }
       } else if (key === "correspondenceAddress") {
         const addrRegex = /^[^\$\"<>?\\\\~`!@$%^()+={}\[\]*:;“”‘’]{1,500}$/i;
@@ -448,15 +442,15 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
         ownershipCategory: {
           ownerShipMajorType: selectedMajorCategory,
           ownerShipType: selectedSubCategory,
-          ownershipCategory: selectedSubCategory
-        }
+          ownershipCategory: selectedSubCategory,
+        },
       });
     }
   }
   const getTodayDate = () => {
     const today = new Date();
-    const dd = String(today.getDate()).padStart(2, '0');
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, "0");
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
     const yyyy = today.getFullYear();
     return `${yyyy}-${mm}-${dd}`;
   };
@@ -467,9 +461,10 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
 
   return (
     <React.Fragment>
-
       <FormStep config={config} onSelect={goNext} onSkip={onSkip} t={t} isDisabled={false}>
-        <CardLabel>{t("NOC_APPLICANT_TYPE_LABEL")} <span className="astericColor">*</span></CardLabel>
+        <CardLabel>
+          {t("NOC_APPLICANT_TYPE_LABEL")} <span className="astericColor">*</span>
+        </CardLabel>
         <Dropdown
           selected={selectedMajorCategory}
           option={ownershipData?.major || []}
@@ -480,7 +475,9 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
           className="noc-noc-document-details-bottom-spacing-3"
         />
 
-        <CardLabel>{t("NOC_APPLICANT_SUBTYPE_LABEL")} <span className="astericColor">*</span></CardLabel>
+        <CardLabel>
+          {t("NOC_APPLICANT_SUBTYPE_LABEL")} <span className="astericColor">*</span>
+        </CardLabel>
         <Dropdown
           selected={selectedSubCategory}
           option={filteredSubCategories || []}
@@ -495,7 +492,9 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
           <div>
             {formState?.map((field, index) => (
               <div key={index}>
-                <CardLabel>{t("NOC_INSTITUTION_LABEL")} <span className="astericColor">*</span></CardLabel>
+                <CardLabel>
+                  {t("NOC_INSTITUTION_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
                 <TextInput
                   t={t}
                   type="text"
@@ -510,7 +509,9 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
                   }}
                 />
                 {fieldErrors?.[index]?.institutionName && <CardLabelError>{fieldErrors[index].institutionName}</CardLabelError>}
-                <CardLabel>{t("NOC_TELEPHONE_NUMBER_LABEL")} <span className="astericColor">*</span></CardLabel>
+                <CardLabel>
+                  {t("NOC_TELEPHONE_NUMBER_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
                 <div className="field-container">
                   <span className="employee-card-input employee-card-input--front">+91</span>
                   <TextInput
@@ -529,7 +530,9 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
                 </div>
                 {fieldErrors?.[index]?.telephoneNumber && <CardLabelError>{fieldErrors[index].telephoneNumber}</CardLabelError>}
                 <CardHeader className="noc-fire-noc-desktop-inbox-card">{t("NOC_AUTHORIZED_PERSON_DETAILS")}</CardHeader>
-                <CardLabel>{t("NOC_AUTHORIZED_PERSON_LABEL")} <span className="astericColor">*</span></CardLabel>
+                <CardLabel>
+                  {t("NOC_AUTHORIZED_PERSON_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
                 <TextInput
                   t={t}
                   type="text"
@@ -544,7 +547,9 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
                   }}
                 />
                 {fieldErrors?.[index]?.name && <CardLabelError>{fieldErrors[index].name}</CardLabelError>}
-                <CardLabel>{t("NOC_INSTITUTION_DESIGNATION_LABEL")} <span className="astericColor">*</span></CardLabel>
+                <CardLabel>
+                  {t("NOC_INSTITUTION_DESIGNATION_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
                 <TextInput
                   t={t}
                   type="text"
@@ -559,7 +564,9 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
                   }}
                 />
                 {fieldErrors?.[index]?.institutionDesignation && <CardLabelError>{fieldErrors[index].institutionDesignation}</CardLabelError>}
-                <CardLabel>{t("NOC_AUTHORIZED_PERSON_MOBILE_LABEL")} <span className="astericColor">*</span></CardLabel>
+                <CardLabel>
+                  {t("NOC_AUTHORIZED_PERSON_MOBILE_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
                 <div className="field-container">
                   <span className="employee-card-input employee-card-input--front">+91</span>
                   <TextInput
@@ -577,7 +584,9 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
                   />
                 </div>
                 {fieldErrors?.[index]?.mobileNumber && <CardLabelError>{fieldErrors[index].mobileNumber}</CardLabelError>}
-                <CardLabel>{t("NOC_AUTHORIZED_PERSON_EMAIL_LABEL")} <span className="astericColor">*</span></CardLabel>
+                <CardLabel>
+                  {t("NOC_AUTHORIZED_PERSON_EMAIL_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
                 <TextInput
                   t={t}
                   type="text"
@@ -592,7 +601,9 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
                   }}
                 />
                 {fieldErrors?.[index]?.emailId && <CardLabelError>{fieldErrors[index].emailId}</CardLabelError>}
-                <CardLabel>{t("NOC_OFFICIAL_CORRESPONDENCE_ADDRESS_LABEL")} <span className="astericColor">*</span></CardLabel>
+                <CardLabel>
+                  {t("NOC_OFFICIAL_CORRESPONDENCE_ADDRESS_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
                 <TextInput
                   t={t}
                   type="text"
@@ -620,20 +631,22 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
                 style={
                   typeOfOwner === "MULTIOWNER"
                     ? {
-                      border: "solid",
-                      borderRadius: "5px",
-                      padding: "15px",
-                      paddingTop: "20px",
-                      marginTop: "15px",
-                      borderColor: "#f3f3f3",
-                      background: "#FAFAFA",
-                    }
+                        border: "solid",
+                        borderRadius: "5px",
+                        padding: "15px",
+                        paddingTop: "20px",
+                        marginTop: "15px",
+                        borderColor: "#f3f3f3",
+                        background: "#FAFAFA",
+                      }
                     : {}
                 }
               >
                 <div className="noc-noc-owner-details-flex-row">
                   <CardLabel className="noc-noc-document-details-card">
-                    {typeOfOwner === "MULTIOWNER" ? `${t("NOC_APPLICANT_INFORMATION_SUBHEADER")} - ${index + 1}` : t("NOC_APPLICANT_INFORMATION_SUBHEADER")}
+                    {typeOfOwner === "MULTIOWNER"
+                      ? `${t("NOC_APPLICANT_INFORMATION_SUBHEADER")} - ${index + 1}`
+                      : t("NOC_APPLICANT_INFORMATION_SUBHEADER")}
                   </CardLabel>
                   {typeOfOwner === "MULTIOWNER" && formState.length > 1 && (
                     <LinkButton
@@ -644,22 +657,26 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
                   )}
                 </div>
 
-                <CardLabel>{t("NOC_APPLICANT_MOBILE_NO_LABEL")} <span className="astericColor">*</span></CardLabel>
-                  <MobileNumber
-                    t={t}
-                    name="mobileNumber"
-                    value={field.mobileNumber || ""}
-                    onChange={(e) => handleTextInputField(index, e, "mobileNumber")}
-                    placeholder={t("NOC_ENTER_APPLICANT_MOBILE_NO_PLACEHOLDER")}
-                    validation={{
-                      isRequired: true,
-                      pattern: Digit.Utils.getPattern("MobileNo").source,
-                      title: t("CORE_COMMON_APPLICANT_MOBILE_NUMBER_INVALID"),
-                    }}
-                  />
+                <CardLabel>
+                  {t("NOC_APPLICANT_MOBILE_NO_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
+                <MobileNumber
+                  t={t}
+                  name="mobileNumber"
+                  value={field.mobileNumber || ""}
+                  onChange={(e) => handleTextInputField(index, e, "mobileNumber")}
+                  placeholder={t("NOC_ENTER_APPLICANT_MOBILE_NO_PLACEHOLDER")}
+                  validation={{
+                    isRequired: true,
+                    pattern: Digit.Utils.getPattern("MobileNo").source,
+                    title: t("CORE_COMMON_APPLICANT_MOBILE_NUMBER_INVALID"),
+                  }}
+                />
                 {fieldErrors?.[index]?.mobileNumber && <CardLabelError>{fieldErrors[index].mobileNumber}</CardLabelError>}
 
-                <CardLabel>{t("NOC_APPLICANT_NAME_LABEL")} <span className="astericColor">*</span></CardLabel>
+                <CardLabel>
+                  {t("NOC_APPLICANT_NAME_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
                 <TextInput
                   t={t}
                   type="text"
@@ -685,7 +702,9 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
                   onSelect={(val) => handleSelectorInput(index, val, "gender")}
                 />
 
-                <CardLabel>{t("NOC_APPLICANT_DOB_LABEL")} <span className="astericColor">*</span></CardLabel>
+                <CardLabel>
+                  {t("NOC_APPLICANT_DOB_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
                 <TextInput
                   t={t}
                   type="date"
@@ -715,7 +734,9 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
                 />
                 {fieldErrors?.[index]?.emailId && <CardLabelError>{fieldErrors[index].emailId}</CardLabelError>}
 
-                <CardLabel>{t("NOC_APPLICANT_FATHER_HUSBAND_NAME_LABEL")} <span className="astericColor">*</span></CardLabel>
+                <CardLabel>
+                  {t("NOC_APPLICANT_FATHER_HUSBAND_NAME_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
                 <TextInput
                   t={t}
                   type="text"
@@ -731,7 +752,9 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
                 />
                 {fieldErrors?.[index]?.fatherOrHusbandName && <CardLabelError>{fieldErrors[index].fatherOrHusbandName}</CardLabelError>}
 
-                <CardLabel>{t("NOC_APPLICANT_RELATIONSHIP_LABEL")} <span className="astericColor">*</span></CardLabel>
+                <CardLabel>
+                  {t("NOC_APPLICANT_RELATIONSHIP_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
                 <RadioButtons
                   t={t}
                   options={relationshipOptions}
@@ -756,7 +779,9 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
                 />
                 {fieldErrors?.[index]?.pan && <CardLabelError>{fieldErrors[index].pan}</CardLabelError>}
 
-                <CardLabel>{t("NOC_APPLICANT_CORRESPONDENCE_ADDRESS_LABEL")} <span className="astericColor">*</span></CardLabel>
+                <CardLabel>
+                  {t("NOC_APPLICANT_CORRESPONDENCE_ADDRESS_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
                 <TextInput
                   t={t}
                   type="text"
@@ -772,7 +797,9 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
                 />
                 {fieldErrors?.[index]?.correspondenceAddress && <CardLabelError>{fieldErrors[index].correspondenceAddress}</CardLabelError>}
 
-                <CardLabel>{t("NOC_SPECIAL_APPLICANT_CATEGORY_LABEL")} <span className="astericColor">*</span></CardLabel>
+                <CardLabel>
+                  {t("NOC_SPECIAL_APPLICANT_CATEGORY_LABEL")} <span className="astericColor">*</span>
+                </CardLabel>
                 <Dropdown
                   t={t}
                   option={specialCategories}
@@ -786,11 +813,7 @@ const NocOwnerDetails = ({ t, config, onSelect, userType, formData }) => {
 
             {typeOfOwner === "MULTIOWNER" && (
               <div className="noc-noc-document-details-card-2">
-                <button
-                  type="button"
-                  onClick={() => dispatch({ type: "ADD_NEW_OWNER" })}
-                  className="noc-noc-owner-details-clickable"
-                >
+                <button type="button" onClick={() => dispatch({ type: "ADD_NEW_OWNER" })} className="noc-noc-owner-details-clickable">
                   {t("NOC_ADD_APPLICANT_LABEL")}
                 </button>
               </div>

@@ -1,10 +1,9 @@
-import { Card, CaseIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CaseIcon } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-
-const InboxLinks = ({ parentRoute, businessService, allLinks, headerText, classNameForMobileView="" }) => {
+const InboxLinks = ({ parentRoute, businessService, allLinks, headerText, classNameForMobileView = "" }) => {
   const { t } = useTranslation();
 
   const [links, setLinks] = useState([]);

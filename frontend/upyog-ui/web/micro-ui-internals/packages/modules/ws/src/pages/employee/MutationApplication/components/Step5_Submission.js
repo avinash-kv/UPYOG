@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Toast } from "@djb25/digit-ui-react-components";
 import { useNavigate } from "react-router-dom";
 
 const Step5_Submission = ({ applicationNumber, serviceType, tenantId, formData, isOtpVerified, t }) => {
@@ -81,14 +81,28 @@ const Step5_Submission = ({ applicationNumber, serviceType, tenantId, formData, 
       const formattedAppNo = (applicationNumber || "").replace(/\//g, "+");
 
       if (isEmployee) {
-        navigate({ pathname: `/digit-ui/employee/payment/collect/${bService}/${encodeURIComponent(applicationNumber)}/${cleanTenantId}`, search: `?tenantId=${cleanTenantId}&consumerCode=${applicationNumber}&ISWSAPP&applicationNumber=${applicationNumber}` }, { state: { tenantId: cleanTenantId, fromAcknowledgement: true } });
+        navigate(
+          {
+            pathname: `/digit-ui/employee/payment/collect/${bService}/${encodeURIComponent(applicationNumber)}/${cleanTenantId}`,
+            search: `?tenantId=${cleanTenantId}&consumerCode=${applicationNumber}&ISWSAPP&applicationNumber=${applicationNumber}`,
+          },
+          { state: { tenantId: cleanTenantId, fromAcknowledgement: true } },
+        );
       } else {
         // Citizen route
-        navigate({ pathname: `/digit-ui/citizen/payment/my-bills/${bService}/${formattedAppNo}`, search: `?workflow=WNS&tenantId=${cleanTenantId}&ConsumerName=${encodeURIComponent(consumerName)}&consumerCode=${applicationNumber}` }, { state: {
-            tenantId: cleanTenantId,
-            fromAcknowledgement: true,
-            paymentAmount: finalBill?.totalAmount,
-          } });
+        navigate(
+          {
+            pathname: `/digit-ui/citizen/payment/my-bills/${bService}/${formattedAppNo}`,
+            search: `?workflow=WNS&tenantId=${cleanTenantId}&ConsumerName=${encodeURIComponent(consumerName)}&consumerCode=${applicationNumber}`,
+          },
+          {
+            state: {
+              tenantId: cleanTenantId,
+              fromAcknowledgement: true,
+              paymentAmount: finalBill?.totalAmount,
+            },
+          },
+        );
       }
     } catch (err) {
       console.error("Error redirecting to payment:", err);

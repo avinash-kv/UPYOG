@@ -1,7 +1,7 @@
 import "../../../../css/ndc.css";
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { FormComposer, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Toast } from "@djb25/digit-ui-react-components";
 import { updateNDCForm } from "../../../redux/actions/NDCFormActions";
 import _ from "lodash";
 
@@ -39,7 +39,6 @@ const NewNDCStepFormTwo = ({ config, onGoNext, onBackClick, t }) => {
    * Handle Next button.
    */
   const goNext = async (finaldata) => {
-
     const missingFields = validation(finaldata);
 
     if (missingFields.length > 0) {

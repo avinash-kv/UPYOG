@@ -12,7 +12,7 @@ import {
   BackButton,
   EditIcon,
   CardText,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -44,7 +44,7 @@ const CheckPage = ({ onSubmit, value }) => {
     {
       enabled: consumerCode ? true : false,
       retry: false,
-    }
+    },
   );
 
   let routeLink = isopenlink ? `/upyog-ui/citizen/obps/openlink/stakeholder/apply` : `/upyog-ui/citizen/obps/stakeholder/apply`;
@@ -71,13 +71,13 @@ const CheckPage = ({ onSubmit, value }) => {
             </StatusTable>
           </Card>
           <Card className="obps-check-page-card">
-          <StatusTable>
-            <CardHeader styles={{ fontSize: "24px" }}>{t(`BPA_LICENSE_DETAILS_LABEL`)}</CardHeader>
-            <LinkButton
-              label={<EditIcon className="obps-check-page-icon-2" />}
-              className="obps-check-page-action-btn"
-              onClick={() => routeTo(`${routeLink}/provide-license-type`)}
-            />
+            <StatusTable>
+              <CardHeader styles={{ fontSize: "24px" }}>{t(`BPA_LICENSE_DETAILS_LABEL`)}</CardHeader>
+              <LinkButton
+                label={<EditIcon className="obps-check-page-icon-2" />}
+                className="obps-check-page-action-btn"
+                onClick={() => routeTo(`${routeLink}/provide-license-type`)}
+              />
               <Row
                 className="border-none"
                 label={t(`BPA_LICENSE_TYPE`)}
@@ -90,13 +90,13 @@ const CheckPage = ({ onSubmit, value }) => {
             </StatusTable>
           </Card>
           <Card className="obps-check-page-card">
-          <StatusTable>
-            <CardHeader styles={{ fontSize: "24px" }}>{t(`BPA_LICENSE_DET_CAPTION`)}</CardHeader>
-            <LinkButton
-              label={<EditIcon className="obps-check-page-icon-2" />}
-              className="obps-check-page-action-btn"
-              onClick={() => routeTo(`${routeLink}/license-details`)}
-            />
+            <StatusTable>
+              <CardHeader styles={{ fontSize: "24px" }}>{t(`BPA_LICENSE_DET_CAPTION`)}</CardHeader>
+              <LinkButton
+                label={<EditIcon className="obps-check-page-icon-2" />}
+                className="obps-check-page-action-btn"
+                onClick={() => routeTo(`${routeLink}/license-details`)}
+              />
               <Row
                 className="border-none"
                 label={t(`BPA_APPLICANT_NAME_LABEL`)}
@@ -110,54 +110,52 @@ const CheckPage = ({ onSubmit, value }) => {
             </StatusTable>
           </Card>
           <Card className="obps-check-page-card">
-          <StatusTable>
-            <div className="obps-check-page-spacing">
-              <CardHeader styles={{ fontSize: "24px" }}>{t(`BPA_LICENSEE_PERMANENT_LABEL`)}</CardHeader>
-            </div>
-            <LinkButton
-              label={<EditIcon className="obps-check-page-icon-2" />}
-              className="obps-check-page-action-btn"
-              onClick={() => routeTo(`${routeLink}/Permanent-address`)}
-            />
-            <CardText style={isMobile ? {color:"black"} : {color:"black", fontSize:"16px"}}>{t(formData?.LicneseDetails?.PermanentAddress)}</CardText>
-            </StatusTable>
-          </Card>
-          <Card className="obps-check-page-card">
-          <StatusTable>
-            <div className="obps-check-page-spacing">
-              <CardHeader styles={{ fontSize: "24px" }}>{t(`BPA_COMMUNICATION_ADDRESS_HEADER_DETAILS`)}</CardHeader>
-            </div>
-            <LinkButton
-              label={<EditIcon className="obps-check-page-icon-2" />}
-              className="obps-check-page-action-btn"
-              onClick={() => routeTo(`${routeLink}/correspondence-address`)}
-            />
-            <CardText style={isMobile ? {color:"black"} : {color:"black", fontSize:"16px"}}>{t(value?.Correspondenceaddress)}</CardText>
-            </StatusTable>
-          </Card>
-          <Card className="obps-check-page-card">
-          <StatusTable>
-            <CardHeader styles={{ fontSize: "24px" }}>{t("BPA_DOC_DETAILS_SUMMARY")}</CardHeader>
-            <LinkButton
-              label={<EditIcon className="obps-check-page-icon-2" />}
-              className="obps-check-page-action-btn"
-              onClick={() => routeTo(`${routeLink}/stakeholder-document-details`)}
-            />
-            {documents?.documents.map((doc, index) => (
-              <div key={index}>
-                <CardSectionHeader styles={{ fontSize: "18px" }}>{t(`BPAREG_HEADER_${doc?.documentType?.replace(".", "_")}`)}</CardSectionHeader>
-                {doc?.info ? (
-                  <div className="obps-check-page-text-style">{`${t(doc?.info)}`}</div>
-                ) : null}
-                <StatusTable>
-                  <OBPSDocument value={value} Code={doc?.documentType} index={index} isNOC={false} svgStyles={{}} isStakeHolder={true} />
-                  {documents?.documents?.length != index + 1 ? (
-                    <hr className="obps-obpsdocuments-holder-top-spacing" />
-                  ) : null}
-                </StatusTable>
+            <StatusTable>
+              <div className="obps-check-page-spacing">
+                <CardHeader styles={{ fontSize: "24px" }}>{t(`BPA_LICENSEE_PERMANENT_LABEL`)}</CardHeader>
               </div>
-            ))}
-          </StatusTable>
+              <LinkButton
+                label={<EditIcon className="obps-check-page-icon-2" />}
+                className="obps-check-page-action-btn"
+                onClick={() => routeTo(`${routeLink}/Permanent-address`)}
+              />
+              <CardText style={isMobile ? { color: "black" } : { color: "black", fontSize: "16px" }}>
+                {t(formData?.LicneseDetails?.PermanentAddress)}
+              </CardText>
+            </StatusTable>
+          </Card>
+          <Card className="obps-check-page-card">
+            <StatusTable>
+              <div className="obps-check-page-spacing">
+                <CardHeader styles={{ fontSize: "24px" }}>{t(`BPA_COMMUNICATION_ADDRESS_HEADER_DETAILS`)}</CardHeader>
+              </div>
+              <LinkButton
+                label={<EditIcon className="obps-check-page-icon-2" />}
+                className="obps-check-page-action-btn"
+                onClick={() => routeTo(`${routeLink}/correspondence-address`)}
+              />
+              <CardText style={isMobile ? { color: "black" } : { color: "black", fontSize: "16px" }}>{t(value?.Correspondenceaddress)}</CardText>
+            </StatusTable>
+          </Card>
+          <Card className="obps-check-page-card">
+            <StatusTable>
+              <CardHeader styles={{ fontSize: "24px" }}>{t("BPA_DOC_DETAILS_SUMMARY")}</CardHeader>
+              <LinkButton
+                label={<EditIcon className="obps-check-page-icon-2" />}
+                className="obps-check-page-action-btn"
+                onClick={() => routeTo(`${routeLink}/stakeholder-document-details`)}
+              />
+              {documents?.documents.map((doc, index) => (
+                <div key={index}>
+                  <CardSectionHeader styles={{ fontSize: "18px" }}>{t(`BPAREG_HEADER_${doc?.documentType?.replace(".", "_")}`)}</CardSectionHeader>
+                  {doc?.info ? <div className="obps-check-page-text-style">{`${t(doc?.info)}`}</div> : null}
+                  <StatusTable>
+                    <OBPSDocument value={value} Code={doc?.documentType} index={index} isNOC={false} svgStyles={{}} isStakeHolder={true} />
+                    {documents?.documents?.length != index + 1 ? <hr className="obps-obpsdocuments-holder-top-spacing" /> : null}
+                  </StatusTable>
+                </div>
+              ))}
+            </StatusTable>
           </Card>
           <Card className="obps-check-page-card">
             <CardHeader styles={{ fontSize: "24px" }}>{t("BPA_SUMMARY_FEE_EST")}</CardHeader>

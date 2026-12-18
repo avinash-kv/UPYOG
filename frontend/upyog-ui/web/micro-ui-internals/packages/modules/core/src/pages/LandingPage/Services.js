@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Card } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card } from "@djb25/digit-ui-react-components";
 import services from "./configs/services.json";
 import WaterDropIcon from "./icons/WaterDrop";
 
@@ -17,9 +17,7 @@ const ServiceGrid = () => {
   const navigate = useNavigate();
   const modules = services || [];
 
-  const activeModules = modules
-    .filter((m) => m.active)
-    .sort((a, b) => a.order - b.order);
+  const activeModules = modules.filter((m) => m.active).sort((a, b) => a.order - b.order);
 
   const [expanded, setExpanded] = useState(false);
   const visibleModules = expanded ? activeModules : activeModules.slice(0, 8);
@@ -42,11 +40,7 @@ const ServiceGrid = () => {
         {visibleModules.map((item, idx) => (
           <Card key={idx} className="service-card card-double-wave" onClick={() => handleCardClick(item.link)}>
             <img
-              src={
-                moduleIcons[item.module] ||
-                item.bannerImage ||
-                "https://cdn.ksmart.lsgkerala.gov.in/common/webpage/services/property_tax.webp"
-              }
+              src={moduleIcons[item.module] || item.bannerImage || "https://cdn.ksmart.lsgkerala.gov.in/common/webpage/services/property_tax.webp"}
               alt={item.module}
               className="service-card-icon"
             />
@@ -60,10 +54,7 @@ const ServiceGrid = () => {
 
       {activeModules.length > 8 && (
         <div className="service-expand-btn-wrapper">
-          <button
-            className="service-expand-btn"
-            onClick={() => setExpanded(!expanded)}
-          >
+          <button className="service-expand-btn" onClick={() => setExpanded(!expanded)}>
             {expanded ? t("Show Less") : t("View All Services")}
           </button>
         </div>

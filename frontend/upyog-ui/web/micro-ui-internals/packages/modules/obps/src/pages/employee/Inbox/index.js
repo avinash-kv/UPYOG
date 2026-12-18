@@ -1,5 +1,5 @@
 import React, { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from "react";
-import { CaseIcon, Header } from "@nudmcdgnpm/digit-ui-react-components";
+import { CaseIcon, Header } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import FilterFormFieldsComponent from "./FilterFormFieldsComponent";
 import SearchFormFieldsComponents from "./SearchFormFieldsComponent";
@@ -36,7 +36,7 @@ const Inbox = ({ parentRoute }) => {
   };
   const tableOrderFormDefaultValues = {
     sortBy: "",
-    limit: (window.innerWidth <= 768 || Digit.Utils.browser.isMobile()) ? 50 : 10,
+    limit: window.innerWidth <= 768 || Digit.Utils.browser.isMobile() ? 50 : 10,
     offset: 0,
     sortOrder: "DESC",
   };
@@ -117,7 +117,7 @@ const Inbox = ({ parentRoute }) => {
     if (bService === "BPAREG") {
       redirectBS = "search/application/stakeholder";
     } else {
-      redirectBS = window.location.href.includes("/citizen") ? "bpa" : "search/application/bpa"
+      redirectBS = window.location.href.includes("/citizen") ? "bpa" : "search/application/bpa";
     }
     return redirectBS;
   };
@@ -125,14 +125,14 @@ const Inbox = ({ parentRoute }) => {
     tenantId,
     "revenue",
     {},
-    t
+    t,
   );
 
   const { isLoading: isInboxLoading, data: { table, statuses, totalCount } = {} } = useBPAInbox({
     tenantId,
     filters: { ...formState },
   });
-  console.log("Step 1111", table)
+  console.log("Step 1111", table);
   const PropsForInboxLinks = {
     logoIcon: <CaseIcon />,
     headerText: "CS_COMMON_OBPS",
@@ -150,7 +150,7 @@ const Inbox = ({ parentRoute }) => {
     ({ registerRef, searchFormState, searchFieldComponents, controlSearchForm }) => (
       <SearchFormFieldsComponents {...{ registerRef, searchFormState, searchFieldComponents, controlSearchForm }} />
     ),
-    []
+    [],
   );
 
   const FilterFormFields = useCallback(
@@ -169,7 +169,7 @@ const Inbox = ({ parentRoute }) => {
         }}
       />
     ),
-    [statuses, isInboxLoading, localitiesForEmployeesCurrentTenant, loadingLocalitiesForEmployeesCurrentTenant]
+    [statuses, isInboxLoading, localitiesForEmployeesCurrentTenant, loadingLocalitiesForEmployeesCurrentTenant],
   );
 
   const onSearchFormSubmit = (data) => {
@@ -205,16 +205,22 @@ const Inbox = ({ parentRoute }) => {
   const propsForInboxMobileCards = useInboxMobileCardsData({ parentRoute, table, getRedirectionLink });
 
   const propsForMobileSortForm = { onMobileSortOrderData, sortFormDefaultValues: formState?.tableForm, onSortFormReset };
-  console.log("propsForInboxTablepropsForInboxTable", propsForInboxTable)
+  console.log("propsForInboxTablepropsForInboxTable", propsForInboxTable);
   return (
-    <div className={`obps-employee-inbox-wrapper employee-inbox-module-wrapper ${isMobile ? "obps-employee-inbox-mobile" : "obps-employee-inbox-desktop"}`}>
+    <div
+      className={`obps-employee-inbox-wrapper employee-inbox-module-wrapper ${isMobile ? "obps-employee-inbox-mobile" : "obps-employee-inbox-desktop"}`}
+    >
       <Header>
         {t("ES_COMMON_INBOX")}
         {totalCount ? <p className="inbox-count">{totalCount}</p> : null}
       </Header>
       {isMobile && (
         <div className="obps-index-spacing-5">
-          <Link to={window.location.href.includes("/citizen") ? "/upyog-ui/citizen/obps/search/application" : "/upyog-ui/employee/obps/search/application"}>
+          <Link
+            to={
+              window.location.href.includes("/citizen") ? "/upyog-ui/citizen/obps/search/application" : "/upyog-ui/employee/obps/search/application"
+            }
+          >
             <span className="link">{t("BPA_SEARCH_PAGE_TITLE")}</span>
           </Link>
         </div>

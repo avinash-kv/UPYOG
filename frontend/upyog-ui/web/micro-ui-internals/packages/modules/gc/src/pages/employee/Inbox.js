@@ -1,16 +1,16 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Header } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header } from "@djb25/digit-ui-react-components";
 
 import GCDesktopInbox from "../../components/GCDesktopInbox";
 import MobileInbox from "../../components/MobileInbox";
 
 /**
  * Inbox Component (Employee)
- * 
+ *
  * Renders the employee inbox page for the GC module, displaying a list of applications
  * or tasks with options for filtering, sorting, and pagination.
- * 
+ *
  * Features:
  * - Fetches inbox data using `useNewInboxGeneral` hook
  * - Supports both desktop (`GCDesktopInbox`) and mobile (`MobileInbox`) views
@@ -18,7 +18,7 @@ import MobileInbox from "../../components/MobileInbox";
  * - Pagination with page size change, next/previous page navigation
  * - Sorting by creation date (ascending/descending)
  * - Client-side mobile number filtering as a fallback for backends that ignore it
- * 
+ *
  * Props:
  * - `useNewInboxAPI`: Boolean to use the new inbox API
  * - `parentRoute`: Base route for the inbox page
@@ -58,17 +58,19 @@ const Inbox = ({
     ? { limit: 100, offset: 0, sortBy: sortParams?.[0]?.id, sortOrder: sortParams?.[0]?.desc ? "DESC" : "ASC" }
     : { limit: pageSize, offset: pageOffset, sortBy: sortParams?.[0]?.id, sortOrder: sortParams?.[0]?.desc ? "DESC" : "ASC" };
 
-  const { isFetching, isLoading: hookLoading, searchResponseKey, data, searchFields, ...rest } = Digit.Hooks.useNewInboxGeneral({
+  const {
+    isFetching,
+    isLoading: hookLoading,
+    searchResponseKey,
+    data,
+    searchFields,
+    ...rest
+  } = Digit.Hooks.useNewInboxGeneral({
     tenantId,
     ModuleCode: moduleCode,
     businessService: "garbage-service",
     filters: { ...searchParams, ...paginationParams, sortParams },
   });
-
-
-     
-
-
 
   useEffect(() => {
     setPageOffset(0);
@@ -103,7 +105,6 @@ const Inbox = ({
     setPageOffset(0);
   };
 
-
   // The GC inbox API currently ignores `mobileNumber` in some deployments.
   // Filter the returned business objects as a fallback so the inbox search
   // still returns only applications belonging to the entered number.
@@ -117,7 +118,6 @@ const Inbox = ({
         })
       : []
     : data;
-
 
   if (rest?.data?.length !== null) {
     if (isMobile) {
@@ -144,12 +144,10 @@ const Inbox = ({
       return (
         <div>
           {isInbox && <Header>{t("ES_COMMON_INBOX")}</Header>}
-         
-          
+
           <GCDesktopInbox
             moduleCode={moduleCode}
             data={inboxData}
-            
             tableConfig={rest?.tableConfig ? rest?.tableConfig : GetTableConfig()}
             isLoading={hookLoading}
             defaultSearchParams={initialStates.searchParams}
@@ -167,7 +165,7 @@ const Inbox = ({
             parentRoute={parentRoute}
             searchParams={searchParams}
             sortParams={sortParams}
-            totalRecords={searchedMobileNumber ? (inboxData?.length || 0) : Number(data?.[0]?.totalCount || 0)}
+            totalRecords={searchedMobileNumber ? inboxData?.length || 0 : Number(data?.[0]?.totalCount || 0)}
             filterComponent={filterComponent}
             EmptyResultInboxComp={EmptyResultInboxComp}
             useNewInboxAPI={useNewInboxAPI}

@@ -1,19 +1,19 @@
-import { Card, ShippingTruck } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, ShippingTruck } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 /**
  * ApplicationLinks Component
- * 
+ *
  * Renders a card displaying quick action links for the GC module (New Registration, Search Application).
  * Filters the available links based on the current user's role permissions.
- * 
+ *
  * Props:
  * - `linkPrefix`: Base URL prefix for navigation links
  * - `classNameForMobileView`: Additional CSS class for mobile view styling
  */
-const ApplicationLinks = ({ linkPrefix, classNameForMobileView="" }) => {
+const ApplicationLinks = ({ linkPrefix, classNameForMobileView = "" }) => {
   const { t } = useTranslation();
 
   const allLinks = [

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { getVehicleType, fetchBillingSlabDetails, normalizeTenantId } from "../utils";
-import { LabelFieldPair, CardLabel, TextInput, Dropdown, Loader, CardLabelError } from "@nudmcdgnpm/digit-ui-react-components";
+import { LabelFieldPair, CardLabel, TextInput, Dropdown, Loader, CardLabelError } from "@djb25/digit-ui-react-components";
 import { useLocation, useParams } from "react-router-dom";
 
 const SelectTrips = ({ t, config, onSelect, formData = {}, userType, styles, FSMTextFieldStyle }) => {

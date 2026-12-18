@@ -1,5 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { CardLabel, Dropdown, UploadFile, Toast, Loader, FormStep, LabelFieldPair, CardSubHeader,CardLabelDesc, InfoBannerIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import {
+  CardLabel,
+  Dropdown,
+  UploadFile,
+  Toast,
+  Loader,
+  FormStep,
+  LabelFieldPair,
+  CardSubHeader,
+  CardLabelDesc,
+  InfoBannerIcon,
+} from "@djb25/digit-ui-react-components";
 import Timeline from "../components/ASTTimeline";
 import exifr from "exifr";
 
@@ -57,23 +68,15 @@ const NewDocument = ({ t, config, onSelect, formData }) => {
   );
 };
 
-function ASSETSelectDocument({
-  t,
-  document: doc,
-  setDocuments,
-  setError,
-  documents,
-  formData,
-  id,
-}) {
+function ASSETSelectDocument({ t, document: doc, setDocuments, setError, documents, formData, id }) {
   const filteredDocument = documents?.find((item) => item?.documentType?.includes(doc?.code));
 
   const [selectedDocument, setSelectedDocument] = useState(
     filteredDocument
       ? { ...filteredDocument, active: doc?.active === true, code: filteredDocument?.documentType }
       : doc?.dropdownData?.length === 1
-      ? doc?.dropdownData[0]
-      : {}
+        ? doc?.dropdownData[0]
+        : {},
   );
 
   const [file, setFile] = useState(null);
@@ -84,70 +87,66 @@ function ASSETSelectDocument({
 
   const handleASSETSelectDocument = (value) => setSelectedDocument(value);
 
-  const LoadingSpinner = () => (
-    <div className="loading-spinner"
-    />
-  );
+  const LoadingSpinner = () => <div className="loading-spinner" />;
 
   const extractGeoLocation = async (file) => {
-  try {
-    const gpsData = await exifr.gps(file);
+    try {
+      const gpsData = await exifr.gps(file);
 
-    if (gpsData?.latitude && gpsData?.longitude) {
-      return {
-        latitude: gpsData.latitude,
-        longitude: gpsData.longitude,
-      };
+      if (gpsData?.latitude && gpsData?.longitude) {
+        return {
+          latitude: gpsData.latitude,
+          longitude: gpsData.longitude,
+        };
+      }
+
+      return { latitude: null, longitude: null };
+    } catch (error) {
+      console.warn("EXIF extraction failed:", error);
+      return { latitude: null, longitude: null };
     }
-
-    return { latitude: null, longitude: null };
-  } catch (error) {
-    console.warn("EXIF extraction failed:", error);
-    return { latitude: null, longitude: null };
-  }
-};
-citizen/select-language
+  };
+  citizen / select - language;
   const handleFileUpload = async (e) => {
-  const file = e.target.files[0];
-  setFile(file);
+    const file = e.target.files[0];
+    setFile(file);
 
-  const { latitude, longitude } = await extractGeoLocation(file);
+    const { latitude, longitude } = await extractGeoLocation(file);
 
-  setLatitude(latitude);
-  setLongitude(longitude);
+    setLatitude(latitude);
+    setLongitude(longitude);
 
-  if (doc?.code === "OWNER.ASSETPHOTO" && (!latitude || !longitude)) {
-    setError("Please upload a photo with location details");
-  }
-};
+    if (doc?.code === "OWNER.ASSETPHOTO" && (!latitude || !longitude)) {
+      setError("Please upload a photo with location details");
+    }
+  };
 
-   useEffect(() => {
-      (async () => {
-        setError(null);
-        if (file) {
-          if (file.size >= 5242880) {
-            setError(t("CS_MAXIMUM_UPLOAD_SIZE_EXCEEDED"));
-            // if (!formState.errors[config.key]) setFormError(config.key, { type: doc?.code });
-          } else {
-            try {
-              setUploadedFile(null);
-              setIsUploading(true);
-              const response = await Digit.UploadServices.Filestorage("ASSET", file, Digit.ULBService.getStateId());
-              if (response?.data?.files?.length > 0) {
-                setUploadedFile(response?.data?.files[0]?.fileStoreId);
-              } else {
-                setError(t("CS_FILE_UPLOAD_ERROR"));
-              }
-            } catch (err) {
+  useEffect(() => {
+    (async () => {
+      setError(null);
+      if (file) {
+        if (file.size >= 5242880) {
+          setError(t("CS_MAXIMUM_UPLOAD_SIZE_EXCEEDED"));
+          // if (!formState.errors[config.key]) setFormError(config.key, { type: doc?.code });
+        } else {
+          try {
+            setUploadedFile(null);
+            setIsUploading(true);
+            const response = await Digit.UploadServices.Filestorage("ASSET", file, Digit.ULBService.getStateId());
+            if (response?.data?.files?.length > 0) {
+              setUploadedFile(response?.data?.files[0]?.fileStoreId);
+            } else {
               setError(t("CS_FILE_UPLOAD_ERROR"));
             }
-            finally{
-              setIsUploading(false);
-            }
+          } catch (err) {
+            setError(t("CS_FILE_UPLOAD_ERROR"));
+          } finally {
+            setIsUploading(false);
           }
         }
-      })();
-    }, [file]);
+      }
+    })();
+  }, [file]);
 
   useEffect(() => {
     if (selectedDocument?.code) {
@@ -173,29 +172,23 @@ citizen/select-language
 
   return (
     <div className="assetv2-asset-documents-bottom-spacing">
-     {doc?.hasDropdown && (
-  <LabelFieldPair>
-    {doc?.code === "OWNER.ASSETPHOTO" ? (
-      <div>
-        {`${t(doc.code.replaceAll(".", "_"))}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
-        <div
-          className="tooltip assetv2-new-asset-spacing"
-        >
-          <InfoBannerIcon />
-          <span
-            className="tooltiptext assetv2-asset-all-details-bottom-spacing"
-          >
-            {`${t(doc.code.replaceAll(".", "_") + "_INFO")}`}
-          </span>
-        </div>
-      </div>
-    ) : (
-      <CardLabel className="card-label-smaller">
-        {t(doc.code.replaceAll(".", "_"))} <span className="assetv2-asset-all-details-required-asterisk">*</span>
-      </CardLabel>
-    )}
-  </LabelFieldPair>
-)}
+      {doc?.hasDropdown && (
+        <LabelFieldPair>
+          {doc?.code === "OWNER.ASSETPHOTO" ? (
+            <div>
+              {`${t(doc.code.replaceAll(".", "_"))}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+              <div className="tooltip assetv2-new-asset-spacing">
+                <InfoBannerIcon />
+                <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t(doc.code.replaceAll(".", "_") + "_INFO")}`}</span>
+              </div>
+            </div>
+          ) : (
+            <CardLabel className="card-label-smaller">
+              {t(doc.code.replaceAll(".", "_"))} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+            </CardLabel>
+          )}
+        </LabelFieldPair>
+      )}
       <LabelFieldPair>
         <div className="field">
           <UploadFile
@@ -206,12 +199,18 @@ citizen/select-language
               setLongitude(null);
             }}
             id={id}
-            message={isUploading ? (
-              <div className="assetv2-asset-all-details-flex-row">
-                <LoadingSpinner />
-                <span>Uploading...</span>
-              </div>
-            ) : uploadedFile ? "1 File Uploaded" : "No File Uploaded"}
+            message={
+              isUploading ? (
+                <div className="assetv2-asset-all-details-flex-row">
+                  <LoadingSpinner />
+                  <span>Uploading...</span>
+                </div>
+              ) : uploadedFile ? (
+                "1 File Uploaded"
+              ) : (
+                "No File Uploaded"
+              )
+            }
             textStyles={{ width: "100%" }}
             inputStyles={{ width: "280px" }}
             accept=".pdf, .jpeg, .jpg, .png"
@@ -222,9 +221,15 @@ citizen/select-language
       </LabelFieldPair>
       {doc?.code === "OWNER.ASSETPHOTO" && latitude && longitude && (
         <div className="assetv2-asset-all-details-centered">
-          <p><strong>{t("Location Details")}:</strong></p>
-          <p>{t("Latitude")}: {latitude}</p>
-          <p>{t("Longitude")}: {longitude}</p>
+          <p>
+            <strong>{t("Location Details")}:</strong>
+          </p>
+          <p>
+            {t("Latitude")}: {latitude}
+          </p>
+          <p>
+            {t("Longitude")}: {longitude}
+          </p>
         </div>
       )}
     </div>

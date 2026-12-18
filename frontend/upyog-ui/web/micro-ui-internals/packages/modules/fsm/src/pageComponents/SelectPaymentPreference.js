@@ -9,7 +9,7 @@ import {
   TextInput,
   CardLabelError,
   KeyNote,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import Timeline from "../components/TLTimelineInFSM";
 import { fetchBillingSlabDetails, normalizeTenantId } from "../utils";
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CardLabel, CardLabelError, LabelFieldPair, UploadFile, FieldLabelWithTooltip } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, CardLabelError, LabelFieldPair, UploadFile, FieldLabelWithTooltip } from "@djb25/digit-ui-react-components";
 
 const DECLARATION_TEMPLATE_FILESTORE_ID = "ba8d1691-8f87-4e72-b398-968f4f999788";
 

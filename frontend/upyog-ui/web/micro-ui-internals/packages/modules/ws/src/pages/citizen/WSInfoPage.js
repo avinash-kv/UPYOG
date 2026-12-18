@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { RadioButtons, Dropdown, Loader, Label, TextInput, Toast, OTPInput } from "@nudmcdgnpm/digit-ui-react-components";
+import { RadioButtons, Dropdown, Loader, Label, TextInput, Toast, OTPInput } from "@djb25/digit-ui-react-components";
 
 const getMaskedPhone = (phone) => {
   if (!phone || phone.length < 10) return "NA";

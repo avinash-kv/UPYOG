@@ -6,7 +6,7 @@ import {
   AdvertisementModuleCard,
   CollectionIcon,
   AppContainer,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Route, Routes, useNavigate } from "react-router-dom";
@@ -93,7 +93,11 @@ const Home = ({
     setShowDialog(false);
   };
 
-  const { isLoading: islinkDataLoading, data: linkData, isFetched: isLinkDataFetched } = Digit.Hooks.useCustomMDMS(
+  const {
+    isLoading: islinkDataLoading,
+    data: linkData,
+    isFetched: isLinkDataFetched,
+  } = Digit.Hooks.useCustomMDMS(
     Digit.ULBService.getStateId(),
     "ACCESSCONTROL-ACTIONS-TEST",
     [
@@ -112,7 +116,7 @@ const Home = ({
           }, {});
         return formattedData;
       },
-    }
+    },
   );
 
   const isMobile = window.Digit.Utils.browser.isMobile();
@@ -152,7 +156,11 @@ const Home = ({
       <Route
         key={index}
         path={`${path}/${code.toLowerCase()}/*`}
-        element={<AppContainer><Module stateCode={stateCode} moduleCode={code} userType="citizen" tenants={getTenants(tenants, appTenants)} /></AppContainer>}
+        element={
+          <AppContainer>
+            <Module stateCode={stateCode} moduleCode={code} userType="citizen" tenants={getTenants(tenants, appTenants)} />
+          </AppContainer>
+        }
       />
     ) : null;
   });
@@ -221,61 +229,83 @@ const Home = ({
 
     return (
       <React.Fragment key={index}>
-        <Route key={index} path={`${path}/${code.toLowerCase()}-home`} element={(
-          <AppContainer><div className="moduleLinkHomePage">
-            <div style={{ position: "relative" }}>
-              <img src={stateInfo?.bannerUrl} alt="noimagefound" />
-              <BackButton className="moduleLinkHomePageBackButton" />
-              <div className="moduleTitle">
-                {isMobile ? <h4>{t("MODULE_" + code.toUpperCase())}</h4> : <h1>{t("MODULE_" + code.toUpperCase())}</h1>}
+        <Route
+          key={index}
+          path={`${path}/${code.toLowerCase()}-home`}
+          element={
+            <AppContainer>
+              <div className="moduleLinkHomePage">
+                <div style={{ position: "relative" }}>
+                  <img src={stateInfo?.bannerUrl} alt="noimagefound" />
+                  <BackButton className="moduleLinkHomePageBackButton" />
+                  <div className="moduleTitle">
+                    {isMobile ? <h4>{t("MODULE_" + code.toUpperCase())}</h4> : <h1>{t("MODULE_" + code.toUpperCase())}</h1>}
+                  </div>
+                </div>
+                <div className="moduleLinkHomePageModuleLinks">
+                  {mdmsDataObj?.links?.filter((ele) => ele?.link)?.length > 0 ? (
+                    <CitizenHomeCard
+                      header={t(mdmsDataObj?.header)}
+                      links={mdmsDataObj?.links?.filter((ele) => ele?.link)?.sort((x, y) => x?.orderNumber - y?.orderNumber)}
+                      Icon={() => <span />}
+                      Info={
+                        code === "OBPS"
+                          ? () => (
+                              <CitizenInfoLabel
+                                style={{ margin: "0px", padding: "10px" }}
+                                info={t("CS_FILE_APPLICATION_INFO_LABEL")}
+                                text={t(`BPA_CITIZEN_HOME_STAKEHOLDER_INCLUDES_INFO_LABEL`)}
+                              />
+                            )
+                          : null
+                      }
+                      isInfo={code === "OBPS" ? true : false}
+                    />
+                  ) : (
+                    <Links key={index} matchPath={`/digit-ui/citizen/${code.toLowerCase()}`} userType={"citizen"} />
+                  )}
+                </div>
+                {code?.toUpperCase() === "ADS" && (
+                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between" }}>
+                    {Advertisement.map((ad, index) => (
+                      <AdvertisementModuleCard
+                        key={index}
+                        imageSrc={ad.imageSrc}
+                        poleNo={ad.poleNo}
+                        light={ad.light}
+                        title={ad.title}
+                        location={ad.location}
+                        price={ad.price}
+                        path={`${path}/${code.toLowerCase()}/`}
+                        adType={ad.adtype}
+                        faceArea={ad.faceArea}
+                      />
+                    ))}
+                  </div>
+                )}
+                <StaticDynamicCard moduleCode={code?.toUpperCase()} />
               </div>
-            </div>
-            <div className="moduleLinkHomePageModuleLinks">
-              {mdmsDataObj?.links?.filter((ele) => ele?.link)?.length > 0 ? (
-                <CitizenHomeCard
-                  header={t(mdmsDataObj?.header)}
-                  links={mdmsDataObj?.links?.filter((ele) => ele?.link)?.sort((x, y) => x?.orderNumber - y?.orderNumber)}
-                  Icon={() => <span />}
-                  Info={
-                    code === "OBPS"
-                      ? () => (
-                          <CitizenInfoLabel
-                            style={{ margin: "0px", padding: "10px" }}
-                            info={t("CS_FILE_APPLICATION_INFO_LABEL")}
-                            text={t(`BPA_CITIZEN_HOME_STAKEHOLDER_INCLUDES_INFO_LABEL`)}
-                          />
-                        )
-                      : null
-                  }
-                  isInfo={code === "OBPS" ? true : false}
-                />
-              ) : (
-                <Links key={index} matchPath={`/digit-ui/citizen/${code.toLowerCase()}`} userType={"citizen"} />
-              )}
-            </div>
-            {code?.toUpperCase() === "ADS" && (
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between" }}>
-                {Advertisement.map((ad, index) => (
-                  <AdvertisementModuleCard
-                    key={index}
-                    imageSrc={ad.imageSrc}
-                    poleNo={ad.poleNo}
-                    light={ad.light}
-                    title={ad.title}
-                    location={ad.location}
-                    price={ad.price}
-                    path={`${path}/${code.toLowerCase()}/`}
-                    adType={ad.adtype}
-                    faceArea={ad.faceArea}
-                  />
-                ))}
-              </div>
-            )}
-            <StaticDynamicCard moduleCode={code?.toUpperCase()} />
-          </div></AppContainer>
-        )} />
-        <Route key={"faq" + index} path={`${path}/${code.toLowerCase()}-faq`} element={<AppContainer><FAQsSection module={code?.toUpperCase()} /></AppContainer>} />
-        <Route key={"hiw" + index} path={`${path}/${code.toLowerCase()}-how-it-works`} element={<AppContainer><HowItWorks module={code?.toUpperCase()} /></AppContainer>} />
+            </AppContainer>
+          }
+        />
+        <Route
+          key={"faq" + index}
+          path={`${path}/${code.toLowerCase()}-faq`}
+          element={
+            <AppContainer>
+              <FAQsSection module={code?.toUpperCase()} />
+            </AppContainer>
+          }
+        />
+        <Route
+          key={"hiw" + index}
+          path={`${path}/${code.toLowerCase()}-how-it-works`}
+          element={
+            <AppContainer>
+              <HowItWorks module={code?.toUpperCase()} />
+            </AppContainer>
+          }
+        />
       </React.Fragment>
     );
   });
@@ -311,45 +341,76 @@ const Home = ({
                 else window.location.href = "/digit-ui/citizen";
               }}
             >
-            <Routes>
-              <Route path={path} element={<CitizenHome />} />
+              <Routes>
+                <Route path={path} element={<CitizenHome />} />
 
-              <Route path={`${path}/feedback`} element={<PrivateRoute><CitizenFeedback /></PrivateRoute>} />
-              <Route path={`${path}/feedback-acknowledgement`} element={<PrivateRoute><AcknowledgementCF /></PrivateRoute>} />
+                <Route
+                  path={`${path}/feedback`}
+                  element={
+                    <PrivateRoute>
+                      <CitizenFeedback />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path={`${path}/feedback-acknowledgement`}
+                  element={
+                    <PrivateRoute>
+                      <AcknowledgementCF />
+                    </PrivateRoute>
+                  }
+                />
 
-              <Route path={`${path}/select-language`} element={<LanguageSelection />} />
+                <Route path={`${path}/select-language`} element={<LanguageSelection />} />
 
-              <Route path={`${path}/select-location`} element={<LocationSelection />} />
-              <Route path={`${path}/error`} element={<ErrorComponent
-                  initData={initData}
-                  goToHome={() => {
-                    navigate("/digit-ui/citizen");
-                  }}
-                />} />
-              <Route path={`${path}/all-services`} element={<AppHome
-                  userType="citizen"
-                  modules={modules}
-                  getCitizenMenu={linkData}
-                  fetchedCitizen={isLinkDataFetched}
-                  isLoading={islinkDataLoading}
-                />} />
+                <Route path={`${path}/select-location`} element={<LocationSelection />} />
+                <Route
+                  path={`${path}/error`}
+                  element={
+                    <ErrorComponent
+                      initData={initData}
+                      goToHome={() => {
+                        navigate("/digit-ui/citizen");
+                      }}
+                    />
+                  }
+                />
+                <Route
+                  path={`${path}/all-services`}
+                  element={
+                    <AppHome
+                      userType="citizen"
+                      modules={modules}
+                      getCitizenMenu={linkData}
+                      fetchedCitizen={isLinkDataFetched}
+                      isLoading={islinkDataLoading}
+                    />
+                  }
+                />
 
-              <Route path={`${path}/login`} element={<Login stateCode={stateCode} />} />
+                <Route path={`${path}/login`} element={<Login stateCode={stateCode} />} />
 
-              <Route path={`${path}/register/*`} element={<Register stateCode={stateCode} />} />
+                <Route path={`${path}/register/*`} element={<Register stateCode={stateCode} />} />
 
-              <Route path={`${path}/user/profile`} element={<PrivateRoute><UserProfile stateCode={stateCode} userType={"citizen"} cityDetails={cityDetails} /></PrivateRoute>} />
+                <Route
+                  path={`${path}/user/profile`}
+                  element={
+                    <PrivateRoute>
+                      <UserProfile stateCode={stateCode} userType={"citizen"} cityDetails={cityDetails} />
+                    </PrivateRoute>
+                  }
+                />
 
-              <Route path={`${path}/Audit`} element={<Search />} />
-              <Route path={`${path}/payment/verification`} element={<QRCode />} />
-              <Route path={`${path}/assets/services`} element={<AssetsQRCode />} />
-              <Route path={`${path}/verificationsearch-home`} element={<VSearchCertificate />} />
-              <Route path={`${path}/challan/details`} element={<ChallanQRCode />} />
-              <Route path={`${APPLICATION_PATH}/citizen/core/edcr/scrutiny`} element={<CreateAnonymousEDCR />} />
-              <Route path={`${APPLICATION_PATH}/citizen/core/edcr/scrutiny/acknowledgement`} element={<EDCRAcknowledgement />} />
-              {ModuleLevelLinkHomePages}
-              {appRoutes}
-            </Routes>
+                <Route path={`${path}/Audit`} element={<Search />} />
+                <Route path={`${path}/payment/verification`} element={<QRCode />} />
+                <Route path={`${path}/assets/services`} element={<AssetsQRCode />} />
+                <Route path={`${path}/verificationsearch-home`} element={<VSearchCertificate />} />
+                <Route path={`${path}/challan/details`} element={<ChallanQRCode />} />
+                <Route path={`${APPLICATION_PATH}/citizen/core/edcr/scrutiny`} element={<CreateAnonymousEDCR />} />
+                <Route path={`${APPLICATION_PATH}/citizen/core/edcr/scrutiny/acknowledgement`} element={<EDCRAcknowledgement />} />
+                {ModuleLevelLinkHomePages}
+                {appRoutes}
+              </Routes>
             </ErrorBoundary>
           </div>
         </div>

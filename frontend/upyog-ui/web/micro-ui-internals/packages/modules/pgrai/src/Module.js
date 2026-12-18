@@ -1,10 +1,10 @@
-import { Header, CitizenHomeCard,PGRIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, CitizenHomeCard, PGRIcon } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import CitizenApp from "./pages/citizen";
 import NewGrievance from "./pageComponents/NewGrievance";
 import PGRAICreate from "./pages/citizen/Create";
-import {PGRAIMyApplications} from "./pages/citizen/Create/PGRAIMyApplications";
+import { PGRAIMyApplications } from "./pages/citizen/Create/PGRAIMyApplications";
 import PGRApplication from "./pages/citizen/Create/PGRAIMyApplications/PGRAI-application";
 import PGRApplicationDetails from "./pages/citizen/PGRApplicationDetails";
 import PGRAICard from "./components/PGRAICard";
@@ -22,11 +22,11 @@ const componentsToRegister = {
   PGRAICreate,
   PGRAIMyApplications,
   PGRApplication,
-  PGRAIApplicationDetails:ComplaintDetails,
-  PGRApplicationDetails:PGRApplicationDetails,
+  PGRAIApplicationDetails: ComplaintDetails,
+  PGRApplicationDetails: PGRApplicationDetails,
   WFApplicationTimeline,
   WFCaption,
- };
+};
 
 // Function to add components to the registry
 const addComponentsToRegistry = () => {
@@ -47,7 +47,7 @@ export const PGRAIModule = ({ stateCode, userType, tenants }) => {
 
   Digit.SessionStorage.set("PGRAI_TENANTS", tenants);
 
-// Fetch localization data if the user is an employee if the user type is employee, fetch localization data for the current tenant and language
+  // Fetch localization data if the user is an employee if the user type is employee, fetch localization data for the current tenant and language
   useEffect(() => {
     if (userType === "employee") {
       Digit.LocalizationService.getLocale({
@@ -83,5 +83,5 @@ export const PGRAIComponents = {
   PGRAILinks,
   PGRAICard,
   PGRAI_INBOX_FILTER: (props) => <InboxFilter {...props} />,
-  PGRAIInboxTableConfig:TableConfig
+  PGRAIInboxTableConfig: TableConfig,
 };

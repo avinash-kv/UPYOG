@@ -1,4 +1,4 @@
-import { CardLabel, CardLabelError, LabelFieldPair, TextInput, Toast, Dropdown } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, CardLabelError, LabelFieldPair, TextInput, Toast, Dropdown } from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -10,7 +10,6 @@ const editnewDetails = () => ({
 });
 
 const EditAssetDetails = ({ config, onSelect, formData, setError, clearErrors }) => {
-
   const { t } = useTranslation();
   const [editNewAssetDetails, seteditAssignDetails] = useState(formData?.editNewAssetDetails || [editnewDetails()]);
   const { id: applicationNo } = useParams();
@@ -18,7 +17,6 @@ const EditAssetDetails = ({ config, onSelect, formData, setError, clearErrors })
   const { data: applicationDetails } = Digit.Hooks.asset.useAssetApplicationDetail(t, tenantId, applicationNo);
   let comingDataFromAPI = applicationDetails?.applicationData?.applicationData;
   const [focusIndex, setFocusIndex] = useState({ index: -1, type: "" });
-
 
   useEffect(() => {
     onSelect(config?.key, editNewAssetDetails);
@@ -74,7 +72,7 @@ const OwnerForm = (_props) => {
     comingDataFromAPI,
     // warrantyTime
   } = _props;
-  let formJson = []
+  let formJson = [];
 
   //  const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateTenantId = Digit.ULBService.getStateId();
@@ -88,10 +86,8 @@ const OwnerForm = (_props) => {
   });
   let combinedData;
 
-
-
   // if city level master is not available then fetch  from state-level
-   if (stateResponseObject) {
+  if (stateResponseObject) {
     combinedData = stateResponseObject;
   } else {
     combinedData = [];
@@ -104,12 +100,11 @@ const OwnerForm = (_props) => {
         return isMatch;
       })
       .map((category) => category.fields) // Extract the fields array
-      .flat() // Flatten the fields array
-      // .filter(({field}) => field?.active === true); // Filter by active status
+      .flat(); // Flatten the fields array
+    // .filter(({field}) => field?.active === true); // Filter by active status
   } else {
     console.log("combinedData.data is not an array or is empty.");
   }
-
 
   const [showToast, setShowToast] = useState(null);
   const { control, formState: localFormState, watch, trigger } = useForm();
@@ -156,7 +151,7 @@ const OwnerForm = (_props) => {
         },
         (error) => {
           console.error("Error getting location:", error);
-        }
+        },
       );
     } else {
       alert("Geolocation is not supported by your browser.");
@@ -168,156 +163,146 @@ const OwnerForm = (_props) => {
     <React.Fragment>
       <div className="assetv2-asset-assign-bottom-spacing">
         <div className="assetv2-asset-assign-top-spacing">
-
           <React.Fragment>
-            {
-              formJson?.map((row, index) => (
-                <div key={index}>
-                  {row.type === "date" ?
-                    (
-                      <div key={index}>
-                        <LabelFieldPair>
-                          <CardLabel className="card-label-smaller">{t(row.code)}</CardLabel>
-                          <div className="field">
-                            <Controller
-                              control={control}
-                              name={row.name}
-                              defaultValue={comingDataFromAPI?.additionalDetails[row.name] || ""}
-                              rules={{
-                                required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-                                validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
+            {formJson?.map((row, index) => (
+              <div key={index}>
+                {row.type === "date" ? (
+                  <div key={index}>
+                    <LabelFieldPair>
+                      <CardLabel className="card-label-smaller">{t(row.code)}</CardLabel>
+                      <div className="field">
+                        <Controller
+                          control={control}
+                          name={row.name}
+                          defaultValue={comingDataFromAPI?.additionalDetails[row.name] || ""}
+                          rules={{
+                            required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                            validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
+                          }}
+                          render={({ field }) => (
+                            <TextInput
+                              value={field.value}
+                              type={"date"}
+                              max={new Date().toISOString().split("T")[0]}
+                              autoFocus={focusIndex.index === editNewAssetDetails?.key && focusIndex.type === row.name}
+                              onChange={(e) => {
+                                field.onChange(e.target.value);
+                                setFocusIndex({ index: editNewAssetDetails.key, type: row.name });
                               }}
-                              render={({field}) => (
-                                <TextInput
-                                  value={field.value}
-                                  type={"date"}
-                                  max={new Date().toISOString().split("T")[0]}
-                                  autoFocus={focusIndex.index === editNewAssetDetails?.key && focusIndex.type === row.name}
-                                  onChange={(e) => {
-                                    field.onChange(e.target.value);
-                                    setFocusIndex({ index: editNewAssetDetails.key, type: row.name });
-                                  }}
-                                  onBlur={(e) => {
-                                    setFocusIndex({ index: -1 });
-                                    field.onBlur(e);
-                                  }}
-                                />
-                              )}
+                              onBlur={(e) => {
+                                setFocusIndex({ index: -1 });
+                                field.onBlur(e);
+                              }}
                             />
-                          </div>
-                        </LabelFieldPair>
-                        {/* <CardLabelError style={errorStyle}>
+                          )}
+                        />
+                      </div>
+                    </LabelFieldPair>
+                    {/* <CardLabelError style={errorStyle}>
                           {row?.name && localFormState?.touched[row.name] ? errors[row.name]?.message : ""}
                         </CardLabelError> */}
-                      </div>
-                    )
-                    : row.type == "dropdown" ?
-                      (
-                        <div key={index}>
-                          <LabelFieldPair>
-                            <CardLabel className="card-label-smaller">{t(row.code)}</CardLabel>
-                            <Controller
-                              control={control}
-                              name={row.name}
-                              defaultValue={comingDataFromAPI?.additionalDetails[row.name] || ""}
-                              render={({field}) => (
-                                <Dropdown
-                                  className="form-field"
-                                  selected={field.value}
-                                  select={field.onChange}
-                                  onBlur={field.onBlur}
-                                  option={row.options}
-                                  optionKey="i18nKey"
-                                  t={t}
-                                />
-                              )}
+                  </div>
+                ) : row.type == "dropdown" ? (
+                  <div key={index}>
+                    <LabelFieldPair>
+                      <CardLabel className="card-label-smaller">{t(row.code)}</CardLabel>
+                      <Controller
+                        control={control}
+                        name={row.name}
+                        defaultValue={comingDataFromAPI?.additionalDetails[row.name] || ""}
+                        render={({ field }) => (
+                          <Dropdown
+                            className="form-field"
+                            selected={field.value}
+                            select={field.onChange}
+                            onBlur={field.onBlur}
+                            option={row.options}
+                            optionKey="i18nKey"
+                            t={t}
+                          />
+                        )}
+                      />
+                    </LabelFieldPair>
+                    {/* <CardLabelError style={errorStyle}>
+  {row?.name && localFormState?.touched[row.name] ? errors[row.name]?.message : ""}
+</CardLabelError> */}
+                  </div>
+                ) : row.addCurrentLocationButton === true ? (
+                  <div key={index}>
+                    <LabelFieldPair>
+                      <CardLabel className="card-label-smaller">{t(row.code)}</CardLabel>
+                      <div className="field">
+                        <Controller
+                          control={control}
+                          name={row.name}
+                          defaultValue={comingDataFromAPI?.additionalDetails[row.name] || ""}
+                          rules={{
+                            required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                            validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
+                          }}
+                          render={({ field }) => (
+                            <TextInput
+                              value={field.value}
+                              type={row.type}
+                              autoFocus={focusIndex.index === editNewAssetDetails?.key && focusIndex.type === row.name}
+                              onChange={(e) => {
+                                field.onChange(e.target.value);
+                                setFocusIndex({ index: editNewAssetDetails.key, type: row.name });
+                              }}
+                              onBlur={(e) => {
+                                setFocusIndex({ index: -1 });
+                                field.onBlur(e);
+                              }}
+                              onClick={() => {
+                                fetchCurrentLocation(row.name);
+                              }}
                             />
-
-                          </LabelFieldPair>
-                          {/* <CardLabelError style={errorStyle}>
+                          )}
+                        />
+                      </div>
+                    </LabelFieldPair>
+                    {/* <CardLabelError style={errorStyle}>
   {row?.name && localFormState?.touched[row.name] ? errors[row.name]?.message : ""}
 </CardLabelError> */}
-                        </div>
-                      ) : row.addCurrentLocationButton === true ?
-                        (
-                          <div key={index}>
-                            <LabelFieldPair>
-                              <CardLabel className="card-label-smaller">{t(row.code)}</CardLabel>
-                              <div className="field">
-                                <Controller
-                                  control={control}
-                                  name={row.name}
-                                  defaultValue={comingDataFromAPI?.additionalDetails[row.name] || ""}
-                                  rules={{
-                                    required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-                                    validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
-                                  }}
-                                  render={({field}) => (
-                                    <TextInput
-                                      value={field.value}
-                                      type={row.type}
-                                      autoFocus={focusIndex.index === editNewAssetDetails?.key && focusIndex.type === row.name}
-                                      onChange={(e) => {
-                                        field.onChange(e.target.value);
-                                        setFocusIndex({ index: editNewAssetDetails.key, type: row.name });
-                                      }}
-                                      onBlur={(e) => {
-                                        setFocusIndex({ index: -1 });
-                                        field.onBlur(e);
-                                      }}
-                                      onClick={() => {
-                                        fetchCurrentLocation(row.name);
-                                      }}
-                                    />
-
-                                  )}
-                                />
-                              </div>
-                            </LabelFieldPair>
-                            {/* <CardLabelError style={errorStyle}>
+                  </div>
+                ) : (
+                  <div key={index}>
+                    <LabelFieldPair>
+                      <CardLabel className="card-label-smaller">{t(row.code)}</CardLabel>
+                      <div className="field">
+                        <Controller
+                          control={control}
+                          name={row.name}
+                          defaultValue={comingDataFromAPI?.additionalDetails[row.name]}
+                          rules={{
+                            required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                            validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
+                          }}
+                          render={({ field }) => (
+                            <TextInput
+                              value={field.value}
+                              type={row.type}
+                              autoFocus={focusIndex.index === editNewAssetDetails?.key && focusIndex.type === row.name}
+                              onChange={(e) => {
+                                field.onChange(e.target.value);
+                                setFocusIndex({ index: editNewAssetDetails.key, type: row.name });
+                              }}
+                              onBlur={(e) => {
+                                setFocusIndex({ index: -1 });
+                                field.onBlur(e);
+                              }}
+                            />
+                          )}
+                        />
+                      </div>
+                    </LabelFieldPair>
+                    {/* <CardLabelError style={errorStyle}>
   {row?.name && localFormState?.touched[row.name] ? errors[row.name]?.message : ""}
 </CardLabelError> */}
-                          </div>
-                        ) :
-                        (
-                          <div key={index}>
-                            <LabelFieldPair>
-                              <CardLabel className="card-label-smaller">{t(row.code)}</CardLabel>
-                              <div className="field">
-                                <Controller
-                                  control={control}
-                                  name={row.name}
-                                  defaultValue={comingDataFromAPI?.additionalDetails[row.name]}
-                                  rules={{
-                                    required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-                                    validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
-                                  }}
-                                  render={({field}) => (
-                                    <TextInput
-                                      value={field.value}
-                                      type={row.type}
-                                      autoFocus={focusIndex.index === editNewAssetDetails?.key && focusIndex.type === row.name}
-                                      onChange={(e) => {
-                                        field.onChange(e.target.value);
-                                        setFocusIndex({ index: editNewAssetDetails.key, type: row.name });
-                                      }}
-                                      onBlur={(e) => {
-                                        setFocusIndex({ index: -1 });
-                                        field.onBlur(e);
-                                      }}
-                                    />
-                                  )}
-                                />
-                              </div>
-                            </LabelFieldPair>
-                            {/* <CardLabelError style={errorStyle}>
-  {row?.name && localFormState?.touched[row.name] ? errors[row.name]?.message : ""}
-</CardLabelError> */}
-                          </div>
-                        )
-                  }
-                </div>
-              ))}
+                  </div>
+                )}
+              </div>
+            ))}
 
             {/* <LabelFieldPair>
                 <CardLabel className="card-label-smaller">{t("AST_INVOICE_DATE") + " *"}</CardLabel>
@@ -607,7 +592,6 @@ const OwnerForm = (_props) => {
               </LabelFieldPair>
               <CardLabelError style={errorStyle}>{localFormState?.touched.city ? errors?.city?.message : ""}</CardLabelError> */}
           </React.Fragment>
-
         </div>
       </div>
       {showToast?.label && (

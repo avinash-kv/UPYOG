@@ -9,8 +9,8 @@ import {
   Card,
   CardHeader,
   CardCaption,
-  Toast
-} from "@nudmcdgnpm/digit-ui-react-components";
+  Toast,
+} from "@djb25/digit-ui-react-components";
 import { useLocation } from "react-router-dom";
 import Timeline from "../components/ASTTimeline";
 import { Controller, useForm } from "react-hook-form";
@@ -27,13 +27,13 @@ const NewAsset = ({ t, config, onSelect, formData }) => {
   const [assetDetails, setAssetDetails] = useState(
     formData.assetDetails && formData.assetDetails.assetParentCategory === formData?.asset?.assettype?.code
       ? formData.assetDetails
-      : { assetParentCategory: formData?.asset?.assettype?.code,
-        geometry: formData.assetDetails?.geometry || null,
-        area: formData.assetDetails?.area || null
-       }
+      : {
+          assetParentCategory: formData?.asset?.assettype?.code,
+          geometry: formData.assetDetails?.geometry || null,
+          area: formData.assetDetails?.area || null,
+        },
   );
   const [currentLocation, setCurrentLocation] = useState(null);
-
 
   const [categoriesWiseData, setCategoriesWiseData] = useState();
 
@@ -70,7 +70,6 @@ const NewAsset = ({ t, config, onSelect, formData }) => {
     }
     setCategoriesWiseData(combinedData);
   }, [cityResponseObject, stateResponseObject]);
-
 
   let formJson = [];
   if (Array.isArray(categoriesWiseData)) {
@@ -159,15 +158,12 @@ const NewAsset = ({ t, config, onSelect, formData }) => {
         (error) => {
           console.error("Error getting location:", error);
           alert("Unable to retrieve your location. Please check your browser settings.");
-        }
+        },
       );
     } else {
       alert("Geolocation is not supported by your browser.");
     }
   };
-  
-
-
 
   return (
     <React.Fragment>
@@ -185,153 +181,141 @@ const NewAsset = ({ t, config, onSelect, formData }) => {
         t={t}
         isDisabled={!assetDetails["purchaseDate"] || !assetDetails["modeOfPossessionOrAcquisition"] || !assetDetails["purchaseOrderNumber"]}
       >
-        
-      <React.Fragment>
-            {/* Group 1: Basic Purchase Information */}
-      <div className="assetv2-new-asset-grid-container">
-      {assetDetails?.assetParentCategory === "LAND" && (
-        <div>
-          <div>
-            {`${t("AST_SURVEY_NUMBER")}`}
-            <div className="tooltip assetv2-new-asset-spacing">
-              <InfoBannerIcon />
-              <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">
-                {`${t("ASSET_SURVEY_NUMBER")}`}
-              </span>
+        <React.Fragment>
+          {/* Group 1: Basic Purchase Information */}
+          <div className="assetv2-new-asset-grid-container">
+            {assetDetails?.assetParentCategory === "LAND" && (
+              <div>
+                <div>
+                  {`${t("AST_SURVEY_NUMBER")}`}
+                  <div className="tooltip assetv2-new-asset-spacing">
+                    <InfoBannerIcon />
+                    <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t("ASSET_SURVEY_NUMBER")}`}</span>
+                  </div>
+                </div>
+                <TextInput
+                  t={t}
+                  type={"text"}
+                  isMandatory={false}
+                  optionKey="i18nKey"
+                  name="surveyNumber"
+                  value={assetDetails["surveyNumber"]}
+                  onChange={handleInputChange}
+                  {...(validation = {
+                    isRequired: true,
+                    pattern: "^[a-zA-Z0-9/-]*$",
+                    type: "text",
+                    title: t("PT_NAME_ERROR_MESSAGE"),
+                  })}
+                  className="assetv2-new-asset-fullwidth"
+                />
+              </div>
+            )}
+
+            <div>
+              <div>
+                {`${t("AST_PURCHASE_DATE")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+                <div className="tooltip assetv2-new-asset-spacing">
+                  <InfoBannerIcon />
+                  <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t("ASSET_PURCHASE_DATE")}`}</span>
+                </div>
+              </div>
+              <TextInput
+                t={t}
+                type={"date"}
+                isMandatory={false}
+                optionKey="i18nKey"
+                name={"purchaseDate"}
+                value={assetDetails["purchaseDate"]}
+                onChange={handleInputChange}
+                className="assetv2-new-asset-fullwidth"
+                max={new Date().toISOString().split("T")[0]}
+                rules={{
+                  required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                  validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
+                }}
+              />
             </div>
-          </div>
-          <TextInput
-            t={t}
-            type={"text"}
-            isMandatory={false}
-            optionKey="i18nKey"
-            name="surveyNumber"
-            value={assetDetails["surveyNumber"]}
-            onChange={handleInputChange}
-            {...(validation = {
-              isRequired: true,
-              pattern: "^[a-zA-Z0-9/-]*$",
-              type: "text",
-              title: t("PT_NAME_ERROR_MESSAGE"),
-            })}
-            className="assetv2-new-asset-fullwidth"
-          />
-        </div>
-      )}
 
-      <div>
-        <div>
-          {`${t("AST_PURCHASE_DATE")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
-          <div className="tooltip assetv2-new-asset-spacing">
-            <InfoBannerIcon />
-            <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">
-              {`${t("ASSET_PURCHASE_DATE")}`}
-            </span>
-          </div>
-        </div>
-        <TextInput
-          t={t}
-          type={"date"}
-          isMandatory={false}
-          optionKey="i18nKey"
-          name={"purchaseDate"}
-          value={assetDetails["purchaseDate"]}
-          onChange={handleInputChange}
-          className="assetv2-new-asset-fullwidth"
-          max={new Date().toISOString().split("T")[0]}
-          rules={{
-            required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-            validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
-          }}
-        />
-      </div>
+            <div>
+              <div>
+                {`${t("AST_PURCHASE_ORDER")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+              </div>
+              <TextInput
+                t={t}
+                type={"text"}
+                isMandatory={false}
+                optionKey="i18nKey"
+                name="purchaseOrderNumber"
+                value={assetDetails["purchaseOrderNumber"]}
+                onChange={handleInputChange}
+                {...(validation = {
+                  isRequired: true,
+                  pattern: "^[a-zA-Z0-9/-]*$",
+                  type: "text",
+                  title: t("PT_NAME_ERROR_MESSAGE"),
+                })}
+                className="assetv2-new-asset-fullwidth"
+              />
+            </div>
 
-      <div>
-        <div>
-          {`${t("AST_PURCHASE_ORDER")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
-        </div>
-        <TextInput
-          t={t}
-          type={"text"}
-          isMandatory={false}
-          optionKey="i18nKey"
-          name="purchaseOrderNumber"
-          value={assetDetails["purchaseOrderNumber"]}
-          onChange={handleInputChange}
-          {...(validation = {
-            isRequired: true,
-            pattern: "^[a-zA-Z0-9/-]*$",
-            type: "text",
-            title: t("PT_NAME_ERROR_MESSAGE"),
-          })}
-          className="assetv2-new-asset-fullwidth"
-        />
-      </div>
+            <div>
+              <div>
+                {`${t("AST_LIFE")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+                <div className="tooltip assetv2-new-asset-spacing">
+                  <InfoBannerIcon />
+                  <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t("ASSET_USEFUL_LIFECYCLE")} `}</span>
+                </div>
+              </div>
+              <TextInput
+                t={t}
+                type={"text"}
+                isMandatory={false}
+                optionKey="i18nKey"
+                name="lifeOfAsset"
+                value={assetDetails["lifeOfAsset"]}
+                onChange={handleInputChange}
+                {...(validation = {
+                  isRequired: true,
+                  pattern: regexPattern("number"),
+                  type: "number",
+                  title: t("PT_NAME_ERROR_MESSAGE"),
+                })}
+                className="assetv2-new-asset-fullwidth"
+              />
+            </div>
+            <div className="assetv2-new-asset-bottom-spacing">
+              <div>
+                {`${t("AST_LOCATION_DETAILS")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+                <div className="tooltip assetv2-new-asset-spacing">
+                  <InfoBannerIcon />
+                  <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t("ASSET_LOCATION_DETAILS")} `}</span>
+                </div>
+              </div>
+              <div className="assetv2-asset-all-details-wrapper-2">
+                <TextInput
+                  t={t}
+                  type={"text"}
+                  isMandatory={false}
+                  optionKey="i18nKey"
+                  name={"location"}
+                  value={assetDetails["location"] || ""}
+                  onChange={handleInputChange}
+                  className="assetv2-astdesktop-inbox-wrapper"
+                  ValidationRequired={false}
+                  {...(validation = {
+                    isRequired: true,
+                    pattern: "^[-+]?([1-8]?\\d(\\.\\d+)?|90(\\.0+)?),\\s*[-+]?(180(\\.0+)?|((1[0-7]\\d)|([1-9]?\\d))(\\.\\d+)?)$",
+                    type: "text",
+                    title: t("VALID_LAT_LONG"),
+                  })}
+                />
+                <div className="butt-icon assetv2-asset-all-details-clickable-2" onClick={() => fetchCurrentLocation("location")}>
+                  <LocationIcon styles={{ width: "16px", border: "none" }} className="fill-path-primary-main" />
+                </div>
+              </div>
 
-      <div>
-        <div>
-          {`${t("AST_LIFE")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
-          <div className="tooltip assetv2-new-asset-spacing">
-            <InfoBannerIcon />
-            <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">
-              {`${t("ASSET_USEFUL_LIFECYCLE")} `}
-            </span>
-          </div>
-        </div>
-        <TextInput
-          t={t}
-          type={"text"}
-          isMandatory={false}
-          optionKey="i18nKey"
-          name="lifeOfAsset"
-          value={assetDetails["lifeOfAsset"]}
-          onChange={handleInputChange}
-          {...(validation = {
-            isRequired: true,
-            pattern: regexPattern("number"),
-            type: "number",
-            title: t("PT_NAME_ERROR_MESSAGE"),
-          })}
-          className="assetv2-new-asset-fullwidth"
-        />
-      </div>
-       <div className="assetv2-new-asset-bottom-spacing">
-      <div>
-        {`${t("AST_LOCATION_DETAILS")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
-        <div className="tooltip assetv2-new-asset-spacing">
-          <InfoBannerIcon />
-          <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">
-            {`${t("ASSET_LOCATION_DETAILS")} `}
-          </span>
-        </div>
-      </div>
-      <div className="assetv2-asset-all-details-wrapper-2">
-        <TextInput
-          t={t}
-          type={"text"}
-          isMandatory={false}
-          optionKey="i18nKey"
-          name={"location"}
-          value={assetDetails["location"] || ""}
-          onChange={handleInputChange}
-          className="assetv2-astdesktop-inbox-wrapper"
-          ValidationRequired={false}
-          {...(validation = {
-            isRequired: true,
-            pattern: "^[-+]?([1-8]?\\d(\\.\\d+)?|90(\\.0+)?),\\s*[-+]?(180(\\.0+)?|((1[0-7]\\d)|([1-9]?\\d))(\\.\\d+)?)$",
-            type: "text",
-            title: t("VALID_LAT_LONG"),
-          })}
-        />
-        <div
-          className="butt-icon assetv2-asset-all-details-clickable-2"
-          onClick={() => fetchCurrentLocation("location")}
-        >
-          <LocationIcon styles={{ width: "16px", border: "none" }} className="fill-path-primary-main" />
-        </div>
-      </div>
-
-      {/* {assetDetails?.location && (
+              {/* {assetDetails?.location && (
         <div>
           <button className="custom-style" onClick={() => setShowMap(true)}>
             Mark Asset on Map
@@ -359,198 +343,181 @@ const NewAsset = ({ t, config, onSelect, formData }) => {
           location={currentLocation}
         />
       )} */}
-    </div>
-    </div>
-
-      {assetDetails?.assetParentCategory !== "LAND" && (
-      <div className="assetv2-new-asset-grid-container">
-        <div>
-          <div>
-            {`${t("AST_INVOICE_DATE")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
-            <div className="tooltip assetv2-new-asset-spacing">
-              <InfoBannerIcon />
-              <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">
-                {`${t("ASSET_INVOICE_ISSUE_DATE")} `}
-              </span>
             </div>
           </div>
-          <TextInput
-            t={t}
-            key={assetDetails["purchaseDate"] || "no-purchase"}
-            type={"date"}
-            isMandatory={false}
-            optionKey="i18nKey"
-            name={"invoiceDate"}
-            value={assetDetails["invoiceDate"]}
-            onChange={handleInputChange}
-            className="assetv2-new-asset-fullwidth"
-            min={assetDetails["purchaseDate"] || ""}
-            disabled={!assetDetails["purchaseDate"]}
-            rules={{
-              required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-              validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
-              validate: (val) => {
-                if (!assetDetails["purchaseDate"]) return t("INVOICE_DATE_REQUIRES_PURCHASE_DATE");
-                return true;
-              },
-            }}
-          />
-        </div>
 
-        <div>
-          <div>
-            {`${t("AST_INVOICE_NUMBER")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
-            <div className="tooltip assetv2-new-asset-spacing">
-              <InfoBannerIcon />
-              <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">
-                {`${t("ASSET_INVOICE_ISSUE_DATE")} `}
-              </span>
+          {assetDetails?.assetParentCategory !== "LAND" && (
+            <div className="assetv2-new-asset-grid-container">
+              <div>
+                <div>
+                  {`${t("AST_INVOICE_DATE")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+                  <div className="tooltip assetv2-new-asset-spacing">
+                    <InfoBannerIcon />
+                    <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t("ASSET_INVOICE_ISSUE_DATE")} `}</span>
+                  </div>
+                </div>
+                <TextInput
+                  t={t}
+                  key={assetDetails["purchaseDate"] || "no-purchase"}
+                  type={"date"}
+                  isMandatory={false}
+                  optionKey="i18nKey"
+                  name={"invoiceDate"}
+                  value={assetDetails["invoiceDate"]}
+                  onChange={handleInputChange}
+                  className="assetv2-new-asset-fullwidth"
+                  min={assetDetails["purchaseDate"] || ""}
+                  disabled={!assetDetails["purchaseDate"]}
+                  rules={{
+                    required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                    validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
+                    validate: (val) => {
+                      if (!assetDetails["purchaseDate"]) return t("INVOICE_DATE_REQUIRES_PURCHASE_DATE");
+                      return true;
+                    },
+                  }}
+                />
+              </div>
+
+              <div>
+                <div>
+                  {`${t("AST_INVOICE_NUMBER")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+                  <div className="tooltip assetv2-new-asset-spacing">
+                    <InfoBannerIcon />
+                    <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t("ASSET_INVOICE_ISSUE_DATE")} `}</span>
+                  </div>
+                </div>
+                <TextInput
+                  t={t}
+                  type={"text"}
+                  isMandatory={false}
+                  optionKey="i18nKey"
+                  name="invoiceNumber"
+                  value={assetDetails["invoiceNumber"]}
+                  onChange={handleInputChange}
+                  {...(validation = {
+                    isRequired: true,
+                    pattern: "^[a-zA-Z0-9/-]*$",
+                    type: "text",
+                    title: t("PT_NAME_ERROR_MESSAGE"),
+                  })}
+                  className="assetv2-new-asset-fullwidth"
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="assetv2-new-asset-grid-container">
+            <div>
+              <div>
+                {`${t("AST_MARKET_RATE")}`}
+                <div className="tooltip assetv2-new-asset-spacing">
+                  <InfoBannerIcon />
+                  <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t("ASSET_MARKET_VALUE")} `}</span>
+                </div>
+              </div>
+              <TextInput
+                t={t}
+                type={"number"}
+                isMandatory={false}
+                optionKey="i18nKey"
+                name="marketRate"
+                value={assetDetails["marketRate"]}
+                onChange={handleInputChange}
+                ValidationRequired={true}
+                {...(validation = {
+                  isRequired: true,
+                  pattern: regexPattern("number"),
+                  type: "number",
+                  title: t("PT_NAME_ERROR_MESSAGE"),
+                })}
+                className="assetv2-new-asset-fullwidth"
+              />
+            </div>
+
+            <div>
+              <div>
+                {`${t("AST_PURCHASE_COST")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+                <div className="tooltip assetv2-new-asset-spacing">
+                  <InfoBannerIcon />
+                  <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t("ASSET_PURCHASE_COST")} `}</span>
+                </div>
+              </div>
+              <TextInput
+                t={t}
+                type={"number"}
+                isMandatory={false}
+                optionKey="i18nKey"
+                name="purchaseCost"
+                value={assetDetails["purchaseCost"]}
+                onChange={handleInputChange}
+                ValidationRequired={true}
+                {...(validation = {
+                  isRequired: true,
+                  pattern: regexPattern("number"),
+                  type: "number",
+                  title: t("PT_NAME_ERROR_MESSAGE"),
+                })}
+                className="assetv2-new-asset-fullwidth"
+              />
+            </div>
+
+            <div>
+              <div>
+                {`${t("AST_ACQUISITION_COST")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+                <div className="tooltip assetv2-new-asset-spacing">
+                  <InfoBannerIcon />
+                  <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t("ASSET_ACQUISITION_COST")} `}</span>
+                </div>
+              </div>
+              <TextInput
+                t={t}
+                type={"text"}
+                isMandatory={false}
+                optionKey="i18nKey"
+                name="acquisitionCost"
+                value={assetDetails["acquisitionCost"]}
+                onChange={handleInputChange}
+                ValidationRequired={true}
+                {...(validation = {
+                  isRequired: true,
+                  pattern: regexPattern("number"),
+                  type: "number",
+                  title: t("PT_NAME_ERROR_MESSAGE"),
+                })}
+                className="assetv2-new-asset-fullwidth"
+              />
+            </div>
+
+            <div>
+              <div>
+                {`${t("AST_BOOK_VALUE")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
+                <div className="tooltip assetv2-new-asset-spacing">
+                  <InfoBannerIcon />
+                  <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t("ASSET_BOOK_VALUE")} `}</span>
+                </div>
+              </div>
+              <TextInput
+                t={t}
+                type={"text"}
+                isMandatory={false}
+                optionKey="i18nKey"
+                name="bookValue"
+                value={assetDetails["bookValue"]}
+                onChange={handleInputChange}
+                {...(validation = {
+                  isRequired: true,
+                  pattern: "^[a-zA-Z0-9/-]*$",
+                  type: "text",
+                  title: t("PT_NAME_ERROR_MESSAGE"),
+                })}
+                className="assetv2-new-asset-fullwidth"
+              />
             </div>
           </div>
-          <TextInput
-            t={t}
-            type={"text"}
-            isMandatory={false}
-            optionKey="i18nKey"
-            name="invoiceNumber"
-            value={assetDetails["invoiceNumber"]}
-            onChange={handleInputChange}
-            {...(validation = {
-              isRequired: true,
-              pattern: "^[a-zA-Z0-9/-]*$",
-              type: "text",
-              title: t("PT_NAME_ERROR_MESSAGE"),
-            })}
-            className="assetv2-new-asset-fullwidth"
-          />
-        </div>
-      </div>
-    )}
-     
 
-
-
-    <div className="assetv2-new-asset-grid-container">
-      <div>
-        <div>
-          {`${t("AST_MARKET_RATE")}`}
-          <div className="tooltip assetv2-new-asset-spacing">
-            <InfoBannerIcon />
-            <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">
-              {`${t("ASSET_MARKET_VALUE")} `}
-            </span>
-          </div>
-        </div>
-        <TextInput
-          t={t}
-          type={"number"}
-          isMandatory={false}
-          optionKey="i18nKey"
-          name="marketRate"
-          value={assetDetails["marketRate"]}
-          onChange={handleInputChange}
-          ValidationRequired={true}
-          {...(validation = {
-            isRequired: true,
-            pattern: regexPattern("number"),
-            type: "number",
-            title: t("PT_NAME_ERROR_MESSAGE"),
-          })}
-          className="assetv2-new-asset-fullwidth"
-        />
-      </div>
-
-      <div>
-        <div>
-          {`${t("AST_PURCHASE_COST")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
-          <div className="tooltip assetv2-new-asset-spacing">
-            <InfoBannerIcon />
-            <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">
-              {`${t("ASSET_PURCHASE_COST")} `}
-            </span>
-          </div>
-        </div>
-        <TextInput
-          t={t}
-          type={"number"}
-          isMandatory={false}
-          optionKey="i18nKey"
-          name="purchaseCost"
-          value={assetDetails["purchaseCost"]}
-          onChange={handleInputChange}
-          ValidationRequired={true}
-          {...(validation = {
-            isRequired: true,
-            pattern: regexPattern("number"),
-            type: "number",
-            title: t("PT_NAME_ERROR_MESSAGE"),
-          })}
-          className="assetv2-new-asset-fullwidth"
-        />
-      </div>
-
-      <div>
-        <div>
-          {`${t("AST_ACQUISITION_COST")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
-          <div className="tooltip assetv2-new-asset-spacing">
-            <InfoBannerIcon />
-            <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">
-              {`${t("ASSET_ACQUISITION_COST")} `}
-            </span>
-          </div>
-        </div>
-        <TextInput
-          t={t}
-          type={"text"}
-          isMandatory={false}
-          optionKey="i18nKey"
-          name="acquisitionCost"
-          value={assetDetails["acquisitionCost"]}
-          onChange={handleInputChange}
-          ValidationRequired={true}
-          {...(validation = {
-            isRequired: true,
-            pattern: regexPattern("number"),
-            type: "number",
-            title: t("PT_NAME_ERROR_MESSAGE"),
-          })}
-          className="assetv2-new-asset-fullwidth"
-        />
-      </div>
-
-      <div>
-        <div>
-          {`${t("AST_BOOK_VALUE")}`} <span className="assetv2-asset-all-details-required-asterisk">*</span>
-          <div className="tooltip assetv2-new-asset-spacing">
-            <InfoBannerIcon />
-            <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">
-              {`${t("ASSET_BOOK_VALUE")} `}
-            </span>
-          </div>
-        </div>
-        <TextInput
-          t={t}
-          type={"text"}
-          isMandatory={false}
-          optionKey="i18nKey"
-          name="bookValue"
-          value={assetDetails["bookValue"]}
-          onChange={handleInputChange}
-          {...(validation = {
-            isRequired: true,
-            pattern: "^[a-zA-Z0-9/-]*$",
-            type: "text",
-            title: t("PT_NAME_ERROR_MESSAGE"),
-          })}
-          className="assetv2-new-asset-fullwidth"
-        />
-      </div>
-    </div>
-
-
-        
           {/* Dynamic Fields - 2 column grid */}
-    {/* <div className="custom-style">
+          {/* <div className="custom-style">
       {formJson.map((row, index) => {
         if (row.conditionalField) {
           const { dependsOn, showWhen } = row.conditionalField;
@@ -558,142 +525,134 @@ const NewAsset = ({ t, config, onSelect, formData }) => {
             return null;
           }
         } */}
-        {groupPattern.map((size, gIndex) => {
-      const group = formJson.slice(currentIndex, currentIndex + size);
-      currentIndex += size;
+          {groupPattern.map((size, gIndex) => {
+            const group = formJson.slice(currentIndex, currentIndex + size);
+            currentIndex += size;
 
-      return (
-        <div
-          key={gIndex}
-          className="assetv2-new-asset-grid-container-2"
-        >
-          {group.map((row, index) => {
-            console.log("roewowow",row);
-            if (row.conditionalField) {
-              const { dependsOn, showWhen } = row.conditionalField;
-              if (assetDetails[dependsOn] !== showWhen) {
-                return null;
-              }
-            }
+            return (
+              <div key={gIndex} className="assetv2-new-asset-grid-container-2">
+                {group.map((row, index) => {
+                  console.log("roewowow", row);
+                  if (row.conditionalField) {
+                    const { dependsOn, showWhen } = row.conditionalField;
+                    if (assetDetails[dependsOn] !== showWhen) {
+                      return null;
+                    }
+                  }
 
-        return (
-          <div key={index}>
-            <div>
-              {`${t(row.code)}`} {row.isMandatory ? <span className="assetv2-asset-all-details-required-asterisk">*</span> : null}
-              <div className="tooltip assetv2-new-asset-spacing">
-                <InfoBannerIcon />
-                <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">
-                  {`${t(row.code + "_INFO")} `}
-                </span>
-              </div>
-            </div>
+                  return (
+                    <div key={index}>
+                      <div>
+                        {`${t(row.code)}`} {row.isMandatory ? <span className="assetv2-asset-all-details-required-asterisk">*</span> : null}
+                        <div className="tooltip assetv2-new-asset-spacing">
+                          <InfoBannerIcon />
+                          <span className="tooltiptext assetv2-asset-all-details-bottom-spacing">{`${t(row.code + "_INFO")} `}</span>
+                        </div>
+                      </div>
 
-            {row.type === "date" ? (
-              <TextInput
-                t={t}
-                type={"date"}
-                isMandatory={false}
-                optionKey="i18nKey"
-                name={row.name}
-                value={assetDetails[row.name]}
-                onChange={handleInputChange}
-                className="assetv2-new-asset-fullwidth"
-                // max={new Date().toISOString().split("T")[0]}
-                rules={{
-                  required: t("CORE_COMMON_REQUIRED_ERRMSG"),
-                  validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
-                }}
-              />
-            ) : row.type === "dropdown" ? (
-              <Controller
-                control={control}
-                name={row.name}
-                isMandatory={row.isMandatory}
-                defaultValue={assetDetails[row.name] ? assetDetails[row.name] : ""}
-                rules={{ required: t("CORE_COMMON_REQUIRED_ERRMSG") }}
-                render={(props) => (
-                  <Dropdown
-                    // className="form-field"
-                    selected={assetDetails[row.code]}
-                    select={(value) => handleInputChange({ name: row.name, ...value })}
-                    option={row.options}
-                    optionKey="i18nKey"
-                    placeholder={"Select"}
-                    isMandatory={row.isMandatory}
-                    t={t}
-                  />
-                )}
-              />
-            ) : row.type === "num" ? (
-              <TextInput
-                t={t}
-                type={"number"}
-                isMandatory={row.isMandatory}
-                optionKey="i18nKey"
-                name={row.name}
-                value={assetDetails[row.name] || ""}
-                onChange={handleInputChange}
-                {...(validation = {
-                  isRequired: row.isMandatory,
-                  pattern: regexPattern(row.columnType),
-                  type: row.columnType,
-                  title: t("PT_NAME_ERROR_MESSAGE"),
+                      {row.type === "date" ? (
+                        <TextInput
+                          t={t}
+                          type={"date"}
+                          isMandatory={false}
+                          optionKey="i18nKey"
+                          name={row.name}
+                          value={assetDetails[row.name]}
+                          onChange={handleInputChange}
+                          className="assetv2-new-asset-fullwidth"
+                          // max={new Date().toISOString().split("T")[0]}
+                          rules={{
+                            required: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                            validDate: (val) => (/^\d{4}-\d{2}-\d{2}$/.test(val) ? true : t("ERR_DEFAULT_INPUT_FIELD_MSG")),
+                          }}
+                        />
+                      ) : row.type === "dropdown" ? (
+                        <Controller
+                          control={control}
+                          name={row.name}
+                          isMandatory={row.isMandatory}
+                          defaultValue={assetDetails[row.name] ? assetDetails[row.name] : ""}
+                          rules={{ required: t("CORE_COMMON_REQUIRED_ERRMSG") }}
+                          render={(props) => (
+                            <Dropdown
+                              // className="form-field"
+                              selected={assetDetails[row.code]}
+                              select={(value) => handleInputChange({ name: row.name, ...value })}
+                              option={row.options}
+                              optionKey="i18nKey"
+                              placeholder={"Select"}
+                              isMandatory={row.isMandatory}
+                              t={t}
+                            />
+                          )}
+                        />
+                      ) : row.type === "num" ? (
+                        <TextInput
+                          t={t}
+                          type={"number"}
+                          isMandatory={row.isMandatory}
+                          optionKey="i18nKey"
+                          name={row.name}
+                          value={assetDetails[row.name] || ""}
+                          onChange={handleInputChange}
+                          {...(validation = {
+                            isRequired: row.isMandatory,
+                            pattern: regexPattern(row.columnType),
+                            type: row.columnType,
+                            title: t("PT_NAME_ERROR_MESSAGE"),
+                          })}
+                          className="assetv2-new-asset-fullwidth"
+                          readOnly={row.isReadOnly}
+                        />
+                      ) : row.addCurrentLocationButton === true ? (
+                        <div className="assetv2-asset-all-details-wrapper-2">
+                          <TextInput
+                            t={t}
+                            type={row.type}
+                            isMandatory={row.isMandatory}
+                            optionKey="i18nKey"
+                            name={row.name}
+                            value={assetDetails[row.name] || ""}
+                            onChange={handleInputChange}
+                            className="assetv2-astdesktop-inbox-wrapper"
+                            ValidationRequired={false}
+                            {...(validation = {
+                              isRequired: true,
+                              pattern: regexPattern(row.columnType),
+                              type: row.columnType,
+                              title: t("VALID_LAT_LONG"),
+                            })}
+                          />
+                          <div className="butt-icon assetv2-asset-all-details-clickable-2" onClick={() => fetchCurrentLocation(row.name)}>
+                            <LocationIcon styles={{ width: "16px", border: "none" }} className="fill-path-primary-main" />
+                          </div>
+                        </div>
+                      ) : (
+                        <TextInput
+                          t={t}
+                          type={row.type}
+                          isMandatory={row.isMandatory}
+                          optionKey="i18nKey"
+                          name={row.name}
+                          value={assetDetails[row.name] || ""}
+                          onChange={handleInputChange}
+                          {...(validation = {
+                            isRequired: row.isMandatory,
+                            pattern: regexPattern(row.columnType),
+                            type: row.columnType,
+                            title: t("PT_NAME_ERROR_MESSAGE"),
+                          })}
+                          className="assetv2-new-asset-fullwidth"
+                          readOnly={row.isReadOnly}
+                        />
+                      )}
+                    </div>
+                  );
                 })}
-                className="assetv2-new-asset-fullwidth"
-                readOnly={row.isReadOnly}
-              />
-            ) : row.addCurrentLocationButton === true ? (
-              <div className="assetv2-asset-all-details-wrapper-2">
-                <TextInput
-                  t={t}
-                  type={row.type}
-                  isMandatory={row.isMandatory}
-                  optionKey="i18nKey"
-                  name={row.name}
-                  value={assetDetails[row.name] || ""}
-                  onChange={handleInputChange}
-                  className="assetv2-astdesktop-inbox-wrapper"
-                  ValidationRequired={false}
-                  {...(validation = {
-                    isRequired: true,
-                    pattern: regexPattern(row.columnType),
-                    type: row.columnType,
-                    title: t("VALID_LAT_LONG"),
-                  })}
-                />
-                <div
-                  className="butt-icon assetv2-asset-all-details-clickable-2"
-                  onClick={() => fetchCurrentLocation(row.name)}
-                >
-                  <LocationIcon styles={{ width: "16px", border: "none" }} className="fill-path-primary-main" />
-                </div>
               </div>
-            ) : (
-              <TextInput
-                t={t}
-                type={row.type}
-                isMandatory={row.isMandatory}
-                optionKey="i18nKey"
-                name={row.name}
-                value={assetDetails[row.name] || ""}
-                onChange={handleInputChange}
-                {...(validation = {
-                  isRequired: row.isMandatory,
-                  pattern: regexPattern(row.columnType),
-                  type: row.columnType,
-                  title: t("PT_NAME_ERROR_MESSAGE"),
-                })}
-                className="assetv2-new-asset-fullwidth"
-                readOnly={row.isReadOnly}
-              />
-            )}
-          </div>
-        );
-      })}
-    </div>
-    );
-    })}
-  </React.Fragment>
+            );
+          })}
+        </React.Fragment>
       </FormStep>
     </React.Fragment>
   );

@@ -8,7 +8,7 @@ import {
   CardLabelError,
   DatePicker,
   FieldLabelWithTooltip,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";

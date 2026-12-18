@@ -1,4 +1,4 @@
-import { AppContainer, PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, PrivateRoute } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { Route, Routes } from "react-router-dom";
 import MapView from "../../components/MapView";
@@ -11,10 +11,38 @@ const EmployeeApp = ({ path }) => {
   return (
     <AppContainer>
       <Routes>
-        <Route path="/servicetype/*" element={<PrivateRoute><ServiceTypes /></PrivateRoute>} />
-        <Route path="/mapview/*" element={<PrivateRoute><MapView /></PrivateRoute>} />
-        <Route path="/layerview/*" element={<PrivateRoute><LayerView /></PrivateRoute>} />
-        <Route path="/viewpolygon/*" element={<PrivateRoute><ViewOnMapAsset /></PrivateRoute>} />
+        <Route
+          path="/servicetype/*"
+          element={
+            <PrivateRoute>
+              <ServiceTypes />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/mapview/*"
+          element={
+            <PrivateRoute>
+              <MapView />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/layerview/*"
+          element={
+            <PrivateRoute>
+              <LayerView />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/viewpolygon/*"
+          element={
+            <PrivateRoute>
+              <ViewOnMapAsset />
+            </PrivateRoute>
+          }
+        />
       </Routes>
     </AppContainer>
   );

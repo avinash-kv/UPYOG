@@ -1,28 +1,29 @@
 import React, { Fragment } from "react";
-import { TextInput, SubmitBar, DatePicker, SearchField, Dropdown, CardLabelError, MobileNumber, CardHeader } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, SubmitBar, DatePicker, SearchField, Dropdown, CardLabelError, MobileNumber, CardHeader } from "@djb25/digit-ui-react-components";
 import { Controller, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { businessServiceList } from "../../../utils";
 
-
 const SearchFormFieldsComponent = (props) => {
-  const { register, control, setValue, getValues, reset, formState, trigger  } = useFormContext()
+  const { register, control, setValue, getValues, reset, formState, trigger } = useFormContext();
   const { t } = useTranslation();
   const nocTypeList = businessServiceList();
 
   function previousPage() {
     setValue("offset", getValues("offset") - getValues("limit"));
-    props?.onSubmit({
-      nocType: nocTypeList?.[0]?.code,
-      offset: 0,
-      limit: 10,
-      sortBy: "commencementDate",
-      sortOrder: "DESC",
-    }, true);
+    props?.onSubmit(
+      {
+        nocType: nocTypeList?.[0]?.code,
+        offset: 0,
+        limit: 10,
+        sortBy: "commencementDate",
+        sortOrder: "DESC",
+      },
+      true,
+    );
     props?.isMobileView ? props.closeMobilePopupModal() : null;
   }
-  
-  
+
   return (
     <>
       <SearchField>
@@ -39,7 +40,15 @@ const SearchFormFieldsComponent = (props) => {
           control={control}
           name="nocType"
           render={({ field }) => (
-            <Dropdown selected={nocTypeList?.length == 1 ? nocTypeList[0] : field.value} select={field.onChange} onBlur={field.onBlur} option={nocTypeList ? nocTypeList : []} optionKey="i18nKey" t={t} disable={nocTypeList?.length == 1 ? true : false}/>
+            <Dropdown
+              selected={nocTypeList?.length == 1 ? nocTypeList[0] : field.value}
+              select={field.onChange}
+              onBlur={field.onBlur}
+              option={nocTypeList ? nocTypeList : []}
+              optionKey="i18nKey"
+              t={t}
+              disable={nocTypeList?.length == 1 ? true : false}
+            />
           )}
         />
       </SearchField>
@@ -84,9 +93,9 @@ const SearchFormFieldsComponent = (props) => {
             setValue("nocType", nocTypeList?.[0]?.code);
             setValue("offset", 0);
             setValue("limit", 10);
-            setValue("sortBy","commencementDate");
-            setValue("sortOrder","DESC");
-            setValue("isSubmitSuccessful","false");
+            setValue("sortBy", "commencementDate");
+            setValue("sortOrder", "DESC");
+            setValue("isSubmitSuccessful", "false");
             reset({
               applicationNo: "",
               sourceRefId: "",
@@ -97,7 +106,7 @@ const SearchFormFieldsComponent = (props) => {
               limit: 10,
               sortBy: "commencementDate",
               sortOrder: "DESC",
-              "isSubmitSuccessful":false,
+              isSubmitSuccessful: false,
             });
             previousPage();
           }}

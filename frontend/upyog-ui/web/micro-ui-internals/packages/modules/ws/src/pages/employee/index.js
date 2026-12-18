@@ -1,15 +1,15 @@
 import React, { useRef, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Routes, Route, useLocation } from "react-router-dom";
-import { PrivateRoute, ModuleHeader, PrintBtnCommon, Toast, MultiLink, LinkButton, LayoutWrapper } from "@nudmcdgnpm/digit-ui-react-components";
+import { PrivateRoute, ModuleHeader, PrintBtnCommon, Toast, MultiLink, LinkButton, LayoutWrapper } from "@djb25/digit-ui-react-components";
 
 import WSResponse from "./WSResponse";
 import Response from "./Response";
 import ResponseBillAmend from "./ResponseBillAmend";
 import WSDisconnectionResponse from "./DisconnectionApplication/WSDisconnectionResponse";
 import WSRestorationResponse from "./RestorationApplication/WSRestorationResponse";
-import { ArrowLeft } from "@nudmcdgnpm/digit-ui-react-components";
-import { HomeIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { ArrowLeft } from "@djb25/digit-ui-react-components";
+import { HomeIcon } from "@djb25/digit-ui-react-components";
 import { getFiles, getPDFData, getQueryStringParams } from "../../utils";
 
 import getModifyPDFData from "../../utils/getWsAckDataForModifyPdfs";
@@ -671,58 +671,442 @@ const App = ({ path }) => {
         <div className="employee-form">
           <div className="employee-form-content">
             <Routes>
-              <Route path="create-application/create-property/save-property" element={<PrivateRoute><CPTAcknowledgement redirectUrl={new URLSearchParams(location.search).get("redirectToUrl")} /></PrivateRoute>} />
-              <Route path="create-application/create-property/*" element={<PrivateRoute><LayoutWrapper layoutClass="action"><CPTCreateProperty redirectUrl={new URLSearchParams(location.search).get("redirectToUrl")} /></LayoutWrapper></PrivateRoute>} />
-              <Route path="create-application/*" element={<PrivateRoute><WSDocsRequired /></PrivateRoute>} />
-              <Route path="new-application" element={<PrivateRoute><WSNewApplication /></PrivateRoute>} />
-              <Route path="old-application" element={<PrivateRoute><LayoutWrapper layoutClass="action"><WSOLDApplication path={path} /></LayoutWrapper></PrivateRoute>} />
-              <Route path="edit-application/*" element={<PrivateRoute><WSEditApplication /></PrivateRoute>} />
-              <Route path="edit-disconnection-application/*" element={<PrivateRoute><WSEditDisconnectionApplication /></PrivateRoute>} />
-              <Route path="resubmit-disconnection-application/*" element={<PrivateRoute><WSResubmitDisconnection /></PrivateRoute>} />
-              <Route path="config-by-disconnection-application/*" element={<PrivateRoute><WSEditDisconnectionByConfig /></PrivateRoute>} />
-              <Route path="application-details" element={<PrivateRoute><LayoutWrapper layoutClass="action"><WSApplicationDetails /></LayoutWrapper></PrivateRoute>} />
-              <Route path="modify-details" element={<PrivateRoute><WSModifyApplicationDetails /></PrivateRoute>} />
-              <Route path="connection-details" element={<PrivateRoute><LayoutWrapper layoutClass="action"><WSGetConnectionDetails /></LayoutWrapper></PrivateRoute>} />
-              <Route path="bill-amendment/*" element={<PrivateRoute><WSApplicationBillAmendment path={path} /></PrivateRoute>} />
-              <Route path="generate-note-bill-amendment" element={<PrivateRoute><LayoutWrapper layoutClass="action"><WSApplicationDetailsBillAmendment path={path} /></LayoutWrapper></PrivateRoute>} />
-              <Route path="response" element={<PrivateRoute><Response path={path} /></PrivateRoute>} />
-              <Route path="response-bill-amend" element={<PrivateRoute><ResponseBillAmend path={path} /></PrivateRoute>} />
-              <Route path="required-documents" element={<PrivateRoute><WSRequiredDocuments path={path} /></PrivateRoute>} />
-              <Route path="activate-connection" element={<PrivateRoute><LayoutWrapper layoutClass="action"><WSActivateConnection /></LayoutWrapper></PrivateRoute>} />
-              <Route path="water/bill-amendment/search-application" element={<PrivateRoute><WSSearchBillAmendment parentRoute={path} /></PrivateRoute>} />
-              <Route path="water/search-application" element={<PrivateRoute><LayoutWrapper layoutClass="action"><WSSearch parentRoute={path} /></LayoutWrapper></PrivateRoute>} />
-              <Route path="sewerage/search-application" element={<PrivateRoute><LayoutWrapper layoutClass="action"><WSSearch parentRoute={path} /></LayoutWrapper></PrivateRoute>} />
-              <Route path="ws-response" element={<PrivateRoute><WSResponse /></PrivateRoute>} />
-              <Route path="ws-disconnection-response" element={<PrivateRoute><WSDisconnectionResponse /></PrivateRoute>} />
-              <Route path="ws-restoration-response" element={<PrivateRoute><WSRestorationResponse /></PrivateRoute>} />
-              <Route path="water/search-connection" element={<PrivateRoute><WSSearchWater parentRoute={path} /></PrivateRoute>} />
-              <Route path="sewerage/search-connection" element={<PrivateRoute><WSSearchWater parentRoute={path} /></PrivateRoute>} />
-              <Route path="water/search-demand" element={<PrivateRoute><WSSearchWater parentRoute={path} /></PrivateRoute>} />
-              <Route path="sewerage/search-demand" element={<PrivateRoute><WSSearchWater parentRoute={path} /></PrivateRoute>} />
-              <Route path="consumption-details" element={<PrivateRoute><LayoutWrapper layoutClass="action"><WSConsumptionDetails /></LayoutWrapper></PrivateRoute>} />
-              <Route path="modify-application/*" element={<PrivateRoute><WSModifyApplication /></PrivateRoute>} />
-              <Route path="modify-application-edit/*" element={<PrivateRoute><WSEditModifyApplication /></PrivateRoute>} />
-              <Route path="mutation-application/*" element={<PrivateRoute><WSMutationApplication /></PrivateRoute>} />
-              <Route path="disconnection-application/*" element={<PrivateRoute><WSDisconnectionDocsRequired /></PrivateRoute>} />
-              <Route path="new-disconnection/*" element={<PrivateRoute><WSDisconnectionApplication /></PrivateRoute>} />
-              <Route path="new-restoration/*" element={<PrivateRoute><WSRestorationApplication /></PrivateRoute>} />
-              <Route path="bill-amend/inbox" element={<PrivateRoute><WSBillIAmendMentInbox parentRoute={path} /></PrivateRoute>} />
-              <Route path="water/inbox" element={<PrivateRoute><WSInbox parentRoute={path} /></PrivateRoute>} />
-              <Route path="sewerage/inbox" element={<PrivateRoute><WSInbox parentRoute={path} /></PrivateRoute>} />
-              <Route path="edit-application-by-config/*" element={<PrivateRoute><WSEditApplicationByConfig /></PrivateRoute>} />
-              <Route path="disconnection-details" element={<PrivateRoute><LayoutWrapper layoutClass="action"><WSGetDisconnectionDetails /></LayoutWrapper></PrivateRoute>} />
-              <Route path="water/bill-amendment/inbox" element={<PrivateRoute><WSBillIAmendMentInbox parentRoute={path} /></PrivateRoute>} />
-              <Route path="info" element={<PrivateRoute><WSInfoPage /></PrivateRoute>} />
-              <Route path="sewerage/bill-amendment/inbox" element={<PrivateRoute><WSBillIAmendMentInbox parentRoute={path} /></PrivateRoute>} />
-              <Route path="water/wns-search" element={<PrivateRoute><WSSearchIntegrated parentRoute={path} /></PrivateRoute>} />
-              <Route path="water/bulk-bill" element={<PrivateRoute><WSBulkBillGeneration parentRoute={path} /></PrivateRoute>} />
-              <Route path="water/calculation" element={<PrivateRoute><WSCalculation parentRoute={path} /></PrivateRoute>} />
-              <Route path="zro-application" element={<PrivateRoute><WSZROVerification /></PrivateRoute>} />
-              <Route path="zro-verification-details" element={<PrivateRoute><WSZROVerificationDetails /></PrivateRoute>} />
-              <Route path="field-inspection" element={<PrivateRoute><WSFieldInspection /></PrivateRoute>} />
-              <Route path="mutation-post-verification" element={<PrivateRoute><WSMutationPostVerification /></PrivateRoute>} />
-              <Route path="execute-disconnection" element={<PrivateRoute><WSExecuteDisconnection /></PrivateRoute>} />
-              <Route path="add-meter-reading-details" element={<PrivateRoute><MeterReading /></PrivateRoute>} />
+              <Route
+                path="create-application/create-property/save-property"
+                element={
+                  <PrivateRoute>
+                    <CPTAcknowledgement redirectUrl={new URLSearchParams(location.search).get("redirectToUrl")} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="create-application/create-property/*"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="action">
+                      <CPTCreateProperty redirectUrl={new URLSearchParams(location.search).get("redirectToUrl")} />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="create-application/*"
+                element={
+                  <PrivateRoute>
+                    <WSDocsRequired />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="new-application"
+                element={
+                  <PrivateRoute>
+                    <WSNewApplication />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="old-application"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="action">
+                      <WSOLDApplication path={path} />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="edit-application/*"
+                element={
+                  <PrivateRoute>
+                    <WSEditApplication />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="edit-disconnection-application/*"
+                element={
+                  <PrivateRoute>
+                    <WSEditDisconnectionApplication />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="resubmit-disconnection-application/*"
+                element={
+                  <PrivateRoute>
+                    <WSResubmitDisconnection />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="config-by-disconnection-application/*"
+                element={
+                  <PrivateRoute>
+                    <WSEditDisconnectionByConfig />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="application-details"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="action">
+                      <WSApplicationDetails />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="modify-details"
+                element={
+                  <PrivateRoute>
+                    <WSModifyApplicationDetails />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="connection-details"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="action">
+                      <WSGetConnectionDetails />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="bill-amendment/*"
+                element={
+                  <PrivateRoute>
+                    <WSApplicationBillAmendment path={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="generate-note-bill-amendment"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="action">
+                      <WSApplicationDetailsBillAmendment path={path} />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="response"
+                element={
+                  <PrivateRoute>
+                    <Response path={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="response-bill-amend"
+                element={
+                  <PrivateRoute>
+                    <ResponseBillAmend path={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="required-documents"
+                element={
+                  <PrivateRoute>
+                    <WSRequiredDocuments path={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="activate-connection"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="action">
+                      <WSActivateConnection />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="water/bill-amendment/search-application"
+                element={
+                  <PrivateRoute>
+                    <WSSearchBillAmendment parentRoute={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="water/search-application"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="action">
+                      <WSSearch parentRoute={path} />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="sewerage/search-application"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="action">
+                      <WSSearch parentRoute={path} />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="ws-response"
+                element={
+                  <PrivateRoute>
+                    <WSResponse />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="ws-disconnection-response"
+                element={
+                  <PrivateRoute>
+                    <WSDisconnectionResponse />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="ws-restoration-response"
+                element={
+                  <PrivateRoute>
+                    <WSRestorationResponse />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="water/search-connection"
+                element={
+                  <PrivateRoute>
+                    <WSSearchWater parentRoute={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="sewerage/search-connection"
+                element={
+                  <PrivateRoute>
+                    <WSSearchWater parentRoute={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="water/search-demand"
+                element={
+                  <PrivateRoute>
+                    <WSSearchWater parentRoute={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="sewerage/search-demand"
+                element={
+                  <PrivateRoute>
+                    <WSSearchWater parentRoute={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="consumption-details"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="action">
+                      <WSConsumptionDetails />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="modify-application/*"
+                element={
+                  <PrivateRoute>
+                    <WSModifyApplication />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="modify-application-edit/*"
+                element={
+                  <PrivateRoute>
+                    <WSEditModifyApplication />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="mutation-application/*"
+                element={
+                  <PrivateRoute>
+                    <WSMutationApplication />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="disconnection-application/*"
+                element={
+                  <PrivateRoute>
+                    <WSDisconnectionDocsRequired />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="new-disconnection/*"
+                element={
+                  <PrivateRoute>
+                    <WSDisconnectionApplication />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="new-restoration/*"
+                element={
+                  <PrivateRoute>
+                    <WSRestorationApplication />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="bill-amend/inbox"
+                element={
+                  <PrivateRoute>
+                    <WSBillIAmendMentInbox parentRoute={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="water/inbox"
+                element={
+                  <PrivateRoute>
+                    <WSInbox parentRoute={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="sewerage/inbox"
+                element={
+                  <PrivateRoute>
+                    <WSInbox parentRoute={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="edit-application-by-config/*"
+                element={
+                  <PrivateRoute>
+                    <WSEditApplicationByConfig />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="disconnection-details"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="action">
+                      <WSGetDisconnectionDetails />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="water/bill-amendment/inbox"
+                element={
+                  <PrivateRoute>
+                    <WSBillIAmendMentInbox parentRoute={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="info"
+                element={
+                  <PrivateRoute>
+                    <WSInfoPage />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="sewerage/bill-amendment/inbox"
+                element={
+                  <PrivateRoute>
+                    <WSBillIAmendMentInbox parentRoute={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="water/wns-search"
+                element={
+                  <PrivateRoute>
+                    <WSSearchIntegrated parentRoute={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="water/bulk-bill"
+                element={
+                  <PrivateRoute>
+                    <WSBulkBillGeneration parentRoute={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="water/calculation"
+                element={
+                  <PrivateRoute>
+                    <WSCalculation parentRoute={path} />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="zro-application"
+                element={
+                  <PrivateRoute>
+                    <WSZROVerification />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="zro-verification-details"
+                element={
+                  <PrivateRoute>
+                    <WSZROVerificationDetails />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="field-inspection"
+                element={
+                  <PrivateRoute>
+                    <WSFieldInspection />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="mutation-post-verification"
+                element={
+                  <PrivateRoute>
+                    <WSMutationPostVerification />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="execute-disconnection"
+                element={
+                  <PrivateRoute>
+                    <WSExecuteDisconnection />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="add-meter-reading-details"
+                element={
+                  <PrivateRoute>
+                    <MeterReading />
+                  </PrivateRoute>
+                }
+              />
             </Routes>
           </div>
         </div>

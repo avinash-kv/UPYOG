@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { CardSubHeader, PDFSvg, StatusTable, Row, ViewsIcon, Modal } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardSubHeader, PDFSvg, StatusTable, Row, ViewsIcon, Modal } from "@djb25/digit-ui-react-components";
 import { hasDAVerifiedInWorkflow, checkCameFromCitizenAction } from "./WSApprovalChecklist";
 
 function PropertyDocuments({

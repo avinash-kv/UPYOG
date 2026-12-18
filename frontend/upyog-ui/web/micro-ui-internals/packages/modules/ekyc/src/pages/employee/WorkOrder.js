@@ -1,16 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import {
-  Label,
-  DatePicker,
-  SubmitBar,
-  Toast,
-  Dropdown,
-  UploadFile,
-  CollapsibleCardPage,
-  VerticalTimeline,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { Label, DatePicker, SubmitBar, Toast, Dropdown, UploadFile, CollapsibleCardPage, VerticalTimeline } from "@djb25/digit-ui-react-components";
 
 const WorkOrder = () => {
   const tenantId = Digit.ULBService.getCurrentTenantId();

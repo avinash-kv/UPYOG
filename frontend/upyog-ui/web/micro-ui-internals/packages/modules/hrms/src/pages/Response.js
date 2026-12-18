@@ -1,19 +1,10 @@
 import React, { useEffect, useRef } from "react";
-import {
-  Card,
-  Banner,
-  CardText,
-  SubmitBar,
-  Loader,
-  ActionBar,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Banner, CardText, SubmitBar, Loader, ActionBar } from "@djb25/digit-ui-react-components";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 const GetMessage = (type, action, isSuccess, isEmployee, t) => {
-  return t(
-    `EMPLOYEE_RESPONSE_${action || "CREATE"}_${type}${isSuccess ? "" : "_ERROR"}`
-  );
+  return t(`EMPLOYEE_RESPONSE_${action || "CREATE"}_${type}${isSuccess ? "" : "_ERROR"}`);
 };
 
 const GetActionMessage = (action, isSuccess, isEmployee, t) => {
@@ -24,9 +15,7 @@ const BannerPicker = ({ action, isSuccess, isEmployee, data, t }) => {
   return (
     <Banner
       message={GetActionMessage(action, isSuccess, isEmployee, t)}
-      applicationNumber={
-        isSuccess ? data?.Employees?.[0]?.code || "" : ""
-      }
+      applicationNumber={isSuccess ? data?.Employees?.[0]?.code || "" : ""}
       info={isSuccess ? t("HR_EMPLOYEE_ID_LABEL") : ""}
       successful={isSuccess}
     />
@@ -48,8 +37,7 @@ const Response = (props) => {
   const createMutation = Digit.Hooks.hrms.useHRMSCreate(tenantId);
 
   // Select the appropriate mutation
-  const mutation =
-    state.key === "UPDATE" ? updateMutation : createMutation;
+  const mutation = state.key === "UPDATE" ? updateMutation : createMutation;
 
   // Error handler
   const onError = (error) => {
@@ -76,10 +64,7 @@ const Response = (props) => {
 
         // Preserve existing update flow behavior
         if (state.key === "UPDATE") {
-          Digit.SessionStorage.set(
-            "isupdate",
-            Math.floor(100000 + Math.random() * 900000)
-          );
+          Digit.SessionStorage.set("isupdate", Math.floor(100000 + Math.random() * 900000));
         }
       },
       onError,
@@ -92,10 +77,7 @@ const Response = (props) => {
   const isError = mutation.isError;
 
   // Extract error message safely
-  const errorMessage =
-    mutation.error?.response?.data?.Errors?.[0]?.code ||
-    mutation.error?.message ||
-    "ERROR";
+  const errorMessage = mutation.error?.response?.data?.Errors?.[0]?.code || mutation.error?.message || "ERROR";
 
   // Show loader while request is pending
   if (isLoading) {
@@ -104,34 +86,12 @@ const Response = (props) => {
 
   return (
     <Card className="vehicle-details-card">
-      <BannerPicker
-        t={t}
-        data={mutation.data}
-        action={state.action}
-        isSuccess={isSuccess}
-        isEmployee={props.parentRoute?.includes("employee")}
-      />
+      <BannerPicker t={t} data={mutation.data} action={state.action} isSuccess={isSuccess} isEmployee={props.parentRoute?.includes("employee")} />
 
-      <CardText>
-        {isSuccess
-          ? t(
-              state.key === "CREATE"
-                ? "HRMS_CREATE_EMPLOYEE_INFO"
-                : ""
-            )
-          : isError
-            ? errorMessage
-            : ""}
-      </CardText>
+      <CardText>{isSuccess ? t(state.key === "CREATE" ? "HRMS_CREATE_EMPLOYEE_INFO" : "") : isError ? errorMessage : ""}</CardText>
 
       <ActionBar>
-        <Link
-          to={
-            props.parentRoute?.includes("employee")
-              ? "/digit-ui/employee"
-              : "/digit-ui/citizen"
-          }
-        >
+        <Link to={props.parentRoute?.includes("employee") ? "/digit-ui/employee" : "/digit-ui/citizen"}>
           <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
         </Link>
       </ActionBar>

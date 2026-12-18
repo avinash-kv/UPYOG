@@ -1,4 +1,4 @@
-import { PrivateRoute, BreadCrumb, AppContainer, BackButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { PrivateRoute, BreadCrumb, AppContainer, BackButton } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Routes, Route, useLocation } from "react-router-dom";
@@ -26,9 +26,7 @@ const EmployeeApp = ({ path }) => {
     {
       path: `${path}/search-applications`,
       content: t("ES_COMMON_APPLICATION_SEARCH"),
-      show:
-        location.pathname.includes("est/search-applications") ||
-        location.pathname.includes("est/application-details"),
+      show: location.pathname.includes("est/search-applications") || location.pathname.includes("est/application-details"),
     },
     {
       path: `${path}/application-details`,
@@ -47,9 +45,7 @@ const EmployeeApp = ({ path }) => {
     },
   ];
 
-  const hideNav =
-    location.pathname.includes("/acknowledgement") ||
-    location.pathname.includes("/response");
+  const hideNav = location.pathname.includes("/acknowledgement") || location.pathname.includes("/response");
 
   return (
     <AppContainer>
@@ -59,22 +55,53 @@ const EmployeeApp = ({ path }) => {
             <BackButton location={location} />
             <span className="est-index-spacing">|</span>
             <BreadCrumb
-              style={
-                isMobile
-                  ? { display: "flex", fontSize: "12px", padding: "5px" }
-                  : { margin: "0 0 4px", color: "#000000" }
-              }
+              style={isMobile ? { display: "flex", fontSize: "12px", padding: "5px" } : { margin: "0 0 4px", color: "#000000" }}
               spanStyle={{ maxWidth: "min-content" }}
               crumbs={crumbs}
             />
           </div>
         ) : null}
         <Routes>
-          <Route path="/*" element={<PrivateRoute><ESTLinks /></PrivateRoute>} />
-          <Route path="search-applications/*" element={<PrivateRoute><SearchApp parentRoute={path} /></PrivateRoute>} />
-          <Route path="create-asset/*" element={<PrivateRoute><ESTRegCreate parentRoute={path} /></PrivateRoute>} />
-          <Route path="assignassets/*" element={<PrivateRoute><ESTAssignAssetCreate parentRoute={path} /></PrivateRoute>} />
-          <Route path="application-details/:assetNo" element={<PrivateRoute><ESTApplicationDetails /></PrivateRoute>} />
+          <Route
+            path="/*"
+            element={
+              <PrivateRoute>
+                <ESTLinks />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="search-applications/*"
+            element={
+              <PrivateRoute>
+                <SearchApp parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="create-asset/*"
+            element={
+              <PrivateRoute>
+                <ESTRegCreate parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="assignassets/*"
+            element={
+              <PrivateRoute>
+                <ESTAssignAssetCreate parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="application-details/:assetNo"
+            element={
+              <PrivateRoute>
+                <ESTApplicationDetails />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </div>
     </AppContainer>

@@ -1,4 +1,4 @@
-import { Header, Loader, MultiLink } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, Loader, MultiLink } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -7,11 +7,11 @@ import { downloadGCReceipt, downloadGCAcknowledgement } from "../../utils";
 
 /**
  * ApplicationDetails Component
- * 
+ *
  * Renders the employee view of the GC application details page.
  * Fetches application data using `useGCSearch`, shapes it for the shared
  * `ApplicationDetailsTemplate`, and renders workflow actions for employee processing.
- * 
+ *
  * Extracts applicant details, address, garbage collection unit information from
  * the API response and formats them into section-based detail cards.
  */
@@ -27,20 +27,19 @@ const ApplicationDetails = () => {
   }
   const applicationNo = decodeURIComponent(reconstructedAppNo);
 
-
-
   const [showOptions, setShowOptions] = useState(false);
   const { data: storeData } = Digit.Hooks.useStore.getInitData();
   const { tenants } = storeData || {};
 
   const { data: reciept_data, isLoading: recieptDataLoading } = Digit.Hooks.useRecieptSearch(
     { tenantId, businessService: "garbage-service", consumerCodes: applicationNo, isEmployee: true },
-    { enabled: !!applicationNo }
+    { enabled: !!applicationNo },
   );
-  const { isLoading, data: applicationDetails } = Digit.Hooks.gc.useGCApplicationDetail(
-    t, tenantId, applicationNo,
-    { enabled: !!applicationNo, cacheTime: 0, staleTime: 0 }
-  );
+  const { isLoading, data: applicationDetails } = Digit.Hooks.gc.useGCApplicationDetail(t, tenantId, applicationNo, {
+    enabled: !!applicationNo,
+    cacheTime: 0,
+    staleTime: 0,
+  });
 
   const application = applicationDetails?.applicationData?.applicationData;
   const businessService = "garbage-service";
@@ -73,7 +72,7 @@ const ApplicationDetails = () => {
       onClick: () => downloadGCReceipt(reciept_data.Payments[0].tenantId, reciept_data.Payments),
     });
   }
-  if (isLoading || workflowDetails?.isLoading) return <Loader />;;
+  if (isLoading || workflowDetails?.isLoading) return <Loader />;
 
   if (!application) {
     return (

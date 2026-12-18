@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CardLabelError, Loader, RatingCard } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabelError, Loader, RatingCard } from "@djb25/digit-ui-react-components";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 

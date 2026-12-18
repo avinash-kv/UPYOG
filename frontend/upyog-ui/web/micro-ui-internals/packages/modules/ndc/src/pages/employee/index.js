@@ -1,4 +1,4 @@
-import { BreadCrumb, PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { BreadCrumb, PrivateRoute } from "@djb25/digit-ui-react-components";
 import React, { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import SearchApplication from "./SearchApplication";
@@ -56,11 +56,32 @@ const EmployeeApp = ({ path }) => {
       <div className="ground-container">
         {!isResponse ? <NDCBreadCrumbs location={location} /> : null}
         <Routes>
-          <Route path="inbox/application-overview/:id" element={<PrivateRoute><ApplicationOverview /></PrivateRoute>} />
+          <Route
+            path="inbox/application-overview/:id"
+            element={
+              <PrivateRoute>
+                <ApplicationOverview />
+              </PrivateRoute>
+            }
+          />
           {/* <Route path="search/application-overview/:id" element={<PrivateRoute><ApplicationOverview /></PrivateRoute>} /> */}
           <Route path="inbox/*" element={<Inbox parentRoute={path} />} />
-          <Route path="create/*" element={<PrivateRoute><NewNDCStepForm parentRoute={path} /></PrivateRoute>} />
-          <Route path="response/:id" element={<PrivateRoute><Response /></PrivateRoute>} />
+          <Route
+            path="create/*"
+            element={
+              <PrivateRoute>
+                <NewNDCStepForm parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="response/:id"
+            element={
+              <PrivateRoute>
+                <Response />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </div>
     </Fragment>

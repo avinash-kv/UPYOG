@@ -1,4 +1,4 @@
-import { CitizenHomeCard, Loader, PTIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { CitizenHomeCard, Loader, PTIcon } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import InboxFilter from "./components/inbox/NewInboxFilter";
 import ChallanGenerationCard from "./components/ChallanGenerationCard";
@@ -31,7 +31,6 @@ export const ChallanGenerationModule = ({ stateCode, userType, tenants }) => {
     language,
   });
 
-  
   const { path, url } = Digit.Hooks.useModuleBasePath();
 
   Digit.SessionStorage.set("ChallanGeneration_TENANTS", tenants);
@@ -62,7 +61,7 @@ const componentsToRegister = {
   ChallanApplicationDetails,
   OffenceDetails,
   ChallanDocuments,
-  ChallanResponseCitizen
+  ChallanResponseCitizen,
 };
 
 export const initChallanGenerationComponents = () => {

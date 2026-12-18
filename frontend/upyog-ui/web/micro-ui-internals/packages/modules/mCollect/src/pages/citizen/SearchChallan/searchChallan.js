@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { FormComposer, CardLabelDesc, Loader, Menu } from "@nudmcdgnpm/digit-ui-react-components";
-import { FormStep, CardLabel, RadioButtons, RadioOrSelect } from "@nudmcdgnpm/digit-ui-react-components";
-import { TextInput, LabelFieldPair, Dropdown } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, CardLabelDesc, Loader, Menu } from "@djb25/digit-ui-react-components";
+import { FormStep, CardLabel, RadioButtons, RadioOrSelect } from "@djb25/digit-ui-react-components";
+import { TextInput, LabelFieldPair, Dropdown } from "@djb25/digit-ui-react-components";
 import PropTypes from "prop-types";
 
 import { useTranslation } from "react-i18next";
@@ -22,7 +22,12 @@ const SearchChallan = ({ config: propsConfig, formData }) => {
   const [mobileNumberError, setmobileNumberError] = useState(null);
   // moduleCode, type, config = {}, payload = []
 
-  const { data: Menu, isLoading } = Digit.Hooks.mcollect.useMCollectMDMS(tenantId, "BillingService", "BusinessService", "[?(@.type=='Adhoc' && @.isActive==true)]");
+  const { data: Menu, isLoading } = Digit.Hooks.mcollect.useMCollectMDMS(
+    tenantId,
+    "BillingService",
+    "BusinessService",
+    "[?(@.type=='Adhoc' && @.isActive==true)]",
+  );
   if (isLoading) {
     return <Loader />;
   }
@@ -32,15 +37,13 @@ const SearchChallan = ({ config: propsConfig, formData }) => {
       return alert("Provide at least one parameter");
     } else if (!Servicecateogry) {
       return alert("Please Provide Service Category");
-    } else if (!city.code)
-    {
+    } else if (!city.code) {
       return alert("Please Provide City");
-    }
-     else {
+    } else {
       navigate(
         `/upyog-ui/citizen/mcollect/search-results?mobileNumber=${mobileNumber}&challanNo=${challanNo}&Servicecategory=${
-          Servicecateogry ? Servicecateogry.code.replace("BILLINGSERVICE_BUSINESSSERVICE_","") : ""
-        }&tenantId=${city.code}`
+          Servicecateogry ? Servicecateogry.code.replace("BILLINGSERVICE_BUSINESSSERVICE_", "") : ""
+        }&tenantId=${city.code}`,
       );
     }
   };
@@ -53,10 +56,9 @@ const SearchChallan = ({ config: propsConfig, formData }) => {
     });
 
   function setMobileNo(e) {
-    setmobileNumberError(null)
+    setmobileNumberError(null);
     let validation = "^\\d{10}$";
-    if(!e.target.value.match(validation))
-    {
+    if (!e.target.value.match(validation)) {
       setmobileNumberError("CORE_COMMON_PHONENO_INVALIDMSG");
     }
     setMobileNumber(e.target.value);
@@ -101,23 +103,29 @@ const SearchChallan = ({ config: propsConfig, formData }) => {
         //onSkip={onSkip}
         t={t}
       >
-        <CardLabel>{`${t("UC_CITY_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
+        <CardLabel>
+          {`${t("UC_CITY_LABEL")}`}
+          <span className="check-page-link-button"> *</span>
+        </CardLabel>
         <RadioOrSelect
-             className="form-field"
-             isMandatory={true}
-              t={t}
-              optionKey="code"
-              name="City"
-              options={allCities}
-              value={city}
-              selectedOption={city}
-              onSelect={selectCity}
-              {...(validation = {
-                isRequired: true,
-                title: t("UC_CITY_MANDATORY"),
-              })}
-          />
-        <CardLabel>{`${t("UC_SERVICE_CATEGORY_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
+          className="form-field"
+          isMandatory={true}
+          t={t}
+          optionKey="code"
+          name="City"
+          options={allCities}
+          value={city}
+          selectedOption={city}
+          onSelect={selectCity}
+          {...(validation = {
+            isRequired: true,
+            title: t("UC_CITY_MANDATORY"),
+          })}
+        />
+        <CardLabel>
+          {`${t("UC_SERVICE_CATEGORY_LABEL")}`}
+          <span className="check-page-link-button"> *</span>
+        </CardLabel>
         {Menu && (
           <RadioOrSelect
             t={t}
@@ -136,9 +144,7 @@ const SearchChallan = ({ config: propsConfig, formData }) => {
         )}
         <CardLabel>{`${t("UC_SEARCH_MOBILE_NO_LABEL")}`}</CardLabel>
         <div className="field-container">
-          <span className="citizen-card-input citizen-card-input--front mc-search-challan-top-spacing">
-            +91
-          </span>
+          <span className="citizen-card-input citizen-card-input--front mc-search-challan-top-spacing">+91</span>
           <TextInput
             type={"mobileNumber"}
             t={t}
@@ -170,7 +176,7 @@ const SearchChallan = ({ config: propsConfig, formData }) => {
             pattern: "PG-CH-\\d{4}-\\d{2}-\\d{2}-\\d{6}",
             //type: "any",
             title: t("Please enter a valid challan No"),
-          })} 
+          })}
         />
       </FormStep>
     </div>

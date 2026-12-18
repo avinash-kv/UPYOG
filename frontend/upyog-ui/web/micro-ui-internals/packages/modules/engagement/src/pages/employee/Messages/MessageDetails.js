@@ -2,7 +2,19 @@ import React, { Fragment, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Header, Card, CardSectionHeader, PDFSvg, Loader, StatusTable, Menu, ActionBar, SubmitBar, Modal, CardText } from "@nudmcdgnpm/digit-ui-react-components";
+import {
+  Header,
+  Card,
+  CardSectionHeader,
+  PDFSvg,
+  Loader,
+  StatusTable,
+  Menu,
+  ActionBar,
+  SubmitBar,
+  Modal,
+  CardText,
+} from "@djb25/digit-ui-react-components";
 import ApplicationDetailsTemplate from "../../../../../templates/ApplicationDetails";
 import { format } from "date-fns";
 
@@ -25,7 +37,7 @@ const CloseBtn = (props) => {
   );
 };
 
-const formatDateSafe = (dateVal, formatStr = 'dd/MM/yyyy') => {
+const formatDateSafe = (dateVal, formatStr = "dd/MM/yyyy") => {
   if (!dateVal) return "NA";
   const num = Number(dateVal);
   const date = isNaN(num) ? new Date(dateVal) : new Date(num);
@@ -67,33 +79,41 @@ const MessageDetails = () => {
   const [displayMenu, setDisplayMenu] = useState(false);
   const tenantId = Digit.ULBService.getCurrentTenantId();
 
-
-  const { isLoading, data } = Digit.Hooks.events.useEventDetails(tenantId, { ids: id }, {
-    select: (data) => {
-      const details = [{
-        title: "",
-        asSectionHeader: true,
-        values: [
-          { title: "EVENTS_ULB_LABEL", value: data?.tenantId },
-          { title: "EVENTS_NAME_LABEL", value: data?.name },
-          { title: "PUBLIC_BRDCST_TITLE_LABEL", value: data?.description },
-          { title: "EVENTS_FROM_DATE_LABEL", value: formatDateSafe(data?.eventDetails?.fromDate) },
-          { title: "EVENTS_TO_DATE_LABEL", value: formatDateSafe(data?.eventDetails?.toDate) },
-          { title: "CS_COMMON_DOCUMENTS", belowComponent: () => <DocumentDetails t={t} data={data?.eventDetails?.documents} documents={data?.uploadedFilesData?.data} /> }
-        ]
-      }]
-      return {
-        applicationData: data,
-        applicationDetails: details,
-        tenantId: tenantId
-      }
-    }
-  });
+  const { isLoading, data } = Digit.Hooks.events.useEventDetails(
+    tenantId,
+    { ids: id },
+    {
+      select: (data) => {
+        const details = [
+          {
+            title: "",
+            asSectionHeader: true,
+            values: [
+              { title: "EVENTS_ULB_LABEL", value: data?.tenantId },
+              { title: "EVENTS_NAME_LABEL", value: data?.name },
+              { title: "PUBLIC_BRDCST_TITLE_LABEL", value: data?.description },
+              { title: "EVENTS_FROM_DATE_LABEL", value: formatDateSafe(data?.eventDetails?.fromDate) },
+              { title: "EVENTS_TO_DATE_LABEL", value: formatDateSafe(data?.eventDetails?.toDate) },
+              {
+                title: "CS_COMMON_DOCUMENTS",
+                belowComponent: () => <DocumentDetails t={t} data={data?.eventDetails?.documents} documents={data?.uploadedFilesData?.data} />,
+              },
+            ],
+          },
+        ];
+        return {
+          applicationData: data,
+          applicationDetails: details,
+          tenantId: tenantId,
+        };
+      },
+    },
+  );
 
   function onActionSelect(action) {
     // setSelectedAction(action);
     if (action === "EDIT") {
-      navigate(`/upyog-ui/employee/engagement/messages/inbox/edit/${id}`)
+      navigate(`/upyog-ui/employee/engagement/messages/inbox/edit/${id}`);
     }
     if (action === "DELETE") {
       setShowModal(true);
@@ -122,7 +142,7 @@ const MessageDetails = () => {
       },
       onError: (error) => {
         navigate("/upyog-ui/employee/engagement/messages/response?delete=true", { state: { isSuccess: false, error } });
-      }
+      },
     });
   };
 
@@ -147,30 +167,23 @@ const MessageDetails = () => {
         // }
       />
       <ActionBar>
-        {displayMenu ? (
-          <Menu
-            localeKeyPrefix={"ES_PUBLIC_BRDCST"}
-            options={['EDIT', 'DELETE']}
-            t={t}
-            onSelect={onActionSelect}
-          />
-        ) : null}
+        {displayMenu ? <Menu localeKeyPrefix={"ES_PUBLIC_BRDCST"} options={["EDIT", "DELETE"]} t={t} onSelect={onActionSelect} /> : null}
         <SubmitBar label={t("ES_COMMON_TAKE_ACTION")} onSubmit={() => setDisplayMenu(!displayMenu)} />
       </ActionBar>
-      {showModal &&
+      {showModal && (
         <Modal
-        headerBarMain={<Heading label={t('PUBLIC_BRDCST_DELETE_POPUP_HEADER')} />}
-        headerBarEnd={<CloseBtn onClick={() => setShowModal(false)} />}
-        actionCancelLabel={t("CS_COMMON_CANCEL")}
-        actionCancelOnSubmit={() => setShowModal(false)}
-        actionSaveLabel={t('PUBLIC_BRDCST_DELETE')}
-        actionSaveOnSubmit={handleDelete}
+          headerBarMain={<Heading label={t("PUBLIC_BRDCST_DELETE_POPUP_HEADER")} />}
+          headerBarEnd={<CloseBtn onClick={() => setShowModal(false)} />}
+          actionCancelLabel={t("CS_COMMON_CANCEL")}
+          actionCancelOnSubmit={() => setShowModal(false)}
+          actionSaveLabel={t("PUBLIC_BRDCST_DELETE")}
+          actionSaveOnSubmit={handleDelete}
         >
           <Card className="eng-mark-active-card">
             <CardText>{t(`PUBLIC_BRDCST_DELETE_TEXT`)}</CardText>
           </Card>
         </Modal>
-      }
+      )}
     </Fragment>
   );
 };

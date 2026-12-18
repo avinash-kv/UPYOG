@@ -1,27 +1,25 @@
-import { Banner, Card, CardText, ActionBar, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, CardText, ActionBar, SubmitBar } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
-
-
 
 const StakeholderResponse = (props) => {
   const { state } = props.location;
   const { t } = useTranslation();
   const navigate = Digit.Hooks.useCustomNavigate();
   const bparegData = state?.data?.Licenses?.[0];
-  const typeofStakeholder = bparegData?.tradeLicenseDetail?.tradeUnits?.[0]?.tradeType?.split('.')[0]
+  const typeofStakeholder = bparegData?.tradeLicenseDetail?.tradeUnits?.[0]?.tradeType?.split(".")[0];
 
   const getHeaderMessage = () => {
-    return t(`BPA_ARCHITECT_${bparegData?.status}_MAIN_HEAD`)
-  }
+    return t(`BPA_ARCHITECT_${bparegData?.status}_MAIN_HEAD`);
+  };
 
   const getSubHeaderMessage = () => {
-    return t(`BPA_ARCHITECT_${bparegData?.status}_SUB_MAIN_HEAD`)
-  }
+    return t(`BPA_ARCHITECT_${bparegData?.status}_SUB_MAIN_HEAD`);
+  };
 
   const onSubmit = () => {
     navigate(`/upyog-ui/employee`);
-  }
+  };
 
   return (
     <div>
@@ -32,14 +30,11 @@ const StakeholderResponse = (props) => {
           info={t("BPA_NEW_STAKEHOLDER_REGISTRATION_APP_LABEL")}
           successful={bparegData?.status == "REJECTED" ? false : true}
           className="obps-acknowledgement-container-padding"
-          headerStyles={{fontSize: "32px", wordBreak: "break-word"}}
+          headerStyles={{ fontSize: "32px", wordBreak: "break-word" }}
         />
         <CardText className="obps-obpsresponse-card">{getSubHeaderMessage()}</CardText>
         <ActionBar className="obps-obpsresponse-flex-row">
-          <SubmitBar
-            label={t("CORE_COMMON_GO_TO_HOME")}
-            onSubmit={onSubmit}
-          />
+          <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} onSubmit={onSubmit} />
         </ActionBar>
       </Card>
     </div>

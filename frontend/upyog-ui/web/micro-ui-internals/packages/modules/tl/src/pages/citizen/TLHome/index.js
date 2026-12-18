@@ -1,4 +1,4 @@
-import { BackButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { BackButton } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -13,14 +13,10 @@ const TLCitizenHomeScreen = () => {
     {
       enabled: !!userInfo?.mobileNumber,
     },
-    t
+    t,
   );
 
-  const totalApplications = userInfo?.mobileNumber
-    ? !isTLLoading
-      ? tlApplications?.length ?? 0
-      : "-"
-    : "-";
+  const totalApplications = userInfo?.mobileNumber ? (!isTLLoading ? (tlApplications?.length ?? 0) : "-") : "-";
 
   const getTranslated = (key, fallback) => {
     const res = t(key);
@@ -30,7 +26,7 @@ const TLCitizenHomeScreen = () => {
   const pageTitle = getTranslated("ACTION_TEST_TRADE_LICENSE", "Trade License");
   const pageSubtitle = getTranslated(
     "TL_HOME_PAGE_SUBTITLE",
-    "Apply for new commercial trade license, renew existing license, and track application status."
+    "Apply for new commercial trade license, renew existing license, and track application status.",
   );
 
   // Exact 3 services as originally defined in TLLinks

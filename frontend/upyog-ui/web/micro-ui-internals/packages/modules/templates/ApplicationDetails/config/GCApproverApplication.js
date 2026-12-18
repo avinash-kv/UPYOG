@@ -1,4 +1,4 @@
-import { UploadFile } from "@nudmcdgnpm/digit-ui-react-components";
+import { UploadFile } from "@djb25/digit-ui-react-components";
 import React from "react";
 
 export const configGCApproverApplication = ({ t, action, selectFile, uploadedFile, setUploadedFile, isUploading }) => {
@@ -27,12 +27,18 @@ export const configGCApproverApplication = ({ t, action, selectFile, uploadedFil
                 id={"workflow-doc"}
                 onUpload={selectFile}
                 onDelete={() => setUploadedFile(null)}
-                message={isUploading ? (
-                  <div className="tmpl-application-details-content-flex-row">
-                    <LoadingSpinner />
-                    <span>{t("CS_UPLOADING")}</span>
-                  </div>
-                ) : uploadedFile ? `1 ${t("CS_ACTION_FILEUPLOADED")}` : t("CS_ACTION_NO_FILEUPLOADED")}
+                message={
+                  isUploading ? (
+                    <div className="tmpl-application-details-content-flex-row">
+                      <LoadingSpinner />
+                      <span>{t("CS_UPLOADING")}</span>
+                    </div>
+                  ) : uploadedFile ? (
+                    `1 ${t("CS_ACTION_FILEUPLOADED")}`
+                  ) : (
+                    t("CS_ACTION_NO_FILEUPLOADED")
+                  )
+                }
               />
             ),
           },

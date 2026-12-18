@@ -1,14 +1,14 @@
-import React, {useState, useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { EmployeeModuleCard, PTIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { EmployeeModuleCard, PTIcon } from "@djb25/digit-ui-react-components";
 
 /**
  * GCCard Component
- * 
+ *
  * Renders the employee module card for Garbage Collection (GC) on the employee dashboard.
- * Displays the total inbox count as a KPI and provides quick links to Inbox, Search, 
+ * Displays the total inbox count as a KPI and provides quick links to Inbox, Search,
  * New Application, and Bills pages.
- * 
+ *
  * Fetches the inbox count using the `useNewInboxGeneral` hook and updates the display
  * after the data is successfully fetched.
  */
@@ -24,7 +24,7 @@ const GCCard = () => {
 
     config: {
       select: (data) => {
-        return {totalCount:data?.totalCount,nearingSlaCount:data?.nearingSlaCount} || "-";
+        return { totalCount: data?.totalCount, nearingSlaCount: data?.nearingSlaCount } || "-";
       },
       enabled: Digit.Utils.gcAccess(),
     },
@@ -39,7 +39,6 @@ const GCCard = () => {
   }
 
   const propsForModuleCard = {
-
     Icon: <PTIcon />,
     moduleName: t("GC_MODULE_NAME"),
     kpis: [
@@ -47,7 +46,7 @@ const GCCard = () => {
         count: total?.totalCount,
         label: t("ES_TITLE_INBOX"),
         link: `/upyog-ui/employee/gc/inbox`,
-      }
+      },
     ],
     links: [
       { label: t("GC_INBOX"), link: `/upyog-ui/employee/gc/inbox` },

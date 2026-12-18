@@ -1,4 +1,4 @@
-import { AppContainer, PrivateRoute, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, PrivateRoute, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, Navigate, Routes, Route } from "react-router-dom";
@@ -159,27 +159,215 @@ const EmployeeApp = ({ path }) => {
           <div className="employee-form-content">
             {/* WT Inbox */}
             <Routes>
-              <Route path="inbox/*" element={<PrivateRoute><Inbox useNewInboxAPI parentRoute={path} businessService="watertanker" moduleCode="WT" filterComponent="WT_INBOX_FILTER" initialStates={inboxInitialState} isInbox /></PrivateRoute>} />
-              <Route path="fixed-point/inbox/*" element={<PrivateRoute><Inbox useNewInboxAPI parentRoute={path} businessService="watertanker-fixedpoint" detailRoute={`${path}/fixed-point/booking-details`} moduleCode="WT" filterComponent="WT_INBOX_FILTER" initialStates={inboxInitialStateFixedPoint} isInbox /></PrivateRoute>} />
-              <Route path="mt/inbox/*" element={<PrivateRoute><Inbox useNewInboxAPI parentRoute={path} moduleCode="MT" businessService="mobileToilet" filterComponent="WT_INBOX_FILTER" initialStates={inboxInitialStateMt} isInbox /></PrivateRoute>} />
-              <Route path="tp/inbox/*" element={<PrivateRoute><Inbox useNewInboxAPI parentRoute={path} moduleCode="TP" businessService="treePruning" filterComponent="WT_INBOX_FILTER" initialStates={inboxInitialStateTp} isInbox /></PrivateRoute>} />
-              <Route path="request-service/*" element={<PrivateRoute><WTCreate /></PrivateRoute>} />
-              <Route path="mt/request-service/*" element={<PrivateRoute><WTCreate /></PrivateRoute>} />
-              <Route path="tp/request-service/*" element={<PrivateRoute><WTCreate /></PrivateRoute>} />
-              <Route path="fixed-point/request-service/*" element={<PrivateRoute><WTEmergencyFixedPointCreate /></PrivateRoute>} />
-              <Route path="fixed-point/booking-details/:id" element={<PrivateRoute><LayoutWrapper layoutClass="action"><ApplicationDetails parentRoute={path} /></LayoutWrapper></PrivateRoute>} />
-              <Route path="booking-details/:id" element={<PrivateRoute><LayoutWrapper layoutClass="action"><ApplicationDetails parentRoute={path} /></LayoutWrapper></PrivateRoute>} />
-              <Route path="bookingsearch/booking-details/:id" element={<PrivateRoute><LayoutWrapper layoutClass="normal"><ApplicationDetails parentRoute={path} /></LayoutWrapper></PrivateRoute>} />
-              <Route path="my-bookings/*" element={<PrivateRoute><SearchApp parentRoute={path} moduleCode="WT" /></PrivateRoute>} />
-              <Route path="mt/my-bookings/*" element={<PrivateRoute><SearchApp parentRoute={path} moduleCode="MT" /></PrivateRoute>} />
-              <Route path="tp/my-bookings/*" element={<PrivateRoute><SearchApp parentRoute={path} moduleCode="TP" /></PrivateRoute>} />
-              <Route path="fixed-point-schedule" element={<PrivateRoute><FixedPointScheduleManagement /></PrivateRoute>} />
-              <Route path="live-tracking" element={<PrivateRoute><LiveTrackingSystem /></PrivateRoute>} />
-              <Route path="add-filling-point-address" element={<PrivateRoute><AddFillingPointAddress /></PrivateRoute>} />
-              <Route path="add-fix-point-address" element={<PrivateRoute><AddFixPointAddress /></PrivateRoute>} />
-              <Route path="search-filling-fix-point" element={<PrivateRoute><WTSearchPointAddress /></PrivateRoute>} />
-              <Route path="vendor-assignment" element={<PrivateRoute><VendorAssign /></PrivateRoute>} />
-              <Route path="reports/*" element={<PrivateRoute><LayoutWrapper layoutClass="normal"><Reports t={t} parentRoute={path} moduleCode="WT" /></LayoutWrapper></PrivateRoute>} />
+              <Route
+                path="inbox/*"
+                element={
+                  <PrivateRoute>
+                    <Inbox
+                      useNewInboxAPI
+                      parentRoute={path}
+                      businessService="watertanker"
+                      moduleCode="WT"
+                      filterComponent="WT_INBOX_FILTER"
+                      initialStates={inboxInitialState}
+                      isInbox
+                    />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="fixed-point/inbox/*"
+                element={
+                  <PrivateRoute>
+                    <Inbox
+                      useNewInboxAPI
+                      parentRoute={path}
+                      businessService="watertanker-fixedpoint"
+                      detailRoute={`${path}/fixed-point/booking-details`}
+                      moduleCode="WT"
+                      filterComponent="WT_INBOX_FILTER"
+                      initialStates={inboxInitialStateFixedPoint}
+                      isInbox
+                    />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="mt/inbox/*"
+                element={
+                  <PrivateRoute>
+                    <Inbox
+                      useNewInboxAPI
+                      parentRoute={path}
+                      moduleCode="MT"
+                      businessService="mobileToilet"
+                      filterComponent="WT_INBOX_FILTER"
+                      initialStates={inboxInitialStateMt}
+                      isInbox
+                    />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="tp/inbox/*"
+                element={
+                  <PrivateRoute>
+                    <Inbox
+                      useNewInboxAPI
+                      parentRoute={path}
+                      moduleCode="TP"
+                      businessService="treePruning"
+                      filterComponent="WT_INBOX_FILTER"
+                      initialStates={inboxInitialStateTp}
+                      isInbox
+                    />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="request-service/*"
+                element={
+                  <PrivateRoute>
+                    <WTCreate />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="mt/request-service/*"
+                element={
+                  <PrivateRoute>
+                    <WTCreate />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="tp/request-service/*"
+                element={
+                  <PrivateRoute>
+                    <WTCreate />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="fixed-point/request-service/*"
+                element={
+                  <PrivateRoute>
+                    <WTEmergencyFixedPointCreate />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="fixed-point/booking-details/:id"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="action">
+                      <ApplicationDetails parentRoute={path} />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="booking-details/:id"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="action">
+                      <ApplicationDetails parentRoute={path} />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="bookingsearch/booking-details/:id"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="normal">
+                      <ApplicationDetails parentRoute={path} />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="my-bookings/*"
+                element={
+                  <PrivateRoute>
+                    <SearchApp parentRoute={path} moduleCode="WT" />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="mt/my-bookings/*"
+                element={
+                  <PrivateRoute>
+                    <SearchApp parentRoute={path} moduleCode="MT" />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="tp/my-bookings/*"
+                element={
+                  <PrivateRoute>
+                    <SearchApp parentRoute={path} moduleCode="TP" />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="fixed-point-schedule"
+                element={
+                  <PrivateRoute>
+                    <FixedPointScheduleManagement />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="live-tracking"
+                element={
+                  <PrivateRoute>
+                    <LiveTrackingSystem />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="add-filling-point-address"
+                element={
+                  <PrivateRoute>
+                    <AddFillingPointAddress />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="add-fix-point-address"
+                element={
+                  <PrivateRoute>
+                    <AddFixPointAddress />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="search-filling-fix-point"
+                element={
+                  <PrivateRoute>
+                    <WTSearchPointAddress />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="vendor-assignment"
+                element={
+                  <PrivateRoute>
+                    <VendorAssign />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="reports/*"
+                element={
+                  <PrivateRoute>
+                    <LayoutWrapper layoutClass="normal">
+                      <Reports t={t} parentRoute={path} moduleCode="WT" />
+                    </LayoutWrapper>
+                  </PrivateRoute>
+                }
+              />
             </Routes>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import "../../css/ndc.css";
 import React, { useEffect, useState } from "react";
-import { CardLabel, UploadFile, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, UploadFile, Toast } from "@djb25/digit-ui-react-components";
 import { useSelector } from "react-redux";
 import { Loader } from "../components/Loader";
 import Timeline from "../components/NDCTimeline";
@@ -48,43 +48,25 @@ const SelectNDCDocuments = ({ t, config, onSelect, userType, formData, setError:
   }
 
   return (
-    <div className="ndc-documents-page"
-      
-    >
+    <div className="ndc-documents-page">
       {/* Timeline */}
       {window.location.href.includes("/citizen") ? <Timeline currentStep={2} /> : null}
 
       {/* Main Documents Card */}
-      <div className="ndc-documents-card"
-        
-      >
+      <div className="ndc-documents-card">
         {/* Header */}
-        <div className="ndc-documents-header"
-          
-        >
-          <h1 className="ndc-documents-title"
-            
-          >
-            {t("NDC_PROOF_OF_DOCUMENTS") || "Proof of Documents"}
-          </h1>
+        <div className="ndc-documents-header">
+          <h1 className="ndc-documents-title">{t("NDC_PROOF_OF_DOCUMENTS") || "Proof of Documents"}</h1>
 
-          <div className="ndc-documents-description"
-            
-          >
+          <div className="ndc-documents-description">
             {t("NDC_SUPPORTED_FORMATS") || "Supported formats: JPG, PNG for photo and JPG, PNG, PDF for other documents"}
           </div>
 
-          <div className="ndc-documents-instruction"
-            
-          >
-            {t("NDC_MAXIMUM_UPLOAD_SIZE") || "Maximum upload size is 5 MB"}
-          </div>
+          <div className="ndc-documents-instruction">{t("NDC_MAXIMUM_UPLOAD_SIZE") || "Maximum upload size is 5 MB"}</div>
         </div>
 
         {/* Documents */}
-        <div className="ndc-documents-content"
-          
-        >
+        <div className="ndc-documents-content">
           {ndcDocuments?.map((document, index) => {
             return (
               <SelectDocument
@@ -197,25 +179,13 @@ function SelectDocument({ t, document: doc, setDocuments, setError, documents, s
   }, [file]);
 
   return (
-    <div className="ndc-document-field"
-      
-    >
+    <div className="ndc-document-field">
       {/* Document Label */}
-      <div className="ndc-document-label-wrapper"
-        
-      >
-        <CardLabel className="ndc-document-label"
-          
-        >
+      <div className="ndc-document-label-wrapper">
+        <CardLabel className="ndc-document-label">
           {t(doc?.code)}
 
-          {doc?.required && (
-            <span className="ndc-document-required"
-              
-            >
-              *
-            </span>
-          )}
+          {doc?.required && <span className="ndc-document-required">*</span>}
         </CardLabel>
       </div>
 

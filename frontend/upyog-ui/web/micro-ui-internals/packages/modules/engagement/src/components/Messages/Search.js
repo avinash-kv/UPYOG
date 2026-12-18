@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { TextInput, Label, SubmitBar, LinkLabel, ActionBar, CloseSvg, DatePicker, DateRange } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, Label, SubmitBar, LinkLabel, ActionBar, CloseSvg, DatePicker, DateRange } from "@djb25/digit-ui-react-components";
 import DropdownUlb from "./DropdownUlb";
 import { alphabeticalSortFunctionForTenantsBasedOnName } from "../../utils";
 
@@ -11,7 +11,9 @@ const Search = ({ onSearch, searchParams, searchFields, type, onClose, isInboxPa
   const mobileView = innerWidth <= 640;
   const ulbs = Digit.SessionStorage.get("ENGAGEMENT_TENANTS");
   const userInfo = Digit.UserService.getUser().info;
-  const userUlbs = ulbs.filter(ulb => userInfo?.roles?.some(role => role?.tenantId === ulb?.code)).sort(alphabeticalSortFunctionForTenantsBasedOnName);
+  const userUlbs = ulbs
+    .filter((ulb) => userInfo?.roles?.some((role) => role?.tenantId === ulb?.code))
+    .sort(alphabeticalSortFunctionForTenantsBasedOnName);
 
   const getFields = (input) => {
     switch (input.type) {
@@ -19,32 +21,24 @@ const Search = ({ onSearch, searchParams, searchFields, type, onClose, isInboxPa
         return (
           <Controller
             rules={{ required: true }}
-            render={({ field }) => (
-              <DropdownUlb
-                onAssignmentChange={field.onChange}
-                value={field.value}
-                ulb={userUlbs}
-                t={t}
-              />
-            )}
+            render={({ field }) => <DropdownUlb onAssignmentChange={field.onChange} value={field.value} ulb={userUlbs} t={t} />}
             name={input.name}
             control={control}
             defaultValue={null}
           />
-        )
+        );
 
       case "range":
         return (
           <Controller
             render={({ field }) => {
-              return <DateRange t={t} values={field.value} onFilterChange={(value) => field.onChange(value.range)} labelClass="filter-label" />
+              return <DateRange t={t} values={field.value} onFilterChange={(value) => field.onChange(value.range)} labelClass="filter-label" />;
             }}
             name={input.name}
             control={control}
             defaultValue={null}
           />
-
-        )
+        );
 
       default:
         return (
@@ -54,9 +48,9 @@ const Search = ({ onSearch, searchParams, searchFields, type, onClose, isInboxPa
             control={control}
             defaultValue={null}
           />
-        )
+        );
     }
-  }
+  };
 
   const onSubmitInput = (data) => {
     // searchFields.forEach((field) => {
@@ -67,11 +61,11 @@ const Search = ({ onSearch, searchParams, searchFields, type, onClose, isInboxPa
     if (type === "mobile") {
       onClose();
     }
-  }
+  };
 
   const clearSearch = () => {
-    reset({ ulb: null, name: '', });
-    onSearch({ ulb: null, name: '' })
+    reset({ ulb: null, name: "" });
+    onSearch({ ulb: null, name: "" });
   };
 
   const clearAll = (mobileView) => {
@@ -96,23 +90,18 @@ const Search = ({ onSearch, searchParams, searchFields, type, onClose, isInboxPa
             </div>
           )}
           <div className={`${"complaint-input-container for-pt " + (!isInboxPage ? "for-search" : "")} eng-search-fullwidth`}>
-            {searchFields
-              ?.map((input, index) => (
-                <div key={input.name} className="input-fields">
-                  {/* <span className={index === 0 ? "complaint-input" : "mobile-input"}> */}
-                  <span className={"mobile-input"}>
-                    <Label>{t(input.label) + ` ${input.isMendatory ? "*" : ""}`}</Label>
-                    {getFields(input)}
-                  </span>
-                  {formState?.dirtyFields?.[input.name] ? (
-                    <span
-                      className="inbox-search-form-error eng-search-top-spacing"
-                    >
-                      {formState?.errors?.[input.name]?.message}
-                    </span>
-                  ) : null}
-                </div>
-              ))}
+            {searchFields?.map((input, index) => (
+              <div key={input.name} className="input-fields">
+                {/* <span className={index === 0 ? "complaint-input" : "mobile-input"}> */}
+                <span className={"mobile-input"}>
+                  <Label>{t(input.label) + ` ${input.isMendatory ? "*" : ""}`}</Label>
+                  {getFields(input)}
+                </span>
+                {formState?.dirtyFields?.[input.name] ? (
+                  <span className="inbox-search-form-error eng-search-top-spacing">{formState?.errors?.[input.name]?.message}</span>
+                ) : null}
+              </div>
+            ))}
 
             {/* {isInboxPage && ( */}
             {/* // <div className="custom-style" className="input-fields"> */}
@@ -137,15 +126,17 @@ const Search = ({ onSearch, searchParams, searchFields, type, onClose, isInboxPa
       </div>
       {(type === "mobile" || mobileView) && (
         <ActionBar className="clear-search-container">
-          <button className="clear-search eng-desktop-inbox-wrapper">
-            {clearAll(mobileView)}
-          </button>
-          <SubmitBar disabled={!!Object.keys(formState.errors).length} label={t("ES_COMMON_SEARCH")} className="eng-desktop-inbox-wrapper" submit={true} />
+          <button className="clear-search eng-desktop-inbox-wrapper">{clearAll(mobileView)}</button>
+          <SubmitBar
+            disabled={!!Object.keys(formState.errors).length}
+            label={t("ES_COMMON_SEARCH")}
+            className="eng-desktop-inbox-wrapper"
+            submit={true}
+          />
         </ActionBar>
       )}
     </form>
-  )
-
-}
+  );
+};
 
 export default Search;

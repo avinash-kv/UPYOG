@@ -114,14 +114,23 @@
  */
 
 import React, { useState, useCallback, useMemo, useEffect, useRef } from "react";
-import { SubmitBar, Toast, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { SubmitBar, Toast, Loader } from "@djb25/digit-ui-react-components";
 import ActionBar from "../atoms/ActionBar";
 import ButtonSelector from "../atoms/ButtonSelector";
 import CardText from "../atoms/CardText";
 import Modal from "../hoc/Modal";
 import DynamicFormField from "./DynamicFormField";
 import { validateFields, validateCrossField, calculateDuration, calculateRentByBillingCycle } from "../utilities/validators";
-import { sortByOrder, buildPayload, scrollToFirstError, buildInitialData, flattenFormConfig, findFieldConfig, enrichDropdownSelection, optionCode } from "../utilities/formUtils";
+import {
+  sortByOrder,
+  buildPayload,
+  scrollToFirstError,
+  buildInitialData,
+  flattenFormConfig,
+  findFieldConfig,
+  enrichDropdownSelection,
+  optionCode,
+} from "../utilities/formUtils";
 import useDynamicMDMS from "../utilities/useDynamicMDMS";
 import { mapFormToSearchFilters } from "../utilities/searchUtils";
 import { SearchField, SearchForm } from "./SearchForm";
@@ -170,8 +179,7 @@ const COMPUTE_REGISTRY = {
    * @param {*} value - Upstream field value.
    * @returns {*|string}
    */
-  copyValue: (value) =>
-    value === undefined || value === null || value === "" ? "" : value,
+  copyValue: (value) => (value === undefined || value === null || value === "" ? "" : value),
 };
 
 /**
@@ -215,8 +223,7 @@ const DynamicForm = ({
   /** True when mode === "search" (filter UI, no wizard ActionBar). */
   const isSearchMode = mode === "search";
   /** Effective search layout: prop → routeConfig.searchLayout → inline (search) / stack. */
-  const resolvedSearchLayout =
-    searchLayout || routeConfig?.searchLayout || (isSearchMode ? "inline" : "stack");
+  const resolvedSearchLayout = searchLayout || routeConfig?.searchLayout || (isSearchMode ? "inline" : "stack");
   /** Inline search renders fields in a SearchForm row with submit-as-button. */
   const isInlineSearch = isSearchMode && resolvedSearchLayout === "inline";
   const stateId = Digit.ULBService.getStateId();
@@ -259,7 +266,7 @@ const DynamicForm = ({
    */
   const initialData = useMemo(
     () => buildInitialData(routeConfig.form, rawAsset, dropdownData, tenantId),
-    [routeConfig.form, rawAsset, dropdownData, tenantId]
+    [routeConfig.form, rawAsset, dropdownData, tenantId],
   );
 
   const [formData, setFormData] = useState(initialData);
@@ -299,9 +306,7 @@ const DynamicForm = ({
   useEffect(() => {
     const city = formData?.city;
     const fromForm =
-      (city && typeof city === "object" && city.code != null
-        ? String(city.code).trim()
-        : "") || (typeof city === "string" ? city.trim() : "");
+      (city && typeof city === "object" && city.code != null ? String(city.code).trim() : "") || (typeof city === "string" ? city.trim() : "");
     const next = String(fromForm || tenantId || "").trim();
     if (next && next !== cityForLocality) {
       setCityForLocality(next);
@@ -328,12 +333,7 @@ const DynamicForm = ({
    */
   const billingCycleOptions = useMemo(() => {
     const billingField = findFieldConfig(routeConfig.form, "billingCycle");
-    return (
-      dropdownData?.billingCycle ||
-      dropdownData?.[billingField?.key] ||
-      billingField?.options ||
-      []
-    );
+    return dropdownData?.billingCycle || dropdownData?.[billingField?.key] || billingField?.options || [];
   }, [dropdownData, routeConfig.form]);
 
   /**
@@ -354,7 +354,7 @@ const DynamicForm = ({
         }
         return val;
       }),
-    [billingCycleOptions]
+    [billingCycleOptions],
   );
 
   /**
@@ -387,10 +387,7 @@ const DynamicForm = ({
           if (!fn) return;
 
           const args = resolveComputeArgs(computeFrom, computeFn, next);
-          const newVal =
-            computeFn === "calculateRentByBillingCycle"
-              ? fn(...args, billingCycleOptions)
-              : fn(...args);
+          const newVal = computeFn === "calculateRentByBillingCycle" ? fn(...args, billingCycleOptions) : fn(...args);
           if (next[name] !== newVal) {
             next = { ...next, [name]: newVal };
             pending.add(name);
@@ -400,7 +397,7 @@ const DynamicForm = ({
 
       return next;
     },
-    [flatFields, billingCycleOptions, resolveComputeArgs]
+    [flatFields, billingCycleOptions, resolveComputeArgs],
   );
 
   /**
@@ -420,15 +417,11 @@ const DynamicForm = ({
     if (hasSyncedRef.current || isLoading) return;
     hasSyncedRef.current = true;
     setFormData((prev) => {
-      const userTouched = Object.fromEntries(
-        Object.entries(prev).filter(([, v]) => v !== "" && v !== null && v !== undefined)
-      );
+      const userTouched = Object.fromEntries(Object.entries(prev).filter(([, v]) => v !== "" && v !== null && v !== undefined));
       const merged = { ...initialData, ...userTouched };
       if (
         !merged.showRegistrationDetails &&
-        (isEditMode ||
-          merged.buildingName ||
-          String(merged.assetRegistrationType || "").toUpperCase() === "NEW_BUILDING")
+        (isEditMode || merged.buildingName || String(merged.assetRegistrationType || "").toUpperCase() === "NEW_BUILDING")
       ) {
         merged.showRegistrationDetails = "YES";
       }
@@ -449,20 +442,13 @@ const DynamicForm = ({
   const applyPrefill = useCallback(
     (prefill = {}, preserve = {}) => {
       setFormData((prev) => {
-        const built = buildInitialData(
-          routeConfig.form,
-          { ...prev, ...prefill },
-          dropdownData,
-          tenantId
-        );
+        const built = buildInitialData(routeConfig.form, { ...prev, ...prefill }, dropdownData, tenantId);
         const merged = { ...built, ...preserve };
         const allComputeDeps = flatFields.flatMap((fc) => fc.field?.computeFrom || []);
-        return allComputeDeps.length
-          ? applyComputedFields(merged, allComputeDeps)
-          : merged;
+        return allComputeDeps.length ? applyComputedFields(merged, allComputeDeps) : merged;
       });
     },
-    [routeConfig.form, dropdownData, tenantId, flatFields, applyComputedFields]
+    [routeConfig.form, dropdownData, tenantId, flatFields, applyComputedFields],
   );
 
   /**
@@ -495,11 +481,7 @@ const DynamicForm = ({
             searchEstateNo: "",
             showRegistrationDetails: "YES",
           };
-          setFormData(
-            allComputeDeps.length
-              ? applyComputedFields(cleared, allComputeDeps)
-              : cleared
-          );
+          setFormData(allComputeDeps.length ? applyComputedFields(cleared, allComputeDeps) : cleared);
           return;
         }
 
@@ -513,9 +495,7 @@ const DynamicForm = ({
               searchEstateNo: "",
               showRegistrationDetails: "",
             };
-            return allComputeDeps.length
-              ? applyComputedFields(cleared, allComputeDeps)
-              : cleared;
+            return allComputeDeps.length ? applyComputedFields(cleared, allComputeDeps) : cleared;
           });
           return;
         }
@@ -533,9 +513,7 @@ const DynamicForm = ({
 
         // City change → clear locality; localities will reload for the new city.
         if (fieldName === "city") {
-          const nextCity =
-            optionCode(resolvedValue) ||
-            (typeof resolvedValue === "string" ? resolvedValue : "");
+          const nextCity = optionCode(resolvedValue) || (typeof resolvedValue === "string" ? resolvedValue : "");
           if (nextCity) setCityForLocality(String(nextCity).trim());
           updated.serviceType = null;
           updated.serviceTypeName = "";
@@ -555,14 +533,7 @@ const DynamicForm = ({
         return updated;
       });
     },
-    [
-      applyComputedFields,
-      billingCycleOptions,
-      routeConfig.form,
-      dropdownData,
-      tenantId,
-      flatFields,
-    ]
+    [applyComputedFields, billingCycleOptions, routeConfig.form, dropdownData, tenantId, flatFields],
   );
 
   /**
@@ -577,9 +548,7 @@ const DynamicForm = ({
   const handleFieldSearch = useCallback(
     async (fieldName, queryOverride) => {
       if (!onFieldSearch) return;
-      const query = String(
-        queryOverride !== undefined ? queryOverride : formData[fieldName] || ""
-      ).trim();
+      const query = String(queryOverride !== undefined ? queryOverride : formData[fieldName] || "").trim();
       if (!query) {
         setSearchPanel(null);
         if (queryOverride === undefined) {
@@ -636,7 +605,7 @@ const DynamicForm = ({
         setIsFieldSearching(false);
       }
     },
-    [onFieldSearch, formData, t]
+    [onFieldSearch, formData, t],
   );
 
   /**
@@ -657,9 +626,7 @@ const DynamicForm = ({
     }
     const query = String(formData.searchEstateNo || "").trim();
     if (query.length < 3) {
-      setSearchPanel((prev) =>
-        prev?.fieldName === "searchEstateNo" ? null : prev
-      );
+      setSearchPanel((prev) => (prev?.fieldName === "searchEstateNo" ? null : prev));
       return undefined;
     }
     const timer = setTimeout(() => {
@@ -667,12 +634,7 @@ const DynamicForm = ({
       handleFieldSearch("searchEstateNo", query);
     }, 250);
     return () => clearTimeout(timer);
-  }, [
-    formData.searchEstateNo,
-    formData.assetRegistrationType,
-    handleFieldSearch,
-    flatFields,
-  ]);
+  }, [formData.searchEstateNo, formData.assetRegistrationType, handleFieldSearch, flatFields]);
 
   /**
    * User picked a match from the suggestion list or the "found" result card.
@@ -703,7 +665,7 @@ const DynamicForm = ({
       });
       setToast({ message: t("CS_COMMON_RECORD_FOUND"), error: false });
     },
-    [searchPanel, applyPrefill, formData, t]
+    [searchPanel, applyPrefill, formData, t],
   );
 
   /**
@@ -713,8 +675,7 @@ const DynamicForm = ({
    */
   const handleCreateNewFromSearch = useCallback(
     (fieldName) => {
-      const createNewPath = flatFields.find((fc) => fc.field?.name === fieldName)
-        ?.field?.createNewPath;
+      const createNewPath = flatFields.find((fc) => fc.field?.name === fieldName)?.field?.createNewPath;
       if (createNewPath) {
         setCreateNewRedirectPath(createNewPath);
         return;
@@ -728,22 +689,12 @@ const DynamicForm = ({
         searchEstateNo: "",
         showRegistrationDetails: "YES",
       };
-      setFormData(
-        allComputeDeps.length
-          ? applyComputedFields(cleared, allComputeDeps)
-          : cleared
-      );
+      setFormData(allComputeDeps.length ? applyComputedFields(cleared, allComputeDeps) : cleared);
       setErrors({});
       setCrossFieldMessages([]);
       setSearchPanel(null);
     },
-    [
-      routeConfig.form,
-      dropdownData,
-      tenantId,
-      flatFields,
-      applyComputedFields,
-    ]
+    [routeConfig.form, dropdownData, tenantId, flatFields, applyComputedFields],
   );
 
   /**
@@ -779,11 +730,7 @@ const DynamicForm = ({
         return;
       }
       try {
-        const response = await Digit.UploadServices.Filestorage(
-          routeConfig.uploadModule || "ESTATE",
-          file,
-          tenantId
-        );
+        const response = await Digit.UploadServices.Filestorage(routeConfig.uploadModule || "ESTATE", file, tenantId);
         const id = response?.data?.files?.[0]?.fileStoreId;
         if (id) {
           handleChange(fieldName, {
@@ -798,7 +745,7 @@ const DynamicForm = ({
         setToast({ message: t("CS_FILE_UPLOAD_ERROR"), error: true });
       }
     },
-    [routeConfig.uploadModule, tenantId, t, handleChange]
+    [routeConfig.uploadModule, tenantId, t, handleChange],
   );
 
   /**
@@ -858,20 +805,7 @@ const DynamicForm = ({
       onSelect && onSelect(config?.key, { [payloadKey]: [formVal] }, false);
       onSubmit && onSubmit({ payload, isEditMode: false });
     }
-  }, [
-    isSearchMode,
-    routeConfig,
-    formData,
-    isEditMode,
-    updateMutation,
-    editData,
-    tenantId,
-    onSelect,
-    onSubmit,
-    config,
-    payloadKey,
-    t,
-  ]);
+  }, [isSearchMode, routeConfig, formData, isEditMode, updateMutation, editData, tenantId, onSelect, onSubmit, config, payloadKey, t]);
 
   /**
    * Cancel / Clear All: rebuilds form from resetBaseline (preferred) or rawAsset.
@@ -880,37 +814,17 @@ const DynamicForm = ({
    * An explicit empty resetBaseline `{}` clears everything (does not fall back to rawAsset).
    */
   const handleCancel = useCallback(() => {
-    const baselineSource =
-      resetBaseline !== undefined && resetBaseline !== null
-        ? resetBaseline
-        : rawAsset;
-    const resetData = buildInitialData(
-      routeConfig.form,
-      baselineSource,
-      dropdownData,
-      tenantId,
-      { applyDefaults: false }
-    );
+    const baselineSource = resetBaseline !== undefined && resetBaseline !== null ? resetBaseline : rawAsset;
+    const resetData = buildInitialData(routeConfig.form, baselineSource, dropdownData, tenantId, { applyDefaults: false });
     const allComputeDeps = flatFields.flatMap((fc) => fc.field?.computeFrom || []);
-    const next = allComputeDeps.length
-      ? applyComputedFields({ ...resetData }, allComputeDeps)
-      : { ...resetData };
+    const next = allComputeDeps.length ? applyComputedFields({ ...resetData }, allComputeDeps) : { ...resetData };
     setFormData(next);
     setErrors({});
     setCrossFieldMessages([]);
     setSearchPanel(null);
     setShowCancelPopup(false);
     onCancel?.();
-  }, [
-    routeConfig.form,
-    resetBaseline,
-    rawAsset,
-    dropdownData,
-    tenantId,
-    flatFields,
-    applyComputedFields,
-    onCancel,
-  ]);
+  }, [routeConfig.form, resetBaseline, rawAsset, dropdownData, tenantId, flatFields, applyComputedFields, onCancel]);
 
   /**
    * Wizard Cancel click — show confirmation Modal first when confirmCancel is on;
@@ -957,7 +871,7 @@ const DynamicForm = ({
     (fc) =>
       fc?.field?.name === "assetRegistrationType" ||
       fc?.visibleWhen?.field === "showRegistrationDetails" ||
-      fc?.visibleWhen?.field === "assetRegistrationType"
+      fc?.visibleWhen?.field === "assetRegistrationType",
   );
   /** Show Cancel/Draft/Submit only when ungated or registration details are ready. */
   const showActionBar =
@@ -998,11 +912,7 @@ const DynamicForm = ({
   /** Stacked search: SubmitBar calling goNext + clear, below the field list. */
   const stackedSearchActions = !isDisabled && isSearchMode && !isInlineSearch && (
     <div className="dynamic-form-search-actions">
-      <SubmitBar
-        label={t(buttonLabel)}
-        onSubmit={goNext}
-        className="dynamic-form-search-submit"
-      />
+      <SubmitBar label={t(buttonLabel)} onSubmit={goNext} className="dynamic-form-search-submit" />
       <p className="dynamic-form-search-clear" onClick={handleCancel}>
         {t(clearLabel)}
       </p>
@@ -1012,11 +922,7 @@ const DynamicForm = ({
   if (isInlineSearch) {
     return (
       <>
-        <SearchForm
-          onSubmit={goNext}
-          handleSubmit={searchFormHandleSubmit}
-          className={routeConfig.searchFormClassName || ""}
-        >
+        <SearchForm onSubmit={goNext} handleSubmit={searchFormHandleSubmit} className={routeConfig.searchFormClassName || ""}>
           {fieldNodes.map((node, i) => (
             <SearchField key={sortedFields[i].key}>{node}</SearchField>
           ))}
@@ -1024,12 +930,12 @@ const DynamicForm = ({
         </SearchForm>
 
         {crossFieldMessages.map((msg, i) => (
-          <p key={i} className="dynamic-form-error">{t(msg)}</p>
+          <p key={i} className="dynamic-form-error">
+            {t(msg)}
+          </p>
         ))}
 
-        {toast && (
-          <Toast label={toast.message} error={toast.error} onClose={() => setToast(null)} />
-        )}
+        {toast && <Toast label={toast.message} error={toast.error} onClose={() => setToast(null)} />}
       </>
     );
   }
@@ -1039,7 +945,9 @@ const DynamicForm = ({
       {fieldNodes}
 
       {crossFieldMessages.map((msg, i) => (
-        <p key={i} className="dynamic-form-error">{t(msg)}</p>
+        <p key={i} className="dynamic-form-error">
+          {t(msg)}
+        </p>
       ))}
 
       {stackedSearchActions}
@@ -1047,32 +955,14 @@ const DynamicForm = ({
       {!isDisabled && !isSearchMode && showActionBar && (
         <ActionBar className="dynamic-form-action">
           <div className="dynamic-form-action-primary">
-            <SubmitBar
-              label={t(buttonLabel)}
-              onSubmit={goNext}
-              disabled={isSubmitting}
-            />
-            {showDraftButton && (
-              <ButtonSelector
-                theme="border"
-                label={t(draftLabel)}
-                onSubmit={handleSaveDraft}
-              />
-            )}
+            <SubmitBar label={t(buttonLabel)} onSubmit={goNext} disabled={isSubmitting} />
+            {showDraftButton && <ButtonSelector theme="border" label={t(draftLabel)} onSubmit={handleSaveDraft} />}
           </div>
-          {showCancel && (
-            <ButtonSelector
-              theme="border"
-              label={t(cancelLabel)}
-              onSubmit={requestCancel}
-            />
-          )}
+          {showCancel && <ButtonSelector theme="border" label={t(cancelLabel)} onSubmit={requestCancel} />}
         </ActionBar>
       )}
 
-      {toast && (
-        <Toast label={toast.message} error={toast.error} onClose={() => setToast(null)} />
-      )}
+      {toast && <Toast label={toast.message} error={toast.error} onClose={() => setToast(null)} />}
 
       {showCancelPopup && (
         <Modal
@@ -1092,12 +982,8 @@ const DynamicForm = ({
 
       {createNewRedirectPath && (
         <Modal
-          headerBarMain={
-            <CancelPopupHeading label={t("EST_CREATE_NEW_REGISTRATION")} />
-          }
-          headerBarEnd={
-            <CancelPopupCloseBtn onClick={() => setCreateNewRedirectPath(null)} />
-          }
+          headerBarMain={<CancelPopupHeading label={t("EST_CREATE_NEW_REGISTRATION")} />}
+          headerBarEnd={<CancelPopupCloseBtn onClick={() => setCreateNewRedirectPath(null)} />}
           actionCancelLabel={t("CS_COMMON_CANCEL")}
           actionCancelOnSubmit={() => setCreateNewRedirectPath(null)}
           actionSaveLabel={t("CS_COMMON_OK")}
@@ -1110,7 +996,7 @@ const DynamicForm = ({
             <CardText>
               {t(
                 "EST_CREATE_NEW_REGISTRATION_REDIRECT_INFO",
-                "You are being redirected to the Asset Management page. The asset will start appearing after approval."
+                "You are being redirected to the Asset Management page. The asset will start appearing after approval.",
               )}
             </CardText>
           </div>

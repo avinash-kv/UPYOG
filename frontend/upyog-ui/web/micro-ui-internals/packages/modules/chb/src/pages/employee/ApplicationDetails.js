@@ -1,4 +1,4 @@
-import { Header, MultiLink, ActionBar, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, MultiLink, ActionBar, SubmitBar } from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -29,7 +29,13 @@ const ApplicationDetails = () => {
   const [showCancelModal, setShowCancelModal] = useState(false);
 
   sessionStorage.setItem("chb", bookingNo);
-  const { isLoading, isError, data: applicationDetails, error, refetch: refetchApplicationDetails } = Digit.Hooks.chb.useChbApplicationDetail(t, tenantId, bookingNo);
+  const {
+    isLoading,
+    isError,
+    data: applicationDetails,
+    error,
+    refetch: refetchApplicationDetails,
+  } = Digit.Hooks.chb.useChbApplicationDetail(t, tenantId, bookingNo);
 
   const {
     isLoading: updatingApplication,
@@ -44,12 +50,17 @@ const ApplicationDetails = () => {
     moduleCode: businessService,
     role: ["CHB_CEMP"],
     config: {
-      enabled: !!(applicationDetails?.applicationData?.applicationData?.bookingNo),
+      enabled: !!applicationDetails?.applicationData?.applicationData?.bookingNo,
     },
   });
 
   const mutation = Digit.Hooks.chb.useChbCreateAPI(tenantId, false);
-  const { isLoading: auditDataLoading, isError: isAuditError, data, refetch } = Digit.Hooks.chb.useChbSearch(
+  const {
+    isLoading: auditDataLoading,
+    isError: isAuditError,
+    data,
+    refetch,
+  } = Digit.Hooks.chb.useChbSearch(
     {
       tenantId,
       filters: { bookingNo: bookingNo, audit: true },
@@ -64,28 +75,30 @@ const ApplicationDetails = () => {
   useEffect(() => {
     if (applicationDetails) {
       setAppDetailsToShow(_.cloneDeep(applicationDetails));
-
     }
   }, [applicationDetails]);
 
-
-
   useEffect(() => {
-
-    if (workflowDetails?.data?.applicationBusinessService && !(workflowDetails?.data?.applicationBusinessService === "booking-refund" && businessService === "booking-refund")) {
+    if (
+      workflowDetails?.data?.applicationBusinessService &&
+      !(workflowDetails?.data?.applicationBusinessService === "booking-refund" && businessService === "booking-refund")
+    ) {
       setBusinessService(workflowDetails?.data?.applicationBusinessService);
     }
   }, [workflowDetails.data]);
 
-
-  const { data: reciept_data, isLoading: recieptDataLoading, refetch: refetchRecieptData } = Digit.Hooks.useRecieptSearch(
+  const {
+    data: reciept_data,
+    isLoading: recieptDataLoading,
+    refetch: refetchRecieptData,
+  } = Digit.Hooks.useRecieptSearch(
     {
       tenantId: tenantId,
       businessService: "chb-services",
       consumerCodes: appDetailsToShow?.applicationData?.applicationData?.bookingNo,
       isEmployee: false,
     },
-    { enabled: appDetailsToShow?.applicationData?.applicationData?.bookingNo ? true : false }
+    { enabled: appDetailsToShow?.applicationData?.applicationData?.bookingNo ? true : false },
   );
 
   const isCancelled = appDetailsToShow?.applicationData?.applicationData?.bookingStatus === "CANCELLED";
@@ -105,22 +118,22 @@ const ApplicationDetails = () => {
     {},
     {
       enabled: !!(isCancelled && isOnline && originalTxnId),
-    }
+    },
   );
 
   const refund = refundData?.Refund?.[0] || refundData?.Refunds?.[0] || refundData?.[0];
   // Show the exact refund pipeline status from the API (INITIATED, SUCCESS, etc.)
   const refundStatus = refund?.status || refund?.refundStatus;
 
-  const isRefundSuccess = refundStatus?.toUpperCase() === "REFUNDED" ||
+  const isRefundSuccess =
+    refundStatus?.toUpperCase() === "REFUNDED" ||
     refundStatus?.toUpperCase() === "SUCCESS" ||
     refundStatus?.toUpperCase() === "SUCCESSFUL" ||
     refundStatus?.toUpperCase() === "COMPLETED";
-  const isRefundInProgress = !isRefundSuccess && refundStatus && (
-    refundStatus.toUpperCase() === "IN_PROGRESS" ||
-    refundStatus.toUpperCase() === "INPROGRESS" ||
-    refundStatus.toUpperCase() === "INITIATED"
-  );
+  const isRefundInProgress =
+    !isRefundSuccess &&
+    refundStatus &&
+    (refundStatus.toUpperCase() === "IN_PROGRESS" || refundStatus.toUpperCase() === "INPROGRESS" || refundStatus.toUpperCase() === "INITIATED");
   const refundBannerStyle = isRefundSuccess
     ? { backgroundColor: "#D4EDDA", border: "1px solid #C3E6CB", color: "#155724" }
     : isRefundInProgress
@@ -135,16 +148,14 @@ const ApplicationDetails = () => {
         values: [
           { title: t("CHB_REFUND_ID"), value: refund?.refundId || t("CS_NA") },
           { title: t("CHB_REFUND_AMOUNT"), value: refund?.refundAmount ? `₹${refund.refundAmount}` : t("CS_NA") },
-          { title: t("CHB_REFUND_STATUS"), value: refund?.status || t("CS_NA") }
+          { title: t("CHB_REFUND_STATUS"), value: refund?.status || t("CS_NA") },
         ],
       };
 
-      const hasRefundSection = appDetailsToShow.applicationData.applicationDetails.some(
-        (sec) => sec.title === "CHB_REFUND_DETAILS"
-      );
+      const hasRefundSection = appDetailsToShow.applicationData.applicationDetails.some((sec) => sec.title === "CHB_REFUND_DETAILS");
 
       if (!hasRefundSection) {
-        setAppDetailsToShow(prev => {
+        setAppDetailsToShow((prev) => {
           const updatedDetails = _.cloneDeep(prev);
           updatedDetails.applicationData.applicationDetails.push(refundSection);
           return updatedDetails;
@@ -161,33 +172,29 @@ const ApplicationDetails = () => {
       response = await Digit.PaymentService.generatePdf(tenantId, { Payments: [{ ...payments }] }, "chbservice-receipt");
       const updatedApplication = {
         ...application,
-        paymentReceiptFilestoreId: response?.filestoreIds[0]
+        paymentReceiptFilestoreId: response?.filestoreIds[0],
       };
       await mutation.mutateAsync({
-        venueBookingApplication: updatedApplication
+        venueBookingApplication: updatedApplication,
       });
       fileStoreId = response?.filestoreIds[0];
       refetch();
     }
     const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: fileStoreId });
     window.open(fileStore[fileStoreId], "_blank");
-  };
+  }
 
   async function getPermissionLetter({ tenantId, payments, ...params }) {
     let application = data?.hallsBookingApplication?.[0];
     let fileStoreId = application?.permissionLetterFilestoreId;
     if (!fileStoreId) {
-      const response = await Digit.PaymentService.generatePdf(
-        tenantId,
-        { hallsBookingApplication: [application] },
-        "chbpermissionletter"
-      );
+      const response = await Digit.PaymentService.generatePdf(tenantId, { hallsBookingApplication: [application] }, "chbpermissionletter");
       const updatedApplication = {
         ...application,
-        permissionLetterFilestoreId: response?.filestoreIds[0]
+        permissionLetterFilestoreId: response?.filestoreIds[0],
       };
       await mutation.mutateAsync({
-        venueBookingApplication: updatedApplication
+        venueBookingApplication: updatedApplication,
       });
       fileStoreId = response?.filestoreIds[0];
       refetch();
@@ -204,8 +211,8 @@ const ApplicationDetails = () => {
       bookingStatus: "CANCELLED",
       additionalDetails: {
         ...bookingDetails?.additionalDetails,
-        cancellationReason: data?.cancelReason || ""
-      }
+        cancellationReason: data?.cancelReason || "",
+      },
     };
     let refundFailed = false;
     let refundErrorMessage = "";
@@ -219,9 +226,9 @@ const ApplicationDetails = () => {
                 paymentId: paymentDetails.id,
                 action: "REFUND",
                 tenantId: paymentDetails.tenantId || tenantId,
-                reason: data?.cancelReason || "Customer requested refund"
-              }
-            ]
+                reason: data?.cancelReason || "Customer requested refund",
+              },
+            ],
           };
           await Digit.ReceiptsService.update(refundPayload, paymentDetails.tenantId || tenantId, "CHB");
         } catch (refundError) {
@@ -231,14 +238,14 @@ const ApplicationDetails = () => {
       }
 
       await mutation.mutateAsync({
-        venueBookingApplication: updatedApplication
+        venueBookingApplication: updatedApplication,
       });
       if (refundFailed) {
         setShowToast({
           key: "warning",
           error: {
-            message: `${t("CHB_CANCELLATION_SUCCESS_BUT_REFUND_FAILED") || "Booking cancelled, but refund initiation failed"}${refundErrorMessage ? `: ${refundErrorMessage}` : ""}`
-          }
+            message: `${t("CHB_CANCELLATION_SUCCESS_BUT_REFUND_FAILED") || "Booking cancelled, but refund initiation failed"}${refundErrorMessage ? `: ${refundErrorMessage}` : ""}`,
+          },
         });
       }
     } catch (error) {
@@ -278,7 +285,7 @@ const ApplicationDetails = () => {
               options={dowloadOptions}
               downloadBtnClassName={"employee-download-btn-className"}
               optionsClassName={"employee-options-btn-className"}
-            // ref={menuRef}
+              // ref={menuRef}
             />
           )}
         </div>

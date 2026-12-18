@@ -1,5 +1,5 @@
 import React, { useEffect, useState, Fragment, useRef } from "react";
-import { FormStep, TextInput, CardLabel, Loader, CardLabelError, LabelFieldPair, SubmitBar, TextArea } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep, TextInput, CardLabel, Loader, CardLabelError, LabelFieldPair, SubmitBar, TextArea } from "@djb25/digit-ui-react-components";
 import { fetchCurrentLocation, reverseGeocode } from "../components/locationUtils";
 import { fetchGrievanceCategories } from "../utils/index";
 import { styles } from "../utils/styles";
@@ -41,7 +41,6 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
   });
 
   const goNext = () => {
-
     const formStepData = {
       // Adds employee-specific fields if the user type is "EMPLOYEE".
       ...(user.type === "EMPLOYEE" && {
@@ -49,7 +48,7 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
         phoneNumber: phoneNumber,
         citizenName: name,
         mobileNumber: phoneNumber,
-        citizenMobile: phoneNumber
+        citizenMobile: phoneNumber,
       }),
       grievance: grievanceText,
       grievanceType,
@@ -58,7 +57,7 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
       address,
       addressDetails,
       verificationDocuments,
-      geoLocation
+      geoLocation,
     };
 
     if (userType === "citizen") {
@@ -73,10 +72,11 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
     const el = spinnerRef.current;
     if (!el || !isLoading || typeof el.animate !== "function") return;
 
-    const animation = el.animate(
-      [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
-      { duration: 1000, iterations: Infinity, easing: "linear" }
-    );
+    const animation = el.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], {
+      duration: 1000,
+      iterations: Infinity,
+      easing: "linear",
+    });
 
     return () => animation.cancel();
   }, [isLoading]);
@@ -91,7 +91,6 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
     setPhoneNumber(value);
   };
 
-
   const handleFetchLocation = async () => {
     setIsFetchingLocation(true);
     setLocationError(null);
@@ -99,7 +98,7 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
     try {
       const { coords, latitude, longitude } = await fetchCurrentLocation(t);
       setLocation(coords);
-      setGeoLocation({ latitude:latitude, longitude:longitude, additionalDetails: {} });
+      setGeoLocation({ latitude: latitude, longitude: longitude, additionalDetails: {} });
 
       setIsFetchingAddress(true);
       try {
@@ -128,12 +127,12 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
         houseNo: addressData.houseNo,
         streetName: addressData.streetName,
         locality: {
-          code:addressData.locality?.code,
-          name:addressData.locality?.i18nKey
+          code: addressData.locality?.code,
+          name: addressData.locality?.i18nKey,
         },
         city: {
-          name:addressData.city?.name,
-          district: addressData.city?.code?.split(".")[0]
+          name: addressData.city?.name,
+          district: addressData.city?.code?.split(".")[0],
         },
         pincode: addressData.pincode,
         landmark: addressData.landmark,
@@ -148,7 +147,7 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
         addressData.city?.name || addressData.city,
         addressData.pincode,
       ]
-        .filter(item => item && typeof item === 'string')
+        .filter((item) => item && typeof item === "string")
         .join(", ");
       setAddress(formattedAddress);
     }
@@ -161,7 +160,7 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
       goNext();
     }
   };
- /**
+  /**
    * Handles fetching grievance categories based on the provided prompt.
    * It updates the suggestions list and manages the loading state.
    * If the API call fails, it sets an error message and clears suggestions.
@@ -211,14 +210,13 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
   useEffect(() => {
     if (type && type.length > 0) {
       // Extract unique menu paths for Grievance Type dropdown
-      const uniqueMenuPaths = [...new Set(type.filter(item => item.menuPath && item.active).map(item => item.menuPath))].sort();
+      const uniqueMenuPaths = [...new Set(type.filter((item) => item.menuPath && item.active).map((item) => item.menuPath))].sort();
       setMenuPaths(uniqueMenuPaths);
 
       // Organize services by menu path for Sub Type dropdown
       const serviceMap = {};
-      uniqueMenuPaths.forEach(path => {
-        serviceMap[path] = type.filter(item => item.menuPath === path && item.active)
-          .sort((a, b) => (a.order || 999) - (b.order || 999));
+      uniqueMenuPaths.forEach((path) => {
+        serviceMap[path] = type.filter((item) => item.menuPath === path && item.active).sort((a, b) => (a.order || 999) - (b.order || 999));
       });
       setServicesByMenuPath(serviceMap);
     }
@@ -246,17 +244,19 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
 
   useEffect(() => {
     if (userType === "citizen") goNext();
-  }, [grievanceText, grievanceType, grievanceSubType, location, documents, address,
-    ...(user.type === "EMPLOYEE" ? [name, phoneNumber] : [])]);
+  }, [grievanceText, grievanceType, grievanceSubType, location, documents, address, ...(user.type === "EMPLOYEE" ? [name, phoneNumber] : [])]);
 
   return (
     <Fragment>
-      <FormStep config={config} onSelect={goNext} t={t} onSkip={onSkip}
-        isDisabled={!grievanceText || !grievanceType || !grievanceSubType ||
-          (user.type === "EMPLOYEE" && (!name || !phoneNumber))}
+      <FormStep
+        config={config}
+        onSelect={goNext}
+        t={t}
+        onSkip={onSkip}
+        isDisabled={!grievanceText || !grievanceType || !grievanceSubType || (user.type === "EMPLOYEE" && (!name || !phoneNumber))}
         style={styles.submitBarStyle}
       >
-        {user.type === "EMPLOYEE" && (// Employee-specific fields for name and phone number
+        {user.type === "EMPLOYEE" && ( // Employee-specific fields for name and phone number
           <>
             <CardLabel style={styles.cardLabelStyle}>
               {`${t("PGR_NAME")}`} <span style={styles.requiredAsterisk}>*</span>
@@ -268,7 +268,8 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
               name="name"
               placeholder={t("PGR_AI_NAME")}
               value={name}
-              className="width-45" style={styles.textInputStyle}
+              className="width-45"
+              style={styles.textInputStyle}
               onChange={(e) => setName(e.target.value)}
             />
           </>
@@ -287,7 +288,8 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
               name="phoneNumber"
               placeholder={t("PGR_AI_PHONE_NUMBER")}
               value={phoneNumber}
-              className="width-45" style={styles.textInputStyle}
+              className="width-45"
+              style={styles.textInputStyle}
               onChange={handlePhoneNumberChange}
             />
           </>
@@ -306,7 +308,8 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
             name="grievance"
             value={grievanceText}
             placeholder={t("PGR_AI_GRIEVANCE_PLACEHOLDER")}
-            className={user.type === "EMPLOYEE" ? "width-45" : "width-44"} style={styles.textInputStyle}
+            className={user.type === "EMPLOYEE" ? "width-45" : "width-44"}
+            style={styles.textInputStyle}
             onChange={(e) => {
               const newValue = e.target.value;
               setGrievanceText(newValue);
@@ -349,8 +352,8 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
         </CardLabel>
         <Dropdown
           t={t}
-          option={menuPaths.map(path => ({ name: path, code: path }))}
-          selected={menuPaths.find(path => path === grievanceType) ? { name: grievanceType, code: grievanceType } : ""}
+          option={menuPaths.map((path) => ({ name: path, code: path }))}
+          selected={menuPaths.find((path) => path === grievanceType) ? { name: grievanceType, code: grievanceType } : ""}
           select={(value) => {
             if (value) {
               setGrievanceType(value.code);
@@ -358,7 +361,8 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
             }
           }}
           optionKey="name"
-          className={user.type === "EMPLOYEE" ? "field-width-emp45-cit75--emp" : "field-width-emp45-cit75"} style={styles.textInputStyle}
+          className={user.type === "EMPLOYEE" ? "field-width-emp45-cit75--emp" : "field-width-emp45-cit75"}
+          style={styles.textInputStyle}
           placeholder={t("PGR_AI_GRIEVANCE_TYPE_PLACEHOLDER")}
           disable={isLoading || menuPaths.length === 0}
         />
@@ -368,15 +372,15 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
         </CardLabel>
         <Dropdown
           t={t}
-          option={(servicesByMenuPath[grievanceType] || []).map(service => ({
+          option={(servicesByMenuPath[grievanceType] || []).map((service) => ({
             name: service.name,
-            code: service.serviceCode
+            code: service.serviceCode,
           }))}
           selected={
-            grievanceSubType && servicesByMenuPath[grievanceType] ?
-              servicesByMenuPath[grievanceType]
-                .filter(service => service.serviceCode === grievanceSubType)
-                .map(service => ({ name: service.name, code: service.serviceCode }))[0] || ""
+            grievanceSubType && servicesByMenuPath[grievanceType]
+              ? servicesByMenuPath[grievanceType]
+                  .filter((service) => service.serviceCode === grievanceSubType)
+                  .map((service) => ({ name: service.name, code: service.serviceCode }))[0] || ""
               : ""
           }
           select={(value) => {
@@ -385,7 +389,8 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
             }
           }}
           optionKey="name"
-          className={user.type === "EMPLOYEE" ? "field-width-emp45-cit75--emp" : "field-width-emp45-cit75"} style={styles.textInputStyle}
+          className={user.type === "EMPLOYEE" ? "field-width-emp45-cit75--emp" : "field-width-emp45-cit75"}
+          style={styles.textInputStyle}
           placeholder={t("PGR_AI_GRIEVANCE_SUB_TYPE_PLACEHOLDER")}
           disable={isLoading || !grievanceType}
         />
@@ -401,14 +406,12 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
             value={location}
             placeholder={t("PGR_AI_GRIEVANCE_LOCATION_PLACEHOLDER")}
             onChange={handleLocationChange}
-            className={`padding-right-30 ${user.type === "EMPLOYEE" ? "width-45" : "width-75"}`} style={styles.textInputStyle}
+            className={`padding-right-30 ${user.type === "EMPLOYEE" ? "width-45" : "width-75"}`}
+            style={styles.textInputStyle}
           />
           {/* Icon for fetching the user's current location. 
       Clicking this triggers the handleFetchLocation function. */}
-          <button
-            style={styles.locationButton}
-            onClick={handleFetchLocation}
-            type="button" >
+          <button style={styles.locationButton} onClick={handleFetchLocation} type="button">
             <svg width="22" height="20" viewBox="0 0 24 24" style={styles.locationIcon}>
               <path d="M12,2 C12.3796958,2 12.693491,2.28215388 12.7431534,2.64822944 L12.75,2.75 L12.7490685,4.53770881 C16.292814,4.88757432 19.1124257,7.70718602 19.4632195,11.2525316 L19.5,11.25 L21.25,11.25 C21.6642136,11.25 22,11.5857864 22,12 C22,12.3796958 21.7178461,12.693491 21.3517706,12.7431534 L21.25,12.75 L19.4616558,12.7490368 C19.1124257,16.292814 16.292814,19.1124257 12.7474684,19.4632195 L12.75,19.5 L12.75,21.25 C12.75,21.6642136 12.4142136,22 12,22 C11.6203042,22 11.306509,21.7178461 11.2568466,21.3517706 L11.25,21.25 L11.2509632,19.4616558 C7.70718602,19.1124257 4.88757432,16.292814 4.53678051,12.7474684 L4.5,12.75 L2.75,12.75 C2.33578644,12.75 2,12.4142136 2,12 C2,11.6203042 2.28215388,11.306509 2.64822944,11.2568466 L2.75,11.25 L4.53770881,11.2509315 C4.88757432,7.70718602 7.70718602,4.88757432 11.2525316,4.53678051 L11.25,4.5 L11.25,2.75 C11.25,2.33578644 11.5857864,2 12,2 Z M12,6 C8.6862915,6 6,8.6862915 6,12 C6,15.3137085 8.6862915,18 12,18 C15.3137085,18 18,15.3137085 18,12 C18,8.6862915 15.3137085,6 12,6 Z M12,8 C14.209139,8 16,9.790861 16,12 C16,14.209139 14.209139,16 12,16 C9.790861,16 8,14.209139 8,12 C8,9.790861 9.790861,8 12,8 Z" />
             </svg>
@@ -418,26 +421,24 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
         <div style={styles.orDividerContainer}>
           <span style={styles.orDivider}>{t("PGR_OR")}</span>
         </div>
-        <button
-          style={styles.locationButton}
-          onClick={handleAddAddressClick}
-          type="button"
-        >
+        <button style={styles.locationButton} onClick={handleAddAddressClick} type="button">
           {t("PGR_ADD_ADDRESS_DETAILS")}
         </button>
         {showAddressPopup && (
           <AddressPopup t={t} isOpen={showAddressPopup} onClose={() => setShowAddressPopup(false)} onSubmit={handleAddressSubmit} />
-
         )}
         <LabelFieldPair className="pgrai-new-grievance-top-spacing">
-          <CardLabel style={styles.cardLabelStyle}>{`${t("PGR_AI_LANDMARK")}`} <span style={styles.requiredAsterisk}>*</span></CardLabel>
+          <CardLabel style={styles.cardLabelStyle}>
+            {`${t("PGR_AI_LANDMARK")}`} <span style={styles.requiredAsterisk}>*</span>
+          </CardLabel>
         </LabelFieldPair>
         <TextInput
           t={t}
           type="text"
           name="landmark"
           placeholder={t("PGR_AI_LANDMARK_PLACEHOLDER")}
-          className={user.type === "EMPLOYEE" ? "field-width-emp45-cit75--emp" : "field-width-emp45-cit75"} style={styles.textInputStyle}
+          className={user.type === "EMPLOYEE" ? "field-width-emp45-cit75--emp" : "field-width-emp45-cit75"}
+          style={styles.textInputStyle}
           value={addressDetails.landmark || ""}
           onChange={(e) => setAddressDetails({ ...addressDetails, landmark: e.target.value })}
           disabled={isLoading}
@@ -445,20 +446,30 @@ const NewGrievance = ({ t, config, onSelect, userType, formData }) => {
         {locationError && <CardLabelError>{locationError}</CardLabelError>}
 
         {address && (
-       <div>
+          <div>
             <CardLabel style={styles.cardLabelStyle}>{`${t("PGR_AI_ADDRESS")}`}</CardLabel>
             <div className="field">
-              <TextInput t={t} value={address} readOnly className={user.type === "EMPLOYEE" ? "width-45" : "width-75"} style={Object.assign({}, styles.readOnlyInput, styles.textInputStyle)} />
+              <TextInput
+                t={t}
+                value={address}
+                readOnly
+                className={user.type === "EMPLOYEE" ? "width-45" : "width-75"}
+                style={Object.assign({}, styles.readOnlyInput, styles.textInputStyle)}
+              />
             </div>
           </div>
         )}
 
-        <PhotoUpload t={t} config={{ key: "documents" }} onSelect={handlePhotoUpload} formData={{ documents }} setDocumentUploaded={setVerificationDocuments} />
-
+        <PhotoUpload
+          t={t}
+          config={{ key: "documents" }}
+          onSelect={handlePhotoUpload}
+          formData={{ documents }}
+          setDocumentUploaded={setVerificationDocuments}
+        />
       </FormStep>
     </Fragment>
   );
 };
 
 export default NewGrievance;
-

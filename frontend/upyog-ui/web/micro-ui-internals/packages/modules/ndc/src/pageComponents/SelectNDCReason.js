@@ -1,7 +1,7 @@
 import "../../css/ndc.css";
 import React, { useState, useEffect, useMemo } from "react";
 
-import { CardLabel, Dropdown, TextInput, CardLabelError, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, Dropdown, TextInput, CardLabelError, Loader } from "@djb25/digit-ui-react-components";
 
 import { useForm, Controller } from "react-hook-form";
 import { useSelector } from "react-redux";
@@ -172,8 +172,16 @@ function SelectNDCReason({ config, onSelect, userType, formData, setError, formS
         <div className="citizen-ndc-section-banner">
           <div className="citizen-ndc-section-banner__icon">1</div>
           <div className="citizen-ndc-section-banner__text">
-            <h3>{t("NDC_STEP1_REASON_AND_PROPERTY") !== "NDC_STEP1_REASON_AND_PROPERTY" ? t("NDC_STEP1_REASON_AND_PROPERTY") : "Reason & Property Verification"}</h3>
-            <p>{t("NDC_STEP1_REASON_DESC") !== "NDC_STEP1_REASON_DESC" ? t("NDC_STEP1_REASON_DESC") : "Select your purpose for requesting the No Due Certificate and search your Property ID."}</p>
+            <h3>
+              {t("NDC_STEP1_REASON_AND_PROPERTY") !== "NDC_STEP1_REASON_AND_PROPERTY"
+                ? t("NDC_STEP1_REASON_AND_PROPERTY")
+                : "Reason & Property Verification"}
+            </h3>
+            <p>
+              {t("NDC_STEP1_REASON_DESC") !== "NDC_STEP1_REASON_DESC"
+                ? t("NDC_STEP1_REASON_DESC")
+                : "Select your purpose for requesting the No Due Certificate and search your Property ID."}
+            </p>
           </div>
         </div>
       ) : null}

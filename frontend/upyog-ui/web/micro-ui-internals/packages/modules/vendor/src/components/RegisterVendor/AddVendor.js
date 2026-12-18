@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormComposer, Toast, VerticalTimeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Toast, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import { useNavigate } from "react-router-dom";
 import VendorConfig from "../../config/VendorConfig";
 
@@ -52,15 +52,15 @@ const AddVendor = () => {
   const defaultValues = {
     serviceType: isFsmRoute
       ? {
-        code: "FSM",
-        name: "FSM",
-        i18nKey: "FSM",
-      }
+          code: "FSM",
+          name: "FSM",
+          i18nKey: "FSM",
+        }
       : {
-        code: "WT",
-        name: "WT",
-        i18nKey: "WT",
-      },
+          code: "WT",
+          name: "WT",
+          i18nKey: "WT",
+        },
     tripData: {
       noOfTrips: 1,
       amountPerTrip: null,

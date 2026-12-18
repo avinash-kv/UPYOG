@@ -1,4 +1,4 @@
-import { CardSectionHeader, CardText, Loader, PDFSvg, StatusTable } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardSectionHeader, CardText, Loader, PDFSvg, StatusTable } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 
@@ -14,13 +14,7 @@ function Document({ docs = [] }) {
               {docs?.map((document, index) => {
                 let documentLink = document?.fileURL;
                 return (
-                  <a
-                    target="_blank"
-                    rel="noreferrer"
-                    href={documentLink}
-                    className="obps-obpsdocuments-spacing"
-                    key={index}
-                  >
+                  <a target="_blank" rel="noreferrer" href={documentLink} className="obps-obpsdocuments-spacing" key={index}>
                     <div className="obps-document-details-flex-row-2">
                       <PDFSvg />
                     </div>
@@ -43,20 +37,21 @@ const OBPSDocumentsHolder = ({ documents = [] }) => {
   const { data, isLoading, error } = Digit.Hooks.useDocumentSearch(
     documents.map((doc) => {
       return { ...doc, docCategory: doc?.additionalDetails?.category || doc?.documentType.split(".").slice(0, 2).join("_") };
-    })
+    }),
   );
 
   if (isLoading) {
     return <Loader />;
   }
-  let consolidatedDocObject = data?.pdfFiles?.reduce((acc, curr) => {
-    if (acc[curr.docCategory]) {
-      acc[curr.docCategory].push(curr);
-    } else {
-      acc[curr.docCategory] = [curr];
-    }
-    return { ...acc };
-  }, {})||{};
+  let consolidatedDocObject =
+    data?.pdfFiles?.reduce((acc, curr) => {
+      if (acc[curr.docCategory]) {
+        acc[curr.docCategory].push(curr);
+      } else {
+        acc[curr.docCategory] = [curr];
+      }
+      return { ...acc };
+    }, {}) || {};
   return (
     <React.Fragment>
       {Object.keys(consolidatedDocObject)?.map((category, index) => (

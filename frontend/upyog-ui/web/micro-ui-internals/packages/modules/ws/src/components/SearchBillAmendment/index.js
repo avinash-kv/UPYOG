@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { Header, Card, CardLabel, TextInput, SubmitBar, Table, Loader, CardText, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, Card, CardLabel, TextInput, SubmitBar, Table, Loader, CardText, Toast } from "@djb25/digit-ui-react-components";
 
 const SearchBillAmendment = () => {
   const { t } = useTranslation();

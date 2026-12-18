@@ -1,4 +1,4 @@
-import { FormComposer, Loader, Toast, VerticalTimeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Loader, Toast, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";

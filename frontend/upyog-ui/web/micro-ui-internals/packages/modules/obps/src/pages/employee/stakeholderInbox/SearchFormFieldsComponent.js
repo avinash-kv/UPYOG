@@ -1,42 +1,44 @@
-import React, {Fragment} from "react"
-import { CardLabelError, SearchField, TextInput, MobileNumber } from "@nudmcdgnpm/digit-ui-react-components";
+import React, { Fragment } from "react";
+import { CardLabelError, SearchField, TextInput, MobileNumber } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
-const SearchFormFieldsComponents = ({registerRef, searchFormState, searchFieldComponents}) => {
-    const { t } = useTranslation()
-    const isMobile = window.Digit.Utils.browser.isMobile();
+const SearchFormFieldsComponents = ({ registerRef, searchFormState, searchFieldComponents }) => {
+  const { t } = useTranslation();
+  const isMobile = window.Digit.Utils.browser.isMobile();
 
-    return <>
-        <SearchField>
-            <label>{t("BPA_APPLICATION_NUMBER_LABEL")}</label>
-            <TextInput name="applicationNo" inputRef={registerRef({})} />
-        </SearchField>
-        <SearchField>
-            <label>{t("CORE_COMMON_MOBILE_NUMBER")}</label>
-            <MobileNumber name="mobileNumber" type="number" inputRef={registerRef({
-                minLength: {
-                    value: 10,
-                    message: t("CORE_COMMON_MOBILE_ERROR")
-                },
-                maxLength: {
-                    value: 10,
-                    message: t("CORE_COMMON_MOBILE_ERROR")
-                },
-                pattern: {
-                    value: /[6789][0-9]{9}/,
-                    message: t("CORE_COMMON_MOBILE_ERROR")
-                }
-            })} />
-           {searchFormState?.errors?.["mobileNumber"]?.message ? <CardLabelError>
-                {searchFormState?.errors?.["mobileNumber"]?.message}
-            </CardLabelError> : null}
-        </SearchField>
-        {searchFieldComponents ? (
-          <div className="search-action-wrapper SubmitAndClearAllContainer">
-            {searchFieldComponents}
-          </div>
+  return (
+    <>
+      <SearchField>
+        <label>{t("BPA_APPLICATION_NUMBER_LABEL")}</label>
+        <TextInput name="applicationNo" inputRef={registerRef({})} />
+      </SearchField>
+      <SearchField>
+        <label>{t("CORE_COMMON_MOBILE_NUMBER")}</label>
+        <MobileNumber
+          name="mobileNumber"
+          type="number"
+          inputRef={registerRef({
+            minLength: {
+              value: 10,
+              message: t("CORE_COMMON_MOBILE_ERROR"),
+            },
+            maxLength: {
+              value: 10,
+              message: t("CORE_COMMON_MOBILE_ERROR"),
+            },
+            pattern: {
+              value: /[6789][0-9]{9}/,
+              message: t("CORE_COMMON_MOBILE_ERROR"),
+            },
+          })}
+        />
+        {searchFormState?.errors?.["mobileNumber"]?.message ? (
+          <CardLabelError>{searchFormState?.errors?.["mobileNumber"]?.message}</CardLabelError>
         ) : null}
+      </SearchField>
+      {searchFieldComponents ? <div className="search-action-wrapper SubmitAndClearAllContainer">{searchFieldComponents}</div> : null}
     </>
-}
+  );
+};
 
-export default SearchFormFieldsComponents
+export default SearchFormFieldsComponents;

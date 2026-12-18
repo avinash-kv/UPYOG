@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Chart from "chart.js/auto";
-import { FaChartBar, MdDownloadIcon, Toast, DateRange } from "@nudmcdgnpm/digit-ui-react-components";
+import { FaChartBar, MdDownloadIcon, Toast, DateRange } from "@djb25/digit-ui-react-components";
 import EkycFilterModal from "./EkycFilterModal";
 import { downloadEkycReport } from "../utils/ekycExcelData";
 

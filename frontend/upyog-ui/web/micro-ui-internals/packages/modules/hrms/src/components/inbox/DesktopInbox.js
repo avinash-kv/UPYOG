@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import ApplicationTable from "../inbox/ApplicationTable";
-import { Card, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Loader } from "@djb25/digit-ui-react-components";
 import InboxLinks from "../inbox/ApplicationLinks";
 import SearchApplication from "./search";
 import { Link } from "react-router-dom";
@@ -24,13 +24,7 @@ const getEmployeeZone = (employee) => {
   }
 
   for (const j of jurisdictions) {
-    if (
-      j?.boundary &&
-      j.boundary !== "null" &&
-      j.boundary !== employee?.tenantId &&
-      j.boundary !== "dl.djb" &&
-      j?.boundaryType !== "City"
-    ) {
+    if (j?.boundary && j.boundary !== "null" && j.boundary !== employee?.tenantId && j.boundary !== "dl.djb" && j?.boundaryType !== "City") {
       return j.boundary;
     }
   }
@@ -106,9 +100,10 @@ const DesktopInbox = ({ tableConfig, filterComponent, getCSVExportData: getCSVEx
           return GetCell(
             `${
               t(
-                "COMMON_MASTERS_DESIGNATION_" + row.original?.assignments?.sort((a, b) => new Date(a.fromDate) - new Date(b.fromDate))[0]?.designation
+                "COMMON_MASTERS_DESIGNATION_" +
+                  row.original?.assignments?.sort((a, b) => new Date(a.fromDate) - new Date(b.fromDate))[0]?.designation,
               ) || ""
-            }`
+            }`,
           );
         },
       },
@@ -123,9 +118,9 @@ const DesktopInbox = ({ tableConfig, filterComponent, getCSVExportData: getCSVEx
           return GetCell(
             `${
               t(
-                "COMMON_MASTERS_DEPARTMENT_" + row.original?.assignments?.sort((a, b) => new Date(a.fromDate) - new Date(b.fromDate))[0]?.department
+                "COMMON_MASTERS_DEPARTMENT_" + row.original?.assignments?.sort((a, b) => new Date(a.fromDate) - new Date(b.fromDate))[0]?.department,
               ) || ""
-            }`
+            }`,
           );
         },
       },
@@ -193,7 +188,7 @@ const DesktopInbox = ({ tableConfig, filterComponent, getCSVExportData: getCSVEx
         exportAccessor: (row) => (row?.isActive ? "ACTIVE" : "INACTIVE"),
       },
     ],
-    [t]
+    [t],
   );
 
   const getCSVExportData = React.useCallback(async () => {

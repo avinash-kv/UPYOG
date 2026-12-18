@@ -2,7 +2,7 @@ import React, { useEffect, useState, Fragment, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import ApplicationDetailsTemplate from "../../../../../templates/ApplicationDetails";
 import { useNavigate } from "react-router-dom";
-import { Header, ActionBar, MultiLink, SubmitBar, Menu, Modal, Toast, LayoutWrapper } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, ActionBar, MultiLink, SubmitBar, Menu, Modal, Toast, LayoutWrapper } from "@djb25/digit-ui-react-components";
 import * as func from "../../../utils";
 import { ifUserRoleExists, downloadAndOpenPdf } from "../../../utils";
 import WSInfoLabel from "../../../pageComponents/WSInfoLabel";
@@ -166,7 +166,9 @@ const GetConnectionDetails = () => {
     const finalTenantId = getTenantId || tenantId || applicationDetails?.applicationData?.tenantId;
     const connNo = applicationDetails?.applicationData?.connectionNo || applicationNumber;
     const finalServiceType = serviceType || (connNo?.includes("SW") ? "SEWERAGE" : "WATER");
-    navigate(`/digit-ui/employee/ws/required-documents?connectionNumber=${connNo}&tenantId=${finalTenantId}&service=${finalServiceType}`, { state: JSON.stringify({ data: applicationDetails }), });
+    navigate(`/digit-ui/employee/ws/required-documents?connectionNumber=${connNo}&tenantId=${finalTenantId}&service=${finalServiceType}`, {
+      state: JSON.stringify({ data: applicationDetails }),
+    });
   };
 
   const closeMenu = () => {
@@ -357,9 +359,11 @@ const GetConnectionDetails = () => {
           actionCancelLabel={t(`${"CS_COMMON_CANCEL"}`)}
           actionSaveLabel={t(`${"WS_COMMON_COLLECT_LABEL"}`)}
           actionSaveOnSubmit={() => {
-            navigate(`/digit-ui/employee/payment/collect/${serviceType === "WATER" ? "WS" : "SW"}/${encodeURIComponent(
+            navigate(
+              `/digit-ui/employee/payment/collect/${serviceType === "WATER" ? "WS" : "SW"}/${encodeURIComponent(
                 applicationNumber,
-              )}/${getTenantId}?tenantId=${getTenantId}&ISWSCON`);
+              )}/${getTenantId}?tenantId=${getTenantId}&ISWSCON`,
+            );
             setshowModal(false);
           }}
           popupStyles={mobileView ? { width: "95%", maxWidth: "720px" } : {}}

@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { TextInput, Label, SubmitBar, LinkLabel, ActionBar, CloseSvg, DatePicker, MobileNumber } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, Label, SubmitBar, LinkLabel, ActionBar, CloseSvg, DatePicker, MobileNumber } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
-// import MobileNumber from "@nudmcdgnpm/digit-ui-react-components/src/atoms/MobileNumber";
+// import MobileNumber from "@djb25/digit-ui-react-components/src/atoms/MobileNumber";
 // import _ from "lodash";
 
 const fieldComponents = {
   date: DatePicker,
-  mobileNumber: MobileNumber
+  mobileNumber: MobileNumber,
 };
 const SearchLicenseApplication = ({
   onSearch,
@@ -19,30 +19,20 @@ const SearchLicenseApplication = ({
   defaultSearchParams,
   clearSearch: _clearSearch,
   setSearchFieldsBackToOriginalState,
-  setSetSearchFieldsBackToOriginalState
+  setSetSearchFieldsBackToOriginalState,
 }) => {
-  const {
-    t
-  } = useTranslation();
-  const {
-    register,
-    handleSubmit,
-    reset,
-    watch,
-    control,
-    setError,
-    clearErrors,
-    formState,
-    setValue
-  } = useForm({
-    defaultValues: searchParams
+  const { t } = useTranslation();
+  const { register, handleSubmit, reset, watch, control, setError, clearErrors, formState, setValue } = useForm({
+    defaultValues: searchParams,
   });
   const form = watch();
   const mobileView = innerWidth <= 640;
-  const [justToResetSearchFieldsInCaseOfFilterTrigger, setSearchFieldsInCaseOfFilterTrigger] = useState([{
-    applicationNumber: "",
-    mobileNumber: ""
-  }]);
+  const [justToResetSearchFieldsInCaseOfFilterTrigger, setSearchFieldsInCaseOfFilterTrigger] = useState([
+    {
+      applicationNumber: "",
+      mobileNumber: "",
+    },
+  ]);
   useEffect(() => {
     if (setSearchFieldsBackToOriginalState) {
       setNotRemovedStateToSearchFields();
@@ -51,53 +41,46 @@ const SearchLicenseApplication = ({
   }, [setSearchFieldsBackToOriginalState]);
   const setNotRemovedStateToSearchFields = () => {
     if (Array.isArray(justToResetSearchFieldsInCaseOfFilterTrigger)) {
-      let [{
-        applicationNumber,
-        mobileNumber
-      }] = justToResetSearchFieldsInCaseOfFilterTrigger;
+      let [{ applicationNumber, mobileNumber }] = justToResetSearchFieldsInCaseOfFilterTrigger;
       setValue("applicationNumber", applicationNumber);
       setValue("mobileNumber", mobileNumber);
     } else {
-      let {
-        applicationNumber,
-        mobileNumber
-      } = justToResetSearchFieldsInCaseOfFilterTrigger;
+      let { applicationNumber, mobileNumber } = justToResetSearchFieldsInCaseOfFilterTrigger;
       setValue("applicationNumber", applicationNumber);
       setValue("mobileNumber", mobileNumber);
     }
   };
   useEffect(() => {
-    searchFields?.forEach(({
-      pattern,
-      name,
-      maxLength,
-      minLength,
-      errorMessages,
-      ...el
-    }) => {
+    searchFields?.forEach(({ pattern, name, maxLength, minLength, errorMessages, ...el }) => {
       const value = form[name];
       const error = formState.errors[name];
       if (pattern) {
-        if (!new RegExp(pattern).test(value) && !error) setError(name, {
-          type: "pattern",
-          message: t(errorMessages?.pattern) || t(`PATTERN_${name.toUpperCase()}_FAILED`)
-        }); else if (new RegExp(pattern).test(value) && error?.type === "pattern") clearErrors([name]);
+        if (!new RegExp(pattern).test(value) && !error)
+          setError(name, {
+            type: "pattern",
+            message: t(errorMessages?.pattern) || t(`PATTERN_${name.toUpperCase()}_FAILED`),
+          });
+        else if (new RegExp(pattern).test(value) && error?.type === "pattern") clearErrors([name]);
       }
       if (minLength) {
-        if (value?.length < minLength && !error) setError(name, {
-          type: "minLength",
-          message: t(errorMessages?.minLength || `MINLENGTH_${name.toUpperCase()}_FAILED`)
-        }); else if (value?.length >= minLength && error?.type === "minLength") clearErrors([name]);
+        if (value?.length < minLength && !error)
+          setError(name, {
+            type: "minLength",
+            message: t(errorMessages?.minLength || `MINLENGTH_${name.toUpperCase()}_FAILED`),
+          });
+        else if (value?.length >= minLength && error?.type === "minLength") clearErrors([name]);
       }
       if (maxLength) {
-        if (value?.length > maxLength && !error) setError(name, {
-          type: "maxLength",
-          message: t(errorMessages?.maxLength || `MAXLENGTH_${name.toUpperCase()}_FAILED`)
-        }); else if (value?.length <= maxLength && error?.type === "maxLength") clearErrors([name]);
+        if (value?.length > maxLength && !error)
+          setError(name, {
+            type: "maxLength",
+            message: t(errorMessages?.maxLength || `MAXLENGTH_${name.toUpperCase()}_FAILED`),
+          });
+        else if (value?.length <= maxLength && error?.type === "maxLength") clearErrors([name]);
       }
     });
   }, [form, formState, setError, clearErrors]);
-  const onSubmitInput = data => {
+  const onSubmitInput = (data) => {
     if (data.mobileNumber.length == 0 || data.mobileNumber.length == 10) {
       if (!data.mobileNumber) {
         delete data.mobileNumber;
@@ -106,10 +89,10 @@ const SearchLicenseApplication = ({
       const applicationNumber = data?.applicationNumber;
       setSearchFieldsInCaseOfFilterTrigger({
         mobileNumber,
-        applicationNumber
+        applicationNumber,
       });
       data.delete = [];
-      searchFields?.forEach(field => {
+      searchFields?.forEach((field) => {
         if (!data[field.name]) data.delete.push(field.name);
       });
       onSearch(data);
@@ -119,100 +102,125 @@ const SearchLicenseApplication = ({
     }
   };
   function clearSearch() {
-    const resetValues = searchFields.reduce((acc, field) => ({
-      ...acc,
-      [field?.name]: ""
-    }), {});
+    const resetValues = searchFields.reduce(
+      (acc, field) => ({
+        ...acc,
+        [field?.name]: "",
+      }),
+      {},
+    );
     reset(resetValues);
     if (isInboxPage) {
       const _newParams = {
-        ...searchParams
+        ...searchParams,
       };
       _newParams.delete = [];
-      searchFields?.forEach(e => {
+      searchFields?.forEach((e) => {
         _newParams.delete.push(e?.name);
       });
       setSearchFieldsInCaseOfFilterTrigger({
         applicationNumber: "",
-        mobileNumber: ""
+        mobileNumber: "",
       });
       onSearch({
-        ..._newParams
+        ..._newParams,
       });
     } else {
       _clearSearch();
     }
   }
-  const clearAll = mobileView => {
-    const mobileViewStyles = mobileView ? {
-      margin: 0
-    } : {};
-    return <LinkLabel className="search-clear-link" style={mobileViewStyles} onClick={clearSearch}>
-      {t("ES_COMMON_CLEAR_SEARCH")}
-    </LinkLabel>;
+  const clearAll = (mobileView) => {
+    const mobileViewStyles = mobileView
+      ? {
+          margin: 0,
+        }
+      : {};
+    return (
+      <LinkLabel className="search-clear-link" style={mobileViewStyles} onClick={clearSearch}>
+        {t("ES_COMMON_CLEAR_SEARCH")}
+      </LinkLabel>
+    );
   };
-  return <form onSubmit={handleSubmit(onSubmitInput)}>
-    <React.Fragment>
-      <div className={`search-container ${isInboxPage ? "search-container-auto-margin" : "search-container-auto"}`}>
-        <div className="search-complaint-container">
-          {(type === "mobile" || mobileView) && <div className="complaint-header">
-            <h2>{t("ES_COMMON_SEARCH_BY")}</h2>
-            <span onClick={onClose}>
-              <CloseSvg />
-            </span>
-          </div>}
-          <div className="complaint-input-container tl-search-input">
-            {searchFields?.filter(e => true)?.map((input, index) => <div key={input.name} className="input-fields">
-              <span className={"complaint-input"}>
-                <Label>{t(input.label)}</Label>
-                {!input.type ? (
-                  <Controller
-                    render={({ field }) => {
-                      return <TextInput onChange={field.onChange} value={field.value} />;
-                    }}
-                    name={input.name}
-                    control={control}
-                    defaultValue={""}
-                  />
-                ) : (
-                  <Controller
-                    render={({ field }) => {
-                      const Comp = fieldComponents?.[input.type];
-                      return <Comp onChange={field.onChange} value={field.value} />;
-                    }}
-                    name={input.name}
-                    control={control}
-                    defaultValue={""}
-                  />
-                )}
-              </span>
-              {formState?.dirtyFields?.[input.name] ? <span className="inbox-search-form-error tl-search-link-bold-text-sm">
-                {formState?.errors?.[input.name]?.message}
-              </span> : null}
-            </div>)}
-            {type === "desktop" && !mobileView && !isInboxPage && <div className="search-action-wrapper">
-              <SubmitBar className="submit-bar-search" label={t("ES_COMMON_SEARCH")} disabled={!!Object.keys(formState.errors).length || Object.keys(form).every(key => !form?.[key])} submit />
-
-              <div className="tl-search-full-width-right-text">
-                {clearAll()}
+  return (
+    <form onSubmit={handleSubmit(onSubmitInput)}>
+      <React.Fragment>
+        <div className={`search-container ${isInboxPage ? "search-container-auto-margin" : "search-container-auto"}`}>
+          <div className="search-complaint-container">
+            {(type === "mobile" || mobileView) && (
+              <div className="complaint-header">
+                <h2>{t("ES_COMMON_SEARCH_BY")}</h2>
+                <span onClick={onClose}>
+                  <CloseSvg />
+                </span>
               </div>
-            </div>}
-            {isInboxPage && <div className="search-action-wrapper tl-search-full-width">
-              {type === "desktop" && !mobileView && <SubmitBar className="submit-bar-search" label={t("ES_COMMON_SEARCH")} submit />}
-              {type === "desktop" && !mobileView && <span className="clear-search tl-search-item">
-                {clearAll()}
-              </span>}
-            </div>}
+            )}
+            <div className="complaint-input-container tl-search-input">
+              {searchFields
+                ?.filter((e) => true)
+                ?.map((input, index) => (
+                  <div key={input.name} className="input-fields">
+                    <span className={"complaint-input"}>
+                      <Label>{t(input.label)}</Label>
+                      {!input.type ? (
+                        <Controller
+                          render={({ field }) => {
+                            return <TextInput onChange={field.onChange} value={field.value} />;
+                          }}
+                          name={input.name}
+                          control={control}
+                          defaultValue={""}
+                        />
+                      ) : (
+                        <Controller
+                          render={({ field }) => {
+                            const Comp = fieldComponents?.[input.type];
+                            return <Comp onChange={field.onChange} value={field.value} />;
+                          }}
+                          name={input.name}
+                          control={control}
+                          defaultValue={""}
+                        />
+                      )}
+                    </span>
+                    {formState?.dirtyFields?.[input.name] ? (
+                      <span className="inbox-search-form-error tl-search-link-bold-text-sm">{formState?.errors?.[input.name]?.message}</span>
+                    ) : null}
+                  </div>
+                ))}
+              {type === "desktop" && !mobileView && !isInboxPage && (
+                <div className="search-action-wrapper">
+                  <SubmitBar
+                    className="submit-bar-search"
+                    label={t("ES_COMMON_SEARCH")}
+                    disabled={!!Object.keys(formState.errors).length || Object.keys(form).every((key) => !form?.[key])}
+                    submit
+                  />
+
+                  <div className="tl-search-full-width-right-text">{clearAll()}</div>
+                </div>
+              )}
+              {isInboxPage && (
+                <div className="search-action-wrapper tl-search-full-width">
+                  {type === "desktop" && !mobileView && <SubmitBar className="submit-bar-search" label={t("ES_COMMON_SEARCH")} submit />}
+                  {type === "desktop" && !mobileView && <span className="clear-search tl-search-item">{clearAll()}</span>}
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-      {(type === "mobile" || mobileView) && <ActionBar className="clear-search-container">
-        <button className="clear-search tl-search-link-flex-1">
-          {clearAll(mobileView)}
-        </button>
-        <SubmitBar disabled={!!Object.keys(formState.errors).length} label={t("ES_COMMON_SEARCH")} submit={true} className="tl-search-link-flex-1" />
-      </ActionBar>}
-    </React.Fragment>
-  </form>;
+        {(type === "mobile" || mobileView) && (
+          <ActionBar className="clear-search-container">
+            <button className="clear-search tl-search-link-flex-1">{clearAll(mobileView)}</button>
+            <SubmitBar
+              disabled={!!Object.keys(formState.errors).length}
+              label={t("ES_COMMON_SEARCH")}
+              submit={true}
+              className="tl-search-link-flex-1"
+            />
+          </ActionBar>
+        )}
+      </React.Fragment>
+    </form>
+  );
 };
 export default SearchLicenseApplication;

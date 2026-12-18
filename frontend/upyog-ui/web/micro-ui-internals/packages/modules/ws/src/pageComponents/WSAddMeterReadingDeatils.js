@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Table, Loader, SearchField, TextInput, SearchForm, SubmitBar, Dropdown } from "@nudmcdgnpm/digit-ui-react-components";
+import { Table, Loader, SearchField, TextInput, SearchForm, SubmitBar, Dropdown } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";

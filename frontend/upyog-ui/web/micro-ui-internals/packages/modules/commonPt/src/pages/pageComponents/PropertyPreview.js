@@ -12,7 +12,7 @@ import {
   ActionBar,
   Toast,
   VerticalTimeline,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { convertToPropertyLightWeight } from "../utils";
 
 const getText = (val) => {

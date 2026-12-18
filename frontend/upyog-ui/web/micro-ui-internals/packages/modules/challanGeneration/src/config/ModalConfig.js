@@ -1,5 +1,5 @@
 import React from "react";
-import { UploadFile } from "@nudmcdgnpm/digit-ui-react-components";
+import { UploadFile } from "@djb25/digit-ui-react-components";
 
 /**
  * ModalConfig:
@@ -34,8 +34,7 @@ export const ModalConfig = ({ t, action, setAmount, getChallanData, selectFile, 
                   }}
                 />
                 <span className="cg-note">
-                  <span className="cg-note-red">Note:</span>Please enter amount less than{" "}
-                  <span className="cg-note-strong"> {finalAmount}</span>{" "}
+                  <span className="cg-note-red">Note:</span>Please enter amount less than <span className="cg-note-strong"> {finalAmount}</span>{" "}
                 </span>
               </div>
             ),

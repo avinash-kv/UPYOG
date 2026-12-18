@@ -1,15 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import {
-  TextInput,
-  Label,
-  SubmitBar,
-  LinkLabel,
-  ActionBar,
-  CloseSvg,
-  DatePicker,
-  MobileNumber
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, Label, SubmitBar, LinkLabel, ActionBar, CloseSvg, DatePicker, MobileNumber } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -36,16 +27,7 @@ const fieldComponents = {
  * @param {Function} props.clearSearch - Handler for clearing search
  * @returns {JSX.Element} Search form component
  */
-const SearchApplication = ({
-  onSearch,
-  type,
-  onClose,
-  searchFields,
-  searchParams,
-  isInboxPage,
-  defaultSearchParams,
-  clearSearch: _clearSearch,
-}) => {
+const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams, isInboxPage, defaultSearchParams, clearSearch: _clearSearch }) => {
   const { t } = useTranslation();
   const { handleSubmit, reset, watch, control, setError, clearErrors, formState, setValue } = useForm({
     defaultValues: isInboxPage ? searchParams : { locality: null, city: null, ...searchParams },
@@ -158,11 +140,7 @@ const SearchApplication = ({
                     </span>
                     {/* Render validation errors */}
                     {formState?.dirtyFields?.[input.name] ? (
-                      <span
-                        className="inbox-search-form-error ew-search-top-spacing"
-                      >
-                        {formState?.errors?.[input.name]?.message}
-                      </span>
+                      <span className="inbox-search-form-error ew-search-top-spacing">{formState?.errors?.[input.name]?.message}</span>
                     ) : null}
                   </div>
                 ))}
@@ -192,10 +170,13 @@ const SearchApplication = ({
         {/* Render the action bar for mobile view */}
         {(type === "mobile" || mobileView) && (
           <ActionBar className="clear-search-container">
-            <button className="clear-search ew-ewdesktop-inbox-wrapper">
-              {clearAll(mobileView)}
-            </button>
-            <SubmitBar disabled={!!Object.keys(formState.errors).length} label={t("ES_COMMON_SEARCH")} className="ew-ewdesktop-inbox-wrapper" submit={true} />
+            <button className="clear-search ew-ewdesktop-inbox-wrapper">{clearAll(mobileView)}</button>
+            <SubmitBar
+              disabled={!!Object.keys(formState.errors).length}
+              label={t("ES_COMMON_SEARCH")}
+              className="ew-ewdesktop-inbox-wrapper"
+              submit={true}
+            />
           </ActionBar>
         )}
       </React.Fragment>

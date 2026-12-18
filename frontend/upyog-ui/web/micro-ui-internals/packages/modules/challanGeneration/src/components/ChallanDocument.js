@@ -1,4 +1,4 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { pdfDownloadLink } from "../utils";
@@ -36,7 +36,7 @@ function ChallanDocument({ value = {}, Code, index }) {
       <React.Fragment>
         <div className="document-grid">
           {data?.pdfFiles && (
-            <div className="challan-doc-modal" >
+            <div className="challan-doc-modal">
               {documents?.map((document, index) => {
                 let documentLink = pdfDownloadLink(data.pdfFiles, document?.fileStoreId);
                 return (
@@ -45,13 +45,13 @@ function ChallanDocument({ value = {}, Code, index }) {
                       <div className="document-icon-wrapper">
                         <PDFSvg width={isMobile ? 50 : 80} height={isMobile ? 60 : 100} />
                       </div>
-                       <p className="document-name" title={t(document?.documentType)}>
-                    {(() => {
-                      const text = t(document?.documentType);
-                      const maxLength = isMobile ? 8 : 12;
-                      return text?.length > maxLength ? `${text.substring(0, maxLength)}...` : text;
-                    })()}
-                  </p>
+                      <p className="document-name" title={t(document?.documentType)}>
+                        {(() => {
+                          const text = t(document?.documentType);
+                          const maxLength = isMobile ? 8 : 12;
+                          return text?.length > maxLength ? `${text.substring(0, maxLength)}...` : text;
+                        })()}
+                      </p>
                       <div className="document-action-label">View</div>
                     </div>
                   </a>

@@ -1,7 +1,7 @@
 import React from "react";
 import statsConfig from "./configs/StatsConfig"; // <-- import stats data
 import { useTranslation } from "react-i18next";
-import { Card } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card } from "@djb25/digit-ui-react-components";
 
 const StatsSection = () => {
   const { t } = useTranslation();

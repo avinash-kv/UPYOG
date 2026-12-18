@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CardLabel, UploadFile, Toast, FormStep, LabelFieldPair, SubmitBar, DeleteIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, UploadFile, Toast, FormStep, LabelFieldPair, SubmitBar, DeleteIcon } from "@djb25/digit-ui-react-components";
 import Timeline from "../components/EWASTETimeline";
 
 /**
@@ -47,7 +47,7 @@ const EWASTEDocuments = ({ t, config, onSelect, formData }) => {
 
   /**
    * Handles file upload process including validation and storage
-   * 
+   *
    * @param {File} file File object to upload
    * @param {number} index Position in the upload array
    */
@@ -75,7 +75,7 @@ const EWASTEDocuments = ({ t, config, onSelect, formData }) => {
 
   /**
    * Processes file selection and triggers upload
-   * 
+   *
    * @param {Event} e File input change event
    * @param {number} index Position in the files array
    */
@@ -100,7 +100,7 @@ const EWASTEDocuments = ({ t, config, onSelect, formData }) => {
 
   /**
    * Removes a file upload field from the form
-   * 
+   *
    * @param {number} index Position of field to remove
    */
   const removeFileField = (index) => {
@@ -130,7 +130,9 @@ const EWASTEDocuments = ({ t, config, onSelect, formData }) => {
         {files.map((file, index) => (
           <LabelFieldPair key={index} className="ew-ewastedocuments-bottom-spacing">
             <CardLabel className="card-label-smaller">
-              {t("EWASTE_PR_DOCUMENT") + (index !== 0 ? " " + (index + 1) : " 1")} <span className="ew-ewastecitizen-address-required-asterisk">*</span> <span className="ew-ewastedocuments-text-style">{t("ONLY_PNG_JPEG_JPG_")}</span>
+              {t("EWASTE_PR_DOCUMENT") + (index !== 0 ? " " + (index + 1) : " 1")}{" "}
+              <span className="ew-ewastecitizen-address-required-asterisk">*</span>{" "}
+              <span className="ew-ewastedocuments-text-style">{t("ONLY_PNG_JPEG_JPG_")}</span>
             </CardLabel>
 
             <div className="field ew-ewasteproduct-list-flex-row">

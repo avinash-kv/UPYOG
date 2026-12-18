@@ -1,6 +1,6 @@
 import React from "react";
 import { useForm, Controller } from "react-hook-form";
-import { TextInput, Label, SubmitBar, LinkLabel, ActionBar, CloseSvg, DatePicker } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, Label, SubmitBar, LinkLabel, ActionBar, CloseSvg, DatePicker } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 // import _ from "lodash";
 
@@ -62,19 +62,21 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
                 </span>
               </div>
             )}
-            <div className={`${"complaint-input-container for-pt " + (!(type === "desktop" && !mobileView) ? "for-search" : "")} mc-search-fullwidth`}>
+            <div
+              className={`${"complaint-input-container for-pt " + (!(type === "desktop" && !mobileView) ? "for-search" : "")} mc-search-fullwidth`}
+            >
               {searchFields
                 ?.filter((e) => true)
                 ?.map((input, index) => (
                   <div key={input.name} className="input-fields">
-                    <span key={index} className={"complaint-input"}>  {/* //{index === 0 ? "complaint-input" : "mobile-input"} */}
+                    <span key={index} className={"complaint-input"}>
+                      {" "}
+                      {/* //{index === 0 ? "complaint-input" : "mobile-input"} */}
                       <Label>{input.label}</Label>
                       {input.type !== "date" ? (
                         <div className="field-container">
                           {input?.componentInFront ? (
-                            <span className="citizen-card-input citizen-card-input--front mc-search-wrapper">
-                              {input?.componentInFront}
-                            </span>
+                            <span className="citizen-card-input citizen-card-input--front mc-search-wrapper">{input?.componentInFront}</span>
                           ) : null}
                           <Controller
                             name={input.name}
@@ -109,23 +111,18 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
                   <div>{clearAll()}</div>
                 </div>
               )}
-              {type === "desktop" && !mobileView &&
+              {type === "desktop" && !mobileView && (
                 <div className="search-submit-wrapper mc-search-spacing-2">
-                  <SubmitBar
-                    className="submit-bar-search"
-                    label={t("UC_SEARCH_LABEL")}
-                    submit
-                  />
+                  <SubmitBar className="submit-bar-search" label={t("UC_SEARCH_LABEL")} submit />
                   {!isInboxPage && <div>{clearAll()}</div>}
-                </div>}
+                </div>
+              )}
             </div>
           </div>
         </div>
         {(type === "mobile" || mobileView) && (
           <ActionBar className="clear-search-container">
-            <button className="clear-search mc-desktop-inbox-wrapper-2">
-              {clearAll(mobileView)}
-            </button>
+            <button className="clear-search mc-desktop-inbox-wrapper-2">{clearAll(mobileView)}</button>
             <SubmitBar label={t("UC_SEARCH_LABEL")} className="mc-desktop-inbox-wrapper-2" submit={true} />
           </ActionBar>
         )}

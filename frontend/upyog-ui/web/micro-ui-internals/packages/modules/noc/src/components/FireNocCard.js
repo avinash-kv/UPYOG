@@ -1,17 +1,17 @@
 /**
  * @file FireNocCard.js
  * @description Displays the Fire Noc module card with KPIs and navigation links
- * 
+ *
  * @components
  * - `EmployeeModuleCard`: Renders the module card with icon, KPIs, and navigation links.
  * - `PropertyHouse`: Icon representing property or house.
- * 
+ *
  */
 
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { EmployeeModuleCard, PropertyHouse } from "@nudmcdgnpm/digit-ui-react-components";
+import { EmployeeModuleCard, PropertyHouse } from "@djb25/digit-ui-react-components";
 
 const FireNocCard = () => {
   const { t } = useTranslation();
@@ -24,7 +24,7 @@ const FireNocCard = () => {
 
     config: {
       select: (data) => {
-        return {totalCount:data?.totalCount,nearingSlaCount:data?.nearingSlaCount} || "-";
+        return { totalCount: data?.totalCount, nearingSlaCount: data?.nearingSlaCount } || "-";
       },
       enabled: Digit.Utils.NOCAccess(),
     },
@@ -34,11 +34,10 @@ const FireNocCard = () => {
     if (!isFetching && isSuccess) setTotal(data);
   }, [isFetching]);
 
-
   if (!Digit.Utils.NOCAccess()) {
     return null;
   }
-  const links=[
+  const links = [
     {
       label: t("ES_COMMON_INBOX"),
       link: `/upyog-ui/employee/noc/firenoc/inbox`,
@@ -47,8 +46,8 @@ const FireNocCard = () => {
       label: t("ES_SEARCH_APPLICATIONS"),
       link: `/upyog-ui/employee/noc/firenoc/my-applications`,
     },
-  ]
-  const FIRENOC_CEMP = Digit.UserService.hasAccess(["NOC_CEMP","NOC_DOC_VERIFIER","NOC_FIELD_INSPECTOR","NOC_APPROVER"]) || false;
+  ];
+  const FIRENOC_CEMP = Digit.UserService.hasAccess(["NOC_CEMP", "NOC_DOC_VERIFIER", "NOC_FIELD_INSPECTOR", "NOC_APPROVER"]) || false;
   const propsForModuleCard = {
     Icon: <PropertyHouse />,
     moduleName: t("NOC_FIRE_NOC_CARD"),
@@ -59,7 +58,7 @@ const FireNocCard = () => {
         link: `/upyog-ui/employee/noc/firenoc/inbox`,
       },
     ],
-    links:links.filter(link=>!link?.role||FIRENOC_CEMP),
+    links: links.filter((link) => !link?.role || FIRENOC_CEMP),
   };
 
   return <EmployeeModuleCard {...propsForModuleCard} />;

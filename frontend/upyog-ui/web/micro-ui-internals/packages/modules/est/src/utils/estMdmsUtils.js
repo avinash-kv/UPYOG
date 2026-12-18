@@ -1,4 +1,4 @@
-import { mergeRouteConfig } from "@nudmcdgnpm/digit-ui-react-components";
+import { mergeRouteConfig } from "@djb25/digit-ui-react-components";
 
 /** Offline fallback when Estate.SearchApplicationConfig MDMS is empty. */
 const LOCAL_SEARCH_CONFIG = {
@@ -223,13 +223,9 @@ export const resolveSearchApplicationConfig = (mdmsData, override = {}) => {
 
   if (!entry) return local;
 
-  const mdmsRoute =
-    entry.routeConfig ||
-    (Array.isArray(entry.form) ? entry : null);
+  const mdmsRoute = entry.routeConfig || (Array.isArray(entry.form) ? entry : null);
 
-  const routeConfig = mdmsRoute
-    ? mergeRouteConfig(mdmsRoute, local.routeConfig || {})
-    : local.routeConfig;
+  const routeConfig = mdmsRoute ? mergeRouteConfig(mdmsRoute, local.routeConfig || {}) : local.routeConfig;
 
   return {
     header: entry.header || local.header,
@@ -262,10 +258,7 @@ export const resolveCitizenMyApplicationsConfig = (mdmsData) => {
       ...LOCAL_CITIZEN_MY_APPLICATIONS_CONFIG.paginationDefaults,
       ...(entry.paginationDefaults || {}),
     },
-    filters:
-      Array.isArray(entry.filters) && entry.filters.length > 0
-        ? entry.filters
-        : LOCAL_CITIZEN_MY_APPLICATIONS_CONFIG.filters,
+    filters: Array.isArray(entry.filters) && entry.filters.length > 0 ? entry.filters : LOCAL_CITIZEN_MY_APPLICATIONS_CONFIG.filters,
     actionButton: {
       ...LOCAL_CITIZEN_MY_APPLICATIONS_CONFIG.actionButton,
       ...(entry.actionButton || {}),
@@ -319,8 +312,7 @@ export const resolveLocalityDisplay = (asset, t = (k) => k) => {
   return raw;
 };
 
-const pickValue = (...values) =>
-  values.find((v) => v !== null && v !== undefined && v !== "");
+const pickValue = (...values) => values.find((v) => v !== null && v !== undefined && v !== "");
 
 /** Parse additionalDetails whether API returns object or JSON string. */
 export const parseAdditionalDetails = (raw) => {
@@ -329,9 +321,7 @@ export const parseAdditionalDetails = (raw) => {
   if (typeof raw === "string") {
     try {
       const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-        ? parsed
-        : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
     } catch (e) {
       return {};
     }
@@ -353,13 +343,12 @@ export const getFileReferenceNumber = (allotment = {}, asset = {}) => {
       // Legacy uppercase key — read-only fallback for older records.
       allotmentDetails.FILE_REFERENCE_NUMBER,
       assetDetails.fileReferenceNumber,
-      assetDetails.FILE_REFERENCE_NUMBER
+      assetDetails.FILE_REFERENCE_NUMBER,
     ) || ""
   );
 };
 
-export const getAllotmentNo = (item = {}) =>
-  String(item?.allotmentNo ?? item?.additionalDetails?.allotmentNo ?? "").trim();
+export const getAllotmentNo = (item = {}) => String(item?.allotmentNo ?? item?.additionalDetails?.allotmentNo ?? "").trim();
 
 /** Prefer explicit asset; fall back to nested Allotments[].asset from _search. */
 export const resolveAllotmentAsset = (asset = {}, allotment = {}) => {
@@ -371,31 +360,19 @@ export const resolveAllotmentAsset = (asset = {}, allotment = {}) => {
 export const buildAllotmentAssetDisplay = (asset = {}, allotment = {}, t = (k) => k) => {
   const resolvedAsset = resolveAllotmentAsset(asset, allotment);
   const localityLabel = resolveLocalityDisplay(resolvedAsset, t);
-  const floor = pickValue(
-    allotment.buildingFloor,
-    resolvedAsset.buildingFloor,
-    resolvedAsset.floor
-  );
+  const floor = pickValue(allotment.buildingFloor, resolvedAsset.buildingFloor, resolvedAsset.floor);
   // Prefer Asset.refAssetNo from asset/_search (employee application-details).
-  const assetRefNumber = pickValue(
-    resolvedAsset.refAssetNo,
-    resolvedAsset.assetRef,
-    allotment.assetReferenceNo,
-    allotment.assetRefNumber
-  );
+  const assetRefNumber = pickValue(resolvedAsset.refAssetNo, resolvedAsset.assetRef, allotment.assetReferenceNo, allotment.assetRefNumber);
   const fileReferenceNumber = getFileReferenceNumber(allotment, resolvedAsset);
 
   return {
-    allotmentNo: pickValue(
-      allotment.allotmentNo,
-      allotment.additionalDetails?.allotmentNo
-    ),
+    allotmentNo: pickValue(allotment.allotmentNo, allotment.additionalDetails?.allotmentNo),
     // Estate number (form EST_ESTATE_NUMBER) — distinct from asset-services assetNo.
     estateNo: pickValue(
       allotment.estateNo,
       resolvedAsset.estateNo,
       // Legacy allotments stored estate identity under assetNo.
-      allotment.assetNo
+      allotment.assetNo,
     ),
     // Actual asset API number when present (not used as estate number label).
     assetNo: pickValue(resolvedAsset.assetNo, allotment.assetNo),
@@ -404,17 +381,10 @@ export const buildAllotmentAssetDisplay = (asset = {}, allotment = {}, t = (k) =
     assetReferenceNo: assetRefNumber,
     refAssetNo: assetRefNumber,
     assetRef: assetRefNumber,
-    buildingName: pickValue(
-      allotment.buildingName,
-      resolvedAsset.buildingName,
-      resolvedAsset.assetName
-    ),
+    buildingName: pickValue(allotment.buildingName, resolvedAsset.buildingName, resolvedAsset.assetName),
     localityDisplay: localityLabel,
     locality: localityLabel || resolvedAsset.locality || "",
-    totalFloorArea: pickValue(
-      allotment.totalFloorArea,
-      resolvedAsset.totalFloorArea
-    ),
+    totalFloorArea: pickValue(allotment.totalFloorArea, resolvedAsset.totalFloorArea),
     buildingFloor: floor,
     floor,
     assetRate: pickValue(allotment.rentRate, allotment.rate, resolvedAsset.rate),

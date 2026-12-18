@@ -1,7 +1,7 @@
 import React, { Fragment, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Header, CardSectionHeader, PDFSvg, StatusTable, Row, MultiLink, LinkButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, CardSectionHeader, PDFSvg, StatusTable, Row, MultiLink, LinkButton } from "@djb25/digit-ui-react-components";
 import ApplicationDetailsTemplate from "../../../../../templates/ApplicationDetails";
 import { downloadAndPrintReciept } from "../../../utils";
 
@@ -14,7 +14,7 @@ const ApplicationDetail = () => {
   const [showOptions, setShowOptions] = useState(false);
   const { isLoading, data: applicationDetails } = Digit.Hooks.obps.useLicenseDetails(stateCode, { applicationNumber: id, tenantId: stateCode }, {});
   const isMobile = window.Digit.Utils.browser.isMobile();
-  const [viewTimeline, setViewTimeline]=useState(false);
+  const [viewTimeline, setViewTimeline] = useState(false);
   const {
     isLoading: updatingApplication,
     isError: updateApplicationError,
@@ -32,44 +32,51 @@ const ApplicationDetail = () => {
   const closeToast = () => {
     setShowToast(null);
   };
-  
-  const handleViewTimeline=()=>{
+
+  const handleViewTimeline = () => {
     setViewTimeline(true);
-      const timelineSection=document.getElementById('timeline');
-      if(timelineSection){
-        timelineSection.scrollIntoView({behavior: 'smooth'});
-      } 
+    const timelineSection = document.getElementById("timeline");
+    if (timelineSection) {
+      timelineSection.scrollIntoView({ behavior: "smooth" });
+    }
   };
   let dowloadOptions = [];
-  console.log("applicationDetails",applicationDetails)
+  console.log("applicationDetails", applicationDetails);
   if (applicationDetails?.payments?.length > 0) {
     dowloadOptions.push({
       label: t("TL_RECEIPT"),
-      onClick: () => downloadAndPrintReciept(applicationDetails?.payments?.[0]?.paymentDetails?.[0]?.businessService || "BPAREG", applicationDetails?.applicationData?.applicationNumber, applicationDetails?.applicationData?.tenantId,applicationDetails?.payments),
-    })
+      onClick: () =>
+        downloadAndPrintReciept(
+          applicationDetails?.payments?.[0]?.paymentDetails?.[0]?.businessService || "BPAREG",
+          applicationDetails?.applicationData?.applicationNumber,
+          applicationDetails?.applicationData?.tenantId,
+          applicationDetails?.payments,
+        ),
+    });
   }
 
   return (
     <div className={"employee-main-application-details"}>
-        <div  className={`${"employee-application-details"} obps-index-wrapper-8`}>
+      <div className={`${"employee-application-details"} obps-index-wrapper-8`}>
         <Header>{t("CS_TITLE_APPLICATION_DETAILS")}</Header>
         <div>
-        <div className="obps-index-wrapper-9">
-        {applicationDetails?.payments?.length > 0 && 
-        <MultiLink
-          className="multilinkWrapper"
-          onHeadClick={() => setShowOptions(!showOptions)}
-          displayOptions={showOptions}
-          options={dowloadOptions}
-          downloadBtnClassName={"employee-download-btn-className"}
-          optionsClassName={"employee-options-btn-className"}
-        />}
+          <div className="obps-index-wrapper-9">
+            {applicationDetails?.payments?.length > 0 && (
+              <MultiLink
+                className="multilinkWrapper"
+                onHeadClick={() => setShowOptions(!showOptions)}
+                displayOptions={showOptions}
+                options={dowloadOptions}
+                downloadBtnClassName={"employee-download-btn-className"}
+                optionsClassName={"employee-options-btn-className"}
+              />
+            )}
+          </div>
+          {workflowDetails?.data?.timeline?.length > 0 && (
+            <LinkButton label={t("VIEW_TIMELINE")} className="obps-index-action-btn" onClick={handleViewTimeline}></LinkButton>
+          )}
         </div>
-        {workflowDetails?.data?.timeline?.length>0 && (
-        <LinkButton label={t("VIEW_TIMELINE")} className="obps-index-action-btn" onClick={handleViewTimeline}></LinkButton>
-        )}
-        </div>
-        </div>
+      </div>
       <ApplicationDetailsTemplate
         applicationDetails={applicationDetails}
         isLoading={isLoading}
@@ -78,17 +85,21 @@ const ApplicationDetail = () => {
         applicationData={applicationDetails?.applicationData}
         mutate={mutate}
         workflowDetails={workflowDetails}
-        businessService={workflowDetails?.data?.applicationBusinessService ? workflowDetails?.data?.applicationBusinessService : applicationDetails?.applicationData?.businessService}
+        businessService={
+          workflowDetails?.data?.applicationBusinessService
+            ? workflowDetails?.data?.applicationBusinessService
+            : applicationDetails?.applicationData?.businessService
+        }
         moduleCode="BPAREG"
         showToast={showToast}
         setShowToast={setShowToast}
-        ActionBarStyle={isMobile?{}:{paddingRight:"50px"}}
-        MenuStyle={isMobile?{}:{right:"50px"}}
+        ActionBarStyle={isMobile ? {} : { paddingRight: "50px" }}
+        MenuStyle={isMobile ? {} : { right: "50px" }}
         closeToast={closeToast}
         timelineStatusPrefix={"WF_NEWTL_"}
       />
     </div>
-  )
-}
+  );
+};
 
 export default ApplicationDetail;

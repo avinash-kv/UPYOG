@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { TextInput, CheckBox, CardLabel, LabelFieldPair, TextArea, CitizenInfoLabel, FormStep } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, CheckBox, CardLabel, LabelFieldPair, TextArea, CitizenInfoLabel, FormStep } from "@djb25/digit-ui-react-components";
 import { useLocation } from "react-router-dom";
 import Timeline from "../components/TLTimeline";
 const SelectOwnerAddress = ({ t, config, onSelect, userType, formData }) => {
@@ -7,9 +7,7 @@ const SelectOwnerAddress = ({ t, config, onSelect, userType, formData }) => {
   const [isCorrespondenceAddress, setIsCorrespondenceAddress] = useState(formData?.owners?.isCorrespondenceAddress);
   let isedittrade = window.location.href.includes("edit-application");
   let isrenewtrade = window.location.href.includes("renew-trade");
-  const {
-    pathname: url
-  } = useLocation();
+  const { pathname: url } = useLocation();
   const editScreen = url.includes("/modify-application/");
   let ismultiple = formData?.ownershipCategory?.code.includes("SINGLEOWNER") ? false : true;
   useEffect(() => {
@@ -20,11 +18,12 @@ const SelectOwnerAddress = ({ t, config, onSelect, userType, formData }) => {
         landmark: formData?.address?.landmark,
         locality: formData?.address?.locality?.name,
         city: formData?.address?.city?.code?.split(".")[1],
-        pincode: formData?.address?.pincode
+        pincode: formData?.address?.pincode,
       };
       let addressDetails = "";
       for (const key in obj) {
-        if (key == "pincode" || !obj["pincode"] && key == "city") addressDetails += obj[key] ? obj[key] : "";else if (obj[key]) addressDetails += obj[key] ? t(`${obj[key]}`) + ", " : "";
+        if (key == "pincode" || (!obj["pincode"] && key == "city")) addressDetails += obj[key] ? obj[key] : "";
+        else if (obj[key]) addressDetails += obj[key] ? t(`${obj[key]}`) + ", " : "";
       }
       setPermanentAddress(addressDetails);
     }
@@ -37,11 +36,12 @@ const SelectOwnerAddress = ({ t, config, onSelect, userType, formData }) => {
         landmark: formData?.cpt?.details?.address?.landmark,
         locality: formData?.cpt?.details?.address?.locality?.name,
         city: formData?.cpt?.details?.address?.city || t(formData?.cpt?.details?.address?.tenantId),
-        pincode: formData?.address?.pincode
+        pincode: formData?.address?.pincode,
       };
       let addressDetails = "";
       for (const key in obj) {
-        if (key == "pincode" || !obj["pincode"] && key == "city") addressDetails += obj[key] ? obj[key] : "";else if (obj[key]) addressDetails += obj[key] ? t(`${obj[key]}`) + ", " : "";
+        if (key == "pincode" || (!obj["pincode"] && key == "city")) addressDetails += obj[key] ? obj[key] : "";
+        else if (obj[key]) addressDetails += obj[key] ? t(`${obj[key]}`) + ", " : "";
       }
       setPermanentAddress(addressDetails);
     }
@@ -57,11 +57,12 @@ const SelectOwnerAddress = ({ t, config, onSelect, userType, formData }) => {
         landmark: formData?.cpt?.details?.address?.landmark,
         locality: formData?.cpt?.details?.address?.locality?.name,
         city: formData?.cpt?.details?.address?.city,
-        pincode: formData?.address?.pincode
+        pincode: formData?.address?.pincode,
       };
       let addressDetails = "";
       for (const key in obj) {
-        if (key == "pincode" || !obj["pincode"] && key == "city") addressDetails += obj[key] ? obj[key] : "";else if (obj[key]) addressDetails += obj[key] ? t(`${obj[key]}`) + ", " : "";
+        if (key == "pincode" || (!obj["pincode"] && key == "city")) addressDetails += obj[key] ? obj[key] : "";
+        else if (obj[key]) addressDetails += obj[key] ? t(`${obj[key]}`) + ", " : "";
       }
       setPermanentAddress(addressDetails);
     } else if (e.target.checked == true) {
@@ -71,11 +72,12 @@ const SelectOwnerAddress = ({ t, config, onSelect, userType, formData }) => {
         landmark: formData?.address?.landmark,
         locality: formData?.address?.locality?.i18nkey,
         city: formData?.address?.city?.name,
-        pincode: formData?.address?.pincode
+        pincode: formData?.address?.pincode,
       };
       let addressDetails = "";
       for (const key in obj) {
-        if (key == "pincode" || !obj["pincode"] && key == "city") addressDetails += obj[key] ? obj[key] : "";else if (obj[key]) addressDetails += obj[key] ? t(`${obj[key]}`) + ", " : "";
+        if (key == "pincode" || (!obj["pincode"] && key == "city")) addressDetails += obj[key] ? obj[key] : "";
+        else if (obj[key]) addressDetails += obj[key] ? t(`${obj[key]}`) + ", " : "";
       }
       setPermanentAddress(addressDetails);
     } else {
@@ -88,7 +90,7 @@ const SelectOwnerAddress = ({ t, config, onSelect, userType, formData }) => {
       onSelect(config.key, {
         ...formData[config.key],
         permanentAddress,
-        isCorrespondenceAddress
+        isCorrespondenceAddress,
       });
     } else {
       let ownerDetails = formData.owners;
@@ -103,27 +105,52 @@ const SelectOwnerAddress = ({ t, config, onSelect, userType, formData }) => {
     }
   }, [permanentAddress]);
   if (userType === "employee") {
-    return <LabelFieldPair>
-        <CardLabel className="card-label-smaller" style={editScreen ? {
-        color: "#B1B4B6"
-      } : {}}>
+    return (
+      <LabelFieldPair>
+        <CardLabel
+          className="card-label-smaller"
+          style={
+            editScreen
+              ? {
+                  color: "#B1B4B6",
+                }
+              : {}
+          }
+        >
           {t("PT_OWNERS_ADDRESS")}
         </CardLabel>
         <div className="field">
           <TextInput name="address" onChange={setOwnerPermanentAddress} value={permanentAddress} disable={editScreen} />
         </div>
-      </LabelFieldPair>;
+      </LabelFieldPair>
+    );
   }
-  return <React.Fragment>
+  return (
+    <React.Fragment>
       {window.location.href.includes("/citizen") ? <Timeline currentStep={2} /> : null}
       <FormStep config={config} t={t} onSelect={goNext} isDisabled={isedittrade || isrenewtrade ? false : !permanentAddress}>
-        <TextArea isMandatory={false} optionKey="i18nKey" t={t} name="address" onChange={setOwnerPermanentAddress} value={permanentAddress}
-      //disable={isUpdateProperty || isEditProperty}
-      />
+        <TextArea
+          isMandatory={false}
+          optionKey="i18nKey"
+          t={t}
+          name="address"
+          onChange={setOwnerPermanentAddress}
+          value={permanentAddress}
+          //disable={isUpdateProperty || isEditProperty}
+        />
         {/* <CardLabel>{t("PT_OWNER_S_ADDRESS")}</CardLabel> */}
-        {formData?.TradeDetails?.StructureType?.code !== "MOVABLE" && <CheckBox label={t("TL_COMMON_SAME_AS_TRADE_ADDRESS")} onChange={setCorrespondenceAddress} value={isCorrespondenceAddress} checked={isCorrespondenceAddress || false} className="tl-select-owner-address-item" />}
+        {formData?.TradeDetails?.StructureType?.code !== "MOVABLE" && (
+          <CheckBox
+            label={t("TL_COMMON_SAME_AS_TRADE_ADDRESS")}
+            onChange={setCorrespondenceAddress}
+            value={isCorrespondenceAddress}
+            checked={isCorrespondenceAddress || false}
+            className="tl-select-owner-address-item"
+          />
+        )}
       </FormStep>
       {ismultiple ? <CitizenInfoLabel info={t("CS_FILE_APPLICATION_INFO_LABEL")} text={t("TL_PRIMARY_ADDR_INFO_MSG")} /> : ""}
-    </React.Fragment>;
+    </React.Fragment>
+  );
 };
 export default SelectOwnerAddress;

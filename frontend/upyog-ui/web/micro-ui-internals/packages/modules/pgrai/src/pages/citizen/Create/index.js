@@ -1,9 +1,9 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { Route, useLocation,  Routes, Navigate } from "react-router-dom";
+import { Route, useLocation, Routes, Navigate } from "react-router-dom";
 
 import { citizenConfig } from "../../../config/Create/citizenconfig";
 import Acknowledgement from "./Acknowledgement";
@@ -13,7 +13,6 @@ import Acknowledgement from "./Acknowledgement";
  * including rendering the appropriate form components based on the current route.
  * It handles user input, navigates between steps, and manages session storage for form data.
  */
-
 
 const PGRAICreate = ({ parentRoute }) => {
   const queryClient = useQueryClient();
@@ -69,7 +68,6 @@ const PGRAICreate = ({ parentRoute }) => {
     redirectWithHistory(nextPage);
   };
 
-  
   function handleSelect(key, data, skipStep, index, isAddMultiple = false) {
     if (key === "owners") {
       let owners = params.owners || [];
@@ -113,7 +111,7 @@ const PGRAICreate = ({ parentRoute }) => {
             path={`${routeObj.route}`}
             key={index}
             element={
-              <Component config={{ texts, inputs, key}} onSelect={handleSelect} onSkip={handleSkip} t={t} formData={params} onAdd={handleMultiple} />
+              <Component config={{ texts, inputs, key }} onSelect={handleSelect} onSkip={handleSkip} t={t} formData={params} onAdd={handleMultiple} />
             }
           />
         );

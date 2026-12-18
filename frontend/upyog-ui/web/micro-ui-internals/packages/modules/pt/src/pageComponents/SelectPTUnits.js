@@ -1,5 +1,5 @@
-import { CardLabel, Dropdown, FormStep, LinkButton, Loader, TextInput, DeleteIcon } from "@nudmcdgnpm/digit-ui-react-components";
-import React, { useEffect, useState ,Fragment} from "react";
+import { CardLabel, Dropdown, FormStep, LinkButton, Loader, TextInput, DeleteIcon } from "@djb25/digit-ui-react-components";
+import React, { useEffect, useState, Fragment } from "react";
 import Timeline from "../components/TLTimeline";
 
 const getUsageCategory = (usageCategory = "") => {
@@ -11,138 +11,169 @@ const getUsageCategory = (usageCategory = "") => {
   tempObj["usageCategoryDetail"] = categoryArray && categoryArray.length > 3 && categoryArray[3];
   return tempObj;
 };
-const rentedMonths = [{
-  "i18nKey": "PROPERTYTAX_MONTH1",
-  "name": "Month 1",
-  "code": "1",
-  "active": true
-}, {
-  "i18nKey": "PROPERTYTAX_MONTH2",
-  "name": "Month 2",
-  "code": "2",
-  "active": true
-}, {
-  "i18nKey": "PROPERTYTAX_MONTH3",
-  "name": "Month 3",
-  "code": "3",
-  "active": true
-}, {
-  "i18nKey": "PROPERTYTAX_MONTH4",
-  "name": "Month 4",
-  "code": "4",
-  "active": true
-}, {
-  "i18nKey": "PROPERTYTAX_MONTH5",
-  "name": "Month 5",
-  "code": "5",
-  "active": true
-}, {
-  "i18nKey": "PROPERTYTAX_MONTH6",
-  "name": "Month 6",
-  "code": "6",
-  "active": true
-}, {
-  "i18nKey": "PROPERTYTAX_MONTH7",
-  "name": "Month 7",
-  "code": "7",
-  "active": true
-}, {
-  "i18nKey": "PROPERTYTAX_MONTH8",
-  "name": "Month 8",
-  "code": "8",
-  "active": true
-}, {
-  "i18nKey": "PROPERTYTAX_MONTH9",
-  "name": "Month 9",
-  "code": "9",
-  "active": true
-}, {
-  "i18nKey": "PROPERTYTAX_MONTH10",
-  "name": "Month 10",
-  "code": "10",
-  "active": true
-}, {
-  "i18nKey": "PROPERTYTAX_MONTH11",
-  "name": "Month 11",
-  "code": "11",
-  "active": true
-}, {
-  "i18nKey": "PROPERTYTAX_MONTH12",
-  "name": "Month 12",
-  "code": "12",
-  "active": true
-}];
-const nonRentedMonthsUsage = [{
-  "i18nKey": "NON_RENT_SELFOCCUPIED",
-  "name": "Non Rent Self occupied",
-  "code": "NonRentSelfOccupied",
-  "active": true
-}, {
-  "i18nKey": "NON_RENT_UNOCCUPIED",
-  "name": "Non rent Un occupied",
-  "code": "NonRentUnOccupied",
-  "active": true
-}];
+const rentedMonths = [
+  {
+    i18nKey: "PROPERTYTAX_MONTH1",
+    name: "Month 1",
+    code: "1",
+    active: true,
+  },
+  {
+    i18nKey: "PROPERTYTAX_MONTH2",
+    name: "Month 2",
+    code: "2",
+    active: true,
+  },
+  {
+    i18nKey: "PROPERTYTAX_MONTH3",
+    name: "Month 3",
+    code: "3",
+    active: true,
+  },
+  {
+    i18nKey: "PROPERTYTAX_MONTH4",
+    name: "Month 4",
+    code: "4",
+    active: true,
+  },
+  {
+    i18nKey: "PROPERTYTAX_MONTH5",
+    name: "Month 5",
+    code: "5",
+    active: true,
+  },
+  {
+    i18nKey: "PROPERTYTAX_MONTH6",
+    name: "Month 6",
+    code: "6",
+    active: true,
+  },
+  {
+    i18nKey: "PROPERTYTAX_MONTH7",
+    name: "Month 7",
+    code: "7",
+    active: true,
+  },
+  {
+    i18nKey: "PROPERTYTAX_MONTH8",
+    name: "Month 8",
+    code: "8",
+    active: true,
+  },
+  {
+    i18nKey: "PROPERTYTAX_MONTH9",
+    name: "Month 9",
+    code: "9",
+    active: true,
+  },
+  {
+    i18nKey: "PROPERTYTAX_MONTH10",
+    name: "Month 10",
+    code: "10",
+    active: true,
+  },
+  {
+    i18nKey: "PROPERTYTAX_MONTH11",
+    name: "Month 11",
+    code: "11",
+    active: true,
+  },
+  {
+    i18nKey: "PROPERTYTAX_MONTH12",
+    name: "Month 12",
+    code: "12",
+    active: true,
+  },
+];
+const nonRentedMonthsUsage = [
+  {
+    i18nKey: "NON_RENT_SELFOCCUPIED",
+    name: "Non Rent Self occupied",
+    code: "NonRentSelfOccupied",
+    active: true,
+  },
+  {
+    i18nKey: "NON_RENT_UNOCCUPIED",
+    name: "Non rent Un occupied",
+    code: "NonRentUnOccupied",
+    active: true,
+  },
+];
 const formatUnits = (units = [], currentFloor, isFloor, formData) => {
   console.log("isFloorisFloor", isFloor, units, formData);
   if (!units || units.length == 0) {
-    return [{
-      usageCategory: "",
-      unitType: "",
-      occupancyType: "",
-      builtUpArea: null,
-      arv: "",
-      floorNo: isFloor ? {
-        code: currentFloor,
-        i18nKey: `PROPERTYTAX_FLOOR_${currentFloor}`
-      } : ""
-    }];
+    return [
+      {
+        usageCategory: "",
+        unitType: "",
+        occupancyType: "",
+        builtUpArea: null,
+        arv: "",
+        floorNo: isFloor
+          ? {
+              code: currentFloor,
+              i18nKey: `PROPERTYTAX_FLOOR_${currentFloor}`,
+            }
+          : "",
+      },
+    ];
   }
   return units.map((unit, index) => {
     console.log("unitunit", unit, formData);
-    let usageCategory = unit?.usageCategory && !unit?.usageCategory?.includes("NONRESIDENTIAL") ? "RESIDENTIAL" : getUsageCategory(unit?.usageCategory)?.usageCategoryMinor;
+    let usageCategory =
+      unit?.usageCategory && !unit?.usageCategory?.includes("NONRESIDENTIAL")
+        ? "RESIDENTIAL"
+        : getUsageCategory(unit?.usageCategory)?.usageCategoryMinor;
     return {
       ...unit,
       builtUpArea: unit?.constructionDetail?.builtUpArea,
-      rentedMonths: rentedMonths.find(month => month.code === formData?.additionalDetails?.unit?.[index]?.RentedMonths) || null,
-      nonRentedMonthsUsage: nonRentedMonthsUsage.find(month => month.code === formData?.additionalDetails?.unit?.[index]?.NonRentedMonthsUsage) || null,
+      rentedMonths: rentedMonths.find((month) => month.code === formData?.additionalDetails?.unit?.[index]?.RentedMonths) || null,
+      nonRentedMonthsUsage:
+        nonRentedMonthsUsage.find((month) => month.code === formData?.additionalDetails?.unit?.[index]?.NonRentedMonthsUsage) || null,
       ageOfProperty: unit?.ageOfProperty,
       structureType: unit?.structureType,
-      usageCategory: usageCategory ? {
-        code: usageCategory,
-        i18nKey: `PROPERTYTAX_BILLING_SLAB_${usageCategory}`
-      } : {},
-      occupancyType: unit?.occupancyType ? {
-        code: unit.occupancyType,
-        i18nKey: `PROPERTYTAX_OCCUPANCYTYPE_${unit?.occupancyType}`
-      } : "",
-      floorNo: unit?.floorNo || Number.isInteger(unit?.floorNo) ? {
-        code: unit.floorNo,
-        i18nKey: `PROPERTYTAX_FLOOR_${unit?.floorNo}`
-      } : {},
-      unitType: unit?.unitType ? {
-        code: unit.unitType,
-        i18nKey: `PROPERTYTAX_BILLING_SLAB_${unit?.unitType?.code || unit?.unitType}`
-      } : ""
+      usageCategory: usageCategory
+        ? {
+            code: usageCategory,
+            i18nKey: `PROPERTYTAX_BILLING_SLAB_${usageCategory}`,
+          }
+        : {},
+      occupancyType: unit?.occupancyType
+        ? {
+            code: unit.occupancyType,
+            i18nKey: `PROPERTYTAX_OCCUPANCYTYPE_${unit?.occupancyType}`,
+          }
+        : "",
+      floorNo:
+        unit?.floorNo || Number.isInteger(unit?.floorNo)
+          ? {
+              code: unit.floorNo,
+              i18nKey: `PROPERTYTAX_FLOOR_${unit?.floorNo}`,
+            }
+          : {},
+      unitType: unit?.unitType
+        ? {
+            code: unit.unitType,
+            i18nKey: `PROPERTYTAX_BILLING_SLAB_${unit?.unitType?.code || unit?.unitType}`,
+          }
+        : "",
     };
   });
 };
-const SelectPTUnits = React.memo(({
-  t,
-  config,
-  onSelect,
-  userType,
-  formData
-}) => {
+const SelectPTUnits = React.memo(({ t, config, onSelect, userType, formData }) => {
   console.log("formDataformData11", formData);
   let path = window.location.pathname.split("/");
   let currentFloor = Number(path[path.length - 1]);
   let isFloor = window.location.pathname.includes("new-application/units") || window.location.pathname.includes("/edit-application/units");
-  const [fields, setFields] = useState(formatUnits(isFloor ? formData?.units?.filter(ee => ee.floorNo == currentFloor) : formData?.units, currentFloor, isFloor, formData));
+  const [fields, setFields] = useState(
+    formatUnits(isFloor ? formData?.units?.filter((ee) => ee.floorNo == currentFloor) : formData?.units, currentFloor, isFloor, formData),
+  );
   const rentedMonthsCodes = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"];
   useEffect(() => {
     console.log("formDataformData", formData);
-    setFields(() => formatUnits(isFloor ? formData?.units?.filter(ee => ee.floorNo == currentFloor) : formData?.units, currentFloor, isFloor, formData));
+    setFields(() =>
+      formatUnits(isFloor ? formData?.units?.filter((ee) => ee.floorNo == currentFloor) : formData?.units, currentFloor, isFloor, formData),
+    );
     return () => {
       setFields(null);
     };
@@ -154,75 +185,94 @@ const SelectPTUnits = React.memo(({
       return `PROPERTYTAX_FLOOR_${currentFloor}_DETAILS`;
     }
   };
-  const {
-    data: mdmsData,
-    isLoading
-  } = Digit.Hooks.useCommonMDMSV2(Digit.ULBService.getStateId(), "PropertyTax", ["Floor", "OccupancyType", "UsageCategory"], {
-    select: data => {
-      let usageCategory = data?.PropertyTax?.UsageCategory?.map(category => getUsageCategory(category.code)).filter(category => category.usageCategoryDetail === false && category.usageCategorySubMinor === false && category.usageCategoryMinor !== false).map(category => ({
-        code: category.usageCategoryMinor,
-        i18nKey: `PROPERTYTAX_BILLING_SLAB_${category.usageCategoryMinor}`
-      }));
-      let subCategory = Digit.Utils.getUnique(data?.PropertyTax?.UsageCategory.map(e => getUsageCategory(e.code)).filter(e => e.usageCategoryDetail).map(e => ({
-        code: e.usageCategoryDetail,
-        i18nKey: `PROPERTYTAX_BILLING_SLAB_${e.usageCategoryDetail}`,
-        usageCategorySubMinor: e.usageCategorySubMinor,
-        usageCategoryMinor: e.usageCategoryMinor
-      })));
-      return {
-        Floor: data?.PropertyTax?.Floor?.filter(floor => floor.active)?.map(floor => ({
-          i18nKey: `PROPERTYTAX_FLOOR_${floor.code}`,
-          code: floor.code
-        })),
-        OccupancyType: data?.PropertyTax?.OccupancyType?.filter(occupancy => occupancy.active)?.map(occupancy => ({
-          i18nKey: `PROPERTYTAX_OCCUPANCYTYPE_${occupancy.code}`,
-          code: occupancy.code
-        })),
-        UsageCategory: usageCategory,
-        UsageSubCategory: subCategory,
-        usageDetails: data?.PropertyTax?.UsageCategory
-      };
+  const { data: mdmsData, isLoading } = Digit.Hooks.useCommonMDMSV2(
+    Digit.ULBService.getStateId(),
+    "PropertyTax",
+    ["Floor", "OccupancyType", "UsageCategory"],
+    {
+      select: (data) => {
+        let usageCategory = data?.PropertyTax?.UsageCategory?.map((category) => getUsageCategory(category.code))
+          .filter(
+            (category) => category.usageCategoryDetail === false && category.usageCategorySubMinor === false && category.usageCategoryMinor !== false,
+          )
+          .map((category) => ({
+            code: category.usageCategoryMinor,
+            i18nKey: `PROPERTYTAX_BILLING_SLAB_${category.usageCategoryMinor}`,
+          }));
+        let subCategory = Digit.Utils.getUnique(
+          data?.PropertyTax?.UsageCategory.map((e) => getUsageCategory(e.code))
+            .filter((e) => e.usageCategoryDetail)
+            .map((e) => ({
+              code: e.usageCategoryDetail,
+              i18nKey: `PROPERTYTAX_BILLING_SLAB_${e.usageCategoryDetail}`,
+              usageCategorySubMinor: e.usageCategorySubMinor,
+              usageCategoryMinor: e.usageCategoryMinor,
+            })),
+        );
+        return {
+          Floor: data?.PropertyTax?.Floor?.filter((floor) => floor.active)?.map((floor) => ({
+            i18nKey: `PROPERTYTAX_FLOOR_${floor.code}`,
+            code: floor.code,
+          })),
+          OccupancyType: data?.PropertyTax?.OccupancyType?.filter((occupancy) => occupancy.active)?.map((occupancy) => ({
+            i18nKey: `PROPERTYTAX_OCCUPANCYTYPE_${occupancy.code}`,
+            code: occupancy.code,
+          })),
+          UsageCategory: usageCategory,
+          UsageSubCategory: subCategory,
+          usageDetails: data?.PropertyTax?.UsageCategory,
+        };
+      },
+      retry: false,
+      enable: false,
     },
-    retry: false,
-    enable: false
-  });
-  let ageOfProperty = [{
-    "i18nKey": "PROPERTYTAX_MONTH>10",
-    "name": "greater than 10 years",
-    "code": "10",
-    "active": true
-  }, {
-    "i18nKey": "PROPERTYTAX_MONTH>15",
-    "name": "greater than 15 years",
-    "code": "15",
-    "active": true
-  }, {
-    "i18nKey": "PROPERTYTAX_MONTH>25",
-    "name": "greater than 24 years",
-    "code": "25",
-    "active": true
-  }];
-  let structureType = [{
-    "i18nKey": "PERMANENT",
-    "name": "Permanent",
-    "code": "permanent",
-    "active": true
-  }, {
-    "i18nKey": "TEMPORARY",
-    "name": "Temporary",
-    "code": "temporary",
-    "active": true
-  }, {
-    "i18nKey": "SEMI_PERMANENT",
-    "name": "Semi Permanent",
-    "code": "semi permanent",
-    "active": true
-  }, {
-    "i18nKey": "RCC",
-    "name": "RCC",
-    "code": "RCC",
-    "active": true
-  }];
+  );
+  let ageOfProperty = [
+    {
+      i18nKey: "PROPERTYTAX_MONTH>10",
+      name: "greater than 10 years",
+      code: "10",
+      active: true,
+    },
+    {
+      i18nKey: "PROPERTYTAX_MONTH>15",
+      name: "greater than 15 years",
+      code: "15",
+      active: true,
+    },
+    {
+      i18nKey: "PROPERTYTAX_MONTH>25",
+      name: "greater than 24 years",
+      code: "25",
+      active: true,
+    },
+  ];
+  let structureType = [
+    {
+      i18nKey: "PERMANENT",
+      name: "Permanent",
+      code: "permanent",
+      active: true,
+    },
+    {
+      i18nKey: "TEMPORARY",
+      name: "Temporary",
+      code: "temporary",
+      active: true,
+    },
+    {
+      i18nKey: "SEMI_PERMANENT",
+      name: "Semi Permanent",
+      code: "semi permanent",
+      active: true,
+    },
+    {
+      i18nKey: "RCC",
+      name: "RCC",
+      code: "RCC",
+      active: true,
+    },
+  ];
   function handleAdd() {
     const values = [...fields];
     values.push({
@@ -235,10 +285,12 @@ const SelectPTUnits = React.memo(({
       structureType: "",
       builtUpArea: null,
       arv: "",
-      floorNo: isFloor ? {
-        code: currentFloor,
-        i18nKey: `PROPERTYTAX_FLOOR_${currentFloor}`
-      } : ""
+      floorNo: isFloor
+        ? {
+            code: currentFloor,
+            i18nKey: `PROPERTYTAX_FLOOR_${currentFloor}`,
+          }
+        : "",
     });
     setFields(values);
   }
@@ -309,36 +361,44 @@ const SelectPTUnits = React.memo(({
   }
   const goNext = () => {
     let units = formData?.units || [];
-    let unitsdata = fields.map(field => {
+    let unitsdata = fields.map((field) => {
       if (typeof field?.unitType?.code === "object" && field?.unitType?.code?.code) {
         field["unitType"].code = field?.unitType?.code?.code;
       }
       let unit = {};
-      Object.keys(field).filter(key => field[key]).map(key => {
-        if (typeof field["unitType"] == "object" && field["unitType"].code == undefined) {
-          field["unitType"] = "";
-        }
-        if (key === "usageCategory") {
-          unit["usageCategory"] = mdmsData?.usageDetails.find(e => {
-            const splitCode = e.code.split(".")[0];
-            if (field[key]?.code === "RESIDENTIAL") {
-              return splitCode === field[key]?.code && e.code.includes(typeof field["unitType"] === "object" ? field["unitType"]?.code : field["unitType"]);
-            } else {
-              return e.code.includes(field[key]?.code) && e.code.includes(typeof field["unitType"] === "object" ? field["unitType"]?.code : field["unitType"]);
-            }
-          })?.code;
-        } else if (key === "builtUpArea") {
-          unit["constructionDetail"] = {
-            builtUpArea: field[key]
-          };
-        } else {
-          unit[key] = typeof field[key] == "object" ? field[key]?.code : field[key];
-        }
-      });
+      Object.keys(field)
+        .filter((key) => field[key])
+        .map((key) => {
+          if (typeof field["unitType"] == "object" && field["unitType"].code == undefined) {
+            field["unitType"] = "";
+          }
+          if (key === "usageCategory") {
+            unit["usageCategory"] = mdmsData?.usageDetails.find((e) => {
+              const splitCode = e.code.split(".")[0];
+              if (field[key]?.code === "RESIDENTIAL") {
+                return (
+                  splitCode === field[key]?.code &&
+                  e.code.includes(typeof field["unitType"] === "object" ? field["unitType"]?.code : field["unitType"])
+                );
+              } else {
+                return (
+                  e.code.includes(field[key]?.code) &&
+                  e.code.includes(typeof field["unitType"] === "object" ? field["unitType"]?.code : field["unitType"])
+                );
+              }
+            })?.code;
+          } else if (key === "builtUpArea") {
+            unit["constructionDetail"] = {
+              builtUpArea: field[key],
+            };
+          } else {
+            unit[key] = typeof field[key] == "object" ? field[key]?.code : field[key];
+          }
+        });
       return unit;
     });
     if (isFloor) {
-      units = units?.filter(e => e.floorNo != currentFloor);
+      units = units?.filter((e) => e.floorNo != currentFloor);
       unitsdata = [...units, ...unitsdata];
     }
     if (currentFloor === formData?.noOfFloors?.code || !isFloor) {
@@ -367,74 +427,191 @@ const SelectPTUnits = React.memo(({
   }
   function isAllowedNext() {
     let valueNotthere = 0;
-    fields && fields?.map(ob => {
-      if (!ob?.usageCategory || Object.keys(ob?.usageCategory) == 0 || !ob?.occupancyType || !ob?.builtUpArea /* || (!(ob?.floorNo)|| Object.keys(ob?.floorNo) == 0 )*/) valueNotthere = 1;else if (!(ob?.usageCategory?.code === "RESIDENTIAL") && !ob?.unitType) valueNotthere = 1;else if (ob?.occupancyType?.code === "RENTED" && !ob?.arv) valueNotthere = 1;
-    });
-    if (valueNotthere == 0) return false;else return true;
+    fields &&
+      fields?.map((ob) => {
+        if (
+          !ob?.usageCategory ||
+          Object.keys(ob?.usageCategory) == 0 ||
+          !ob?.occupancyType ||
+          !ob?.builtUpArea /* || (!(ob?.floorNo)|| Object.keys(ob?.floorNo) == 0 )*/
+        )
+          valueNotthere = 1;
+        else if (!(ob?.usageCategory?.code === "RESIDENTIAL") && !ob?.unitType) valueNotthere = 1;
+        else if (ob?.occupancyType?.code === "RENTED" && !ob?.arv) valueNotthere = 1;
+      });
+    if (valueNotthere == 0) return false;
+    else return true;
   }
-  return <React.Fragment>
-    {window.location.href.includes("/citizen") ? <Timeline currentStep={1} /> : null}
-    <FormStep config={(config.texts.header = getheader(), config)} onSelect={goNext} onSkip={onSkip} t={t} isDisabled={isAllowedNext()}>
-      {fields.map((field, index) => {
-        return <div key={`${field}-${index}`}>
-            <div className="pt-select-pt-units-mt-sm">
-              <LinkButton label={<DeleteIcon fill={!(fields.length === 1) ? "#494848" : "#FAFAFA"} className="pt-select-pt-units-btn-relative" />} onClick={e => handleRemove(index)} className="pt-select-pt-units-btn" />
-              <CardLabel>{`${t("PT_FORM2_USAGE_TYPE")}`}<span className="check-page-link-button"> *</span></CardLabel>
-              <Dropdown t={t} optionKey="i18nKey" isMandatory={config.isMandatory} option={[...(mdmsData?.UsageCategory ? mdmsData?.UsageCategory : []), {
-              code: "RESIDENTIAL",
-              i18nKey: "PROPERTYTAX_BILLING_SLAB_RESIDENTIAL"
-            }]} selected={field?.usageCategory} select={e => selectUsageCategory(index, e)} />
-              {field?.usageCategory?.code && field.usageCategory.code.includes("RESIDENTIAL") === false && <>
-                  <CardLabel>{`${t("PT_FORM2_SUB_USAGE_TYPE")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <div className={"form-pt-dropdown-only"}>
-                    <Dropdown t={t} optionKey="i18nKey" isMandatory={config.isMandatory} option={mdmsData?.UsageSubCategory?.filter(category => category.usageCategoryMinor === field?.usageCategory?.code)} selected={field?.unitType} select={e => selectSubUsageCategory(index, e)} />
-                  </div>
-                </>}
-              <CardLabel>{`${t("PT_FORM2_OCCUPANCY")}`}<span className="check-page-link-button"> *</span></CardLabel>
-              <div className={"form-pt-dropdown-only"}>
-                <Dropdown t={t} optionKey="i18nKey" isMandatory={config.isMandatory} option={mdmsData?.OccupancyType} selected={field?.occupancyType} select={e => selectOccupancy(index, e)} />
+  return (
+    <React.Fragment>
+      {window.location.href.includes("/citizen") ? <Timeline currentStep={1} /> : null}
+      <FormStep config={((config.texts.header = getheader()), config)} onSelect={goNext} onSkip={onSkip} t={t} isDisabled={isAllowedNext()}>
+        {fields.map((field, index) => {
+          return (
+            <div key={`${field}-${index}`}>
+              <div className="pt-select-pt-units-mt-sm">
+                <LinkButton
+                  label={<DeleteIcon fill={!(fields.length === 1) ? "#494848" : "#FAFAFA"} className="pt-select-pt-units-btn-relative" />}
+                  onClick={(e) => handleRemove(index)}
+                  className="pt-select-pt-units-btn"
+                />
+                <CardLabel>
+                  {`${t("PT_FORM2_USAGE_TYPE")}`}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
+                <Dropdown
+                  t={t}
+                  optionKey="i18nKey"
+                  isMandatory={config.isMandatory}
+                  option={[
+                    ...(mdmsData?.UsageCategory ? mdmsData?.UsageCategory : []),
+                    {
+                      code: "RESIDENTIAL",
+                      i18nKey: "PROPERTYTAX_BILLING_SLAB_RESIDENTIAL",
+                    },
+                  ]}
+                  selected={field?.usageCategory}
+                  select={(e) => selectUsageCategory(index, e)}
+                />
+                {field?.usageCategory?.code && field.usageCategory.code.includes("RESIDENTIAL") === false && (
+                  <>
+                    <CardLabel>
+                      {`${t("PT_FORM2_SUB_USAGE_TYPE")}`}
+                      <span className="check-page-link-button"> *</span>
+                    </CardLabel>
+                    <div className={"form-pt-dropdown-only"}>
+                      <Dropdown
+                        t={t}
+                        optionKey="i18nKey"
+                        isMandatory={config.isMandatory}
+                        option={mdmsData?.UsageSubCategory?.filter((category) => category.usageCategoryMinor === field?.usageCategory?.code)}
+                        selected={field?.unitType}
+                        select={(e) => selectSubUsageCategory(index, e)}
+                      />
+                    </div>
+                  </>
+                )}
+                <CardLabel>
+                  {`${t("PT_FORM2_OCCUPANCY")}`}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
+                <div className={"form-pt-dropdown-only"}>
+                  <Dropdown
+                    t={t}
+                    optionKey="i18nKey"
+                    isMandatory={config.isMandatory}
+                    option={mdmsData?.OccupancyType}
+                    selected={field?.occupancyType}
+                    select={(e) => selectOccupancy(index, e)}
+                  />
+                </div>
+                {field?.occupancyType?.code && field.occupancyType.code.includes("RENTED") && (
+                  <>
+                    <CardLabel>
+                      {`${t("PT_FORM2_TOTAL_ANNUAL_RENT")}`}
+                      <span className="check-page-link-button"> *</span>
+                    </CardLabel>
+                    <TextInput
+                      t={t}
+                      type={"text"}
+                      isMandatory={false}
+                      optionKey="i18nKey"
+                      name="arv"
+                      value={field?.arv}
+                      onChange={(e) => onChangeRent(index, e)}
+                      {...{
+                        isRequired: true,
+                        pattern: "[0-9]+",
+                        type: "text",
+                        title: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                      }}
+                      className="pt-select-pt-units-link"
+                    />
+                    <CardLabel>
+                      {`${t("PT_FORM2_RENTED_MONTHS")}`}
+                      <span className="check-page-link-button"> *</span>
+                    </CardLabel>
+                    <div className={"form-pt-dropdown-only"}>
+                      <Dropdown
+                        t={t}
+                        optionKey="i18nKey"
+                        isMandatory={config.isMandatory}
+                        option={rentedMonths}
+                        selected={field?.rentedMonths}
+                        select={(e) => selectrentedMonths(index, e)}
+                      />
+                    </div>
+                    {rentedMonthsCodes.includes(field?.rentedMonths?.code) && (
+                      <>
+                        <CardLabel>
+                          {`${t("PT_FORM2_NONRENTED_MONTHS_USAGE")}`}
+                          <span className="check-page-link-button"> *</span>
+                        </CardLabel>
+                        <div className={"form-pt-dropdown-only"}>
+                          <Dropdown
+                            t={t}
+                            optionKey="i18nKey"
+                            isMandatory={config.isMandatory}
+                            option={nonRentedMonthsUsage}
+                            selected={field?.nonRentedMonthsUsage}
+                            select={(e) => selectnonRentedMonthsUsage(index, e)}
+                          />
+                        </div>
+                      </>
+                    )}{" "}
+                  </>
+                )}
+                <CardLabel>
+                  {formData?.PropertyType?.i18nKey === "COMMON_PROPTYPE_BUILTUP_SHAREDPROPERTY"
+                    ? `${t("PT_FORM2_BUILT_UP_AREA")}*`
+                    : `${t("PT_BUILT_UP_AREA_HEADER")}`}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
+                <TextInput
+                  t={t}
+                  type={"text"}
+                  isMandatory={false}
+                  optionKey="i18nKey"
+                  name="builtUpArea"
+                  value={field?.builtUpArea || ""}
+                  onChange={(e) => onChangeArea(index, e)}
+                  {...{
+                    isRequired: true,
+                    pattern: "[0-9]+",
+                    type: "text",
+                    title: t("CORE_COMMON_REQUIRED_ERRMSG"),
+                  }}
+                  className="pt-select-pt-units-link"
+                />
+                {!isFloor && (
+                  <>
+                    <CardLabel>
+                      {`${t("PT_FORM2_SELECT_FLOOR")}`}
+                      <span className="check-page-link-button"> *</span>
+                    </CardLabel>
+                    <div className={"form-pt-dropdown-only"}>
+                      <Dropdown
+                        t={t}
+                        optionKey="i18nKey"
+                        isMandatory={config.isMandatory}
+                        option={mdmsData?.Floor}
+                        selected={field?.floorNo}
+                        select={(e) => selectFloor(index, e)}
+                      />
+                    </div>
+                  </>
+                )}
               </div>
-              {field?.occupancyType?.code && field.occupancyType.code.includes("RENTED") && <>
-                  <CardLabel>{`${t("PT_FORM2_TOTAL_ANNUAL_RENT")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <TextInput t={t} type={"text"} isMandatory={false} optionKey="i18nKey" name="arv" value={field?.arv} onChange={e => onChangeRent(index, e)} {...{
-                isRequired: true,
-                pattern: "[0-9]+",
-                type: "text",
-                title: t("CORE_COMMON_REQUIRED_ERRMSG")
-              }} className="pt-select-pt-units-link" />
-                
-              <CardLabel>{`${t("PT_FORM2_RENTED_MONTHS")}`}<span className="check-page-link-button"> *</span></CardLabel>
-              <div className={"form-pt-dropdown-only"}>
-                <Dropdown t={t} optionKey="i18nKey" isMandatory={config.isMandatory} option={rentedMonths} selected={field?.rentedMonths} select={e => selectrentedMonths(index, e)} />
-              </div>
-              {rentedMonthsCodes.includes(field?.rentedMonths?.code) && <>
-              <CardLabel>{`${t("PT_FORM2_NONRENTED_MONTHS_USAGE")}`}<span className="check-page-link-button"> *</span></CardLabel>
-              <div className={"form-pt-dropdown-only"}>
-                <Dropdown t={t} optionKey="i18nKey" isMandatory={config.isMandatory} option={nonRentedMonthsUsage} selected={field?.nonRentedMonthsUsage} select={e => selectnonRentedMonthsUsage(index, e)} />
-              </div>                
-                </>} </>}
-              <CardLabel>{formData?.PropertyType?.i18nKey === "COMMON_PROPTYPE_BUILTUP_SHAREDPROPERTY" ? `${t("PT_FORM2_BUILT_UP_AREA")}*` : `${t("PT_BUILT_UP_AREA_HEADER")}`}<span className="check-page-link-button"> *</span></CardLabel>
-              <TextInput t={t} type={"text"} isMandatory={false} optionKey="i18nKey" name="builtUpArea" value={field?.builtUpArea || ""} onChange={e => onChangeArea(index, e)} {...{
-              isRequired: true,
-              pattern: "[0-9]+",
-              type: "text",
-              title: t("CORE_COMMON_REQUIRED_ERRMSG")
-            }} className="pt-select-pt-units-link" />
-              {!isFloor && <>
-                  <CardLabel>{`${t("PT_FORM2_SELECT_FLOOR")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <div className={"form-pt-dropdown-only"}>
-                    <Dropdown t={t} optionKey="i18nKey" isMandatory={config.isMandatory} option={mdmsData?.Floor} selected={field?.floorNo} select={e => selectFloor(index, e)} />
-                  </div>
-                </>}
             </div>
-          </div>;
-      })}
-      <div className="pt-select-pt-units-flex">
-        <button type="button" onClick={() => handleAdd()} className="pt-select-pt-units-btn-2">
-          {`${t("PT_ADD_UNIT")}`}
-        </button>
-      </div>
-    </FormStep>
-    </React.Fragment>;
+          );
+        })}
+        <div className="pt-select-pt-units-flex">
+          <button type="button" onClick={() => handleAdd()} className="pt-select-pt-units-btn-2">
+            {`${t("PT_ADD_UNIT")}`}
+          </button>
+        </div>
+      </FormStep>
+    </React.Fragment>
+  );
 });
 export default SelectPTUnits;

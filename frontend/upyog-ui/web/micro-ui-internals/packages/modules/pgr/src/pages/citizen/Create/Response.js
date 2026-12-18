@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Card, Banner, CardText, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Banner, CardText, SubmitBar } from "@djb25/digit-ui-react-components";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -70,7 +70,7 @@ const Response = (props) => {
 
   const { data: complaintDetails } = Digit.Hooks.pgr.useComplaintDetails(
     { tenantId: "pg.citya", id: serviceRequestId },
-    { enabled: enable && !!serviceRequestId }
+    { enabled: enable && !!serviceRequestId },
   );
 
   // ── 4. Redirect to home if there is no response data at all ─────────────

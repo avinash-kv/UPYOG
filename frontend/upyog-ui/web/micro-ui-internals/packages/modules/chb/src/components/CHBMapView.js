@@ -1,11 +1,11 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { CardLabel, SubmitBar, Dropdown, Loader, Modal, CardSubHeader, CardLabelDesc, CloseSvg } from '@nudmcdgnpm/digit-ui-react-components';
+import { CardLabel, SubmitBar, Dropdown, Loader, Modal, CardSubHeader, CardLabelDesc, CloseSvg } from "@djb25/digit-ui-react-components";
 import "../css/mapview.scss";
 
 /**
  * Close button wrapper component for the modal dialog.
- * 
+ *
  * @param {Object} props - Component properties
  * @param {Function} props.onClick - Click handler callback to dismiss modal
  * @returns {JSX.Element} Close button element
@@ -20,12 +20,12 @@ const CloseBtn = (props) => {
 
 /**
  * CHBMapView Component
- * 
+ *
  * Interactive map viewer and search interface for Community Hall Booking (CHB) module.
  * Integrates Leaflet.js to visualize venues (Community Halls, Parks, Stadiums, Guest Houses, Crematoriums)
  * dynamically loaded from MDMS. Allows citizens to filter by venue type, select specific venue codes,
  * view venue details, capacity, pricing, terms & conditions, and navigate directly to the booking workflow.
- * 
+ *
  * @component
  * @returns {JSX.Element} Rendered CHBMapView component
  */
@@ -34,7 +34,7 @@ const CHBMapView = () => {
   const [userLocation, setUserLocation] = useState(null);
   const [selectedVenueTypeFilter, setSelectedVenueTypeFilter] = useState(null);
   const [selectedVenue, setSelectedVenue] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [selectedVenueForDetails, setSelectedVenueForDetails] = useState(null);
   const { t } = useTranslation();
   const navigate = Digit.Hooks.useCustomNavigate();
@@ -44,42 +44,33 @@ const CHBMapView = () => {
   /**
    * Fetch configured Venue Types from MDMS master data (CHB.Venues).
    */
-  const { data: venueTypeList = [] } = Digit.Hooks.useEnabledMDMS(
-    tenantId,
-    "CHB",
-    [{ name: "Venues" }],
-    {
-      select: (data) => data?.["CHB"]?.["Venues"] || [],
-    }
-  );
+  const { data: venueTypeList = [] } = Digit.Hooks.useEnabledMDMS(tenantId, "CHB", [{ name: "Venues" }], {
+    select: (data) => data?.["CHB"]?.["Venues"] || [],
+  });
 
   /**
    * Fetch all venue entity masters, child units, and calculation types from MDMS.
    */
-  const { data: mdmsAllData, isLoading: isVenuesLoading } = Digit.Hooks.useEnabledMDMS(
-    tenantId,
-    "CHB",
-    [
-      { name: "CommunityHalls" },
-      { name: "Parks" },
-      { name: "Stadiums" },
-      { name: "GuestHouses" },
-      { name: "Crematoriums" },
-      { name: "HallCode" },
-      { name: "ParkCode" },
-      { name: "StadiumCode" },
-      { name: "GuestHouseCode" },
-      { name: "CrematoriumCode" },
-      { name: "CalculationType" },
-    ]
-  );
+  const { data: mdmsAllData, isLoading: isVenuesLoading } = Digit.Hooks.useEnabledMDMS(tenantId, "CHB", [
+    { name: "CommunityHalls" },
+    { name: "Parks" },
+    { name: "Stadiums" },
+    { name: "GuestHouses" },
+    { name: "Crematoriums" },
+    { name: "HallCode" },
+    { name: "ParkCode" },
+    { name: "StadiumCode" },
+    { name: "GuestHouseCode" },
+    { name: "CrematoriumCode" },
+    { name: "CalculationType" },
+  ]);
 
   const calculationTypes = mdmsAllData?.["CHB"]?.["CalculationType"] || [];
 
   /**
    * Combine and normalize all active venues across all configured MDMS venue types.
    * Dynamically iterates over MDMS venue types and joins their respective parent master data records.
-   * 
+   *
    * @type {Array<Object>}
    */
   const allVenues = useMemo(() => {
@@ -104,7 +95,7 @@ const CHBMapView = () => {
 
   /**
    * Filtered list of venues for map rendering based on the currently selected venue type filter.
-   * 
+   *
    * @type {Array<Object>}
    */
   const displayVenuesOnMap = useMemo(() => {
@@ -132,7 +123,7 @@ const CHBMapView = () => {
         },
         (error) => {
           console.warn("Location access denied or unavailable:", error);
-        }
+        },
       );
     }
   }, []);
@@ -145,13 +136,13 @@ const CHBMapView = () => {
 
     const loadLeaflet = () => {
       if (!window.L) {
-        const link = document.createElement('link');
-        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-        link.rel = 'stylesheet';
+        const link = document.createElement("link");
+        link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+        link.rel = "stylesheet";
         document.head.appendChild(link);
 
-        const script = document.createElement('script');
-        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
         script.onload = initMap;
         document.head.appendChild(script);
       } else {
@@ -168,7 +159,7 @@ const CHBMapView = () => {
 
   /**
    * Calculates the great-circle distance between two geographical coordinates using the Haversine formula.
-   * 
+   *
    * @param {number} lat1 - Latitude of origin
    * @param {number} lng1 - Longitude of origin
    * @param {number} lat2 - Latitude of destination
@@ -188,27 +179,25 @@ const CHBMapView = () => {
 
   /**
    * Resolves child unit codes (e.g. rooms, specific hall sections) associated with a venue from MDMS.
-   * 
+   *
    * @param {Object} venue - Venue record
    * @returns {Array<Object>} List of matching child codes
    */
   const getChildCodes = (venue) => {
-    const list =
-      (venue.childMasterCode && mdmsAllData?.["CHB"]?.[venue.childMasterCode]) ||
-      [];
+    const list = (venue.childMasterCode && mdmsAllData?.["CHB"]?.[venue.childMasterCode]) || [];
     return list.filter(
       (c) =>
         c.venueCode === venue.code ||
         c.code === venue.code ||
         (venue.venueId && c.venueId === venue.venueId) ||
         (venue.venueId && c.guestHouseId === venue.venueId) ||
-        (venue.venueId && c.crematoriumId === venue.venueId)
+        (venue.venueId && c.crematoriumId === venue.venueId),
     );
   };
 
   /**
    * Formats the booking fee or rent for a venue from MDMS CalculationType or direct price attribute.
-   * 
+   *
    * @param {Object} venue - Venue record
    * @returns {string} Formatted price string with currency and duration
    */
@@ -216,7 +205,7 @@ const CHBMapView = () => {
     const matchingCalc = calculationTypes.find(
       (ct) =>
         (ct.communityHallCode === venue.code || ct.venueCode === venue.code) &&
-        (ct.feeType === "BOOKING_FEES" || ct.feeType === "HALL_RENT" || ct.feeType === "RENT")
+        (ct.feeType === "BOOKING_FEES" || ct.feeType === "HALL_RENT" || ct.feeType === "RENT"),
     );
     if (matchingCalc?.amount) {
       return matchingCalc.calculationDurationType
@@ -231,7 +220,7 @@ const CHBMapView = () => {
 
   /**
    * Resolves the capacity or room count string for a venue.
-   * 
+   *
    * @param {Object} venue - Venue record
    * @returns {string} Formatted capacity string
    */
@@ -249,7 +238,7 @@ const CHBMapView = () => {
 
   /**
    * Parses terms and conditions into an array of sanitized individual rule strings.
-   * 
+   *
    * @param {string|Array<string>} terms - Raw terms string or array
    * @returns {Array<string>} List of individual term statements
    */
@@ -257,15 +246,21 @@ const CHBMapView = () => {
     if (!terms) return [];
     if (Array.isArray(terms)) return terms.map((t) => String(t).trim()).filter(Boolean);
     if (typeof terms === "string") {
-      const cleaned = terms.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n").replace(/\r/g, "");
-      return cleaned.split("\n").map((l) => l.trim()).filter(Boolean);
+      const cleaned = terms
+        .replace(/\\r\\n/g, "\n")
+        .replace(/\\n/g, "\n")
+        .replace(/\r/g, "");
+      return cleaned
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
     }
     return [String(terms)];
   };
 
   /**
    * Extracts facilities, amenities, and available sports from venue properties.
-   * 
+   *
    * @param {Object} venue - Venue record
    * @returns {Array<string>} List of facilities
    */
@@ -279,7 +274,7 @@ const CHBMapView = () => {
 
   /**
    * Retrieves the terms and conditions text for a venue.
-   * 
+   *
    * @param {Object} venue - Venue record
    * @returns {string} Terms text
    */
@@ -287,7 +282,7 @@ const CHBMapView = () => {
 
   /**
    * Retrieves the descriptive overview text for a venue.
-   * 
+   *
    * @param {Object} venue - Venue record
    * @returns {string} Description text
    */
@@ -295,7 +290,7 @@ const CHBMapView = () => {
 
   /**
    * Retrieves the contact phone number or details for a venue.
-   * 
+   *
    * @param {Object} venue - Venue record
    * @returns {string} Contact details
    */
@@ -303,7 +298,7 @@ const CHBMapView = () => {
 
   /**
    * Formats the booking slot duration constraints (min/max duration).
-   * 
+   *
    * @param {Object} venue - Venue record
    * @returns {string} Formatted duration constraints or time slot summary
    */
@@ -335,7 +330,7 @@ const CHBMapView = () => {
 
   /**
    * Formatted options for the Venue Type dropdown filter from MDMS.
-   * 
+   *
    * @type {Array<Object>}
    */
   const venueTypeOptions = useMemo(() => {
@@ -353,7 +348,7 @@ const CHBMapView = () => {
 
   /**
    * Formatted options for the Venue Code dropdown filter based on selected Venue Type.
-   * 
+   *
    * @type {Array<Object>}
    */
   const venueOptions = useMemo(() => {
@@ -390,7 +385,7 @@ const CHBMapView = () => {
 
   /**
    * Navigates the citizen to the CHB venue booking search workflow with pre-selected venue parameters.
-   * 
+   *
    * @param {Object} venue - Venue record to book
    */
   const navigateToBooking = (venue) => {
@@ -433,7 +428,7 @@ const CHBMapView = () => {
 
     const defaultCenter = userLocation ? [userLocation.lat, userLocation.lng] : [30.683, 76.708];
     const map = window.L.map(mapRef.current).setView(defaultCenter, 12);
-    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
 
     const boundsPoints = [];
 
@@ -441,7 +436,7 @@ const CHBMapView = () => {
       const userIcon = window.L.divIcon({
         html: '<div class="user-location-dot">⦿</div>',
         iconSize: [40, 40],
-        className: 'user-location-marker',
+        className: "user-location-marker",
       });
 
       window.L.marker([userLocation.lat, userLocation.lng], { icon: userIcon })
@@ -463,7 +458,7 @@ const CHBMapView = () => {
 
     /**
      * Parses latitude and longitude coordinates from direct properties or comma-separated geoLocation string.
-     * 
+     *
      * @param {Object} venue - Venue record
      * @returns {{lat: number|null, lng: number|null}} Coordinate object
      */
@@ -474,8 +469,8 @@ const CHBMapView = () => {
       if (venue.latitude && venue.longitude) {
         lat = parseFloat(venue.latitude);
         lng = parseFloat(venue.longitude);
-      } else if (venue.geoLocation && typeof venue.geoLocation === 'string') {
-        const coords = venue.geoLocation.split(',').map((s) => parseFloat(s.trim()));
+      } else if (venue.geoLocation && typeof venue.geoLocation === "string") {
+        const coords = venue.geoLocation.split(",").map((s) => parseFloat(s.trim()));
         if (coords.length === 2 && !isNaN(coords[0]) && !isNaN(coords[1])) {
           // Detect if formatted as [lng, lat] (where Longitude > 50 and Latitude < 45 in India) or [lat, lng]
           if (coords[0] > 50 && coords[1] < 45) {
@@ -508,8 +503,8 @@ const CHBMapView = () => {
       const imageUrl =
         venue.headerImageUrl ||
         venue.image_url ||
-        'https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/Banner+UPYOG+%281920x500%29B+%282%29.jpg';
-      const address = venue.address || '';
+        "https://nugp-assets.s3.ap-south-1.amazonaws.com/nugp+asset/Banner+UPYOG+%281920x500%29B+%282%29.jpg";
+      const address = venue.address || "";
       const contactNumber = getVenueContact(venue);
       const distance = userLocation ? calculateDistance(userLocation.lat, userLocation.lng, lat, lng) : null;
 
@@ -530,7 +525,10 @@ const CHBMapView = () => {
               📜 ${t("CHB_TERMS_AND_CONDITIONS")}
             </div>
             <div class="chb-map-popup-tnc-content">
-              ${termsList.slice(0, 2).map((item) => `• ${t(item)}`).join("<br>")}
+              ${termsList
+                .slice(0, 2)
+                .map((item) => `• ${t(item)}`)
+                .join("<br>")}
             </div>
           </div>
         `
@@ -553,7 +551,7 @@ const CHBMapView = () => {
                 ${venueTypeName}
               </span>
               <b class="chb-map-popup-title">${venueDisplayName}</b>
-              ${address ? `<span class="chb-map-popup-address">📍 ${address}</span>` : ''}
+              ${address ? `<span class="chb-map-popup-address">📍 ${address}</span>` : ""}
             </div>
             <img src="${imageUrl}" alt="${venueDisplayName}" class="chb-map-popup-image" />
           </div>
@@ -561,9 +559,9 @@ const CHBMapView = () => {
             <div class="chb-map-popup-stat">💰 <b>${t("CHB_PRICE")}:</b> ${priceDisplay}</div>
             <div class="chb-map-popup-stat">👥 <b>${t("CHB_CAPACITY")}:</b> ${capacityDisplay}</div>
             <div class="chb-map-popup-stat">📞 <b>${t("CHB_CONTACT")}:</b> ${contactNumber}</div>
-            ${distance !== null ? `<div class="chb-map-popup-stat">🧭 <b>${t("CHB_DISTANCE")}:</b> ${distance.toFixed(1)} km</div>` : ''}
+            ${distance !== null ? `<div class="chb-map-popup-stat">🧭 <b>${t("CHB_DISTANCE")}:</b> ${distance.toFixed(1)} km</div>` : ""}
             ${facilitiesHtml}
-            ${description ? `<div class="chb-map-popup-desc">${t(description)}</div>` : ''}
+            ${description ? `<div class="chb-map-popup-desc">${t(description)}</div>` : ""}
           </div>
           ${tncPreviewHtml}
           <div class="chb-map-popup-actions">
@@ -654,9 +652,7 @@ const CHBMapView = () => {
   return (
     <div>
       <div className="chb-mapview-wrapper">
-        <CardLabel className="chb-mapview-search-label">
-          {t("CHB_VENUE_SEARCH")}
-        </CardLabel>
+        <CardLabel className="chb-mapview-search-label">{t("CHB_VENUE_SEARCH")}</CardLabel>
         <div className="chb-mapview-filter-bar">
           {/* Venue Type Dropdown Filter */}
           <div className="chb-mapview-type-dropdown-container">
@@ -717,199 +713,145 @@ const CHBMapView = () => {
       {selectedVenueForDetails && (
         <div className="chb-details-modal-wrapper">
           <Modal
-            headerBarMain={
-              <CardSubHeader className="chb-modal-header-text">
-                {t(selectedVenueForDetails.code)}
-              </CardSubHeader>
-            }
+            headerBarMain={<CardSubHeader className="chb-modal-header-text">{t(selectedVenueForDetails.code)}</CardSubHeader>}
             headerBarEnd={<CloseBtn onClick={() => setSelectedVenueForDetails(null)} />}
             children={
               <div className="chb-modal-content-body">
-              {/* Overview Metric Cards Grid */}
-              <div className="chb-modal-overview-grid">
-                <div>
-                  <CardLabel className="chb-modal-grid-label">
-                    {t("CHB_HALL_CODE_LABEL")}
-                  </CardLabel>
-                  <CardLabelDesc className="chb-modal-code-value">
-                    {t(selectedVenueForDetails.code)}
-                  </CardLabelDesc>
+                {/* Overview Metric Cards Grid */}
+                <div className="chb-modal-overview-grid">
+                  <div>
+                    <CardLabel className="chb-modal-grid-label">{t("CHB_HALL_CODE_LABEL")}</CardLabel>
+                    <CardLabelDesc className="chb-modal-code-value">{t(selectedVenueForDetails.code)}</CardLabelDesc>
+                  </div>
+                  <div>
+                    <CardLabel className="chb-modal-grid-label">{t("CHB_VENUE_TYPE_LABEL")}</CardLabel>
+                    <CardLabelDesc className="chb-modal-grid-value-bold">{t(selectedVenueForDetails.venueTypeCode)}</CardLabelDesc>
+                  </div>
+                  <div>
+                    <CardLabel className="chb-modal-grid-label">{t("CHB_BOOKING_PRICE")}</CardLabel>
+                    <CardLabelDesc className="chb-modal-grid-value-bold">{getPriceDisplay(selectedVenueForDetails)}</CardLabelDesc>
+                  </div>
+                  <div>
+                    <CardLabel className="chb-modal-grid-label">{t("CHB_TOTAL_CAPACITY")}</CardLabel>
+                    <CardLabelDesc className="chb-modal-grid-value-bold">{getCapacityDisplay(selectedVenueForDetails)}</CardLabelDesc>
+                  </div>
+                  <div>
+                    <CardLabel className="chb-modal-grid-label">{t("CHB_CONTACT_DETAILS")}</CardLabel>
+                    <CardLabelDesc className="chb-modal-grid-value-bold">{t(getVenueContact(selectedVenueForDetails))}</CardLabelDesc>
+                  </div>
+                  <div>
+                    <CardLabel className="chb-modal-grid-label">{t("CHB_GEO_LOCATION")}</CardLabel>
+                    <CardLabelDesc className="chb-modal-grid-value">{selectedVenueForDetails.geoLocation || t("CS_NA")}</CardLabelDesc>
+                  </div>
+                  <div>
+                    <CardLabel className="chb-modal-grid-label">{t("CHB_BOOKING_DURATION")}</CardLabel>
+                    <CardLabelDesc className="chb-modal-grid-value">{getSlotDurationDisplay(selectedVenueForDetails)}</CardLabelDesc>
+                  </div>
+                  <div className="chb-modal-grid-span2">
+                    <CardLabel className="chb-modal-grid-label">{t("CHB_ADDRESS")}</CardLabel>
+                    <CardLabelDesc className="chb-modal-grid-value">{selectedVenueForDetails.address || t("CS_NA")}</CardLabelDesc>
+                  </div>
                 </div>
-                <div>
-                  <CardLabel className="chb-modal-grid-label">
-                    {t("CHB_VENUE_TYPE_LABEL")}
-                  </CardLabel>
-                  <CardLabelDesc className="chb-modal-grid-value-bold">
-                    {t(selectedVenueForDetails.venueTypeCode)}
-                  </CardLabelDesc>
-                </div>
-                <div>
-                  <CardLabel className="chb-modal-grid-label">
-                    {t("CHB_BOOKING_PRICE")}
-                  </CardLabel>
-                  <CardLabelDesc className="chb-modal-grid-value-bold">
-                    {getPriceDisplay(selectedVenueForDetails)}
-                  </CardLabelDesc>
-                </div>
-                <div>
-                  <CardLabel className="chb-modal-grid-label">
-                    {t("CHB_TOTAL_CAPACITY")}
-                  </CardLabel>
-                  <CardLabelDesc className="chb-modal-grid-value-bold">
-                    {getCapacityDisplay(selectedVenueForDetails)}
-                  </CardLabelDesc>
-                </div>
-                <div>
-                  <CardLabel className="chb-modal-grid-label">
-                    {t("CHB_CONTACT_DETAILS")}
-                  </CardLabel>
-                  <CardLabelDesc className="chb-modal-grid-value-bold">
-                    {t(getVenueContact(selectedVenueForDetails))}
-                  </CardLabelDesc>
-                </div>
-                <div>
-                  <CardLabel className="chb-modal-grid-label">
-                    {t("CHB_GEO_LOCATION")}
-                  </CardLabel>
-                  <CardLabelDesc className="chb-modal-grid-value">
-                    {selectedVenueForDetails.geoLocation || t("CS_NA")}
-                  </CardLabelDesc>
-                </div>
-                <div>
-                  <CardLabel className="chb-modal-grid-label">
-                    {t("CHB_BOOKING_DURATION")}
-                  </CardLabel>
-                  <CardLabelDesc className="chb-modal-grid-value">
-                    {getSlotDurationDisplay(selectedVenueForDetails)}
-                  </CardLabelDesc>
-                </div>
-                <div className="chb-modal-grid-span2">
-                  <CardLabel className="chb-modal-grid-label">
-                    {t("CHB_ADDRESS")}
-                  </CardLabel>
-                  <CardLabelDesc className="chb-modal-grid-value">
-                    {selectedVenueForDetails.address || t("CS_NA")}
-                  </CardLabelDesc>
-                </div>
-              </div>
 
-              {/* Sub-Units Breakdown (if child codes exist) */}
-              {selectedVenueChildCodes.length > 0 && (
-                <div className="chb-modal-section-container">
-                  <CardLabel className="chb-modal-section-heading">
-                    {t("CHB_AVAILABLE_UNITS")} ({selectedVenueChildCodes.length})
-                  </CardLabel>
-                  <div className="chb-modal-units-flex">
-                    {selectedVenueChildCodes.map((child, idx) => (
-                      <div key={idx} className="chb-modal-unit-card">
-                        <div className="chb-modal-unit-card-title">
-                          {t(child.code)}
+                {/* Sub-Units Breakdown (if child codes exist) */}
+                {selectedVenueChildCodes.length > 0 && (
+                  <div className="chb-modal-section-container">
+                    <CardLabel className="chb-modal-section-heading">
+                      {t("CHB_AVAILABLE_UNITS")} ({selectedVenueChildCodes.length})
+                    </CardLabel>
+                    <div className="chb-modal-units-flex">
+                      {selectedVenueChildCodes.map((child, idx) => (
+                        <div key={idx} className="chb-modal-unit-card">
+                          <div className="chb-modal-unit-card-title">{t(child.code)}</div>
+                          {(child.capacity || child.rooms) && (
+                            <div className="chb-modal-unit-card-capacity">
+                              {t("CHB_CAPACITY")}: <b>{child.capacity || child.rooms}</b>{" "}
+                              {selectedVenueForDetails.venueTypeCode === "GUEST_HOUSES" ? t("CHB_ROOMS") : t("CHB_PERSONS")}
+                            </div>
+                          )}
+                          {child.rent && (
+                            <div className="chb-modal-unit-card-rent">
+                              {t("CHB_RENT")}: ₹{child.rent}
+                            </div>
+                          )}
                         </div>
-                        {(child.capacity || child.rooms) && (
-                          <div className="chb-modal-unit-card-capacity">
-                            {t("CHB_CAPACITY")}: <b>{child.capacity || child.rooms}</b> {selectedVenueForDetails.venueTypeCode === "GUEST_HOUSES" ? t("CHB_ROOMS") : t("CHB_PERSONS")}
-                          </div>
-                        )}
-                        {child.rent && (
-                          <div className="chb-modal-unit-card-rent">
-                            {t("CHB_RENT")}: ₹{child.rent}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Description */}
-              {getVenueDescription(selectedVenueForDetails) && (
-                <div className="chb-modal-section-container">
-                  <CardLabel className="chb-modal-section-heading">
-                    {t("CHB_DESCRIPTION")}
-                  </CardLabel>
-                  <CardLabelDesc className="chb-modal-desc-content">
-                    {t(getVenueDescription(selectedVenueForDetails))}
-                  </CardLabelDesc>
-                </div>
-              )}
-
-              {/* Facilities & Services */}
-              {selectedVenueFacilities.length > 0 && (
-                <div className="chb-modal-section-container">
-                  <CardLabel className="chb-modal-section-heading">
-                    {t("CHB_FACILITIES_AMENITIES")}
-                  </CardLabel>
-                  <div className="chb-modal-amenities-flex">
-                    {selectedVenueFacilities.map((fac, idx) => (
-                      <span key={idx} className="chb-modal-amenity-chip">
-                        ✓ {t(fac)}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Terms and Conditions (T&C) */}
-              <div className="chb-modal-tnc-container">
-                <CardLabel className="chb-modal-section-heading">
-                  📜 {t("CHB_TERMS_AND_CONDITIONS")}
-                </CardLabel>
-                <div className="chb-modal-tnc-scrollbox">
-                  {selectedVenueTermsList.length > 0 ? (
-                    <ol className="chb-modal-tnc-ol">
-                      {selectedVenueTermsList.map((line, idx) => (
-                        <li key={idx} className="chb-modal-tnc-li">
-                          {t(line)}
-                        </li>
                       ))}
-                    </ol>
-                  ) : (
-                    <p className="chb-modal-tnc-empty-msg">
-                      {t("NO_TERMS_AVAILABLE")}
-                    </p>
-                  )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Description */}
+                {getVenueDescription(selectedVenueForDetails) && (
+                  <div className="chb-modal-section-container">
+                    <CardLabel className="chb-modal-section-heading">{t("CHB_DESCRIPTION")}</CardLabel>
+                    <CardLabelDesc className="chb-modal-desc-content">{t(getVenueDescription(selectedVenueForDetails))}</CardLabelDesc>
+                  </div>
+                )}
+
+                {/* Facilities & Services */}
+                {selectedVenueFacilities.length > 0 && (
+                  <div className="chb-modal-section-container">
+                    <CardLabel className="chb-modal-section-heading">{t("CHB_FACILITIES_AMENITIES")}</CardLabel>
+                    <div className="chb-modal-amenities-flex">
+                      {selectedVenueFacilities.map((fac, idx) => (
+                        <span key={idx} className="chb-modal-amenity-chip">
+                          ✓ {t(fac)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Terms and Conditions (T&C) */}
+                <div className="chb-modal-tnc-container">
+                  <CardLabel className="chb-modal-section-heading">📜 {t("CHB_TERMS_AND_CONDITIONS")}</CardLabel>
+                  <div className="chb-modal-tnc-scrollbox">
+                    {selectedVenueTermsList.length > 0 ? (
+                      <ol className="chb-modal-tnc-ol">
+                        {selectedVenueTermsList.map((line, idx) => (
+                          <li key={idx} className="chb-modal-tnc-li">
+                            {t(line)}
+                          </li>
+                        ))}
+                      </ol>
+                    ) : (
+                      <p className="chb-modal-tnc-empty-msg">{t("NO_TERMS_AVAILABLE")}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Disclaimer / Remarks if present */}
+                {(selectedVenueForDetails.disclaimer || selectedVenueForDetails.remarks) && (
+                  <div className="chb-modal-remarks-container">
+                    <div className="chb-modal-remarks-heading">{t("CHB_REMARKS")}</div>
+                    <div className="chb-modal-remarks-text">{t(selectedVenueForDetails.disclaimer || selectedVenueForDetails.remarks)}</div>
+                  </div>
+                )}
+
+                {/* Action Buttons */}
+                <div className="chb-modal-footer-action-bar">
+                  <SubmitBar label={t("CS_COMMON_CLOSE")} onSubmit={() => setSelectedVenueForDetails(null)} />
+                  <SubmitBar
+                    label={t("CHB_BOOK_NOW")}
+                    onSubmit={() => {
+                      const venueToBook = selectedVenueForDetails;
+                      setSelectedVenueForDetails(null);
+                      navigateToBooking(venueToBook);
+                    }}
+                  />
                 </div>
               </div>
-
-              {/* Disclaimer / Remarks if present */}
-              {(selectedVenueForDetails.disclaimer || selectedVenueForDetails.remarks) && (
-                <div className="chb-modal-remarks-container">
-                  <div className="chb-modal-remarks-heading">
-                    {t("CHB_REMARKS")}
-                  </div>
-                  <div className="chb-modal-remarks-text">
-                    {t(selectedVenueForDetails.disclaimer || selectedVenueForDetails.remarks)}
-                  </div>
-                </div>
-              )}
-
-              {/* Action Buttons */}
-              <div className="chb-modal-footer-action-bar">
-                <SubmitBar
-                  label={t("CS_COMMON_CLOSE")}
-                  onSubmit={() => setSelectedVenueForDetails(null)}
-                />
-                <SubmitBar
-                  label={t("CHB_BOOK_NOW")}
-                  onSubmit={() => {
-                    const venueToBook = selectedVenueForDetails;
-                    setSelectedVenueForDetails(null);
-                    navigateToBooking(venueToBook);
-                  }}
-                />
-              </div>
-            </div>
-          }
-          actionCancelLabel={null}
-          actionSaveLabel={null}
-          hideSubmit={true}
-          isOpen={!!selectedVenueForDetails}
-          onClose={() => setSelectedVenueForDetails(null)}
-        />
-      </div>
-    )}
-  </div>
-);
+            }
+            actionCancelLabel={null}
+            actionSaveLabel={null}
+            hideSubmit={true}
+            isOpen={!!selectedVenueForDetails}
+            onClose={() => setSelectedVenueForDetails(null)}
+          />
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default CHBMapView;

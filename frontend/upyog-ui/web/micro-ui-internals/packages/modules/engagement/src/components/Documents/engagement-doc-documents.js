@@ -1,21 +1,33 @@
-import { CardLabel, LabelFieldPair, TextInput, UploadFile, CardLabelError, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, LabelFieldPair, TextInput, UploadFile, CardLabelError, Loader } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState, useMemo } from "react";
 import { Controller } from "react-hook-form";
 import { useLocation } from "react-router-dom";
 import { checkValidFileType, documentUploadMessage, getFileSize } from "../../utils";
 
-
-
-const EngagementDocUploadDocument = ({ userType, t, onSelect, setValue, config, data, formData, register, errors, setError, clearErrors, formState, control }) => {
+const EngagementDocUploadDocument = ({
+  userType,
+  t,
+  onSelect,
+  setValue,
+  config,
+  data,
+  formData,
+  register,
+  errors,
+  setError,
+  clearErrors,
+  formState,
+  control,
+}) => {
   const [fileStoreId, setFileStoreId] = useState(() => formData?.[config.key]?.filestoreId);
   const [fileSize, setFileSize] = useState();
-  const [fileType, setFileType] = useState('');
+  const [fileType, setFileType] = useState("");
   const [file, setFile] = useState();
   const [urlDisabled, setUrlDisabled] = useState(false);
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const [controllerProps, setProps] = useState({});
-  const [isUploadingImage, setIsUploadingImage] = useState(false)
-  const [imageUploadError, setUploadError] = useState("")
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [imageUploadError, setUploadError] = useState("");
 
   // TO BE UNCOMMENTED IF BOTH URL AND FILESTORE ID CANT BE SEND
   const disableUrlField = () => {
@@ -23,17 +35,17 @@ const EngagementDocUploadDocument = ({ userType, t, onSelect, setValue, config, 
     // setValue(config.key + ".documentLink", "");
   };
   const selectFile = (e, props) => {
-    setFile()
-    setFileSize()
-    setFileType()
-    setUploadError("")
-    if (!e.target?.files?.length) return
+    setFile();
+    setFileSize();
+    setFileType();
+    setUploadError("");
+    if (!e.target?.files?.length) return;
 
     const size = e?.target?.files[0]?.size;
     const type = e?.target?.files[0]?.type;
-    if (size && (size / 1024 / 1024) > 5) {
-      setUploadError('FILE_SIZE_EXCEEDED')
-      return
+    if (size && size / 1024 / 1024 > 5) {
+      setUploadError("FILE_SIZE_EXCEEDED");
+      return;
     }
 
     if (type && checkValidFileType(type)) {
@@ -41,9 +53,9 @@ const EngagementDocUploadDocument = ({ userType, t, onSelect, setValue, config, 
       setFileType(type);
       setProps(props);
       setFile(e.target.files[0]);
-      return
+      return;
     } else {
-      setUploadError('NOT_SUPPORTED_FILE_TYPE')
+      setUploadError("NOT_SUPPORTED_FILE_TYPE");
     }
   };
 
@@ -59,25 +71,24 @@ const EngagementDocUploadDocument = ({ userType, t, onSelect, setValue, config, 
 
   const uploadFile = async () => {
     try {
-      setIsUploadingImage(true)
+      setIsUploadingImage(true);
       const response = await Digit.UploadServices.Filestorage("engagement", file, Digit.ULBService.getStateId());
       if (response?.data?.files?.length > 0) {
         setFileStoreId(response?.data?.files[0]?.fileStoreId);
       } else {
         setError(t("CS_FILE_UPLOAD_ERROR"));
       }
-
     } catch (err) {
     } finally {
-      setIsUploadingImage(false)
+      setIsUploadingImage(false);
     }
   };
 
   const location = useLocation();
   const isInEditFormMode = useMemo(() => {
-    if (location.pathname.includes('/documents/inbox/update')) return true;
+    if (location.pathname.includes("/documents/inbox/update")) return true;
     return false;
-  }, [location.pathname])
+  }, [location.pathname]);
 
   return (
     <React.Fragment>
@@ -87,7 +98,7 @@ const EngagementDocUploadDocument = ({ userType, t, onSelect, setValue, config, 
           <Controller
             name={config.key + ".filestoreId"}
             control={control}
-            render={({field}) => (
+            render={({ field }) => (
               <UploadFile
                 id={"city-engagement-doc"}
                 onUpload={(d) => selectFile(d, field)}

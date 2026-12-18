@@ -1,6 +1,6 @@
 import "../../../../css/ndc.css";
 import React from "react";
-import { SearchField, TextInput } from "@nudmcdgnpm/digit-ui-react-components";
+import { SearchField, TextInput } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
 const SearchFormFieldsComponents = ({ registerRef, searchFormState, searchFieldComponents }) => {
@@ -15,32 +15,32 @@ const SearchFormFieldsComponents = ({ registerRef, searchFormState, searchFieldC
     return (
       <React.Fragment>
         <div className="ndc-search-container-wide">
-              {/* Application Number */}
-              <SearchField>
-                <label>{t("NOC_HOME_SEARCH_RESULTS_APP_NO_LABEL")}</label>
+          {/* Application Number */}
+          <SearchField>
+            <label>{t("NOC_HOME_SEARCH_RESULTS_APP_NO_LABEL")}</label>
 
-                <TextInput
-                  name="applicationNo"
-                  inputRef={registerRef("applicationNo").ref}
-                  onChange={registerRef("applicationNo").onChange}
-                  onBlur={registerRef("applicationNo").onBlur}
-                />
-              </SearchField>
+            <TextInput
+              name="applicationNo"
+              inputRef={registerRef("applicationNo").ref}
+              onChange={registerRef("applicationNo").onChange}
+              onBlur={registerRef("applicationNo").onBlur}
+            />
+          </SearchField>
 
-              {/* Phone Number */}
-              <SearchField>
-                <label>{t("CORE_COMMON_PHONE_NUMBER")}</label>
+          {/* Phone Number */}
+          <SearchField>
+            <label>{t("CORE_COMMON_PHONE_NUMBER")}</label>
 
-                <TextInput
-                  name="mobileNumber"
-                  inputRef={registerRef("mobileNumber").ref}
-                  onChange={registerRef("mobileNumber").onChange}
-                  onBlur={registerRef("mobileNumber").onBlur}
-                />
-              </SearchField>
+            <TextInput
+              name="mobileNumber"
+              inputRef={registerRef("mobileNumber").ref}
+              onChange={registerRef("mobileNumber").onChange}
+              onBlur={registerRef("mobileNumber").onBlur}
+            />
+          </SearchField>
 
-              {/* Search / Clear Buttons */}
-              <div className="search-action-wrapper ndc-search-action-width">{searchFieldComponents}</div>
+          {/* Search / Clear Buttons */}
+          <div className="search-action-wrapper ndc-search-action-width">{searchFieldComponents}</div>
         </div>
       </React.Fragment>
     );

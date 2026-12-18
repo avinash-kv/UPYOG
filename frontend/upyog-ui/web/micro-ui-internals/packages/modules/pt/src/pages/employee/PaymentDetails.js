@@ -1,9 +1,9 @@
-import { Card, CardText, Header, LinkLabel, Loader, Row, StatusTable } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardText, Header, LinkLabel, Loader, Row, StatusTable } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
-const convertEpochToDate = dateEpoch => {
+const convertEpochToDate = (dateEpoch) => {
   if (dateEpoch) {
     const dateFromApi = new Date(dateEpoch);
     let month = dateFromApi.getMonth() + 1;
@@ -24,7 +24,7 @@ const printReciept = async (tenantId, payments) => {
   console.log("payments", payments);
   const stateTenant = Digit.ULBService.getStateId();
   let response = {
-    filestoreIds: [payments?.fileStoreId]
+    filestoreIds: [payments?.fileStoreId],
   };
   if (!payments?.fileStoreId) {
     let assessmentYear = "",
@@ -60,14 +60,17 @@ const printReciept = async (tenantId, payments) => {
         adhoc_penaltyT = 0,
         adhoc_rebateT = 0,
         totalT = 0;
-      payments.paymentDetails[0].bill.billDetails.map(element => {
+      payments.paymentDetails[0].bill.billDetails.map((element) => {
         if (element.amount > 0 || element.amountPaid > 0) {
           count = count + 1;
           toDate = convertEpochToDate(element.toPeriod).split("/")[2];
           fromDate = convertEpochToDate(element.fromPeriod).split("/")[2];
-          assessmentYear = assessmentYear == "" ? fromDate + "-" + toDate + "(Rs." + element.amountPaid + ")" : assessmentYear + "," + fromDate + "-" + toDate + "(Rs." + element.amountPaid + ")";
+          assessmentYear =
+            assessmentYear == ""
+              ? fromDate + "-" + toDate + "(Rs." + element.amountPaid + ")"
+              : assessmentYear + "," + fromDate + "-" + toDate + "(Rs." + element.amountPaid + ")";
           assessmentYearForReceipt = fromDate + "-" + toDate;
-          element.billAccountDetails.map(ele => {
+          element.billAccountDetails.map((ele) => {
             if (ele.taxHeadCode == "PT_TAX") {
               tax = ele.adjustedAmount;
               taxT = ele.amount;
@@ -105,34 +108,34 @@ const printReciept = async (tenantId, payments) => {
             totalT = totalT + ele.amount;
           });
           arrearRow = {
-            "year": assessmentYearForReceipt,
-            "tax": tax,
-            "firecess": firecess,
-            "cancercess": cancercess,
-            "penalty": penalty,
-            "rebate": rebate,
-            "interest": interest,
-            "usage_exemption": usage_exemption,
-            "special_category_exemption": special_category_exemption,
-            "adhoc_penalty": adhoc_penalty,
-            "adhoc_rebate": adhoc_rebate,
-            "roundoff": roundoff,
-            "total": element.amountPaid
+            year: assessmentYearForReceipt,
+            tax: tax,
+            firecess: firecess,
+            cancercess: cancercess,
+            penalty: penalty,
+            rebate: rebate,
+            interest: interest,
+            usage_exemption: usage_exemption,
+            special_category_exemption: special_category_exemption,
+            adhoc_penalty: adhoc_penalty,
+            adhoc_rebate: adhoc_rebate,
+            roundoff: roundoff,
+            total: element.amountPaid,
           };
           taxRow = {
-            "year": assessmentYearForReceipt,
-            "tax": taxT,
-            "firecess": firecessT,
-            "cancercess": cancercessT,
-            "penalty": penaltyT,
-            "rebate": rebateT,
-            "interest": interestT,
-            "usage_exemption": usage_exemptionT,
-            "special_category_exemption": special_category_exemptionT,
-            "adhoc_penalty": adhoc_penaltyT,
-            "adhoc_rebate": adhoc_rebateT,
-            "roundoff": roundoffT,
-            "total": element.amount
+            year: assessmentYearForReceipt,
+            tax: taxT,
+            firecess: firecessT,
+            cancercess: cancercessT,
+            penalty: penaltyT,
+            rebate: rebateT,
+            interest: interestT,
+            usage_exemption: usage_exemptionT,
+            special_category_exemption: special_category_exemptionT,
+            adhoc_penalty: adhoc_penaltyT,
+            adhoc_rebate: adhoc_rebateT,
+            roundoff: roundoffT,
+            total: element.amount,
           };
           arrearArray.push(arrearRow);
           taxArray.push(taxRow);
@@ -143,7 +146,7 @@ const printReciept = async (tenantId, payments) => {
         let fromDate = convertEpochToDate(payments.paymentDetails[0].bill.billDetails[0].fromPeriod).split("/")[2];
         assessmentYear = assessmentYear == "" ? fromDate + "-" + toDate : assessmentYear + "," + fromDate + "-" + toDate;
         assessmentYearForReceipt = fromDate + "-" + toDate;
-        payments.paymentDetails[0].bill.billDetails[0].billAccountDetails.map(ele => {
+        payments.paymentDetails[0].bill.billDetails[0].billAccountDetails.map((ele) => {
           if (ele.taxHeadCode == "PT_TAX") {
             tax = ele.adjustedAmount;
             taxT = ele.amount;
@@ -182,56 +185,62 @@ const printReciept = async (tenantId, payments) => {
           totalT = totalT + ele.amount;
         });
         arrearRow = {
-          "year": assessmentYearForReceipt,
-          "tax": tax,
-          "firecess": firecess,
-          "cancercess": cancercess,
-          "penalty": penalty,
-          "interest": interest,
-          "usage_exemption": usage_exemption,
-          "special_category_exemption": special_category_exemption,
-          "adhoc_penalty": adhoc_penalty,
-          "adhoc_rebate": adhoc_rebate,
-          "roundoff": roundoff,
-          "total": payments.paymentDetails[0].bill.billDetails[0].amountPaid
+          year: assessmentYearForReceipt,
+          tax: tax,
+          firecess: firecess,
+          cancercess: cancercess,
+          penalty: penalty,
+          interest: interest,
+          usage_exemption: usage_exemption,
+          special_category_exemption: special_category_exemption,
+          adhoc_penalty: adhoc_penalty,
+          adhoc_rebate: adhoc_rebate,
+          roundoff: roundoff,
+          total: payments.paymentDetails[0].bill.billDetails[0].amountPaid,
         };
         taxRow = {
-          "year": assessmentYearForReceipt,
-          "tax": taxT,
-          "firecess": firecessT,
-          "cancercess": cancercessT,
-          "penalty": penaltyT,
-          "rebate": rebateT,
-          "interest": interestT,
-          "usage_exemption": usage_exemptionT,
-          "special_category_exemption": special_category_exemptionT,
-          "adhoc_penalty": adhoc_penaltyT,
-          "adhoc_rebate": adhoc_rebateT,
-          "roundoff": roundoffT,
-          "total": payments.paymentDetails[0].bill.billDetails[0].amount
+          year: assessmentYearForReceipt,
+          tax: taxT,
+          firecess: firecessT,
+          cancercess: cancercessT,
+          penalty: penaltyT,
+          rebate: rebateT,
+          interest: interestT,
+          usage_exemption: usage_exemptionT,
+          special_category_exemption: special_category_exemptionT,
+          adhoc_penalty: adhoc_penaltyT,
+          adhoc_rebate: adhoc_rebateT,
+          roundoff: roundoffT,
+          total: payments.paymentDetails[0].bill.billDetails[0].amount,
         };
         arrearArray.push(arrearRow);
         taxArray.push(taxRow);
       }
       const details = {
-        "assessmentYears": assessmentYear,
-        "arrearArray": arrearArray,
-        "taxArray": taxArray
+        assessmentYears: assessmentYear,
+        arrearArray: arrearArray,
+        taxArray: taxArray,
       };
       payments.paymentDetails[0].additionalDetails = details;
     }
-    response = await Digit.PaymentService.generatePdf(stateTenant, {
-      Payments: [{
-        ...payments
-      }]
-    }, "property-receipt");
+    response = await Digit.PaymentService.generatePdf(
+      stateTenant,
+      {
+        Payments: [
+          {
+            ...payments,
+          },
+        ],
+      },
+      "property-receipt",
+    );
   }
   const fileStore = await Digit.PaymentService.printReciept(stateTenant, {
-    fileStoreIds: response.filestoreIds[0]
+    fileStoreIds: response.filestoreIds[0],
   });
   window.open(fileStore[response?.filestoreIds[0]], "_blank");
 };
-const getFormattedDate = date => {
+const getFormattedDate = (date) => {
   const dateArray = new Date(date).toString().split(" ");
   if (dateArray.length > 0) {
     return dateArray[2] + "-" + dateArray[1] + "-" + dateArray[3];
@@ -245,101 +254,156 @@ const getBillPeriod = (billDetails = []) => {
   return billPeriod;
 };
 const PaymentDetails = () => {
-  const {
-    t
-  } = useTranslation();
+  const { t } = useTranslation();
   const tenantId = Digit.ULBService.getCurrentTenantId();
-  let {
-    id: applicationNumber
-  } = useParams();
+  let { id: applicationNumber } = useParams();
   const index = applicationNumber.indexOf("?");
   if (index != -1) applicationNumber = applicationNumber.slice(0, index);
   const [paymentObject, setPaymentObject] = useState([]);
   const isMobile = window.Digit.Utils.browser.isMobile();
-  const {
-    isLoading,
-    isError,
-    error,
-    data
-  } = Digit.Hooks.receipts.useReceiptsSearch({
-    businessServices: "PT",
-    consumerCodes: applicationNumber
-  }, tenantId, [], false);
+  const { isLoading, isError, error, data } = Digit.Hooks.receipts.useReceiptsSearch(
+    {
+      businessServices: "PT",
+      consumerCodes: applicationNumber,
+    },
+    tenantId,
+    [],
+    false,
+  );
   useEffect(() => {
     console.log("data?.Payments", data?.Payments);
     if (data) {
-      setPaymentObject(data?.Payments?.map(payment => {
-        return {
-          receiptNumber: payment.paymentDetails[0].receiptNumber,
-          billPeriod: getBillPeriod(payment.paymentDetails[0].bill.billDetails),
-          transactionDate: getFormattedDate(payment.transactionDate),
-          billNo: payment.paymentDetails[0].bill.billNumber,
-          paymentStatus: payment.paymentStatus ? `CS_${payment.paymentStatus}` : "PT_NA",
-          amountPaid: payment.totalAmountPaid === 0 ? "0" : payment.totalAmountPaid,
-          tenantId: payment.tenantId,
-          paymentDetails: payment.paymentDetails,
-          mobileNumber: payment.mobileNumber,
-          paidBy: payment.paidBy,
-          payerName: payment.payerName,
-          paymentMode: payment.paymentMode,
-          payerEmail: payment.payerEmail,
-          transactionNumber: payment.transactionNumber,
-          fileStoreId: payment.fileStoreId
-        };
-      }));
+      setPaymentObject(
+        data?.Payments?.map((payment) => {
+          return {
+            receiptNumber: payment.paymentDetails[0].receiptNumber,
+            billPeriod: getBillPeriod(payment.paymentDetails[0].bill.billDetails),
+            transactionDate: getFormattedDate(payment.transactionDate),
+            billNo: payment.paymentDetails[0].bill.billNumber,
+            paymentStatus: payment.paymentStatus ? `CS_${payment.paymentStatus}` : "PT_NA",
+            amountPaid: payment.totalAmountPaid === 0 ? "0" : payment.totalAmountPaid,
+            tenantId: payment.tenantId,
+            paymentDetails: payment.paymentDetails,
+            mobileNumber: payment.mobileNumber,
+            paidBy: payment.paidBy,
+            payerName: payment.payerName,
+            paymentMode: payment.paymentMode,
+            payerEmail: payment.payerEmail,
+            transactionNumber: payment.transactionNumber,
+            fileStoreId: payment.fileStoreId,
+          };
+        }),
+      );
     }
   }, [data]);
   if (isLoading) {
     return <Loader />;
   }
-  return <React.Fragment>
-    <Header>{t("PT_PAYMENT_HISTORY")}</Header>
-    <div className="pt-payment-details-flex">
-      <h2 style={isMobile ? {
-        marginLeft: "15px",
-        fontSize: "16px",
-        lineHeight: "24px",
-        width: "30%",
-        fontWeight: "700"
-      } : {
-        fontSize: "16px",
-        lineHeight: "24px",
-        width: "30%",
-        fontWeight: "700"
-      }}>{t("PT_PROPERTY_PTUID")}</h2>
-      <div className="pt-payment-details-half-width">{applicationNumber}</div>
-    </div>
-    {paymentObject.length > 0 ? paymentObject?.map(payment => <div style={isMobile ? {} : {
-      marginLeft: "-16px"
-    }}>
-      <Card style={isMobile ? {
-        marginBottom: "10px"
-      } : {}}>
-        <StatusTable>
-          <Row label={t("PT_HISTORY_BILL_PERIOD")} text={payment?.billPeriod} textStyle={{
-            whiteSpace: "pre"
-          }} />
-          <Row label={t("PT_HISTORY_BILL_NO")} text={payment?.billNo} textStyle={{
-            whiteSpace: "pre"
-          }} />
-          <Row label={t("PT_HISTORY_RECEIPT_NO")} text={payment?.receiptNumber} textStyle={{
-            whiteSpace: "pre"
-          }} />
-          <Row label={t("PT_HISTORY_PAYMENT_DATE")} text={payment?.transactionDate} textStyle={{
-            whiteSpace: "pre"
-          }} />
-          <Row label={t("PT_HISTORY_AMOUNT_PAID")} text={payment?.amountPaid} />
-          <Row label={t("PT_HISTORY_PAYMENT_STATUS")} text={t(payment?.paymentStatus)} textStyle={{
-            whiteSpace: "pre"
-          }} />
-          <LinkLabel style={isMobile ? {
-            marginLeft: "0px"
-          } : {}} onClick={() => printReciept(payment?.tenantId, payment)}>{t("PT_DOWNLOAD_RECEIPT")}</LinkLabel>
-        </StatusTable>
-      </Card>
-    </div>) : <div>
-      <CardText>{t("PT_NO_PAYMENTS_HISTORY")}</CardText>
-    </div>}
-  </React.Fragment>;
+  return (
+    <React.Fragment>
+      <Header>{t("PT_PAYMENT_HISTORY")}</Header>
+      <div className="pt-payment-details-flex">
+        <h2
+          style={
+            isMobile
+              ? {
+                  marginLeft: "15px",
+                  fontSize: "16px",
+                  lineHeight: "24px",
+                  width: "30%",
+                  fontWeight: "700",
+                }
+              : {
+                  fontSize: "16px",
+                  lineHeight: "24px",
+                  width: "30%",
+                  fontWeight: "700",
+                }
+          }
+        >
+          {t("PT_PROPERTY_PTUID")}
+        </h2>
+        <div className="pt-payment-details-half-width">{applicationNumber}</div>
+      </div>
+      {paymentObject.length > 0 ? (
+        paymentObject?.map((payment) => (
+          <div
+            style={
+              isMobile
+                ? {}
+                : {
+                    marginLeft: "-16px",
+                  }
+            }
+          >
+            <Card
+              style={
+                isMobile
+                  ? {
+                      marginBottom: "10px",
+                    }
+                  : {}
+              }
+            >
+              <StatusTable>
+                <Row
+                  label={t("PT_HISTORY_BILL_PERIOD")}
+                  text={payment?.billPeriod}
+                  textStyle={{
+                    whiteSpace: "pre",
+                  }}
+                />
+                <Row
+                  label={t("PT_HISTORY_BILL_NO")}
+                  text={payment?.billNo}
+                  textStyle={{
+                    whiteSpace: "pre",
+                  }}
+                />
+                <Row
+                  label={t("PT_HISTORY_RECEIPT_NO")}
+                  text={payment?.receiptNumber}
+                  textStyle={{
+                    whiteSpace: "pre",
+                  }}
+                />
+                <Row
+                  label={t("PT_HISTORY_PAYMENT_DATE")}
+                  text={payment?.transactionDate}
+                  textStyle={{
+                    whiteSpace: "pre",
+                  }}
+                />
+                <Row label={t("PT_HISTORY_AMOUNT_PAID")} text={payment?.amountPaid} />
+                <Row
+                  label={t("PT_HISTORY_PAYMENT_STATUS")}
+                  text={t(payment?.paymentStatus)}
+                  textStyle={{
+                    whiteSpace: "pre",
+                  }}
+                />
+                <LinkLabel
+                  style={
+                    isMobile
+                      ? {
+                          marginLeft: "0px",
+                        }
+                      : {}
+                  }
+                  onClick={() => printReciept(payment?.tenantId, payment)}
+                >
+                  {t("PT_DOWNLOAD_RECEIPT")}
+                </LinkLabel>
+              </StatusTable>
+            </Card>
+          </div>
+        ))
+      ) : (
+        <div>
+          <CardText>{t("PT_NO_PAYMENTS_HISTORY")}</CardText>
+        </div>
+      )}
+    </React.Fragment>
+  );
 };
 export default PaymentDetails;

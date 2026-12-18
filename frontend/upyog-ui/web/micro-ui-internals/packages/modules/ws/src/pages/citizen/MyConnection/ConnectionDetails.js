@@ -15,7 +15,7 @@ import {
   Menu,
   Modal,
   Toast,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { useNavigate } from "react-router-dom";
 import _ from "lodash";
 import React, { useState, useRef, useEffect } from "react";
@@ -315,7 +315,9 @@ const ConnectionDetails = () => {
       console.error("Error searching amendment", e);
     }
 
-    navigate(`/digit-ui/citizen/ws/bill-amendment?connectionNumber=${connNo}&tenantId=${finalTenantId}&service=${finalServiceType}`, { state: JSON.stringify({ data: { ...state, applicationData: state } }), });
+    navigate(`/digit-ui/citizen/ws/bill-amendment?connectionNumber=${connNo}&tenantId=${finalTenantId}&service=${finalServiceType}`, {
+      state: JSON.stringify({ data: { ...state, applicationData: state } }),
+    });
   };
 
   function onActionSelect() {
@@ -861,9 +863,11 @@ const ConnectionDetails = () => {
               actionSingleLabel={t("COMMON_MAKE_PAYMENT")}
               hideSubmit={true}
               actionSingleSubmit={() => {
-                navigate(`/digit-ui/citizen/payment/collect/${isSW ? "SW" : "WS"}/${encodeURIComponent(state?.connectionNo)}/${tenantId}?consumerCode=${
+                navigate(
+                  `/digit-ui/citizen/payment/collect/${isSW ? "SW" : "WS"}/${encodeURIComponent(state?.connectionNo)}/${tenantId}?consumerCode=${
                     state?.connectionNo
-                  }&&tenantId=${tenantId}&&workflow=WNS`);
+                  }&&tenantId=${tenantId}&&workflow=WNS`,
+                );
                 setshowModal(false);
               }}
               popupStyles={mobileView ? { width: "95%", maxWidth: "720px" } : {}}

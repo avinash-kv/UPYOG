@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
-import { TickMark } from "@nudmcdgnpm/digit-ui-react-components";
+import { TickMark } from "@djb25/digit-ui-react-components";
 
 const VerticalTimeline = ({ config, onSelect, showFinalStep, ...props }) => {
   const { t } = useTranslation();

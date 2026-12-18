@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { CardLabel, LabelFieldPair, MultiSelectDropdown, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, LabelFieldPair, MultiSelectDropdown, Loader } from "@djb25/digit-ui-react-components";
 
 const SelectEkycZones = ({ config, onSelect, t, formData, isMultiSelect = true, placeHolder }) => {
   const rawTenantId = Digit.ULBService.getCurrentTenantId();

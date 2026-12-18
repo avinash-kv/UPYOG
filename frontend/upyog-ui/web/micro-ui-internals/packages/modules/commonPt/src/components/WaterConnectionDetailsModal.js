@@ -1,5 +1,5 @@
 import React from "react";
-import { Modal, CloseSvg } from "@nudmcdgnpm/digit-ui-react-components";
+import { Modal, CloseSvg } from "@djb25/digit-ui-react-components";
 
 const WaterConnectionDetailsModal = ({ isOpen, onClose, details, t }) => {
   if (!isOpen || !details) return null;

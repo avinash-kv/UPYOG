@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Card, CardHeader, CardLabel, Dropdown, UploadFile, Toast, TextInput, CheckBox } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardHeader, CardLabel, Dropdown, UploadFile, Toast, TextInput, CheckBox } from "@djb25/digit-ui-react-components";
 import UploadFileDigiLocker from "../../../../../../pt/src/utils/UploadFile";
 
 const Step3_UploadDocuments = ({ t, onNext, onBack, defaultValues }) => {

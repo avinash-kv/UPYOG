@@ -5,59 +5,31 @@
  * Status filter: Paid | Pending for payment (client-side on Allotments[].status).
  */
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Header,
-  Loader,
-  TextInput,
-  Dropdown,
-  SubmitBar,
-  CardLabel,
-  Card,
-  sortByOrder,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, Loader, TextInput, Dropdown, SubmitBar, CardLabel, Card, sortByOrder } from "@djb25/digit-ui-react-components";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import EstateApplication from "./est-application";
 import { resolveCitizenMyApplicationsConfig } from "../../../utils/estMdmsUtils";
-import {
-  getAllotmentPaymentStatus,
-  normalizeCitizenPaymentStatus,
-} from "../../../utils/estDisplayUtils";
+import { getAllotmentPaymentStatus, normalizeCitizenPaymentStatus } from "../../../utils/estDisplayUtils";
 import styles from "../../../styles/ESTMyApplications.module.scss";
 
 export const ESTMyApplications = () => {
   const { t } = useTranslation();
   const location = useLocation();
-  const tenantId =
-    Digit.ULBService.getCitizenCurrentTenant(true) ||
-    Digit.ULBService.getCurrentTenantId();
+  const tenantId = Digit.ULBService.getCitizenCurrentTenant(true) || Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
 
-  const { data: mdmsMyApps } = Digit.Hooks.useEnabledMDMS(
-    stateId,
-    "Estate",
-    [{ name: "CitizenMyApplicationsConfig" }],
-    {
-      select: (mdms) => mdms?.Estate?.CitizenMyApplicationsConfig || null,
-    }
-  );
+  const { data: mdmsMyApps } = Digit.Hooks.useEnabledMDMS(stateId, "Estate", [{ name: "CitizenMyApplicationsConfig" }], {
+    select: (mdms) => mdms?.Estate?.CitizenMyApplicationsConfig || null,
+  });
 
-  const config = useMemo(
-    () => resolveCitizenMyApplicationsConfig(mdmsMyApps),
-    [mdmsMyApps]
-  );
+  const config = useMemo(() => resolveCitizenMyApplicationsConfig(mdmsMyApps), [mdmsMyApps]);
 
   const filters = useMemo(() => sortByOrder(config.filters), [config.filters]);
   const pageSize = config.paginationDefaults?.limit || 50;
-  const allotmentNoFilter = filters.find(
-    (f) => f.name === "allotmentNo" || f.name === "estateNo"
-  );
+  const allotmentNoFilter = filters.find((f) => f.name === "allotmentNo" || f.name === "estateNo");
   const statusFilter = filters.find(
-    (f) =>
-      f.name === "paymentStatus" ||
-      f.name === "assetAllotmentStatus" ||
-      f.name === "assetStatus" ||
-      f.name === "status"
+    (f) => f.name === "paymentStatus" || f.name === "assetAllotmentStatus" || f.name === "assetStatus" || f.name === "status",
   );
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -95,17 +67,16 @@ export const ESTMyApplications = () => {
             sortOrder: "DESC",
           }),
     }),
-    [tenantId, limit, off, searchFilters, isFiltered]
+    [tenantId, limit, off, searchFilters, isFiltered],
   );
 
-  const { isLoading, isSuccess, data, isFetching } =
-    Digit.Hooks.estate.useESTApplicationSearch({
-      filters: allotmentSearchFilters,
-      config: {
-        enabled: Boolean(hasSearched && tenantId),
-        structuralSharing: false,
-      },
-    });
+  const { isLoading, isSuccess, data, isFetching } = Digit.Hooks.estate.useESTApplicationSearch({
+    filters: allotmentSearchFilters,
+    config: {
+      enabled: Boolean(hasSearched && tenantId),
+      structuralSharing: false,
+    },
+  });
 
   const applications = useMemo(() => {
     const list = data?.Allotments || data?.allotments || [];
@@ -119,9 +90,7 @@ export const ESTMyApplications = () => {
     // Filter by allotmentNo if user searched
     if (allotmentNoFilter) {
       rows = rows.filter((item) => {
-        const no = String(
-          item?.allotmentNo ?? item?.additionalDetails?.allotmentNo ?? ""
-        )
+        const no = String(item?.allotmentNo ?? item?.additionalDetails?.allotmentNo ?? "")
           .trim()
           .toUpperCase();
         return no.includes(allotmentNoFilter);
@@ -131,9 +100,7 @@ export const ESTMyApplications = () => {
     // Filter by paymentStatus if selected
     if (paymentFilter) {
       rows = rows.filter((item) => {
-        const rowPayment = normalizeCitizenPaymentStatus(
-          getAllotmentPaymentStatus(item)
-        );
+        const rowPayment = normalizeCitizenPaymentStatus(getAllotmentPaymentStatus(item));
         return rowPayment === paymentFilter;
       });
     }
@@ -161,19 +128,12 @@ export const ESTMyApplications = () => {
     setSearchFilters({});
   }, []);
 
-  const statusMasterName =
-    statusFilter?.dataSource?.masterName || "PaymentStatus";
-  const statusModuleName =
-    statusFilter?.dataSource?.moduleName || "Estate";
+  const statusMasterName = statusFilter?.dataSource?.masterName || "PaymentStatus";
+  const statusModuleName = statusFilter?.dataSource?.moduleName || "Estate";
 
-  const { data: paymentStatusMdms = [] } = Digit.Hooks.useEnabledMDMS(
-    stateId,
-    statusModuleName,
-    [{ name: statusMasterName }],
-    {
-      select: (mdms) => mdms?.[statusModuleName]?.[statusMasterName] || [],
-    }
-  );
+  const { data: paymentStatusMdms = [] } = Digit.Hooks.useEnabledMDMS(stateId, statusModuleName, [{ name: statusMasterName }], {
+    select: (mdms) => mdms?.[statusModuleName]?.[statusMasterName] || [],
+  });
 
   const statusOptions = useMemo(() => {
     const wanted = ["PAID", "PENDING_FOR_PAYMENT"];
@@ -191,12 +151,8 @@ export const ESTMyApplications = () => {
       (code) =>
         byCode[code] || {
           code,
-          name:
-            code === "PAID"
-              ? t("EST_PAYMENT_STATUS_PAID") || "Paid"
-              : t("EST_PAYMENT_STATUS_PENDING_FOR_PAYMENT") ||
-                "Pending for payment",
-        }
+          name: code === "PAID" ? t("EST_PAYMENT_STATUS_PAID") || "Paid" : t("EST_PAYMENT_STATUS_PENDING_FOR_PAYMENT") || "Pending for payment",
+        },
     );
   }, [paymentStatusMdms, t]);
 
@@ -218,13 +174,9 @@ export const ESTMyApplications = () => {
             {allotmentNoFilter ? (
               <div className={styles["est-myapps__field-col"]}>
                 <div className={styles["est-myapps__field-inner"]}>
-                  <CardLabel>
-                    {t(
-                      "EST_ALLOTMENT_NUMBER")}
-                  </CardLabel>
+                  <CardLabel>{t("EST_ALLOTMENT_NUMBER")}</CardLabel>
                   <TextInput
-                    placeholder={t(
-                      "EST_ENTER_ALLOTMENT_NUMBER")}
+                    placeholder={t("EST_ENTER_ALLOTMENT_NUMBER")}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className={styles["est-myapps__text-input"]}
@@ -250,14 +202,8 @@ export const ESTMyApplications = () => {
             ) : null}
             <div>
               <div className={styles["est-myapps__search-btn-wrap"]}>
-                <SubmitBar
-                  label={t(config.actionButton?.search || "ES_COMMON_SEARCH")}
-                  onSubmit={handleSearch}
-                />
-                <p
-                  className={`link ${styles["est-myapps__clear-link"]}`}
-                  onClick={handleClear}
-                >
+                <SubmitBar label={t(config.actionButton?.search || "ES_COMMON_SEARCH")} onSubmit={handleSearch} />
+                <p className={`link ${styles["est-myapps__clear-link"]}`} onClick={handleClear}>
                   {t(config.actionButton?.clear || "ES_COMMON_CLEAR_ALL")}
                 </p>
               </div>
@@ -269,31 +215,20 @@ export const ESTMyApplications = () => {
       <div>
         {isSuccess &&
           visibleApplications.map((allotment, index) => (
-            <div
-              key={`${allotment.allotmentId || allotment.allotmentNo || allotment.assetNo || "row"}-${index}`}
-            >
-              <EstateApplication
-                application={allotment}
-                allotment={allotment}
-                tenantId={tenantId}
-                buttonLabel={t("EST_SUMMARY")}
-              />
+            <div key={`${allotment.allotmentId || allotment.allotmentNo || allotment.assetNo || "row"}-${index}`}>
+              <EstateApplication application={allotment} allotment={allotment} tenantId={tenantId} buttonLabel={t("EST_SUMMARY")} />
             </div>
           ))}
 
         {isSuccess && totalCount === 0 && (
-          <p className={styles["est-myapps__msg"]}>
-            {t(config.emptyState?.message || "EST_NO_APPLICATION_FOUND_MSG")}
-          </p>
+          <p className={styles["est-myapps__msg"]}>{t(config.emptyState?.message || "EST_NO_APPLICATION_FOUND_MSG")}</p>
         )}
 
         {totalCount > 0 && hasMore && (
           <div>
             <p className={styles["est-myapps__msg"]}>
               <span className="link">
-                <Link to={`/upyog-ui/citizen/est/my-applications/${nextOffset}`}>
-                  {t("EST_LOAD_MORE_MSG")}
-                </Link>
+                <Link to={`/upyog-ui/citizen/est/my-applications/${nextOffset}`}>{t("EST_LOAD_MORE_MSG")}</Link>
               </span>
             </p>
           </div>

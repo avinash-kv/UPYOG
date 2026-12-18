@@ -15,7 +15,7 @@ import {
   FinanceChartIcon,
   CollectionIcon,
   CustomTooltip,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
 const NavItem = (props) => {
@@ -40,7 +40,7 @@ const NavItem = (props) => {
   let leftIcon = IconsObject[leftIconArray] || IconsObject.collections;
   const iconArr = icon?.leftIcon?.split?.(":") || leftIcon?.split?.(":");
   if (iconArr?.[0] === "dynamic") {
-    var IconComp = require("@nudmcdgnpm/digit-ui-react-components")?.[iconArr?.[1]];
+    var IconComp = require("@djb25/digit-ui-react-components")?.[iconArr?.[1]];
     leftIcon = IconComp ? <IconComp /> : leftIcon;
   }
   const getModuleName = label?.replace(/[ -]/g, "_").toUpperCase();

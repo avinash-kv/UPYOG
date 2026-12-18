@@ -1,4 +1,4 @@
-import { Header, CitizenHomeCard,CHBIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, CitizenHomeCard, CHBIcon } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -17,7 +17,7 @@ import ADSApplicationDetails from "./pages/citizen/ADSApplicationDetails";
 import ApplicationDetails from "./pages/employee/ApplicationDetails";
 import ADSSearchApplication from "./components/SearchApplication";
 import ADSRequiredDoc from "./pageComponents/ADSRequiredDoc";
-import { ReportSearchApplication, EnhancedReport } from "@nudmcdgnpm/digit-ui-module-reports";
+import { ReportSearchApplication, EnhancedReport } from "@djb25/digit-ui-module-reports";
 // Component registry for the ADS module, mapping component names to their implementations.
 // Enables dynamic registration and access of components in the application.
 const componentsToRegister = {
@@ -35,7 +35,7 @@ const componentsToRegister = {
   ADSSearchApplication,
   ADSRequiredDoc,
   EnhancedReport,
-  ReportSearchApplication
+  ReportSearchApplication,
 };
 
 // Function to add components to the registry

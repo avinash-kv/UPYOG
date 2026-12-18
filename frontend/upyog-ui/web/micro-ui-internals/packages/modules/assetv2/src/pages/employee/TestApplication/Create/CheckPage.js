@@ -1,7 +1,6 @@
-import { Card, CardHeader, CardSubHeader, CardText, CheckBox, LinkButton, Row, StatusTable, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardHeader, CardSubHeader, CardText, CheckBox, LinkButton, Row, StatusTable, SubmitBar } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-
 
 import { checkForNA } from "../../../../utils";
 
@@ -10,23 +9,19 @@ const CheckPage = ({ onSubmit, value = {} }) => {
 
   const [agree, setAgree] = useState(false);
   const [categoriesWiseData, setCategoriesWiseData] = useState();
-  
-   const stateTenantId = Digit.ULBService.getStateId();
- 
- 
-   // This call with stateTenantId (Get state-level data)
-   const stateResponseObject = Digit.Hooks.useEnabledMDMS(stateTenantId, "ASSETV2", [{ name: "AssetParentCategoryFields" }], {
-     select: (data) => {
-       const formattedData = data?.["ASSETV2"]?.["AssetParentCategoryFields"];
-       return formattedData;
-     },
-   });
 
+  const stateTenantId = Digit.ULBService.getStateId();
+
+  // This call with stateTenantId (Get state-level data)
+  const stateResponseObject = Digit.Hooks.useEnabledMDMS(stateTenantId, "ASSETV2", [{ name: "AssetParentCategoryFields" }], {
+    select: (data) => {
+      const formattedData = data?.["ASSETV2"]?.["AssetParentCategoryFields"];
+      return formattedData;
+    },
+  });
 
   const { address, assetDetails, asset } = value;
 
-
-  
   const setdeclarationhandler = () => {
     setAgree(!agree);
   };
@@ -40,10 +35,9 @@ const CheckPage = ({ onSubmit, value = {} }) => {
     }
     setCategoriesWiseData(combinedData);
   }, [stateResponseObject]);
-  
+
   let formJson = [];
   if (Array.isArray(categoriesWiseData)) {
-
     formJson = categoriesWiseData
       .filter((category) => {
         const isMatch = category.assetParentCategory === asset?.assettype?.code || category.assetParentCategory === "COMMON";
@@ -54,14 +48,13 @@ const CheckPage = ({ onSubmit, value = {} }) => {
       .filter((field) => field.active === true); // Filter by active status
   }
 
-  function extractValue(key){
-      var vl = assetDetails[key]
-      if(typeof vl === 'object'){
-          return vl.value
-      }
-      return vl
-  };
-
+  function extractValue(key) {
+    var vl = assetDetails[key];
+    if (typeof vl === "object") {
+      return vl.value;
+    }
+    return vl;
+  }
 
   return (
     <React.Fragment>
@@ -72,8 +65,7 @@ const CheckPage = ({ onSubmit, value = {} }) => {
 
           <CardSubHeader>{t("ASSET_GENERAL_DETAILS")}</CardSubHeader>
           <StatusTable>
-
-             <Row
+            <Row
               label={t("AST_FINANCIAL_YEAR")}
               text={`${t(checkForNA(asset?.financialYear?.code))}`}
               //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/asset-deatils`} />}
@@ -83,8 +75,8 @@ const CheckPage = ({ onSubmit, value = {} }) => {
               text={`${t(checkForNA(asset?.Department?.value))}`}
               //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/asset-deatils`} />}
             />
-            
-             <Row
+
+            <Row
               label={t("AST_PARENT_CATEGORY_LABEL")}
               text={`${t(checkForNA(asset?.assettype?.code))}`}
               //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/asset-deatils`} />}
@@ -107,16 +99,16 @@ const CheckPage = ({ onSubmit, value = {} }) => {
               //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/asset-deatils`} />}
             />
 
-            {formJson.filter(row => row.group === "generalDetails")
+            {formJson
+              .filter((row) => row.group === "generalDetails")
               .map((row, index) => (
-                <Row key= {index}
+                <Row
+                  key={index}
                   label={t(row.code)}
                   text={`${checkForNA(extractValue(row.name))}`}
                   //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
                 />
-                
               ))}
-
 
             <Row
               label={t("AST_LOCATION_DETAILS")}
@@ -155,43 +147,42 @@ const CheckPage = ({ onSubmit, value = {} }) => {
               text={`${t(checkForNA(address?.locality?.i18nKey))}`}
               //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/address`} />}
             />
-
           </StatusTable>
           <br></br>
 
           <CardSubHeader>{t("AST_ACQUSTION_DETAILS")}</CardSubHeader>
           <StatusTable>
-              <React.Fragment>
-             {(asset?.assettype?.code=== "LAND" || asset?.assettype?.code=== "BUILDING") ?null:(
-              <React.Fragment>
-            <Row
-              label={t("AST_INVOICE_DATE")}
-              text={`${t(checkForNA(assetDetails?.invoiceDate))}`}
-              //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
-            />
-            <Row
-              label={t("AST_INVOICE_NUMBER")}
-              text={`${t(checkForNA(assetDetails?.invoiceNumber))}`}
-              //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
-            />
-            </React.Fragment>
-             )}   
-
-              {assetDetails?.modeOfPossessionOrAcquisition?.code==="PURCHASE" && (
+            <React.Fragment>
+              {asset?.assettype?.code === "LAND" || asset?.assettype?.code === "BUILDING" ? null : (
                 <React.Fragment>
                   <Row
-                            label={t("AST_PURCHASE_DATE")}
-                            text={`${checkForNA(assetDetails?.purchaseDate)}`}
-                            //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
-                          />
-                          <Row
-                            label={t("AST_PURCHASE_ORDER")}
-                            text={`${checkForNA(assetDetails?.purchaseOrderNumber)}`}
-                            //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
-                          /> 
-              </React.Fragment>
+                    label={t("AST_INVOICE_DATE")}
+                    text={`${t(checkForNA(assetDetails?.invoiceDate))}`}
+                    //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
+                  />
+                  <Row
+                    label={t("AST_INVOICE_NUMBER")}
+                    text={`${t(checkForNA(assetDetails?.invoiceNumber))}`}
+                    //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
+                  />
+                </React.Fragment>
               )}
-              {assetDetails?.modeOfPossessionOrAcquisition?.code==="CONSTRUCTED" && (
+
+              {assetDetails?.modeOfPossessionOrAcquisition?.code === "PURCHASE" && (
+                <React.Fragment>
+                  <Row
+                    label={t("AST_PURCHASE_DATE")}
+                    text={`${checkForNA(assetDetails?.purchaseDate)}`}
+                    //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
+                  />
+                  <Row
+                    label={t("AST_PURCHASE_ORDER")}
+                    text={`${checkForNA(assetDetails?.purchaseOrderNumber)}`}
+                    //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
+                  />
+                </React.Fragment>
+              )}
+              {assetDetails?.modeOfPossessionOrAcquisition?.code === "CONSTRUCTED" && (
                 <React.Fragment>
                   <Row
                     label={t("AST_ESTIMATED_DATE_CONSTRUCTION")}
@@ -203,64 +194,62 @@ const CheckPage = ({ onSubmit, value = {} }) => {
                     text={`${checkForNA(assetDetails?.dateOfConstruction)}`}
                     //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
                   />
-
-              </React.Fragment>
+                </React.Fragment>
               )}
-            <Row
+              <Row
                 label={t("AST_SOURCE_FINANCE")}
                 text={`${checkForNA(asset?.sourceOfFinance?.value)}`}
                 //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/asset-deatils`} />}
-              /> 
-               <Row
-              label={t("AST_PURCHASE_COST")}
-              text={`${checkForNA(assetDetails?.purchaseCost)}`}
-              //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
-            />
-            <Row
-              label={t("AST_ACQUISITION_COST")}
-              text={`${checkForNA(assetDetails?.acquisitionCost)}`}
-              //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
-            />
+              />
+              <Row
+                label={t("AST_PURCHASE_COST")}
+                text={`${checkForNA(assetDetails?.purchaseCost)}`}
+                //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
+              />
+              <Row
+                label={t("AST_ACQUISITION_COST")}
+                text={`${checkForNA(assetDetails?.acquisitionCost)}`}
+                //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
+              />
 
-            <Row
-              label={t("AST_BOOK_VALUE")}
-              text={`${checkForNA(assetDetails?.bookValue)}`}
-              //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
-            />
-           <Row
-              label={t("AST_MARKET_RATE_EVALUATION")}
-              text={`${checkForNA(assetDetails?.marketRateEvaluation)}`}
-              //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
-            />
-            <Row
-              label={t("AST_MARKET_RATE_CIRCLE")}
-              text={`${checkForNA(assetDetails?.marketRateCircle)}`}
-              //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
-            />
+              <Row
+                label={t("AST_BOOK_VALUE")}
+                text={`${checkForNA(assetDetails?.bookValue)}`}
+                //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
+              />
+              <Row
+                label={t("AST_MARKET_RATE_EVALUATION")}
+                text={`${checkForNA(assetDetails?.marketRateEvaluation)}`}
+                //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
+              />
+              <Row
+                label={t("AST_MARKET_RATE_CIRCLE")}
+                text={`${checkForNA(assetDetails?.marketRateCircle)}`}
+                //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
+              />
 
-              {formJson.filter(row => row.group === "acquistionDetails")
-              .map((row, index) => (
-                <Row key= {index}
-                  label={t(row.code)}
-                  text={`${checkForNA(extractValue(row.name))}`}
-                  //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
-                />
-                
-              ))}
-              </React.Fragment>
+              {formJson
+                .filter((row) => row.group === "acquistionDetails")
+                .map((row, index) => (
+                  <Row
+                    key={index}
+                    label={t(row.code)}
+                    text={`${checkForNA(extractValue(row.name))}`}
+                    //actionButton={<ActionButton jumpTo={`/upyog-ui/employee/asset/assetservice/new-assets/assets`} />}
+                  />
+                ))}
+            </React.Fragment>
           </StatusTable>
 
           <br></br>
           <CardSubHeader>{t("AST_PHYSICAL_CHARACTERISTICS_DETAILS")}</CardSubHeader>
           <StatusTable>
             <React.Fragment>
-              {formJson.filter(row => row.group === "physicialCharacteristics")
-              .map((row, index) => (
-                <Row key= {index}
-                  label={t(row.code)}
-                  text={`${checkForNA(extractValue(row.name))}`}
-                />       
-            ))}
+              {formJson
+                .filter((row) => row.group === "physicialCharacteristics")
+                .map((row, index) => (
+                  <Row key={index} label={t(row.code)} text={`${checkForNA(extractValue(row.name))}`} />
+                ))}
             </React.Fragment>
           </StatusTable>
 

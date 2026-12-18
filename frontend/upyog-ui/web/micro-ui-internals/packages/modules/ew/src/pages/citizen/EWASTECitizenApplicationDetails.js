@@ -1,4 +1,4 @@
-import { Card, CardSubHeader, Header, Loader, Row, StatusTable, MultiLink, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardSubHeader, Header, Loader, Row, StatusTable, MultiLink, Toast } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -28,7 +28,7 @@ const EWASTECitizenApplicationDetails = () => {
   });
 
   const EwasteApplication = data?.EwasteApplication[0];
-  
+
   if (isLoading) {
     return <Loader />;
   }
@@ -49,7 +49,11 @@ const EWASTECitizenApplicationDetails = () => {
    * @async
    */
   const printCertificate = async () => {
-    let response = await Digit.PaymentService.generatePdf(tenantId, { EwasteApplication: [data?.EwasteApplication?.[0]] }, "ewasteservicecertificate");
+    let response = await Digit.PaymentService.generatePdf(
+      tenantId,
+      { EwasteApplication: [data?.EwasteApplication?.[0]] },
+      "ewasteservicecertificate",
+    );
     const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: response.filestoreIds[0] });
     window.open(fileStore[response?.filestoreIds[0]], "_blank");
   };
@@ -57,10 +61,12 @@ const EWASTECitizenApplicationDetails = () => {
   /**
    * Available document download options based on application status
    */
-  let dowloadOptions = [{
-    label: t("EWASTE_DOWNLOAD_ACK_FORM"),
-    onClick: () => getAcknowledgementData(),
-  }];
+  let dowloadOptions = [
+    {
+      label: t("EWASTE_DOWNLOAD_ACK_FORM"),
+      onClick: () => getAcknowledgementData(),
+    },
+  ];
 
   if (EwasteApplication?.requestStatus === "REQUESTCOMPLETED") {
     dowloadOptions.push({
@@ -79,12 +85,13 @@ const EWASTECitizenApplicationDetails = () => {
     { Header: t("TOTAL_PRODUCT_PRICE"), accessor: "total_price" },
   ];
 
-  const productRows = EwasteApplication?.ewasteDetails?.map((product) => ({
-    name: t(product.productName),
-    quantity: product.quantity,
-    unit_price: product.price / product.quantity,
-    total_price: product.price,
-  })) || [];
+  const productRows =
+    EwasteApplication?.ewasteDetails?.map((product) => ({
+      name: t(product.productName),
+      quantity: product.quantity,
+      unit_price: product.price / product.quantity,
+      total_price: product.price,
+    })) || [];
 
   return (
     <React.Fragment>
@@ -106,18 +113,14 @@ const EWASTECitizenApplicationDetails = () => {
         <Card>
           {/* Request ID */}
           <StatusTable>
-            <Row
-              className="border-none"
-              label={t("EW_REQUEST_ID")}
-              text={EwasteApplication?.requestId}
-            />
+            <Row className="border-none" label={t("EW_REQUEST_ID")} text={EwasteApplication?.requestId} />
           </StatusTable>
 
           {/* Address details */}
           <CardSubHeader className="ew-ewastecitizen-application-details-header">{t("EW_ADDRESS_DETAILS")}</CardSubHeader>
           <StatusTable>
             <Row className="border-none" label={t("EW_PINCODE")} text={EwasteApplication?.address?.pincode || t("CS_NA")} />
-            <Row className="border-none" label={t("EW_CITY")} text={EwasteApplication?.address?.city?.code || t("CS_NA")} /> 
+            <Row className="border-none" label={t("EW_CITY")} text={EwasteApplication?.address?.city?.code || t("CS_NA")} />
             <Row className="border-none" label={t("EWASTE_STREET_NAME")} text={EwasteApplication?.address?.street || t("CS_NA")} />
             <Row className="border-none" label={t("EWASTE_HOUSE_NO")} text={EwasteApplication?.address?.doorNo || t("CS_NA")} />
             <Row className="border-none" label={t("EWASTE_HOUSE_NAME")} text={EwasteApplication?.address?.buildingName || t("CS_NA")} />
@@ -158,9 +161,15 @@ const EWASTECitizenApplicationDetails = () => {
           <br></br>
           <CardSubHeader className="ew-ewastecitizen-application-details-header">{t("ES_EW_ACTION_TRANSACTION_ID")}</CardSubHeader>
           <StatusTable>
-            {EwasteApplication.calculatedAmount && <Row className="border-none" label={t("EWASTE_NET_PRICE")} text={"₹ " + EwasteApplication?.calculatedAmount} />}
-            {EwasteApplication.finalAmount && <Row className="border-none" label={t("ES_EW_ACTION_FINALAMOUNT")} text={"₹ " + EwasteApplication?.finalAmount} />}
-            {EwasteApplication.transactionId && <Row className="border-none" label={t("ES_EW_ACTION_TRANSACTION_ID")} text={EwasteApplication?.transactionId} />}
+            {EwasteApplication.calculatedAmount && (
+              <Row className="border-none" label={t("EWASTE_NET_PRICE")} text={"₹ " + EwasteApplication?.calculatedAmount} />
+            )}
+            {EwasteApplication.finalAmount && (
+              <Row className="border-none" label={t("ES_EW_ACTION_FINALAMOUNT")} text={"₹ " + EwasteApplication?.finalAmount} />
+            )}
+            {EwasteApplication.transactionId && (
+              <Row className="border-none" label={t("ES_EW_ACTION_TRANSACTION_ID")} text={EwasteApplication?.transactionId} />
+            )}
             {EwasteApplication.pickUpDate && <Row className="border-none" label={t("EW_PICKUP_DATE")} text={EwasteApplication?.pickUpDate} />}
           </StatusTable>
 
@@ -179,17 +188,9 @@ const EWASTECitizenApplicationDetails = () => {
             />
           )}
         </Card>
-
       </div>
     </React.Fragment>
   );
 };
 
-export default EWASTECitizenApplicationDetails; 
-
-
-
-
-
-
-
+export default EWASTECitizenApplicationDetails;

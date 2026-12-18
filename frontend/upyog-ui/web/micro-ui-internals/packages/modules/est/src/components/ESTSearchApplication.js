@@ -1,13 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Card,
-  Loader,
-  Header,
-  DynamicForm,
-  flattenFormConfig,
-  useIsMobile,
-  useClientPagination,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Loader, Header, DynamicForm, flattenFormConfig, useIsMobile, useClientPagination } from "@djb25/digit-ui-react-components";
 import { getApplicationDetailsPath, getCreateAssetPath } from "../utils/estRoutes";
 import { getAssetIdentity } from "../utils/allotmentFormUtils";
 import { resolveSearchApplicationConfig } from "../utils/estMdmsUtils";
@@ -58,17 +50,11 @@ const ESTSearchApplication = ({
     "Estate",
     [{ name: mdmsMasterName }],
     {
-      select: (mdms) =>
-        mdms?.Estate?.[mdmsMasterName] ||
-        mdms?.Estate?.searchApplicationConfig ||
-        null,
-    }
+      select: (mdms) => mdms?.Estate?.[mdmsMasterName] || mdms?.Estate?.searchApplicationConfig || null,
+    },
   );
 
-  const config = useMemo(
-    () => resolveSearchApplicationConfig(mdmsSearchConfig, configOverride),
-    [mdmsSearchConfig, configOverride]
-  );
+  const config = useMemo(() => resolveSearchApplicationConfig(mdmsSearchConfig, configOverride), [mdmsSearchConfig, configOverride]);
 
   const navigate = Digit.Hooks.useCustomNavigate();
   const { path: modulePath } = Digit.Hooks.useModuleBasePath();
@@ -114,21 +100,19 @@ const ESTSearchApplication = ({
         },
       });
     },
-    [navigate, modulePath, config.assignRoute]
+    [navigate, modulePath, config.assignRoute],
   );
 
   const handleAllotAsset = useCallback(
     (asset) => {
-      const hasSavedDraft =
-        getAssetIdentity(sessionParams?.assetData) === getAssetIdentity(asset) &&
-        sessionParams?.Allotments?.Allotments?.[0];
+      const hasSavedDraft = getAssetIdentity(sessionParams?.assetData) === getAssetIdentity(asset) && sessionParams?.Allotments?.Allotments?.[0];
 
       navigateToAssignFlow(asset, {
         targetStep: hasSavedDraft ? "assign-assets" : "info",
         resetSession: !hasSavedDraft,
       });
     },
-    [sessionParams, navigateToAssignFlow]
+    [sessionParams, navigateToAssignFlow],
   );
 
   const handleEstateNoClick = useCallback(
@@ -139,7 +123,7 @@ const ESTSearchApplication = ({
         state: { applicationData: asset },
       });
     },
-    [navigate, modulePath]
+    [navigate, modulePath],
   );
 
   const columns = useAssetTableColumns({
@@ -150,7 +134,7 @@ const ESTSearchApplication = ({
     showAssetRef: config.table?.showAssetRef,
     actions: config.table?.actions,
     onAllot: handleAllotAsset,
-    t
+    t,
   });
 
   const handleSearch = useCallback(
@@ -164,7 +148,7 @@ const ESTSearchApplication = ({
         _formValues: formValues || null,
       });
     },
-    [onSubmit, setValue, config.paginationDefaults]
+    [onSubmit, setValue, config.paginationDefaults],
   );
 
   const handleClear = useCallback(() => {
@@ -175,8 +159,7 @@ const ESTSearchApplication = ({
   }, [onSubmit]);
 
   const headerLabel = t(config.header);
-  const headerText =
-    headerCount != null ? `${headerLabel} (${headerCount})` : headerLabel;
+  const headerText = headerCount != null ? `${headerLabel} (${headerCount})` : headerLabel;
 
   const hasEmptyDisplay = !mdmsLoading && !isLoading && data?.display;
   const hasResults = !mdmsLoading && !isLoading && Array.isArray(data) && data.length > 0;
@@ -209,11 +192,7 @@ const ESTSearchApplication = ({
               <p key={index}>{text}</p>
             ))}
           {showCreateAction ? (
-            <button
-              type="button"
-              onClick={() => navigate(getCreateAssetPath(modulePath))}
-              className={styles["est-search-application__create-btn"]}
-            >
+            <button type="button" onClick={() => navigate(getCreateAssetPath(modulePath))} className={styles["est-search-application__create-btn"]}>
               {t(config.emptyState.actionLabel)}
             </button>
           ) : null}
@@ -221,20 +200,11 @@ const ESTSearchApplication = ({
       ) : hasResults && resultMode === "cards" && typeof renderResultItem === "function" ? (
         <div className={styles["est-search-application__cards"]}>
           {(paginatedData?.length ? paginatedData : data).map((item, index) => (
-            <React.Fragment key={item.assetId || item.estateNo || index}>
-              {renderResultItem(item, index)}
-            </React.Fragment>
+            <React.Fragment key={item.assetId || item.estateNo || index}>{renderResultItem(item, index)}</React.Fragment>
           ))}
         </div>
       ) : hasResults && resultMode === "table" ? (
-        <AssetTable
-          t={t}
-          data={paginatedData}
-          columns={columns}
-          totalRecords={count}
-          isMobile={isMobile}
-          pagination={pagination}
-        />
+        <AssetTable t={t} data={paginatedData} columns={columns} totalRecords={count} isMobile={isMobile} pagination={pagination} />
       ) : (
         showLoader && <Loader />
       )}

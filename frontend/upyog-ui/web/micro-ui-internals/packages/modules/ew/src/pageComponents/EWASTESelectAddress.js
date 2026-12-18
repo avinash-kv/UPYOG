@@ -1,4 +1,4 @@
-import { CardLabel, CardLabelError, Dropdown, FormStep, LabelFieldPair, RadioOrSelect } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, CardLabelError, Dropdown, FormStep, LabelFieldPair, RadioOrSelect } from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -39,8 +39,8 @@ const EWASTESelectAddress = ({ t, config, onSelect, userType, formData, setError
     userType === "employee"
       ? allCities.filter((city) => city.code === tenantId)
       : pincode
-      ? allCities.filter((city) => city?.pincode?.some((pin) => pin == pincode))
-      : allCities;
+        ? allCities.filter((city) => city?.pincode?.some((pin) => pin == pincode))
+        : allCities;
 
   /**
    * State management for city and locality selection
@@ -52,7 +52,7 @@ const EWASTESelectAddress = ({ t, config, onSelect, userType, formData, setError
     {
       enabled: !!selectedCity,
     },
-    t
+    t,
   );
   const [localities, setLocalities] = useState();
   const [selectedLocality, setSelectedLocality] = useState();
@@ -246,4 +246,4 @@ const EWASTESelectAddress = ({ t, config, onSelect, userType, formData, setError
   );
 };
 
-export default EWASTESelectAddress; 
+export default EWASTESelectAddress;

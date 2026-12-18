@@ -1,4 +1,4 @@
-import { Card, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Loader } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import ApplicationTable from "./inbox/ApplicationTable";
@@ -7,11 +7,11 @@ import SearchApplication from "./inbox/search";
 
 /**
  * GCDesktopInbox Component
- * 
+ *
  * Renders the desktop version of the inbox/application list for the GC module.
  * Displays a filter sidebar with InboxLinks and a FilterComponent, along with
  * a search bar and a result table.
- * 
+ *
  * Props:
  * - `tableConfig`: Configuration for the table columns (inboxColumns / searchColumns)
  * - `filterComponent`: String identifier for the filter component registered in the registry
@@ -20,7 +20,6 @@ import SearchApplication from "./inbox/search";
  *            and useNewInboxAPI flag
  */
 const GCDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
-
   const { data, useNewInboxAPI } = props;
   const { t } = useTranslation();
   const [FilterComponent, setComp] = useState(() => Digit.ComponentRegistryService?.getComponent(filterComponent));
@@ -32,9 +31,8 @@ const GCDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
   const [clearSearchCalled, setClearSearchCalled] = useState(false);
 
   const columns = React.useMemo(
-    () =>
-      (props.isSearch ? tableConfig?.searchColumns?.(props) : tableConfig?.inboxColumns?.(props)) || [],
-    [props.isSearch, tableConfig]
+    () => (props.isSearch ? tableConfig?.searchColumns?.(props) : tableConfig?.inboxColumns?.(props)) || [],
+    [props.isSearch, tableConfig],
   );
 
   let result;
@@ -119,9 +117,7 @@ const GCDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
           searchParams={props.searchParams}
           clearSearch={() => setClearSearchCalled(true)}
         />
-        <div className={`result ${!props?.isSearch ? "inbox-result--with-margin" : "inbox-result--no-margin"}`}>
-          {result}
-        </div>
+        <div className={`result ${!props?.isSearch ? "inbox-result--with-margin" : "inbox-result--no-margin"}`}>{result}</div>
       </div>
     </div>
   );

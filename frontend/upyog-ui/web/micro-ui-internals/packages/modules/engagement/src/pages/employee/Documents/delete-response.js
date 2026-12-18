@@ -1,4 +1,4 @@
-import { Banner, Card, Loader, ActionBar, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, Loader, ActionBar, SubmitBar } from "@djb25/digit-ui-react-components";
 import { useQueryClient } from "@tanstack/react-query";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,7 +14,7 @@ const BannerPicker = (props) => {
   return (
     <Banner
       message={props.isSuccess ? t(`ENGAGEMENT_DOC_DELETED`) : t("ENGAGEMENT_DOC_DELETE_FAILURE")}
-      applicationNumber={props.mutation?.isSuccess ? props.uuid : ''}
+      applicationNumber={props.mutation?.isSuccess ? props.uuid : ""}
       info={props.isSuccess ? t("ENGAGEMENT_DOCUMENT_ID") : ""}
       successful={props.isSuccess}
     />
@@ -45,7 +45,14 @@ const Response = () => {
   return (
     <div>
       <Card>
-        <BannerPicker t={t} data={mutation.data} mutation={mutation} uuid={state?.DocumentEntity?.uuid} isSuccess={mutation.isSuccess} isLoading={mutation.isIdle || mutation.isLoading} />
+        <BannerPicker
+          t={t}
+          data={mutation.data}
+          mutation={mutation}
+          uuid={state?.DocumentEntity?.uuid}
+          isSuccess={mutation.isSuccess}
+          isLoading={mutation.isIdle || mutation.isLoading}
+        />
       </Card>
       <ActionBar>
         <Link to={"/upyog-ui/employee"}>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, Fragment } from "react";
-import { Card, CheckBox, ActionBar, SubmitBar, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CheckBox, ActionBar, SubmitBar, Toast } from "@djb25/digit-ui-react-components";
 
 const Step4_Preview = ({ t, formData = {}, applicationDetails, resolvedServiceType, onBack, onSubmit, isLoading, isEditFlow, authMobileNumber }) => {
   const [agreed, setAgreed] = useState(false);

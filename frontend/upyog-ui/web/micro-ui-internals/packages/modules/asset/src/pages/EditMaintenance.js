@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Card, Banner, CardText, SubmitBar, Loader, LinkButton, Toast, ActionBar } from "@nudmcdgnpm/digit-ui-react-components";
-import { Link, useLocation,  } from "react-router-dom";
+import { Card, Banner, CardText, SubmitBar, Loader, LinkButton, Toast, ActionBar } from "@djb25/digit-ui-react-components";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-
-
 
 const GetMessage = (type, action, isSuccess, isEmployee, t) => {
   return t(`${isEmployee ? "E" : "C"}S_MAINTENANCE_RESPONSE_${action ? action : "MAINTENANCE"}_${type}${isSuccess ? "" : "_ERROR"}`);
@@ -18,14 +16,19 @@ const GetLabel = (action, isSuccess, isEmployee, t) => {
 const DisplayText = (action, isSuccess, isEmployee, t) => {
   return GetMessage("DISPLAY", action, isSuccess, isEmployee, t);
 };
-const BannerPicker = props => {
-  return <Banner message={GetActionMessage(props?.data?.Asset?.[0]?.applicationStatus || props.action, props.isSuccess, props.isEmployee, props.t)} applicationNumber={props?.data?.Assets?.[0]?.applicationNo} info={GetLabel(props.data?.Assets?.[0]?.applicationStatus || props.action, props.isSuccess, props.isEmployee, props.t)} successful={props.isSuccess} />;
+const BannerPicker = (props) => {
+  return (
+    <Banner
+      message={GetActionMessage(props?.data?.Asset?.[0]?.applicationStatus || props.action, props.isSuccess, props.isEmployee, props.t)}
+      applicationNumber={props?.data?.Assets?.[0]?.applicationNo}
+      info={GetLabel(props.data?.Assets?.[0]?.applicationStatus || props.action, props.isSuccess, props.isEmployee, props.t)}
+      successful={props.isSuccess}
+    />
+  );
 };
-const EditMaintenance = props => {
-  console.log('For coming data from props in response:- ', props);
-  const {
-    t
-  } = useTranslation();
+const EditMaintenance = (props) => {
+  console.log("For coming data from props in response:- ", props);
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const navigate = Digit.Hooks.useCustomNavigate();
   const [error, setError] = useState(null);
@@ -39,9 +42,7 @@ const EditMaintenance = props => {
     setError(null);
   };
   const tenantId = Digit.ULBService.getCurrentTenantId();
-  const {
-    state
-  } = props.location;
+  const { state } = props.location;
   // console.log('State value :- ', state?.AssetMaintenance, state?.applicationNo);
 
   const mutation = Digit.Hooks.asset.useMaintenanceAPI(tenantId, false);
@@ -60,7 +61,7 @@ const EditMaintenance = props => {
     }
   }, [state]);
   useEffect(() => {
-    const onSuccess = async successRes => {
+    const onSuccess = async (successRes) => {
       setMutationHappened(true);
       queryClient.clear();
       if (successRes?.ResponseInfo?.status === "successful") {
@@ -69,33 +70,42 @@ const EditMaintenance = props => {
     };
     const onError = (error, variables) => {
       setShowToast({
-        key: "error"
+        key: "error",
       });
       setError(error?.response?.data?.Errors[0]?.message || null);
     };
     if (!mutationHappened) {
-      mutation.mutate({
-        AssetMaintenance: state?.AssetMaintenance
-      }, {
-        onError,
-        onSuccess
-      });
+      mutation.mutate(
+        {
+          AssetMaintenance: state?.AssetMaintenance,
+        },
+        {
+          onError,
+          onSuccess,
+        },
+      );
     }
   }, []);
-
 
   if (mutation.isPending || (mutation.isIdle && !mutationHappened)) {
     return <Loader />;
   }
-  return <div>
+  return (
+    <div>
       <Card>
-        <BannerPicker t={t} data={mutation?.data || successData} action={state?.action} isSuccess={!Object.keys(successData || {}).length ? mutation?.isSuccess : true} isLoading={mutation.isIdle && !mutationHappened || mutation?.isLoading} isEmployee={props.parentRoute.includes("employee")} />
+        <BannerPicker
+          t={t}
+          data={mutation?.data || successData}
+          action={state?.action}
+          isSuccess={!Object.keys(successData || {}).length ? mutation?.isSuccess : true}
+          isLoading={(mutation.isIdle && !mutationHappened) || mutation?.isLoading}
+          isEmployee={props.parentRoute.includes("employee")}
+        />
         <div className="asset-edit-maintenance-flex-center-row-center">
           <Link to={`${props.parentRoute}/assetservice/applicationsearch/application-details/${applicationDetail}`}>
             <SubmitBar label={t("AST_DEPRECIATION_LIST")} />
           </Link>
         </div>
-
       </Card>
       {showToast && <Toast error={showToast.key === "error" ? true : false} label={error} onClose={closeToast} />}
       <ActionBar>
@@ -103,6 +113,7 @@ const EditMaintenance = props => {
           <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
         </Link>
       </ActionBar>
-    </div>;
+    </div>
+  );
 };
 export default EditMaintenance;

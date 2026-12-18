@@ -1,5 +1,5 @@
 import React from "react";
-import { Modal, Card, CardText, TextInput, CardLabelError } from "@nudmcdgnpm/digit-ui-react-components";
+import { Modal, Card, CardText, TextInput, CardLabelError } from "@djb25/digit-ui-react-components";
 import { Controller, useForm } from "react-hook-form";
 
 const Heading = (props) => {
@@ -39,7 +39,11 @@ const MarkActiveModal = ({
   actionSaveOnSubmit,
 }) => {
   const { fromDate, fromTime, toDate, toTime } = initialValues;
-  const { control: controlSurveyForm, handleSubmit: handleSurveySettingSubmit, formState: surveyFormState } = useForm({
+  const {
+    control: controlSurveyForm,
+    handleSubmit: handleSurveySettingSubmit,
+    formState: surveyFormState,
+  } = useForm({
     defaultValues: {
       fromDate,
       fromTime,
@@ -57,11 +61,13 @@ const MarkActiveModal = ({
       actionSaveLabel={t(actionSaveLabel)}
       actionSaveOnSubmit={handleSurveySettingSubmit(actionSaveOnSubmit)}
       formId="modal-action"
-      headerBarMainStyle={{marginLeft:"20px"}}
+      headerBarMainStyle={{ marginLeft: "20px" }}
     >
-      
       <Card className="eng-mark-active-card">
-        <p>{t("CONFIRM_ACTIVE_SURVEY_MSG")} <br/> {surveyTitle} {t("CONFIRM_ACTIVE_SURVEY_MSG_END")}</p><br/>
+        <p>
+          {t("CONFIRM_ACTIVE_SURVEY_MSG")} <br /> {surveyTitle} {t("CONFIRM_ACTIVE_SURVEY_MSG_END")}
+        </p>
+        <br />
         <form onSubmit={handleSurveySettingSubmit(onSubmit)}>
           <span className="surveyformfield">
             <label>{t("LABEL_SURVEY_START_DATE")}</label>

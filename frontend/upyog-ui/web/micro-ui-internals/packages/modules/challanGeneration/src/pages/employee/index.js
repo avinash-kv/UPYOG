@@ -2,7 +2,7 @@ import React from "react";
 import { ChallanGenerationModule } from "../../Module";
 import Inbox from "./Inbox";
 import { Routes, Route, Link } from "react-router-dom";
-import { PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { PrivateRoute } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
 const EmployeeApp = ({ path, url, userType }) => {
@@ -50,21 +50,99 @@ const EmployeeApp = ({ path, url, userType }) => {
   return (
     <React.Fragment>
       <div className="ground-container">
-        <p className={`breadcrumb employee-main-application-details ${mobileView ? 'cg-breadcrumb-mobile-margin' : ''}`}>
-          <Link to="/upyog-ui/employee" className="challan-link-href">{t("ES_COMMON_HOME")}</Link>{" "}
+        <p className={`breadcrumb employee-main-application-details ${mobileView ? "cg-breadcrumb-mobile-margin" : ""}`}>
+          <Link to="/upyog-ui/employee" className="challan-link-href">
+            {t("ES_COMMON_HOME")}
+          </Link>{" "}
           / <span>{t("CHALLAN_MODULE")}</span>
         </p>
         <Routes>
-          <Route path="/*" element={<PrivateRoute><ChallanGenerationModule userType={userType} /></PrivateRoute>} />
-          <Route path="inbox/*" element={<PrivateRoute><Inbox parentRoute={path} businessService="PT" filterComponent="MCOLLECT_INBOX_FILTER" initialStates={inboxInitialState} isInbox={true} /></PrivateRoute>} />
-          <Route path="search/*" element={<PrivateRoute><Inbox parentRoute={path} businessService="PT" middlewareSearch={searchMW} initialStates={inboxInitialState} isInbox={false} /></PrivateRoute>} />
-          <Route path="acknowledgement/*" element={<PrivateRoute><ChallanAcknowledgement /></PrivateRoute>} />
-          <Route path="challansearch/:challanno/*" element={<PrivateRoute><EmployeeChallan /></PrivateRoute>} />
-          <Route path="search-receipt/*" element={<PrivateRoute><SearchReceiptPage /></PrivateRoute>} />
-          <Route path="search-challan/*" element={<PrivateRoute><SearchChallanPage parentRoute={path} /></PrivateRoute>} />
-          <Route path="generate-challan/*" element={<PrivateRoute><ChallanSearch /></PrivateRoute>} />
-          <Route path="response/:id" element={<PrivateRoute><ChallanResponseCitizen /></PrivateRoute>} />
-          <Route path="application/:acknowledgementIds/:tenantId" element={<PrivateRoute><ChallanApplicationDetails /></PrivateRoute>} />
+          <Route
+            path="/*"
+            element={
+              <PrivateRoute>
+                <ChallanGenerationModule userType={userType} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="inbox/*"
+            element={
+              <PrivateRoute>
+                <Inbox
+                  parentRoute={path}
+                  businessService="PT"
+                  filterComponent="MCOLLECT_INBOX_FILTER"
+                  initialStates={inboxInitialState}
+                  isInbox={true}
+                />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="search/*"
+            element={
+              <PrivateRoute>
+                <Inbox parentRoute={path} businessService="PT" middlewareSearch={searchMW} initialStates={inboxInitialState} isInbox={false} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="acknowledgement/*"
+            element={
+              <PrivateRoute>
+                <ChallanAcknowledgement />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="challansearch/:challanno/*"
+            element={
+              <PrivateRoute>
+                <EmployeeChallan />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="search-receipt/*"
+            element={
+              <PrivateRoute>
+                <SearchReceiptPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="search-challan/*"
+            element={
+              <PrivateRoute>
+                <SearchChallanPage parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="generate-challan/*"
+            element={
+              <PrivateRoute>
+                <ChallanSearch />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="response/:id"
+            element={
+              <PrivateRoute>
+                <ChallanResponseCitizen />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="application/:acknowledgementIds/:tenantId"
+            element={
+              <PrivateRoute>
+                <ChallanApplicationDetails />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </div>
     </React.Fragment>

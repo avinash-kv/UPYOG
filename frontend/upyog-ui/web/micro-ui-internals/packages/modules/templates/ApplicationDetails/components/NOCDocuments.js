@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CardLabel, MultiUploadWrapper, StatusTable, Row, LabelFieldPair } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, MultiUploadWrapper, StatusTable, Row, LabelFieldPair } from "@djb25/digit-ui-react-components";
 import DocumentsPreview from "./DocumentsPreview";
 
 function SelectDocument({ t, document: doc, setNocDocuments, setError, nocDocuments }) {

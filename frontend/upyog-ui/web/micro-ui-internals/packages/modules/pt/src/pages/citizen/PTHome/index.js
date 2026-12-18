@@ -1,4 +1,4 @@
-import { BackButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { BackButton } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -29,7 +29,7 @@ const PTCitizenHomeScreen = () => {
         tenantId,
       },
       enabled: !!userInfo?.mobileNumber,
-    }
+    },
   );
 
   // Fetch user's in-workflow applications count if logged in
@@ -51,20 +51,12 @@ const PTCitizenHomeScreen = () => {
         tenantId,
       },
       enabled: !!userInfo?.mobileNumber,
-    }
+    },
   );
 
-  const propertiesCount = userInfo?.mobileNumber
-    ? !isPropertiesLoading
-      ? propertiesData?.Properties?.length ?? 0
-      : "-"
-    : "-";
+  const propertiesCount = userInfo?.mobileNumber ? (!isPropertiesLoading ? (propertiesData?.Properties?.length ?? 0) : "-") : "-";
 
-  const applicationsCount = userInfo?.mobileNumber
-    ? !isApplicationsLoading
-      ? applicationsData?.Properties?.length ?? 0
-      : "-"
-    : "-";
+  const applicationsCount = userInfo?.mobileNumber ? (!isApplicationsLoading ? (applicationsData?.Properties?.length ?? 0) : "-") : "-";
 
   const getTranslated = (key, fallback) => {
     const res = t(key);
@@ -74,7 +66,7 @@ const PTCitizenHomeScreen = () => {
   const pageTitle = getTranslated("ACTION_TEST_PROPERTY_TAX", "Property Tax");
   const pageSubtitle = getTranslated(
     "PT_HOME_PAGE_SUBTITLE",
-    "Pay dues online, self-assess new properties, apply for mutation, and download receipts."
+    "Pay dues online, self-assess new properties, apply for mutation, and download receipts.",
   );
 
   // Unified list of all PT services (2 to 3 per row)

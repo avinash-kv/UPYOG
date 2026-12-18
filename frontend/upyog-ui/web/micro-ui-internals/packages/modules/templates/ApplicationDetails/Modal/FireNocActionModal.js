@@ -1,7 +1,6 @@
-import { Loader, Modal, FormComposer } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Modal, FormComposer } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { configFireNocApproverApplication } from "../config";
-
 
 const Heading = (props) => {
   return <h1 className="heading-m">{props.label}</h1>;
@@ -23,16 +22,14 @@ const CloseBtn = (props) => {
 };
 
 const ActionModal = ({ t, action, tenantId, state, id, closeModal, submitAction, actionData, applicationData, businessService, moduleCode }) => {
-
   const { data: approverData, isLoading: PTALoading } = Digit.Hooks.useEmployeeSearch(
     tenantId,
     {
       roles: action?.assigneeRoles?.map?.((e) => ({ code: e })),
       isActive: true,
     },
-    { enabled: !action?.isTerminateState }
+    { enabled: !action?.isTerminateState },
   );
-
 
   const [config, setConfig] = useState({});
   const [defaultValues, setDefaultValues] = useState({});
@@ -41,10 +38,8 @@ const ActionModal = ({ t, action, tenantId, state, id, closeModal, submitAction,
   const [file, setFile] = useState(null);
   const [uploadedFile, setUploadedFile] = useState(null);
   const [error, setError] = useState(null);
- 
-  const [disableActionSubmit, setDisableActionSubmit] = useState(false);
 
-  
+  const [disableActionSubmit, setDisableActionSubmit] = useState(false);
 
   useEffect(() => {
     setApprovers(approverData?.Employees?.map((employee) => ({ uuid: employee?.uuid, name: employee?.user?.name })));
@@ -55,60 +50,58 @@ const ActionModal = ({ t, action, tenantId, state, id, closeModal, submitAction,
   }
 
   useEffect(() => {
-      (async () => {
-        setError(null);
-        if (file) {
-          const allowedFileTypesRegex = /(.*?)(jpg|jpeg|png|image|pdf)$/i
-          if (file.size >= 5242880) {
-            setError(t("CS_MAXIMUM_UPLOAD_SIZE_EXCEEDED"));
-          } else if (file?.type && !allowedFileTypesRegex.test(file?.type)) {
-            setError(t(`NOT_SUPPORTED_FILE_TYPE`))
-          } else {
-            try {
-              const response = await Digit.UploadServices.Filestorage("NOC", file, Digit.ULBService.getStateId());
-              if (response?.data?.files?.length > 0) {
-                setUploadedFile(response?.data?.files[0]?.fileStoreId);
-              } else {
-                setError(t("CS_FILE_UPLOAD_ERROR"));
-              }
-            } catch (err) {
+    (async () => {
+      setError(null);
+      if (file) {
+        const allowedFileTypesRegex = /(.*?)(jpg|jpeg|png|image|pdf)$/i;
+        if (file.size >= 5242880) {
+          setError(t("CS_MAXIMUM_UPLOAD_SIZE_EXCEEDED"));
+        } else if (file?.type && !allowedFileTypesRegex.test(file?.type)) {
+          setError(t(`NOT_SUPPORTED_FILE_TYPE`));
+        } else {
+          try {
+            const response = await Digit.UploadServices.Filestorage("NOC", file, Digit.ULBService.getStateId());
+            if (response?.data?.files?.length > 0) {
+              setUploadedFile(response?.data?.files[0]?.fileStoreId);
+            } else {
               setError(t("CS_FILE_UPLOAD_ERROR"));
             }
+          } catch (err) {
+            setError(t("CS_FILE_UPLOAD_ERROR"));
           }
         }
-      })();
-    }, [file]);
-
+      }
+    })();
+  }, [file]);
 
   function submit(data) {
-      let workflow = { action: action?.action, comments: data?.comments, businessService };
-      applicationData.fireNOCDetails.action=action?.action
-      submitAction({
-        FireNOCs: [
-          {
-            ...applicationData,
-            workflow,
-          },
-        ],
-      }); 
+    let workflow = { action: action?.action, comments: data?.comments, businessService };
+    applicationData.fireNOCDetails.action = action?.action;
+    submitAction({
+      FireNOCs: [
+        {
+          ...applicationData,
+          workflow,
+        },
+      ],
+    });
   }
 
   useEffect(() => {
     if (action) {
       setConfig(
-          configFireNocApproverApplication({
-            t,
-            action,
-            approvers,
-            selectedApprover,
-            setSelectedApprover,
-            selectFile,
-            uploadedFile,
-            setUploadedFile,
-            businessService,
-          })
-        );
-      
+        configFireNocApproverApplication({
+          t,
+          action,
+          approvers,
+          selectedApprover,
+          setSelectedApprover,
+          selectFile,
+          uploadedFile,
+          setUploadedFile,
+          businessService,
+        }),
+      );
     }
   }, [action, approvers, uploadedFile]);
 
@@ -122,16 +115,15 @@ const ActionModal = ({ t, action, tenantId, state, id, closeModal, submitAction,
       actionSaveOnSubmit={() => {}}
       formId="modal-action"
     >
-        <FormComposer
-          config={config.form}
-          noBoxShadow
-          inline
-          childrenAtTheBottom
-          onSubmit={submit}
-          defaultValues={defaultValues}
-          formId="modal-action"
-        />
-      
+      <FormComposer
+        config={config.form}
+        noBoxShadow
+        inline
+        childrenAtTheBottom
+        onSubmit={submit}
+        defaultValues={defaultValues}
+        formId="modal-action"
+      />
     </Modal>
   ) : (
     <Loader />

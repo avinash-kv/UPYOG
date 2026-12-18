@@ -1,4 +1,4 @@
-import { Loader, RemoveableTag } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, RemoveableTag } from "@djb25/digit-ui-react-components";
 import React, { useContext, useMemo, useState, Fragment, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
@@ -48,12 +48,12 @@ const CustomPieChart = ({ dataKey = "value", data, setChartDenomination, moduleC
       setChartDenomination(response.responseData.data[0].headerSymbol);
     }
   }, [chartData, response, setChartDenomination]);
-  const totalValue= useMemo(()=>{
-    if(chartData){
-      return chartData.reduce((total, entry)=> total+entry.value,0);
+  const totalValue = useMemo(() => {
+    if (chartData) {
+      return chartData.reduce((total, entry) => total + entry.value, 0);
     }
     return 0;
-  }, [chartData])
+  }, [chartData]);
 
   const renderLegend = (value) => (
     <span className="dss-custom-area-chart-text-style">{t(`COMMON_MASTERS_${value && Digit.Utils.locale.getTransformedLocale(value)}`)}</span>
@@ -104,11 +104,9 @@ const CustomPieChart = ({ dataKey = "value", data, setChartDenomination, moduleC
 
   const renderTooltip = ({ payload, label }) => {
     return (
-      <div
-        className="dss-custom-area-chart-container-padding"
-      >
+      <div className="dss-custom-area-chart-container-padding">
         <p className="recharts-tooltip-label">{`${t(
-          `COMMON_MASTERS_${payload?.[0]?.name && Digit.Utils.locale.getTransformedLocale(payload?.[0]?.name)}`
+          `COMMON_MASTERS_${payload?.[0]?.name && Digit.Utils.locale.getTransformedLocale(payload?.[0]?.name)}`,
         )}: ${Digit.Utils.dss.formatter(payload?.[0]?.value, payload?.[0]?.payload?.payload?.symbol, value?.denomination, true, t)}`}</p>
         <p>{`(${Number((payload?.[0]?.value / response?.responseData?.data?.[0]?.headerValue) * 100).toFixed(1)}%)`}</p>
       </div>
@@ -151,18 +149,18 @@ const CustomPieChart = ({ dataKey = "value", data, setChartDenomination, moduleC
     setdrillDownId(null);
     setPieSelected(null);
   }, [id]);
-  const CustomLegend=({payload, totalValue})=>{
+  const CustomLegend = ({ payload, totalValue }) => {
     return (
       <div className="dss-custom-pie-chart-flex-container">
-        {payload.map((entry, index)=>(
+        {payload.map((entry, index) => (
           <div key={`legend-${index}`} className="dss-custom-pie-chart-flex-row">
-            <div style={entry?.color ? { backgroundColor: entry.color } : undefined} className="dss-pie-legend-box"/>
+            <div style={entry?.color ? { backgroundColor: entry.color } : undefined} className="dss-pie-legend-box" />
             <span className="dss-custom-pie-chart-spacing">
-              {`${entry.value}:${(entry?.payload?.percent  * 100).toFixed(1)}% (${Digit.Utils.dss.formatter(entry?.payload?.value, entry?.payload?.payload?.symbol, value?.denomination, true, t)} )`}
+              {`${entry.value}:${(entry?.payload?.percent * 100).toFixed(1)}% (${Digit.Utils.dss.formatter(entry?.payload?.value, entry?.payload?.payload?.symbol, value?.denomination, true, t)} )`}
             </span>
-            </div>
+          </div>
         ))}
-     </div>
+      </div>
     );
   };
   if (isLoading) {
@@ -171,9 +169,7 @@ const CustomPieChart = ({ dataKey = "value", data, setChartDenomination, moduleC
   return (
     <Fragment>
       {id === "deathByCategory" && ( //|| id === "nssNumberOfDeathsByCategory") && (
-        <span className={`${"dss-pie-subheader"} dss-custom-pie-chart-wrapper`}>
-          {t("DSS_CMN_PIE_INFO")}
-        </span>
+        <span className={`${"dss-pie-subheader"} dss-custom-pie-chart-wrapper`}>{t("DSS_CMN_PIE_INFO")}</span>
       )}
       {isPieClicked && (
         <div>
@@ -213,15 +209,12 @@ const CustomPieChart = ({ dataKey = "value", data, setChartDenomination, moduleC
               ))}
             </Pie>
             <Tooltip content={renderTooltip} />
-            <Legend content={CustomLegend}/>
-           
+            <Legend content={CustomLegend} />
           </PieChart>
         </ResponsiveContainer>
       )}
       {isPieClicked && (
-        <div
-          className="dss-custom-pie-chart-centered"
-        >
+        <div className="dss-custom-pie-chart-centered">
           {t(Digit.Utils.locale.getTransformedLocale(`${response?.responseData?.data?.[0]?.headerName}_${pieSelected}`))}
         </div>
       )}

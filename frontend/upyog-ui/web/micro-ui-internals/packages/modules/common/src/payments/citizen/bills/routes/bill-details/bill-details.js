@@ -1,7 +1,7 @@
-import { Card, CardSubHeader, Header, KeyNote, Loader, RadioButtons, SubmitBar, TextInput } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardSubHeader, Header, KeyNote, Loader, RadioButtons, SubmitBar, TextInput } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useParams,  Navigate } from "react-router-dom";
+import { useLocation, useParams, Navigate } from "react-router-dom";
 import ArrearSummary from "./arrear-summary";
 import BillSumary from "./bill-summary";
 import { stringReplaceAll } from "./utils";
@@ -19,8 +19,14 @@ const BillDetails = ({ paymentRules, businessService }) => {
   const tenantId = state?.tenantId || _tenantId || Digit.UserService.getUser().info?.tenantId;
   const propertyId = state?.propertyId;
   const applicationNumber = state?.applicationNumber;
-  const [Time, setTime ] = useState(0);
-  const skipBillingAndArrears = ["adv-services", "chb-services","request-service.mobile_toilet", "request-service.water_tanker", "request-service.tree_pruning"];
+  const [Time, setTime] = useState(0);
+  const skipBillingAndArrears = [
+    "adv-services",
+    "chb-services",
+    "request-service.mobile_toilet",
+    "request-service.water_tanker",
+    "request-service.tree_pruning",
+  ];
 
   if (wrkflow === "WNS" && consumerCode.includes("?")) consumerCode = consumerCode.substring(0, consumerCode.indexOf("?"));
   const { data, isLoading } = state?.bill
@@ -30,7 +36,7 @@ const BillDetails = ({ paymentRules, businessService }) => {
         businessService,
         consumerCode: wrkflow === "WNS" ? stringReplaceAll(consumerCode, "+", "/") : consumerCode,
       });
-     
+
   let Useruuid = data?.Bill?.[0]?.userId || "";
   let requestCriteria = [
     "/user/_search",
@@ -44,16 +50,16 @@ const BillDetails = ({ paymentRules, businessService }) => {
   ];
 
   const { isLoading: isUserLoading, data: userData, revalidate } = Digit.Hooks.useCustomAPIHook(...requestCriteria);
-  
-  const { isLoading: isFSMLoading, isError, error, data: application, error: errorApplication } = Digit.Hooks.fsm.useApplicationDetail(
-    t,
-    tenantId,
-    consumerCode,
-    { enabled: pathname.includes("FSM") ? true : false },
-    "CITIZEN"
-  );
-  
-  let { minAmountPayable, isAdvanceAllowed } = paymentRules; 
+
+  const {
+    isLoading: isFSMLoading,
+    isError,
+    error,
+    data: application,
+    error: errorApplication,
+  } = Digit.Hooks.fsm.useApplicationDetail(t, tenantId, consumerCode, { enabled: pathname.includes("FSM") ? true : false }, "CITIZEN");
+
+  let { minAmountPayable, isAdvanceAllowed } = paymentRules;
   minAmountPayable = wrkflow === "WNS" ? 100 : minAmountPayable;
   const billDetails = bill?.billDetails?.sort((a, b) => b.fromPeriod - a.fromPeriod)?.[0] || [];
   const Arrears =
@@ -79,21 +85,15 @@ const BillDetails = ({ paymentRules, businessService }) => {
       from = new Date(billDetails.fromPeriod).getFullYear().toString();
       to = new Date(billDetails.toPeriod).getFullYear().toString();
       if (from === to) {
-        if(window.location.href.includes("BPA"))
-        {
-          if(new Date(data?.Bill?.[0]?.billDate).getMonth()+1 < 4)
-          {
-            let newfrom =  (parseInt(from)-1).toString();
+        if (window.location.href.includes("BPA")) {
+          if (new Date(data?.Bill?.[0]?.billDate).getMonth() + 1 < 4) {
+            let newfrom = (parseInt(from) - 1).toString();
             return "FY " + newfrom + "-" + to;
-          }
-          else
-          {
-            let newTo = (parseInt(to)+1).toString();
+          } else {
+            let newTo = (parseInt(to) + 1).toString();
             return "FY " + from + "-" + newTo;
           }
-        }
-        else
-        return "FY " + from;
+        } else return "FY " + from;
       }
       return "FY " + from + "-" + to;
     } else return "N/A";
@@ -141,7 +141,11 @@ const BillDetails = ({ paymentRules, businessService }) => {
   }, [paymentType, amount]);
 
   useEffect(() => {
-    if (!isFSMLoading && (application?.pdfData?.applicationStatus === "PENDING_APPL_FEE_PAYMENT_CITIZEN" || application?.pdfData?.applicationStatus ==="PENDING_APPL_FEE_PAYMENT")) {
+    if (
+      !isFSMLoading &&
+      (application?.pdfData?.applicationStatus === "PENDING_APPL_FEE_PAYMENT_CITIZEN" ||
+        application?.pdfData?.applicationStatus === "PENDING_APPL_FEE_PAYMENT")
+    ) {
       setPaymentAllowed(true);
       setPaymentType(t("CS_PAYMENT_ADV_COLLECTION"));
     }
@@ -152,31 +156,30 @@ const BillDetails = ({ paymentRules, businessService }) => {
       let requiredBill = data.Bill.filter((e) => e.consumerCode == (wrkflow === "WNS" ? stringReplaceAll(consumerCode, "+", "/") : consumerCode))[0];
       setBill(requiredBill);
     }
-  }, [isLoading]); 
+  }, [isLoading]);
 
   const onSubmit = () => {
     let paymentAmount =
-      businessService === "FSM.TRIP_CHARGES"
-        ? getFSMPaymentAmount()
-        : paymentType === t("CS_PAYMENT_FULL_AMOUNT")
-        ? getTotal()
-        : amount;
+      businessService === "FSM.TRIP_CHARGES" ? getFSMPaymentAmount() : paymentType === t("CS_PAYMENT_FULL_AMOUNT") ? getTotal() : amount;
     if (window.location.href.includes("mcollect")) {
       navigate(`/upyog-ui/citizen/payment/collect/${businessService}/${consumerCode}?workflow=mcollect`, {
-        state:{
-            paymentAmount,
-            tenantId: billDetails.tenantId
-        }
-      });
-    } else if (wrkflow === "WNS") {
-      navigate(`/upyog-ui/citizen/payment/billDetails/${businessService}/${consumerCode}/${paymentAmount}?workflow=WNS&ConsumerName=${ConsumerName}`, {
         state: {
           paymentAmount,
           tenantId: billDetails.tenantId,
-          name: bill.payerName,
-          mobileNumber: bill.mobileNumber && bill.mobileNumber?.includes("*") ? userData?.user?.[0]?.mobileNumber : bill.mobileNumber,
-        }
+        },
       });
+    } else if (wrkflow === "WNS") {
+      navigate(
+        `/upyog-ui/citizen/payment/billDetails/${businessService}/${consumerCode}/${paymentAmount}?workflow=WNS&ConsumerName=${ConsumerName}`,
+        {
+          state: {
+            paymentAmount,
+            tenantId: billDetails.tenantId,
+            name: bill.payerName,
+            mobileNumber: bill.mobileNumber && bill.mobileNumber?.includes("*") ? userData?.user?.[0]?.mobileNumber : bill.mobileNumber,
+          },
+        },
+      );
     } else if (businessService === "PT") {
       navigate(`/upyog-ui/citizen/payment/billDetails/${businessService}/${consumerCode}/${paymentAmount}`, {
         state: {
@@ -184,24 +187,22 @@ const BillDetails = ({ paymentRules, businessService }) => {
           tenantId: billDetails.tenantId,
           name: bill.payerName,
           mobileNumber: bill.mobileNumber && bill.mobileNumber?.includes("*") ? userData?.user?.[0]?.mobileNumber : bill.mobileNumber,
-        }
+        },
       });
-    }
-    else if (timerEnabledForBusinessService(businessService)) {
+    } else if (timerEnabledForBusinessService(businessService)) {
       navigate(`/upyog-ui/citizen/payment/collect/${businessService}/${consumerCode}`, {
         state: {
-        paymentAmount,
-        tenantId: billDetails.tenantId,
-        propertyId: propertyId,
-        timerValue: state?.timerValue,
-        SlotSearchData: state?.SlotSearchData
-        }
+          paymentAmount,
+          tenantId: billDetails.tenantId,
+          propertyId: propertyId,
+          timerValue: state?.timerValue,
+          SlotSearchData: state?.SlotSearchData,
+        },
       });
-    }
-    else {
-      navigate(`/upyog-ui/citizen/payment/collect/${businessService}/${consumerCode}`, { 
-       state : {paymentAmount, tenantId: billDetails.tenantId, propertyId: propertyId}
-       });
+    } else {
+      navigate(`/upyog-ui/citizen/payment/collect/${businessService}/${consumerCode}`, {
+        state: { paymentAmount, tenantId: billDetails.tenantId, propertyId: propertyId },
+      });
     }
   };
 
@@ -232,9 +233,7 @@ const BillDetails = ({ paymentRules, businessService }) => {
             <span className="cmn-bill-consumer-label">
               {t(businessService === "PT.MUTATION" ? "PDF_STATIC_LABEL_MUATATION_NUMBER_LABEL" : label)}
             </span>
-            <span className="cmn-bill-consumer-value">
-              {wrkflow === "WNS" ? stringReplaceAll(consumerCode, "+", "/") : consumerCode}
-            </span>
+            <span className="cmn-bill-consumer-value">{wrkflow === "WNS" ? stringReplaceAll(consumerCode, "+", "/") : consumerCode}</span>
           </div>
 
           {timerEnabledForBusinessService(businessService) && (
@@ -289,9 +288,7 @@ const BillDetails = ({ paymentRules, businessService }) => {
             application?.pdfData?.applicationStatus !== "PENDING_APPL_FEE_PAYMENT" ? (
               <div className="cmn-fsm-row">
                 <span className="fsm-label">{t("FSM_DUE_AMOUNT_TO_BE_PAID")}</span>
-                <span className="fsm-val">
-                  ₹ {application?.pdfData?.totalAmount - application?.pdfData?.advanceAmount}
-                </span>
+                <span className="fsm-val">₹ {application?.pdfData?.totalAmount - application?.pdfData?.advanceAmount}</span>
               </div>
             ) : null}
           </div>
@@ -349,13 +346,17 @@ const BillDetails = ({ paymentRules, businessService }) => {
           </div>
 
           <div className="cmn-bill-submit-wrap">
-            <button
-              type="button"
-              className="cmn-bill-submit-btn"
-              disabled={!paymentAllowed || getTotal() === 0}
-              onClick={onSubmit}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <button type="button" className="cmn-bill-submit-btn" disabled={!paymentAllowed || getTotal() === 0} onClick={onSubmit}>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
                 <line x1="1" y1="10" x2="23" y2="10" />
               </svg>

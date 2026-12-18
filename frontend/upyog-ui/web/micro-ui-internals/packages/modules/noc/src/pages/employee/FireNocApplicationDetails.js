@@ -12,14 +12,12 @@
 
  */
 
-import { Header, MultiLink, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, MultiLink, SubmitBar } from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams, Link,  } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import ApplicationDetailsTemplate from "../../../../templates/ApplicationDetails";
-
-
 
 const ApplicationDetails = () => {
   const { t } = useTranslation();
@@ -36,7 +34,7 @@ const ApplicationDetails = () => {
 
   const { isLoading, isError, data: applicationDetails, error } = Digit.Hooks.noc.useFireNocDetails(t, tenantId, applicationNumber);
 
-  const {mutate} = Digit.Hooks.noc.useFireNocApplicationAction(tenantId);
+  const { mutate } = Digit.Hooks.noc.useFireNocApplicationAction(tenantId);
 
   let workflowDetails = Digit.Hooks.useWorkflowDetails({
     tenantId: tenantId,
@@ -52,9 +50,8 @@ const ApplicationDetails = () => {
       consumerCodes: applicationDetails?.applicationData?.applicationData?.applicationNumber,
       isEmployee: false,
     },
-    { enabled: applicationDetails?.applicationData?.applicationData?.applicationNumber ? true : false }
+    { enabled: applicationDetails?.applicationData?.applicationData?.applicationNumber ? true : false },
   );
-
 
   const closeToast = () => {
     setShowToast(null);
@@ -71,7 +68,9 @@ const ApplicationDetails = () => {
         return {
           action: "PAY",
           forcedName: "WF_PAY_APPLICATION",
-          redirectionUrl: { pathname: `/upyog-ui/employee/payment/collect/FIRENOC/${applicationDetails?.applicationData?.applicationData?.applicationNumber}` },
+          redirectionUrl: {
+            pathname: `/upyog-ui/employee/payment/collect/FIRENOC/${applicationDetails?.applicationData?.applicationData?.applicationNumber}`,
+          },
         };
       }
       return act;
@@ -83,7 +82,7 @@ const ApplicationDetails = () => {
     response = await Digit.PaymentService.generatePdf(tenantId, { Payments: [{ ...payments }] }, "consolidatedreceipt");
     const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: response.filestoreIds[0] });
     window.open(fileStore[response?.filestoreIds[0]], "_blank");
-  };
+  }
 
   let dowloadOptions = [];
 
@@ -93,37 +92,41 @@ const ApplicationDetails = () => {
       onClick: () => getRecieptSearch({ tenantId: reciept_data?.Payments[0]?.tenantId, payments: reciept_data?.Payments[0] }),
     });
 
-    // function to generate certificate when Application status is Approved
-    const printCertificate = async () => {
-    let response = await Digit.PaymentService.generatePdf(tenantId, { FireNOCs: [applicationDetails?.applicationData?.applicationData] }, "firenoccertificate");
+  // function to generate certificate when Application status is Approved
+  const printCertificate = async () => {
+    let response = await Digit.PaymentService.generatePdf(
+      tenantId,
+      { FireNOCs: [applicationDetails?.applicationData?.applicationData] },
+      "firenoccertificate",
+    );
     const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: response.filestoreIds[0] });
     window.open(fileStore[response?.filestoreIds[0]], "_blank");
   };
 
-    if (applicationDetails?.applicationData?.applicationData?.fireNOCDetails?.status==="APPROVED")
+  if (applicationDetails?.applicationData?.applicationData?.fireNOCDetails?.status === "APPROVED")
     dowloadOptions.push({
       label: t("FN_CERTIFICATE"),
       onClick: () => printCertificate(),
     });
 
-    return (
+  return (
     <div>
       <div className={`${"employee-application-details"} noc-noc-document-details-bottom-spacing`}>
         <Header styles={{ marginLeft: "0px", paddingTop: "10px", fontSize: "32px" }}>{t("FN_APPLICATION_DETAILS")}</Header>
-        <div className="noc-fire-noc-application-details-flex-row"> 
-        <div className="noc-fire-noc-application-details-wrapper">
-        {dowloadOptions && dowloadOptions.length > 0 && (
-          <MultiLink
-            className="multilinkWrapper"
-            onHeadClick={() => setShowOptions(!showOptions)}
-            displayOptions={showOptions}
-            options={dowloadOptions}
-            downloadBtnClassName={"employee-download-btn-className"}
-            optionsClassName={"employee-options-btn-className"}
-          />
-        )}
-      </div>
-      </div>
+        <div className="noc-fire-noc-application-details-flex-row">
+          <div className="noc-fire-noc-application-details-wrapper">
+            {dowloadOptions && dowloadOptions.length > 0 && (
+              <MultiLink
+                className="multilinkWrapper"
+                onHeadClick={() => setShowOptions(!showOptions)}
+                displayOptions={showOptions}
+                options={dowloadOptions}
+                downloadBtnClassName={"employee-download-btn-className"}
+                optionsClassName={"employee-options-btn-className"}
+              />
+            )}
+          </div>
+        </div>
       </div>
 
       <ApplicationDetailsTemplate

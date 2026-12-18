@@ -1,4 +1,4 @@
-import { ActionBar, Card, Header, Loader, Row, StatusTable, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { ActionBar, Card, Header, Loader, Row, StatusTable, SubmitBar } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -23,7 +23,7 @@ const BillDetails = () => {
     { receiptNumbers: decodeURIComponent(receiptId), businessServices: businessService },
     tenantId,
     {},
-    isupdate
+    isupdate,
   );
 
   const cancelReceipt = () => {
@@ -82,7 +82,7 @@ const BillDetails = () => {
                 text={
                   getFinancialYears(
                     PaymentReceipt?.paymentDetails[0]?.bill?.billDetails[0]?.fromPeriod,
-                    PaymentReceipt?.paymentDetails[0]?.bill?.billDetails[0]?.toPeriod
+                    PaymentReceipt?.paymentDetails[0]?.bill?.billDetails[0]?.toPeriod,
                   ) || "NA"
                 }
               />

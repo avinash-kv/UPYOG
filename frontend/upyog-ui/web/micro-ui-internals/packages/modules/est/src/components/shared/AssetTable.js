@@ -1,20 +1,11 @@
 import React from "react";
-import { Table } from "@nudmcdgnpm/digit-ui-react-components";
+import { Table } from "@djb25/digit-ui-react-components";
 import { assetTableWrapperStyle, getAssetTableCellProps } from "./assetTableUtils";
 
 /**
  * Shared EST asset table wrapper with consistent styling.
  */
-const AssetTable = ({
-  t,
-  data,
-  columns,
-  totalRecords,
-  isMobile,
-  pagination,
-  pageSizeLimit = 10,
-  disableSort = false,
-}) => {
+const AssetTable = ({ t, data, columns, totalRecords, isMobile, pagination, pageSizeLimit = 10, disableSort = false }) => {
   const cellProps = getAssetTableCellProps(isMobile);
   const wrapperStyle = assetTableWrapperStyle(isMobile);
 

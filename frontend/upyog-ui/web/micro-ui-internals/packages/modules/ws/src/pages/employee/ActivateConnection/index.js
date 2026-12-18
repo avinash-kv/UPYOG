@@ -1,4 +1,4 @@
-import { FormComposer, Header, Loader, Toast, VerticalTimeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Header, Loader, Toast, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import cloneDeep from "lodash/cloneDeep";
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -309,7 +309,10 @@ const ActivateConnection = () => {
     if (isAppDetailsPage) {
       const isCitizen = Digit.UserService.getUser()?.info?.type === "CITIZEN";
       const basePath = isCitizen ? "/digit-ui/citizen/ws" : "/digit-ui/employee/ws";
-      navigate({ pathname: `${basePath}/ws-response`, search: `?applicationNumber=${filters?.applicationNumber}&service=${filters?.service || "WATER"}&action=ACTIVATE_CONNECTION` });
+      navigate({
+        pathname: `${basePath}/ws-response`,
+        search: `?applicationNumber=${filters?.applicationNumber}&service=${filters?.service || "WATER"}&action=ACTIVATE_CONNECTION`,
+      });
     }
   }, [isAppDetailsPage]);
 
@@ -747,7 +750,13 @@ const ActivateConnection = () => {
               if (isCitizen && isPendingMeter) {
                 navigate(`/digit-ui/citizen/ws/connection/application/${encodeURI(appNo)}`);
               } else {
-                navigate({ pathname: `${basePath}/ws-response`, search: `?applicationNumber=${appNo}&service=${filters?.service || "WATER"}&connectionNo=${connNo}&action=ACTIVATE_CONNECTION` }, { state: { connectionNo: connNo, data: data } });
+                navigate(
+                  {
+                    pathname: `${basePath}/ws-response`,
+                    search: `?applicationNumber=${appNo}&service=${filters?.service || "WATER"}&connectionNo=${connNo}&action=ACTIVATE_CONNECTION`,
+                  },
+                  { state: { connectionNo: connNo, data: data } },
+                );
               }
             }, 1000);
           },

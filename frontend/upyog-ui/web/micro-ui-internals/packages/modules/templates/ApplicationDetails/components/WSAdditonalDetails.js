@@ -1,5 +1,5 @@
 import React, { Fragment } from "react";
-import { StatusTable, Row, CardSubHeader } from "@nudmcdgnpm/digit-ui-react-components";
+import { StatusTable, Row, CardSubHeader } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { getQueryStringParams } from "../../../ws/src/utils";
 

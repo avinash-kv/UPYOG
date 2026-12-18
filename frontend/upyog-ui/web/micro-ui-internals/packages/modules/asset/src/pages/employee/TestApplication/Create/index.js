@@ -1,8 +1,8 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
-import React ,{Fragment}from "react";
+import { Loader } from "@djb25/digit-ui-react-components";
+import React, { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Route, useLocation,  Routes, Navigate } from "react-router-dom";
+import { Route, useLocation, Routes, Navigate } from "react-router-dom";
 import { newAssetConfig } from "../../../../config/Create/newAssetConfig";
 import { Assetdata } from "../../../../utils";
 
@@ -18,12 +18,12 @@ const ASSETCreate = ({ parentRoute }) => {
   let config = [];
   const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage("AST_CREATE", {});
 
-  const goNext = (skipStep, index, isAddMultiple, key) => {    
+  const goNext = (skipStep, index, isAddMultiple, key) => {
     let currentPath = pathname.split("/").pop(),
       lastchar = currentPath.charAt(currentPath.length - 1),
       isMultiple = false,
       nextPage;
-      
+
     if (Number(parseInt(currentPath)) || currentPath == "0" || currentPath == "-1") {
       if (currentPath == "-1" || currentPath == "-2") {
         currentPath = pathname.slice(0, -3);
@@ -41,8 +41,7 @@ const ASSETCreate = ({ parentRoute }) => {
       isMultiple = true;
     }
     // let { nextStep = {} } = config.find((routeObj) => routeObj.route === currentPath);
-    let { nextStep = {} } = config.find((routeObj) => routeObj.route === (currentPath || '0'));
-
+    let { nextStep = {} } = config.find((routeObj) => routeObj.route === (currentPath || "0"));
 
     let redirectWithHistory = (to, state) => navigate(to, state != null ? { state } : undefined);
     if (skipStep) {
@@ -56,24 +55,20 @@ const ASSETCreate = ({ parentRoute }) => {
     }
     if (!isNaN(nextStep.split("/").pop())) {
       nextPage = `${nextStep}`;
-    }
-     else {
+    } else {
       nextPage = isMultiple && nextStep !== "map" ? `${nextStep}/${index}` : `${nextStep}`;
     }
 
     redirectWithHistory(nextPage);
   };
 
+  if (params && Object.keys(params).length > 0 && window.location.href.includes("/info") && sessionStorage.getItem("docReqScreenByBack") !== "true") {
+    clearParams();
+    queryClient.invalidateQueries("AST_CREATE");
+  }
 
-  if(params && Object.keys(params).length>0 && window.location.href.includes("/info") && sessionStorage.getItem("docReqScreenByBack") !== "true")
-    {
-      clearParams();
-      queryClient.invalidateQueries("AST_CREATE");
-    }
-
-
-   const handleSubmit = () => {
-    const formdata = Assetdata(params); 
+  const handleSubmit = () => {
+    const formdata = Assetdata(params);
     formdata.Asset.tenantId = tenantId;
     mutation.mutate(formdata, {
       onSuccess: () => {
@@ -111,18 +106,16 @@ const ASSETCreate = ({ parentRoute }) => {
 
   // commonFields=newConfig;
   /* use newConfig instead of commonFields for local development in case needed */
- let commonFields = newAssetConfig;
+  let commonFields = newAssetConfig;
   commonFields.forEach((obj) => {
     config = config.concat(obj.body.filter((a) => !a.hideInCitizen));
   });
-  
+
   config.indexRoute = "info";
 
   const CheckPage = Digit?.ComponentRegistryService?.getComponent("ASTCheckPage");
   const NewResponse = Digit?.ComponentRegistryService?.getComponent("NewResponse");
 
-  
-  
   return (
     <Routes>
       {config.map((routeObj, index) => {

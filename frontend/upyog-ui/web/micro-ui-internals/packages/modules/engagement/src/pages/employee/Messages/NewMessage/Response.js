@@ -1,18 +1,12 @@
-import { ActionBar, Banner, Card, CardText, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { ActionBar, Banner, Card, CardText, SubmitBar } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
 const BannerPicker = (props) => {
   const { t } = useTranslation();
-  return (
-    <Banner
-      message={t(props.message)}
-      applicationNumber={props?.data?.events?.[0]?.name}
-      successful={props.isSuccess}
-    />
-  )
-}
+  return <Banner message={t(props.message)} applicationNumber={props?.data?.events?.[0]?.name} successful={props.isSuccess} />;
+};
 
 const Response = () => {
   const { t } = useTranslation();
@@ -30,18 +24,16 @@ const Response = () => {
           message={
             searchParams?.update
               ? isSuccess
-                ? 'ENGAGEMENT_PUBLIC_BRDCST_UPDATED'
-                : 'ENG_PUBLIC_BRDCST_UPDATION_FAILED'
+                ? "ENGAGEMENT_PUBLIC_BRDCST_UPDATED"
+                : "ENG_PUBLIC_BRDCST_UPDATION_FAILED"
               : isSuccess
-              ? 'ENGAGEMENT_PUBLIC_BRDCST_DELETED'
-              : 'ENGAGEMENT_PUBLIC_BRDCST_DELETION_FAILED'
+                ? "ENGAGEMENT_PUBLIC_BRDCST_DELETED"
+                : "ENGAGEMENT_PUBLIC_BRDCST_DELETION_FAILED"
           }
           data={data}
           isSuccess={isSuccess}
         />
-        <CardText>
-          {searchParams?.update ? t(`ENGAGEMENT_PUBLIC_BRDCST_MESSAGES`) : t(`ENGAGEMENT_PUBLIC_BRDCST_MESSAGES`)}
-        </CardText>
+        <CardText>{searchParams?.update ? t(`ENGAGEMENT_PUBLIC_BRDCST_MESSAGES`) : t(`ENGAGEMENT_PUBLIC_BRDCST_MESSAGES`)}</CardText>
         <ActionBar>
           <Link to={"/upyog-ui/employee"}>
             <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
@@ -66,6 +58,6 @@ const Response = () => {
       </ActionBar>
     </Card>
   );
-}
+};
 
 export default Response;

@@ -1,4 +1,4 @@
-import { Card, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Loader } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import ApplicationTable from "./inbox/ApplicationTable";
@@ -7,10 +7,10 @@ import SearchApplication from "./inbox/search";
 
 /**
  * CHBDesktopInbox Component
- * 
+ *
  * This component is responsible for rendering the desktop version of the inbox for the CHB (Community Hall Booking) module.
  * It displays a table of applications or tasks, along with filtering and search functionality.
- * 
+ *
  * Props:
  * - `tableConfig`: Configuration object for the inbox table, including columns for search and inbox views.
  * - `filterComponent`: Name of the filter component to be dynamically loaded.
@@ -19,16 +19,16 @@ import SearchApplication from "./inbox/search";
  * - `isSearch`: Boolean indicating whether the component is in search mode.
  * - `isLoading`: Boolean indicating whether the data is being loaded.
  * - `EmptyResultInboxComp`: Name of the component to display when the inbox has no results.
- * 
+ *
  * State Variables:
  * - `FilterComponent`: Dynamically loaded filter component for the inbox.
  * - `EmptyInboxComp`: Dynamically loaded component to display when the inbox has no results.
  * - `clearSearchCalled`: Boolean state to track whether the search has been cleared.
- * 
+ *
  * Hooks:
  * - `useTranslation`: Provides the `t` function for internationalization.
  * - `React.useMemo`: Memoizes the columns for the inbox table based on the mode (search or inbox).
- * 
+ *
  * Logic:
  * - Dynamically loads the filter and empty result components using the `Digit.ComponentRegistryService`.
  * - Determines the columns for the inbox table based on the mode (search or inbox) using the `tableConfig` prop.
@@ -36,13 +36,12 @@ import SearchApplication from "./inbox/search";
  *    - Displays a loader when `isLoading` is true.
  *    - Displays nothing when `clearSearchCalled` is true.
  *    - Displays the empty result component or a default message when there is no data.
- * 
+ *
  * Returns:
  * - A desktop inbox component with a table of applications or tasks, filtering, and search functionality.
  * - Displays a loader, empty result component, or the inbox table based on the current state.
  */
 const CHBDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
-  
   const { data, useNewInboxAPI } = props;
   const { t } = useTranslation();
   const [FilterComponent, setComp] = useState(() => Digit.ComponentRegistryService?.getComponent(filterComponent));
@@ -137,9 +136,7 @@ const CHBDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
           searchParams={props.searchParams}
           clearSearch={() => setClearSearchCalled(true)}
         />
-        <div className={`result ${!props?.isSearch ? "inbox-result--with-margin" : "inbox-result--no-margin"}`}>
-          {result}
-        </div>
+        <div className={`result ${!props?.isSearch ? "inbox-result--with-margin" : "inbox-result--no-margin"}`}>{result}</div>
       </div>
     </div>
   );

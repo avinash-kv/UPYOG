@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Loader, Modal, FormComposer, CardLabelError } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Modal, FormComposer, CardLabelError } from "@djb25/digit-ui-react-components";
 import { configWSApproverApplication, configWSDisConnectApplication } from "../config";
 // import * as predefinedConfig from "../config";
 import cloneDeep from "lodash/cloneDeep";

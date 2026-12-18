@@ -1,4 +1,4 @@
-import { CardLabel, CardLabelError, CardCaption, LabelFieldPair, TextInput, Toast, Dropdown, TextArea } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, CardLabelError, CardCaption, LabelFieldPair, TextInput, Toast, Dropdown, TextArea } from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -321,7 +321,9 @@ const OwnerForm = (_props) => {
               )}
             />
           </LabelFieldPair>
-          <CardLabelError style={errorStyle}>{localFormState?.touched?.assetclassification ? errors?.assetclassification?.message : ""}</CardLabelError>
+          <CardLabelError style={errorStyle}>
+            {localFormState?.touched?.assetclassification ? errors?.assetclassification?.message : ""}
+          </CardLabelError>
           <LabelFieldPair>
             <CardLabel className="card-label-smaller">{t("AST_PARENT_CATEGORY")}</CardLabel>
             <Controller
@@ -733,7 +735,10 @@ const OwnerForm = (_props) => {
                     disable={false}
                     autoFocus={focusIndex.index === editAssignDetails?.key && focusIndex.type === "lifeOfAsset"}
                     onChange={(e) => {
-                      if((e.target.value).length > 3) { alert('Maximum limit is 3 digits only!'); return false }
+                      if (e.target.value.length > 3) {
+                        alert("Maximum limit is 3 digits only!");
+                        return false;
+                      }
                       field.onChange(e.target.value);
                       setFocusIndex({ index: editAssignDetails.key, type: "lifeOfAsset" });
                     }}

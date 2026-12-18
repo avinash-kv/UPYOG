@@ -12,7 +12,7 @@ import {
   ImageViewer,
   Header,
   MultiLink,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
 import getPDFData from "../../getPDFData";
 import { ViewImages } from "../../components/ViewImages";
@@ -262,11 +262,7 @@ const ApplicationDetails = (props) => {
                 }
                 if (action.action === "SUBMIT_FEEDBACK" || action.action === "RATE") {
                   return (
-                    <SubmitBar
-                      key={index}
-                      label={t("CS_APPLICATION_DETAILS_RATE")}
-                      onSubmit={() => navigate(`/digit-ui/citizen/fsm/rate/${id}`)}
-                    />
+                    <SubmitBar key={index} label={t("CS_APPLICATION_DETAILS_RATE")} onSubmit={() => navigate(`/digit-ui/citizen/fsm/rate/${id}`)} />
                   );
                 }
                 return null;

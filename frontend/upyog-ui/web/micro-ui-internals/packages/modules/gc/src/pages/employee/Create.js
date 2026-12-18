@@ -1,4 +1,4 @@
-import { Loader, Timeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Timeline } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -10,12 +10,12 @@ import GCAcknowledgement from "../citizen/Create/GCAcknowledgement";
 
 /**
  * CreateApplication Component (Employee)
- * 
+ *
  * Renders the same step-by-step wizard from the citizen side,
  * formatted and routed for the Employee dashboard. Reuses the citizen config
  * and check/acknowledgement pages but injects `userType="employee"` to adjust
  * field layout widths (50% instead of 86%).
- * 
+ *
  * Handles employee-specific payload transformations:
  * - Unwraps nested garbageAccount objects
  * - Sets tenantId on the account and property location
@@ -77,7 +77,12 @@ const CreateApplication = () => {
     redirectWithHistory(nextPage);
   };
 
-  if (params && Object.keys(params).length > 0 && window.location.href.includes("/applicant-details") && sessionStorage.getItem("docReqScreenByBack") !== "true") {
+  if (
+    params &&
+    Object.keys(params).length > 0 &&
+    window.location.href.includes("/applicant-details") &&
+    sessionStorage.getItem("docReqScreenByBack") !== "true"
+  ) {
     clearParams();
     queryClient.invalidateQueries("GC_Create_Emp");
   }
@@ -105,7 +110,7 @@ const CreateApplication = () => {
         }
         formdata.garbageAccounts[0].workflow = { action: "APPLY" };
       }
-      
+
       mutation.mutate(formdata, {
         onSuccess: (response) => {
           clearSession();
@@ -122,10 +127,10 @@ const CreateApplication = () => {
             state: {
               data: null,
               isSuccess: false,
-              error: error
+              error: error,
             },
           });
-        }
+        },
       });
     } catch (err) {
       console.error("Data Conversion Error:", err);
@@ -170,10 +175,12 @@ const CreateApplication = () => {
             const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
             return (
               <Route
-                  path={`${routeObj.route}`}
-                  key={index}
-                  // Passing userType="employee" so your components know to use 50% width fields instead of 100%
-                  element={<Component config={{ texts, inputs, key, additionaFields }} onSelect={handleSelect} t={t} formData={params} userType="employee" />}
+                path={`${routeObj.route}`}
+                key={index}
+                // Passing userType="employee" so your components know to use 50% width fields instead of 100%
+                element={
+                  <Component config={{ texts, inputs, key, additionaFields }} onSelect={handleSelect} t={t} formData={params} userType="employee" />
+                }
               />
             );
           })}

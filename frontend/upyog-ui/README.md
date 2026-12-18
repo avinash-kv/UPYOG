@@ -8,18 +8,18 @@ This repository contains the complete frontend source code for UPYOG UI — upgr
 
 ## Tech Stack Upgrade Summary
 
-| Concern | Version |
-|---|---|
-| Node.js | 22 (LTS) |
-| Build Tool | Vite 6 |
-| React | 19.2.0 |
-| React DOM | 19.2.0 |
-| React Router | v6.23+ |
-| React Hook Form | v7.51+ |
-| React Query | @tanstack/react-query v5 |
-| React Redux | 9.0.0 |
-| Redux Thunk | 3.1.0 |
-| Redux | 4.2.1 |
+| Concern         | Version                  |
+| --------------- | ------------------------ |
+| Node.js         | 22 (LTS)                 |
+| Build Tool      | Vite 6                   |
+| React           | 19.2.0                   |
+| React DOM       | 19.2.0                   |
+| React Router    | v6.23+                   |
+| React Hook Form | v7.51+                   |
+| React Query     | @tanstack/react-query v5 |
+| React Redux     | 9.0.0                    |
+| Redux Thunk     | 3.1.0                    |
+| Redux           | 4.2.1                    |
 
 ---
 
@@ -35,12 +35,12 @@ upyog-ui/
     │   │   ├── vite.config.js       ← Vite config with proxy + monorepo aliases
     │   │   └── .env                 ← Environment variables
     │   ├── packages/
-    │   │   ├── libraries/           ← @upyog/digit-ui-libraries
+    │   │   ├── libraries/           ← @djb25/digit-ui-libraries
     │   │   │                           Hooks, services, API calls, utilities
-    │   │   ├── react-components/    ← @nudmcdgnpm/digit-ui-react-components
+    │   │   ├── react-components/    ← @djb25/digit-ui-react-components
     │   │   │                           Shared UI component library
     │   │   └── modules/
-    │   │       ├── core/            ← @upyog/digit-ui-module-core
+    │   │       ├── core/            ← @djb25/digit-ui-module-core
     │   │       ├── pgr/             ← Complaints
     │   │       ├── pt/              ← Property Tax
     │   │       ├── tl/              ← Trade License
@@ -83,6 +83,7 @@ Make sure the following are installed before running the project:
 - **Git**
 
 Verify:
+
 ```bash
 node -v    # should be v22.x.x
 yarn -v    # should be 1.22.x
@@ -119,14 +120,14 @@ REACT_APP_USER_TYPE=CITIZEN
 
 Available env variables:
 
-| Variable | Purpose |
-|---|---|
-| `REACT_APP_PROXY_API` | Backend API base URL (proxied by Vite) |
-| `REACT_APP_PROXY_ASSETS` | Assets base URL |
-| `REACT_APP_USER_TYPE` | Default user type — `CITIZEN` or `EMPLOYEE` |
-| `REACT_APP_EMPLOYEE_TOKEN` | Pre-set employee token for dev |
-| `REACT_APP_CITIZEN_TOKEN` | Pre-set citizen token for dev |
-| `REACT_APP_GLOBAL` | Global config JS URL |
+| Variable                   | Purpose                                     |
+| -------------------------- | ------------------------------------------- |
+| `REACT_APP_PROXY_API`      | Backend API base URL (proxied by Vite)      |
+| `REACT_APP_PROXY_ASSETS`   | Assets base URL                             |
+| `REACT_APP_USER_TYPE`      | Default user type — `CITIZEN` or `EMPLOYEE` |
+| `REACT_APP_EMPLOYEE_TOKEN` | Pre-set employee token for dev              |
+| `REACT_APP_CITIZEN_TOKEN`  | Pre-set citizen token for dev               |
+| `REACT_APP_GLOBAL`         | Global config JS URL                        |
 
 ### Step 4 — Start the dev server
 
@@ -148,7 +149,6 @@ yarn build
 
 Output is generated in `web/build/`. The base path is `/upyog-ui/` for production deployment.
 
-
 ---
 
 ## How the Monorepo Works
@@ -158,7 +158,7 @@ This project uses **Yarn Workspaces**. All packages under `packages/` are linked
 Vite's `vite.config.js` dynamically scans all workspace packages and creates **aliases** so that:
 
 ```js
-import { Loader } from "@upyog/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 // resolves to → packages/react-components/src/index.js  (local source)
 // NOT from node_modules
 ```
@@ -224,26 +224,31 @@ import { useQuery } from "@tanstack/react-query";
 ## Common Issues & Fixes
 
 ### Issue: `Invalid hook call`
+
 Caused by multiple React instances. Fixed by `dedupe: ["react", "react-dom"]` in `vite.config.js`.
 
 ### Issue: Blank screen after route change
+
 Caused by absolute paths in nested `<Routes>`. All nested route paths must be **relative** in React Router v6.
 
 ### Issue: `Map container is already initialized`
+
 Caused by React 19 DOM recycling reusing Leaflet's container. Fixed by adding `key` prop to `MapContainer` or calling `map.remove()` on unmount.
 
 ### Issue: `register(...).ref is undefined`
+
 Caused by react-hook-form v6 `.ref` pattern broken in React 19. Fixed by upgrading to v7 and using `register()` directly as ref.
 
 ### Issue: `Object.keys(linkData)` crash
+
 Caused by `linkData` being `undefined` during route transitions. Fixed by using `Object.keys(linkData || {})`.
 
 ---
 
 ## Environment-Specific Proxy Targets
 
-| Environment | URL |
-|---|---|
+| Environment         | URL                      |
+| ------------------- | ------------------------ |
 | Local Dev (default) | `https://niuatt.niua.in` |
 
 Change `REACT_APP_PROXY_API` in `web/.env` to switch environments.
@@ -252,16 +257,15 @@ Change `REACT_APP_PROXY_API` in `web/.env` to switch environments.
 
 ## Local Docker Run
 
-If you want to run your docker locally to see of your jenkins build will get success or not then first 
+If you want to run your docker locally to see of your jenkins build will get success or not then first
 open your Docker Desktop App and then run below command in **upyog-ui** directory.
 
 docker build \
-  --progress=plain \
-  --no-cache \
-  -f web/docker/Dockerfile \
-  --build-arg WORK_DIR=. \
-  -t upyog-ui-test .
-
+ --progress=plain \
+ --no-cache \
+ -f web/docker/Dockerfile \
+ --build-arg WORK_DIR=. \
+ -t upyog-ui-test .
 
 It will start building your Code with the logs same as jenkins logs
 

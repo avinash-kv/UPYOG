@@ -9,14 +9,14 @@ import {
   Row,
   StatusTable,
   SubmitBar,
-  LinkLabel
-} from "@nudmcdgnpm/digit-ui-react-components";
+  LinkLabel,
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams,  } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import PropertyDocument from "../../../pageComponents/PropertyDocument";
 import { getCityLocale, getPropertyTypeLocale, stringReplaceAll } from "../../../utils";
-import ActionModal from "../../../../../templates/ApplicationDetails/Modal/index"
+import ActionModal from "../../../../../templates/ApplicationDetails/Modal/index";
 import ArrearSummary from "../../../../../common/src/payments/citizen/bills/routes/bill-details/arrear-summary";
 const setBillData = async (tenantId, propertyIds, updatefetchBillData, updateCanFetchBillData) => {
   const assessmentData = await Digit.PTService.assessmentSearch({ tenantId, filters: { propertyIds } });
@@ -43,39 +43,46 @@ const getBillAmount = (fetchBillData = null) => {
 const PropertyInformation = () => {
   const { t } = useTranslation();
   const { propertyIds } = useParams();
-const [showModal,setshowModal] = useState(false)
+  const [showModal, setshowModal] = useState(false);
   var isMobile = window.Digit.Utils.browser.isMobile();
   const [enableAudit, setEnableAudit] = useState(false);
-const moduleCode="PT"
-const navigate = Digit.Hooks.useCustomNavigate();
-const selectedAction =    {
-  action: "ASSESS_PROPERTY",
-  forcedName: "PT_ASSESS",
-  showFinancialYearsModal: true,
-  customFunctionToExecute: (data) => {
-    //const navigate = Digit.Hooks.useCustomNavigate();
-    delete data.customFunctionToExecute;
-    navigate(`/upyog-ui/citizen/pt/assessment-details/${property.propertyId}`, { replace: true, state: { ...data } });
-  },
-  tenantId: Digit.ULBService.getStateId(),
-}
-const { id: applicationNumber } = useParams();
-const [isEnableLoader, setIsEnableLoader] = useState(false);
-const [isWarningPop, setWarningPopUp] = useState(false);
-const businessService="PT"
-const state = Digit.ULBService.getStateId();
+  const moduleCode = "PT";
+  const navigate = Digit.Hooks.useCustomNavigate();
+  const selectedAction = {
+    action: "ASSESS_PROPERTY",
+    forcedName: "PT_ASSESS",
+    showFinancialYearsModal: true,
+    customFunctionToExecute: (data) => {
+      //const navigate = Digit.Hooks.useCustomNavigate();
+      delete data.customFunctionToExecute;
+      navigate(`/upyog-ui/citizen/pt/assessment-details/${property.propertyId}`, { replace: true, state: { ...data } });
+    },
+    tenantId: Digit.ULBService.getStateId(),
+  };
+  const { id: applicationNumber } = useParams();
+  const [isEnableLoader, setIsEnableLoader] = useState(false);
+  const [isWarningPop, setWarningPopUp] = useState(false);
+  const businessService = "PT";
+  const state = Digit.ULBService.getStateId();
   const tenantId = Digit.ULBService.getCurrentTenantId();
-  const { data: UpdateNumberConfig } = Digit.Hooks.useCommonMDMSV2(Digit.ULBService.getStateId(),"PropertyTax",["UpdateNumber"],{
+  const { data: UpdateNumberConfig } = Digit.Hooks.useCommonMDMSV2(Digit.ULBService.getStateId(), "PropertyTax", ["UpdateNumber"], {
     select: (data) => {
       return data?.PropertyTax?.UpdateNumber?.[0];
     },
-    retry:false,
-    enable:false
+    retry: false,
+    enable: false,
   });
 
-  const { isLoading, isError, error, data } = Digit.Hooks.pt.usePropertySearch({ filters: { propertyIds, tenantId } }, { filters: { propertyIds, tenantId } });
+  const { isLoading, isError, error, data } = Digit.Hooks.pt.usePropertySearch(
+    { filters: { propertyIds, tenantId } },
+    { filters: { propertyIds, tenantId } },
+  );
 
-  const { isLoading: auditDataLoading, isError: isAuditError, data: auditData } = Digit.Hooks.pt.usePropertySearch(
+  const {
+    isLoading: auditDataLoading,
+    isError: isAuditError,
+    data: auditData,
+  } = Digit.Hooks.pt.usePropertySearch(
     {
       tenantId,
       filters: { propertyIds, audit: true },
@@ -84,7 +91,7 @@ const state = Digit.ULBService.getStateId();
       enabled: enableAudit,
       select: (d) =>
         d.Properties.filter((e) => e.status === "ACTIVE")?.sort((a, b) => b.auditDetails.lastModifiedTime - a.auditDetails.lastModifiedTime),
-    }
+    },
   );
 
   const [popup, showPopup] = useState(false);
@@ -100,10 +107,12 @@ const state = Digit.ULBService.getStateId();
   const mutation = Digit.Hooks.pt.usePropertyAPI(property?.tenantId, false);
 
   let specialCategoryDoc = [];
-  property?.documents?.filter(ob => ob.documentType.includes("SPECIALCATEGORYPROOF")).map((doc) => {
+  property?.documents
+    ?.filter((ob) => ob.documentType.includes("SPECIALCATEGORYPROOF"))
+    .map((doc) => {
       specialCategoryDoc.push(doc);
-  })
-  
+    });
+
   useEffect(() => {
     if (data) {
       setProperty(data?.Properties[0]);
@@ -118,10 +127,9 @@ const state = Digit.ULBService.getStateId();
       setProperty(property);
     }
   }, [enableAudit, auditData]);
-const handleClick=()=>{
-
-  setshowModal(true)
-}
+  const handleClick = () => {
+    setshowModal(true);
+  };
   sessionStorage.setItem("pt-property", JSON.stringify(property));
   let docs = [];
   docs = property?.documents;
@@ -182,35 +190,35 @@ const handleClick=()=>{
     );
   };
   const UpdatePropertyNumberComponent = Digit?.ComponentRegistryService?.getComponent("UpdateNumber");
- 
+
   const submitAction = async (data, nocData = false, isOBPS = {}) => {
-      setIsEnableLoader(true);
-      if (typeof data?.customFunctionToExecute === "function") {
-        data?.customFunctionToExecute({ ...data });
+    setIsEnableLoader(true);
+    if (typeof data?.customFunctionToExecute === "function") {
+      data?.customFunctionToExecute({ ...data });
+    }
+    if (nocData !== false && nocMutation) {
+      const nocPrmomises = nocData?.map((noc) => {
+        return nocMutation?.mutateAsync(noc);
+      });
+      try {
+        setIsEnableLoader(true);
+        const values = await Promise.all(nocPrmomises);
+        values &&
+          values.map((ob) => {
+            Digit.SessionStorage.del(ob?.Noc?.[0]?.nocType);
+          });
+      } catch (err) {
+        setIsEnableLoader(false);
+        let errorValue = err?.response?.data?.Errors?.[0]?.code
+          ? t(err?.response?.data?.Errors?.[0]?.code)
+          : err?.response?.data?.Errors?.[0]?.message || err;
+        closeModal();
+        setShowToast({ key: "error", error: { message: errorValue } });
+        setTimeout(closeToast, 5000);
+        return;
       }
-      if (nocData !== false && nocMutation) {
-        const nocPrmomises = nocData?.map((noc) => {
-          return nocMutation?.mutateAsync(noc);
-        });
-        try {
-          setIsEnableLoader(true);
-          const values = await Promise.all(nocPrmomises);
-          values &&
-            values.map((ob) => {
-              Digit.SessionStorage.del(ob?.Noc?.[0]?.nocType);
-            });
-        } catch (err) {
-          setIsEnableLoader(false);
-          let errorValue = err?.response?.data?.Errors?.[0]?.code
-            ? t(err?.response?.data?.Errors?.[0]?.code)
-            : err?.response?.data?.Errors?.[0]?.message || err;
-          closeModal();
-          setShowToast({ key: "error", error: { message: errorValue } });
-          setTimeout(closeToast, 5000);
-          return;
-        }
-      }
-      closeModal();
+    }
+    closeModal();
   };
   if (isLoading || isEnableLoader) {
     return <Loader />;
@@ -227,7 +235,7 @@ const handleClick=()=>{
     sessionStorage.setItem("pincode", data?.Properties?.[0]?.address?.pincode);
     sessionStorage.setItem("tenantId", data?.Properties?.[0]?.address?.tenantId);
     sessionStorage.setItem("localityCode", data?.Properties?.[0]?.address?.locality?.code);
-    sessionStorage.setItem("landmark", data?.Properties?.[0]?.address?.landmark); 
+    sessionStorage.setItem("landmark", data?.Properties?.[0]?.address?.landmark);
     sessionStorage.setItem("propertyid", data?.Properties?.[0]?.propertyId);
     navigate(`/upyog-ui/citizen/pgr/create-complaint/complaint-type?propertyId=${property?.propertyId}`);
   };
@@ -237,7 +245,7 @@ const handleClick=()=>{
   return (
     <div className="pt-citizen-prop-details-wrapper">
       <Header className="pt-prop-page-header">{t("PT_PROPERTY_INFORMATION")}</Header>
-      
+
       {/* 1. Hero Overview KPI Card */}
       <div className="pt-prop-hero-card">
         <div className="pt-prop-hero-header">
@@ -246,9 +254,7 @@ const handleClick=()=>{
             <div className="pt-prop-id-value">{property?.propertyId || t("CS_NA")}</div>
           </div>
           <div className="pt-prop-status-wrap">
-            <span className={`pt-prop-status-pill status-${statusClass}`}>
-              {t(property?.status || "ACTIVE")}
-            </span>
+            <span className={`pt-prop-status-pill status-${statusClass}`}>{t(property?.status || "ACTIVE")}</span>
           </div>
         </div>
 
@@ -258,10 +264,7 @@ const handleClick=()=>{
             <div className="pt-prop-kpi-val val-due">₹{t(getBillAmount(fetchBillData))}</div>
           </div>
           <div className="pt-prop-hero-actions">
-            <Link
-              to={`/upyog-ui/citizen/pt/payment-details/${property?.propertyId}`}
-              className="pt-prop-view-payment-btn"
-            >
+            <Link to={`/upyog-ui/citizen/pt/payment-details/${property?.propertyId}`} className="pt-prop-view-payment-btn">
               {t("PT_VIEW_PAYMENT")}
             </Link>
           </div>
@@ -354,11 +357,7 @@ const handleClick=()=>{
               }
               return (
                 <div key={index} className="pt-prop-floor-group">
-                  {isNewFloor && (
-                    <div className="pt-prop-floor-title">
-                      {t(`PROPERTYTAX_FLOOR_${unit?.floorNo}`)}
-                    </div>
-                  )}
+                  {isNewFloor && <div className="pt-prop-floor-title">{t(`PROPERTYTAX_FLOOR_${unit?.floorNo}`)}</div>}
                   <div className="pt-prop-unit-card">
                     <div className="pt-prop-unit-title">
                       {t("ES_APPLICATION_DETAILS_UNIT")} {i}
@@ -369,7 +368,7 @@ const handleClick=()=>{
                         <span className="pt-prop-data-value">
                           {t(
                             (property.usageCategory !== "RESIDENTIAL" ? "COMMON_PROPUSGTYPE_NONRESIDENTIAL_" : "COMMON_PROPUSGTYPE_") +
-                              (property?.usageCategory?.split(".")[1] ? property?.usageCategory?.split(".")[1] : property.usageCategory)
+                              (property?.usageCategory?.split(".")[1] ? property?.usageCategory?.split(".")[1] : property.usageCategory),
                           ) || t("CS_NA")}
                         </span>
                       </div>
@@ -379,7 +378,9 @@ const handleClick=()=>{
                       </div>
                       <div className="pt-prop-data-item">
                         <span className="pt-prop-data-label">{t("PT_BUILTUP_AREA_LABEL")}</span>
-                        <span className="pt-prop-data-value">{unit?.constructionDetail?.builtUpArea ? `${unit?.constructionDetail?.builtUpArea} sq.ft` : t("CS_NA")}</span>
+                        <span className="pt-prop-data-value">
+                          {unit?.constructionDetail?.builtUpArea ? `${unit?.constructionDetail?.builtUpArea} sq.ft` : t("CS_NA")}
+                        </span>
                       </div>
                       {unit.occupancyType == "RENTED" && (
                         <div className="pt-prop-data-item">
@@ -426,7 +427,9 @@ const handleClick=()=>{
                     {property?.institution?.type && (
                       <div className="pt-prop-data-item">
                         <span className="pt-prop-data-label">{t("PT_INSTITUTION_TYPE")}</span>
-                        <span className="pt-prop-data-value">{t(`COMMON_MASTERS_OWNERSHIPCATEGORY_${property?.institution?.type}`) || t("CS_NA")}</span>
+                        <span className="pt-prop-data-value">
+                          {t(`COMMON_MASTERS_OWNERSHIPCATEGORY_${property?.institution?.type}`) || t("CS_NA")}
+                        </span>
                       </div>
                     )}
                     <div className="pt-prop-data-item">
@@ -478,7 +481,9 @@ const handleClick=()=>{
                       <>
                         <div className="pt-prop-data-item">
                           <span className="pt-prop-data-label">{t("PT_SPL_CAT_DOC_TYPE")}</span>
-                          <span className="pt-prop-data-value">{t(stringReplaceAll(specialCategoryDoc[index]?.documentType, ".", "_")) || t("NA")}</span>
+                          <span className="pt-prop-data-value">
+                            {t(stringReplaceAll(specialCategoryDoc[index]?.documentType, ".", "_")) || t("NA")}
+                          </span>
                         </div>
                         <div className="pt-prop-data-item">
                           <span className="pt-prop-data-label">{t("PT_SPL_CAT_DOC_ID")}</span>
@@ -573,7 +578,7 @@ const handleClick=()=>{
                       window.location.reload();
                     }, 3000);
                   },
-                }
+                },
               );
             }}
           />

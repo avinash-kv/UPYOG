@@ -1,4 +1,4 @@
-import { Header, CitizenHomeCard, PTIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, CitizenHomeCard, PTIcon } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import Area from "./pageComponents/Area";
@@ -71,9 +71,9 @@ import PTRegistrationDocument from "./pageComponents/Mutate/RegistrationDocument
 import TransferProof from "./pageComponents/Mutate/transferReasonDocument";
 import UpdateNumber from "./pages/citizen/MyProperties/updateNumber";
 import EmployeeUpdateOwnerNumber from "./pages/employee/updateNumber";
-//import PTCitizenFeedback from "@upyog/digit-ui-module-core/src/components/PTCitizenFeedback";
+//import PTCitizenFeedback from "@djb25/digit-ui-module-core/src/components/PTCitizenFeedback";
 import PTSelectLandmark from "./pageComponents/PTSelectLandmark";
-//import PTCitizenFeedback from "@upyog/digit-ui-module-core/src/components/PTCitizenFeedback";
+//import PTCitizenFeedback from "@djb25/digit-ui-module-core/src/components/PTCitizenFeedback";
 import PropertyStructureDetails from "./pageComponents/PropertyStructureDetails";
 
 import EmployeeApp from "./pages/employee";
@@ -92,8 +92,8 @@ import DocsRequired from "./pages/employee/PropertyMutation/docsRequired";
 import SelectOtp from "../../core/src/pages/citizen/Login/SelectOtp";
 import CitizenFeedback from "../../core/src/components/CitizenFeedback";
 import AcknowledgementCF from "../../core/src/components/AcknowledgementCF";
-import { ReportSearchApplication, EnhancedReport } from "@nudmcdgnpm/digit-ui-module-reports";
-// PTAcknowledgementCF from "@upyog/digit-ui-module-core/src/components/PTAcknowledgementCF";
+import { ReportSearchApplication, EnhancedReport } from "@djb25/digit-ui-module-reports";
+// PTAcknowledgementCF from "@djb25/digit-ui-module-core/src/components/PTAcknowledgementCF";
 //import PTCitizenFeedbackPopUp from "./pageComponents/PTCitizenFeedbackPopUp";
 
 const componentsToRegister = {
@@ -184,7 +184,7 @@ const componentsToRegister = {
   AcknowledgementCF,
   CitizenFeedback,
   PTSelectLandmark,
-  SearchPTIDProp
+  SearchPTIDProp,
 };
 
 const addComponentsToRegistry = () => {

@@ -1,8 +1,21 @@
 import React, { useEffect, useState } from "react";
-import { CardLabel, LabelFieldPair, Toast, Loader, MultiUploadWrapper } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, LabelFieldPair, Toast, Loader, MultiUploadWrapper } from "@djb25/digit-ui-react-components";
 import { useLocation } from "react-router-dom";
 
-const OBPSDocumentsEmp = ({ t, config, onSelect, userType, formData, setError: setFormError, clearErrors: clearFormErrors, formState, index: indexx, unit, setFieldReports, documentList }) => {
+const OBPSDocumentsEmp = ({
+  t,
+  config,
+  onSelect,
+  userType,
+  formData,
+  setError: setFormError,
+  clearErrors: clearFormErrors,
+  formState,
+  index: indexx,
+  unit,
+  setFieldReports,
+  documentList,
+}) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
 
@@ -35,9 +48,10 @@ const OBPSDocumentsEmp = ({ t, config, onSelect, userType, formData, setError: s
   const { isLoading, data: documentsData } = Digit.Hooks.pt.usePropertyMDMS(stateId, "TradeLicense", ["documentObj"]);
 
   let finalTlDocumentsList = [];
-  documentList && documentList.map((doc) => {
-    finalTlDocumentsList.push({ documentType: doc.code, code: doc.code });
-  });
+  documentList &&
+    documentList.map((doc) => {
+      finalTlDocumentsList.push({ documentType: doc.code, code: doc.code });
+    });
 
   useEffect(() => {
     if (setFieldReports) {
@@ -190,9 +204,7 @@ function SelectDocument({
       setFile(validNewFiles[0]?.file || null);
 
       setDocuments((prev) => {
-        const otherDocs = (prev || []).filter(
-          (item) => item?.documentType !== key && item?.documentType !== doc?.documentType
-        );
+        const otherDocs = (prev || []).filter((item) => item?.documentType !== key && item?.documentType !== doc?.documentType);
         return [...otherDocs, ...newDocsForThisKey];
       });
 
@@ -203,9 +215,7 @@ function SelectDocument({
       setFile(null);
 
       setDocuments((prev) => {
-        return (prev || []).filter(
-          (item) => item?.documentType !== key && item?.documentType !== doc?.documentType
-        );
+        return (prev || []).filter((item) => item?.documentType !== key && item?.documentType !== doc?.documentType);
       });
 
       addError();
@@ -216,9 +226,7 @@ function SelectDocument({
     if (!isHidden) {
       const isRenewal = window.location.href.includes("renew-application-details");
       if (!isRenewal) {
-        const hasDoc = documents?.some(
-          (item) => item?.documentType === docKey || item?.documentType === doc?.documentType
-        );
+        const hasDoc = documents?.some((item) => item?.documentType === docKey || item?.documentType === doc?.documentType);
         if (hasDoc) {
           removeError();
         } else {
@@ -245,9 +253,9 @@ function SelectDocument({
     <div className="obps-obpsdocuments-emp-bottom-spacing">
       <LabelFieldPair className="obps-inspection-report-fullwidth">
         <CardLabel className="card-label-smaller obps-inspection-report-fullwidth">
-          {doc?.documentType !== "OLDLICENCENO" ?
-            `${t(`${doc?.documentType.replaceAll(".", "_")}`)}*` :
-            `${t(`${doc?.documentType.replaceAll(".", "_")}`)}`}
+          {doc?.documentType !== "OLDLICENCENO"
+            ? `${t(`${doc?.documentType.replaceAll(".", "_")}`)}*`
+            : `${t(`${doc?.documentType.replaceAll(".", "_")}`)}`}
         </CardLabel>
         <div className="field obps-inspection-report-fullwidth">
           <MultiUploadWrapper

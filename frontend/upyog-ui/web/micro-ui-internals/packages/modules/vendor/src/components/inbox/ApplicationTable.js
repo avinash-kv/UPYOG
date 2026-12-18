@@ -1,5 +1,5 @@
 import React from "react";
-import { Table, Card } from "@nudmcdgnpm/digit-ui-react-components";
+import { Table, Card } from "@djb25/digit-ui-react-components";
 
 const ApplicationTable = ({
   className = "table",

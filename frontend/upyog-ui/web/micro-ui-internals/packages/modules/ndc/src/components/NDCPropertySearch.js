@@ -1,7 +1,7 @@
 import "../../css/ndc.css";
 import React, { useState, useEffect, useRef } from "react";
 
-import { TextInput, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, Toast } from "@djb25/digit-ui-react-components";
 
 import { useTranslation } from "react-i18next";
 
@@ -310,10 +310,7 @@ export const PropertySearchNSummary = ({ config, onSelect, formData }) => {
    */
 
   useEffect(() => {
-    const latestDetails =
-      propertyDetails?.Properties?.[0] ||
-      cptFromRedux?.details ||
-      formData?.[config.key]?.details;
+    const latestDetails = propertyDetails?.Properties?.[0] || cptFromRedux?.details || formData?.[config.key]?.details;
 
     const updated = {
       ...(cptFromRedux || {}),
@@ -335,10 +332,7 @@ export const PropertySearchNSummary = ({ config, onSelect, formData }) => {
    */
 
   useEffect(() => {
-    const latestDetails =
-      propertyDetails?.Properties?.[0] ||
-      cptFromRedux?.details ||
-      formData?.[config.key]?.details;
+    const latestDetails = propertyDetails?.Properties?.[0] || cptFromRedux?.details || formData?.[config.key]?.details;
 
     const updated = {
       ...(cptFromRedux || {}),
@@ -469,10 +463,7 @@ export const PropertySearchNSummary = ({ config, onSelect, formData }) => {
    */
 
   function setValue(value, input) {
-    const latestDetails =
-      propertyDetails?.Properties?.[0] ||
-      cptFromRedux?.details ||
-      formData?.[config.key]?.details;
+    const latestDetails = propertyDetails?.Properties?.[0] || cptFromRedux?.details || formData?.[config.key]?.details;
 
     const updated = {
       ...(cptFromRedux || {}),
@@ -687,23 +678,16 @@ export const PropertySearchNSummary = ({ config, onSelect, formData }) => {
 
   return (
     <React.Fragment>
-<div
-        className="ndc-property-search-container ndc-margin-bottom-16 ndc-property-search"
-        
-      >
+      <div className="ndc-property-search-container ndc-margin-bottom-16 ndc-property-search">
         {/* ===================================================
             PROPERTY ID
         ==================================================== */}
 
-        <div className="ndc-property-field" >
-          <label className="ndc-property-label" >
+        <div className="ndc-property-field">
+          <label className="ndc-property-label">
             {t(propertyIdInput.label)}
 
-            <span className="ndc-property-required"
-              
-            >
-              *
-            </span>
+            <span className="ndc-property-required">*</span>
           </label>
 
           {/* =================================================
@@ -713,15 +697,15 @@ export const PropertySearchNSummary = ({ config, onSelect, formData }) => {
               DO NOT PUT BUTTONS INSIDE THIS DIV.
           ================================================= */}
 
-          <div ref={myElementRef} id="search-property-field" className="ndc-property-input-wrapper" >
-            <TextInput className="ndc-property-input"
+          <div ref={myElementRef} id="search-property-field" className="ndc-property-input-wrapper">
+            <TextInput
+              className="ndc-property-input"
               key={propertyIdInput.name}
               value={propertyId || ""}
               onChange={handlePropertyChange}
               disable={false}
               defaultValue={undefined}
               {...propertyIdInput.validation}
-              
             />
 
             {/* ===============================================
@@ -731,7 +715,6 @@ export const PropertySearchNSummary = ({ config, onSelect, formData }) => {
             <button
               type="button"
               className="ndc-property-search-icon ndc-property-search-icon"
-              
               onClick={searchProperty}
               aria-label={t("PT_SEARCH")}
               title={t("PT_SEARCH")}
@@ -750,7 +733,7 @@ export const PropertySearchNSummary = ({ config, onSelect, formData }) => {
               THIS FIXES THE OVERLAP.
           ================================================= */}
 
-          <div className="ndc-property-actions ndc-property-actions" >
+          <div className="ndc-property-actions ndc-property-actions">
             {/* ===============================================
                 CHECK STATUS
             ================================================ */}
@@ -759,7 +742,6 @@ export const PropertySearchNSummary = ({ config, onSelect, formData }) => {
               <button
                 type="button"
                 className="ndc-property-action-button ndc-primary-button"
-                
                 onClick={() => {
                   fetchBill();
                 }}
@@ -773,14 +755,8 @@ export const PropertySearchNSummary = ({ config, onSelect, formData }) => {
             ================================================ */}
 
             {getPayDuesButton && (
-              <div className="ndc-primary-button"
-                
-              >
-                <span className="ndc-button-text"
-                  
-                >
-                  Rs. {propertyDues?.dues?.totalAmount}
-                </span>
+              <div className="ndc-primary-button">
+                <span className="ndc-button-text">Rs. {propertyDues?.dues?.totalAmount}</span>
               </div>
             )}
 
@@ -793,11 +769,7 @@ export const PropertySearchNSummary = ({ config, onSelect, formData }) => {
                 className="ndc-property-pay-link"
                 to={`/upyog-ui/citizen/payment/my-bills/PT/${propertyId}${tenantId ? `?tenantId=${encodeURIComponent(tenantId)}` : ""}`}
               >
-                <button
-                  type="button"
-                  className="ndc-property-action-button ndc-secondary-button"
-                  
-                >
+                <button type="button" className="ndc-property-action-button ndc-secondary-button">
                   {t("PAY_DUES")}
                 </button>
               </Link>
@@ -808,12 +780,8 @@ export const PropertySearchNSummary = ({ config, onSelect, formData }) => {
             ================================================ */}
 
             {getNoDue && (
-              <div className="ndc-property-no-dues ndc-no-dues-button" >
-                <span className="ndc-button-text"
-                  
-                >
-                  {t("NO_DUES_FOUND_FOR_PROPERTY")}
-                </span>
+              <div className="ndc-property-no-dues ndc-no-dues-button">
+                <span className="ndc-button-text">{t("NO_DUES_FOUND_FOR_PROPERTY")}</span>
               </div>
             )}
           </div>

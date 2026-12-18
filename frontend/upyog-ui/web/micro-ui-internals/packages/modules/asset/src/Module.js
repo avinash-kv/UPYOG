@@ -1,4 +1,4 @@
-import { Header, CitizenHomeCard, PTIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, CitizenHomeCard, PTIcon } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import EmployeeApp from "./pages/employee";
@@ -24,7 +24,7 @@ import ASSETCreate from "./pages/employee/TestApplication/Create";
 import NewAssetClassification from "./pageComponents/NewAssetClassification";
 import NewAsset from "./pageComponents/NewAsset";
 import NewDocument from "./pageComponents/NewDocument";
-import ASTCheckPage from "./pages/employee/TestApplication/Create/CheckPage"
+import ASTCheckPage from "./pages/employee/TestApplication/Create/CheckPage";
 import NewResponse from "./pages/employee/TestApplication/Create/NewResponse";
 import AssetAssign from "./pageComponents/AssetAssign";
 import AssetDispose from "./pageComponents/AssetDispose";
@@ -38,10 +38,7 @@ import EditGeneralDetails from "./pageComponents/EditGeneralDetails";
 import EditAssetDetails from "./pageComponents/EditAssetDetails";
 import EditResponse from "./pages/employee/EditResponse";
 import EditAssetMaintenance from "./pages/employee/EditAssetMaintenance";
-import { ReportSearchApplication, EnhancedReport } from "@nudmcdgnpm/digit-ui-module-reports";
-
-
-
+import { ReportSearchApplication, EnhancedReport } from "@djb25/digit-ui-module-reports";
 
 const componentsToRegister = {
   AssignAssetApplication: NewAssetApplication,
@@ -60,25 +57,24 @@ const componentsToRegister = {
   NewResponse,
   EditAssetMaintenancePage,
   ApplicationDetails,
-  AssetResponse: Response, 
-  Maintenance, 
+  AssetResponse: Response,
+  Maintenance,
   EditMaintenance,
-  DisposeResponse, 
+  DisposeResponse,
   ProcessDepreciationResponse,
-  returnResponse:ReturnResponse,
+  returnResponse: ReturnResponse,
   AssetAssign,
   AssetDispose,
   AssetMaintenance,
   EditAssetMaintenance,
-  returnAssets:ReturnAsset,
+  returnAssets: ReturnAsset,
   ReturnAssignedAsset,
-  editAsset:EditAsset,
+  editAsset: EditAsset,
   EditGeneralDetails,
   EditAssetDetails,
-  editResponse:EditResponse,
+  editResponse: EditResponse,
   EnhancedReport,
-  ReportSearchApplication  
-  
+  ReportSearchApplication,
 };
 
 const addComponentsToRegistry = () => {
@@ -86,7 +82,6 @@ const addComponentsToRegistry = () => {
     Digit.ComponentRegistryService.setComponent(key, value);
   });
 };
-
 
 export const ASSETModule = ({ stateCode, userType, tenants }) => {
   const { path, url } = Digit.Hooks.useModuleBasePath();
@@ -99,20 +94,20 @@ export const ASSETModule = ({ stateCode, userType, tenants }) => {
 
   Digit.SessionStorage.set("ASSET_TENANTS", tenants);
 
-// Fetch localization data if the user is an employee if the user type is employee, fetch localization data for the current tenant and language
+  // Fetch localization data if the user is an employee if the user type is employee, fetch localization data for the current tenant and language
   useEffect(() => {
-  if (userType === "employee") {
-    const loadLocale = async () => {
-      await Digit.LocalizationService.getLocale({
-        modules: [`rainmaker-${Digit.ULBService.getCurrentTenantId()}`],
-        locale: Digit.StoreData.getCurrentLanguage(),
-        tenantId: Digit.ULBService.getCurrentTenantId(),
-      });
-    };
+    if (userType === "employee") {
+      const loadLocale = async () => {
+        await Digit.LocalizationService.getLocale({
+          modules: [`rainmaker-${Digit.ULBService.getCurrentTenantId()}`],
+          locale: Digit.StoreData.getCurrentLanguage(),
+          tenantId: Digit.ULBService.getCurrentTenantId(),
+        });
+      };
 
-    loadLocale();
-  }
-}, []);
+      loadLocale();
+    }
+  }, []);
 
   if (userType === "employee") {
     return <EmployeeApp path={path} url={url} userType={userType} />;
@@ -127,12 +122,9 @@ export const ASSETLinks = ({ matchPath, userType }) => {
     clearParams();
   }, []);
 
-  const links = [
-    
-  ];
+  const links = [];
 
   return null;
-  
 };
 
 export const ASSETComponents = {
@@ -141,5 +133,4 @@ export const ASSETComponents = {
   ASSETLinks,
   AST_INBOX_FILTER: (props) => <InboxFilter {...props} />,
   ASTInboxTableConfig: TableConfig,
-  
 };

@@ -1,5 +1,5 @@
 import React from "react";
-import { Header, ResponseComposer, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, ResponseComposer, Loader } from "@djb25/digit-ui-react-components";
 import PropTypes from "prop-types";
 import Axios from "axios";
 import { useNavigate, Link, useLocation } from "react-router-dom";
@@ -53,11 +53,13 @@ const WNSMyBills = ({ template, header, actionButtonLabel }) => {
   }
 
   const onSubmit = (data) => {
-    navigate(`/digit-ui/citizen/payment/my-bills/${data?.ConsumerNumber.split("/")[0]}/${stringReplaceAll(
+    navigate(
+      `/digit-ui/citizen/payment/my-bills/${data?.ConsumerNumber.split("/")[0]}/${stringReplaceAll(
         data?.ConsumerNumber,
         "/",
         "+",
-      )}?workflow=WNS&tenantId=${tenantId}&ConsumerName=${data?.ConsumerName}`);
+      )}?workflow=WNS&tenantId=${tenantId}&ConsumerName=${data?.ConsumerName}`,
+    );
   };
 
   let searchResults = (Waterresult || []).concat(Sewarageresult || []);

@@ -1,8 +1,8 @@
-import { Loader, Modal, FormComposer, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Modal, FormComposer, Toast } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { UploadPitPhoto } from "@nudmcdgnpm/digit-ui-react-components";
+import { UploadPitPhoto } from "@djb25/digit-ui-react-components";
 
 import {
   configAssignDso,

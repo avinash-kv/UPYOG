@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BackButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { BackButton } from "@djb25/digit-ui-react-components";
 import { MAP_TILE_URL } from "../utils";
 import "../css/gis-inline.css";
 
@@ -19,7 +19,6 @@ import karolbaghRaw from "../data/karolbagh.geojson?raw";
  * To add a third area: add one new entry to the AREAS array below.
  * To go live with real backend data: replace each area's `raw` field with an API response.
  */
-
 
 /**
  * Cleans a single raw field value from the shapefile.
@@ -98,7 +97,7 @@ const AREAS = [
       const plotArea = cleanVal(rawProperties.PLOT_AREA);
       return {
         category: cleanVal(rawProperties.TYPE_OF_PR) || "Unspecified", // drives colour + filter
-        title: cleanVal(rawProperties.TYPE_OF_PR) || "Property",       // popup heading
+        title: cleanVal(rawProperties.TYPE_OF_PR) || "Property", // popup heading
         // Hoshiarpur shapefile has no tax data — zero so AnalysisPanel arithmetic stays safe.
         assessed: 0,
         outstanding: 0,
@@ -178,7 +177,7 @@ const normalizeFeatureCollection = (areaConfig) => ({
   type: "FeatureCollection",
   features: JSON.parse(areaConfig.raw).features.map((rawFeature) => ({
     type: "Feature",
-    geometry: rawFeature.geometry,                              // polygon coordinates — unchanged
+    geometry: rawFeature.geometry, // polygon coordinates — unchanged
     properties: areaConfig.toFeature(rawFeature.properties || {}), // normalised attributes
   })),
 });
@@ -245,8 +244,8 @@ const LayerView = () => {
    * category is not listed (e.g. a new type added to the data after deploy).
    */
   const getPolygonStyle = (feature) => ({
-    color: "#333",       // border colour
-    weight: 1,           // border thickness in pixels
+    color: "#333", // border colour
+    weight: 1, // border thickness in pixels
     fillColor: area.colors[feature.properties.category] || "#cccccc",
     fillOpacity: 0.75,
   });
@@ -437,10 +436,7 @@ const LayerView = () => {
             .map((chip) => (
               <div key={chip.code} className="gis-summary-row">
                 <span className="gis-legend__label">
-                  <span
-                    className="gis-legend__swatch"
-                    style={area?.colors?.[chip.code] ? { background: area.colors[chip.code] } : undefined}
-                  />
+                  <span className="gis-legend__swatch" style={area?.colors?.[chip.code] ? { background: area.colors[chip.code] } : undefined} />
                   {t(chip.label)}
                 </span>
                 <b>{categoryCounts[chip.code] || 0}</b>
@@ -450,9 +446,7 @@ const LayerView = () => {
       )}
 
       {/* ── ANALYSIS PANEL (Karol Bagh — donut chart + tax breakdown) ── */}
-      {analysis && (
-        <AnalysisPanel t={t} area={area} total={total} analysis={analysis} />
-      )}
+      {analysis && <AnalysisPanel t={t} area={area} total={total} analysis={analysis} />}
     </div>
   );
 };
@@ -476,7 +470,10 @@ const DonutChart = ({ slices, total }) => {
   const svgRef = useRef(null);
 
   // SVG canvas is 170×170; centre at (85,85). outerR/innerR define the donut ring width.
-  const cx = 85, cy = 85, outerR = 68, innerR = 40;
+  const cx = 85,
+    cy = 85,
+    outerR = 68,
+    innerR = 40;
   const toRad = (deg) => (deg * Math.PI) / 180;
 
   /**
@@ -490,10 +487,14 @@ const DonutChart = ({ slices, total }) => {
     const s = toRad(startDeg - 90);
     const e = toRad(endDeg - 90);
     const large = endDeg - startDeg > 180 ? 1 : 0;
-    const x1 = cx + outerR * Math.cos(s), y1 = cy + outerR * Math.sin(s);
-    const x2 = cx + outerR * Math.cos(e), y2 = cy + outerR * Math.sin(e);
-    const x3 = cx + innerR * Math.cos(e), y3 = cy + innerR * Math.sin(e);
-    const x4 = cx + innerR * Math.cos(s), y4 = cy + innerR * Math.sin(s);
+    const x1 = cx + outerR * Math.cos(s),
+      y1 = cy + outerR * Math.sin(s);
+    const x2 = cx + outerR * Math.cos(e),
+      y2 = cy + outerR * Math.sin(e);
+    const x3 = cx + innerR * Math.cos(e),
+      y3 = cy + innerR * Math.sin(e);
+    const x4 = cx + innerR * Math.cos(s),
+      y4 = cy + innerR * Math.sin(s);
     return `M${x1},${y1} A${outerR},${outerR} 0 ${large} 1 ${x2},${y2} L${x3},${y3} A${innerR},${innerR} 0 ${large} 0 ${x4},${y4} Z`;
   };
 
@@ -531,7 +532,10 @@ const DonutChart = ({ slices, total }) => {
     const dx = svgX - cx;
     const dy = svgY - cy;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    if (dist < innerR || dist > outerR + 8) { setHovered(null); return; }
+    if (dist < innerR || dist > outerR + 8) {
+      setHovered(null);
+      return;
+    }
     // atan2 returns [-π, π]; shift so 0° is at 12 o'clock matching our arc convention
     let deg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
     if (deg < 0) deg += 360;
@@ -569,14 +573,29 @@ const DonutChart = ({ slices, total }) => {
       })}
       {hoveredSeg ? (
         <>
-          <text x={cx} y={cy - 10} className="gis-donut-text gis-donut-text--count" style={hoveredSeg?.color ? { fill: hoveredSeg.color } : undefined}>{hoveredSeg.count}</text>
-          <text x={cx} y={cy + 7}  className="gis-donut-text gis-donut-text--label">{hoveredSeg.label}</text>
-          <text x={cx} y={cy + 20} className="gis-donut-text gis-donut-text--meta">{hoveredSeg.pct}%</text>
+          <text
+            x={cx}
+            y={cy - 10}
+            className="gis-donut-text gis-donut-text--count"
+            style={hoveredSeg?.color ? { fill: hoveredSeg.color } : undefined}
+          >
+            {hoveredSeg.count}
+          </text>
+          <text x={cx} y={cy + 7} className="gis-donut-text gis-donut-text--label">
+            {hoveredSeg.label}
+          </text>
+          <text x={cx} y={cy + 20} className="gis-donut-text gis-donut-text--meta">
+            {hoveredSeg.pct}%
+          </text>
         </>
       ) : (
         <>
-          <text x={cx} y={cy - 4}  className="gis-donut-text gis-donut-text--count">{total}</text>
-          <text x={cx} y={cy + 13} className="gis-donut-text gis-donut-text--meta">Properties</text>
+          <text x={cx} y={cy - 4} className="gis-donut-text gis-donut-text--count">
+            {total}
+          </text>
+          <text x={cx} y={cy + 13} className="gis-donut-text gis-donut-text--meta">
+            Properties
+          </text>
         </>
       )}
     </svg>

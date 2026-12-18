@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { FormStep, CardLabel, Dropdown, Modal } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep, CardLabel, Dropdown, Modal } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
-
 
 /* This file is made for choosing the particular request type.  
     It provides a dropdown menu that allows users to select a service type, such as  
@@ -29,14 +28,14 @@ const ServiceTypes = ({ config = {} }) => {
   //Fetching service type data from MDMS
   const serviceTypeData = [
     { i18nKey: "Property Tax", businessService: "PT" },
-    { i18nKey: "Asset", businessService: "ASSET" }
+    { i18nKey: "Asset", businessService: "ASSET" },
   ];
 
   const [serviceType, setServiceType] = useState("");
 
   const goNext = useCallback(() => {
     if (serviceType) {
-      sessionStorage.setItem('selectedServiceType', JSON.stringify(serviceType));
+      sessionStorage.setItem("selectedServiceType", JSON.stringify(serviceType));
     }
     const nextStep = "mapview";
     const userType = Digit.UserService.getUser()?.info?.type === "EMPLOYEE" ? "employee" : "citizen";
@@ -53,21 +52,18 @@ const ServiceTypes = ({ config = {} }) => {
     <Modal
       headerBarMain={<Heading t={t} />}
       headerBarEnd={<CloseBtn onClick={() => window.history.back()} />}
-      popupStyles={{ backgroundColor: "#fff", position: 'relative', maxHeight: '50vh', width: '50%', overflowY: 'visible' }}
+      popupStyles={{ backgroundColor: "#fff", position: "relative", maxHeight: "50vh", width: "50%", overflowY: "visible" }}
       popupModuleMianStyles={{ padding: "10px" }}
       hideSubmit={true}
       headerBarMainStyle={{ position: "sticky", top: 0, backgroundColor: "#f5f5f5" }}
       formId="modal-action"
     >
       <React.Fragment>
-        <FormStep
-          config={config}
-          onSelect={goNext}
-          t={t}
-          isDisabled={!serviceType}
-        >
+        <FormStep config={config} onSelect={goNext} t={t} isDisabled={!serviceType}>
           <div>
-            <CardLabel>{`${t("SELECT_MODULE")}`} <span className="astericColor">*</span></CardLabel>
+            <CardLabel>
+              {`${t("SELECT_MODULE")}`} <span className="astericColor">*</span>
+            </CardLabel>
             <Dropdown
               className="form-field"
               selected={serviceType}

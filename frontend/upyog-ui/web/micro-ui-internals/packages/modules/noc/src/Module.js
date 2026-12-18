@@ -1,9 +1,9 @@
-/* 
+/*
  * Fire NOC Module Entry Point (Module.js)
  * Registers Citizen and Employee components, timelines, and forms in the global Digit Component Registry.
  * Handles the base module initialization, tenant configuration caching, and dynamic routing based on user type.
  */
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import React from "react";
 import EmployeeApp from "./pages/employee";
 import ApplicationOverview from "./pages/employee/ApplicationOverview";
@@ -26,7 +26,7 @@ import { NocMyApplications } from "./pages/citizen/NocMyApplications";
 import NOCApplicationDetails from "./pages/citizen/NocApplicationDetails";
 import FireNocCard from "./components/FireNocCard";
 import FireNocInbox from "./pages/employee/Inbox/FireNocInbox";
-import {TableConfig} from "./config/inbox-table-config";
+import { TableConfig } from "./config/inbox-table-config";
 import InboxFilter from "./components/inbox/NewInboxFilter";
 import ApplicationDetails from "./pages/employee/FireNocApplicationDetails";
 
@@ -73,7 +73,7 @@ const componentsToRegister = {
   FireNocInbox,
   FireNocInboxTableConfig: TableConfig,
   FIRENOC_INBOX_FILTER: (props) => <InboxFilter {...props} />,
-  FNOCApplicationDetails: ApplicationDetails
+  FNOCApplicationDetails: ApplicationDetails,
 };
 
 export const initNOCComponents = () => {

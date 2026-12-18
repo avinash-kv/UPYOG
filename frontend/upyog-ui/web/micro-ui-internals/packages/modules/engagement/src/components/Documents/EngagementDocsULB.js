@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from "react";
-import { Card, Header, LabelFieldPair, CardLabel, TextInput, Dropdown, FormComposer, RemoveableTag } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Header, LabelFieldPair, CardLabel, TextInput, Dropdown, FormComposer, RemoveableTag } from "@djb25/digit-ui-react-components";
 import { useForm, Controller } from "react-hook-form";
 import { useLocation } from "react-router-dom";
 import { alphabeticalSortFunctionForTenantsBasedOnName } from "../../utils";
@@ -9,24 +9,23 @@ const SelectULB = ({ userType, t, setValue, onSelect, config, data, formData, re
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const selectedTenat = useMemo(() => {
     if (formData?.defaultTenantId) {
-      return ulbs?.find(ulb => ulb?.code === formData?.defaultTenantId);
+      return ulbs?.find((ulb) => ulb?.code === formData?.defaultTenantId);
     }
     if (tenantId && ulbs) {
-      const filtered = ulbs?.filter((item) => item.code === tenantId)
+      const filtered = ulbs?.filter((item) => item.code === tenantId);
       return filtered;
     }
-    return userUlbs?.length === 1 ? userUlbs?.[0] : null
-  }, [tenantId, ulbs])
-  
-    const userInfo = Digit.UserService.getUser()?.info;
-    const userUlbs = ulbs?.filter(ulb => userInfo?.roles?.some(role => role?.tenantId === ulb?.code))?.sort(alphabeticalSortFunctionForTenantsBasedOnName) || [];
-    
-    const dropDownData = userUlbs;
+    return userUlbs?.length === 1 ? userUlbs?.[0] : null;
+  }, [tenantId, ulbs]);
+
+  const userInfo = Digit.UserService.getUser()?.info;
+  const userUlbs =
+    ulbs?.filter((ulb) => userInfo?.roles?.some((role) => role?.tenantId === ulb?.code))?.sort(alphabeticalSortFunctionForTenantsBasedOnName) || [];
+
+  const dropDownData = userUlbs;
   return (
     <React.Fragment>
-      <LabelFieldPair
-        className="eng-engagement-docs-ulb-wrapper"
-      >
+      <LabelFieldPair className="eng-engagement-docs-ulb-wrapper">
         <CardLabel className="eng-engagement-docs-ulb-card">{t("ES_COMMON_ULB") + " *"}</CardLabel>
         <div className="field">
           <Controller
@@ -34,7 +33,7 @@ const SelectULB = ({ userType, t, setValue, onSelect, config, data, formData, re
             control={control}
             defaultValue={selectedTenat?.[0]}
             rules={{ required: true }}
-            render={({field}) => (
+            render={({ field }) => (
               <Dropdown
                 allowMultiselect={true}
                 optionKey={"i18nKey"}
@@ -51,21 +50,23 @@ const SelectULB = ({ userType, t, setValue, onSelect, config, data, formData, re
             )}
           />
           <div className="tag-container">
-            {formData && formData[config?.key]?.length > 0 && formData?.[config.key]?.map((ulb, index) => {
-              return (
-                <RemoveableTag
-                  key={index}
-                  text={t(ulb?.i18nKey)}
-                  onClick={() => {
-                    // if(isInEditFormMode) return;             
-                    setValue(
-                      config.key,
-                      formData?.[config.key]?.filter((e) => e.i18nKey != ulb.i18nKey)
-                    )
-                  }}
-                />
-              );
-            })}
+            {formData &&
+              formData[config?.key]?.length > 0 &&
+              formData?.[config.key]?.map((ulb, index) => {
+                return (
+                  <RemoveableTag
+                    key={index}
+                    text={t(ulb?.i18nKey)}
+                    onClick={() => {
+                      // if(isInEditFormMode) return;
+                      setValue(
+                        config.key,
+                        formData?.[config.key]?.filter((e) => e.i18nKey != ulb.i18nKey),
+                      );
+                    }}
+                  />
+                );
+              })}
           </div>
           {errors && errors[config.key] && <CardLabelError>{t(`EVENTS_TENANT_ERROR_REQUIRED`)}</CardLabelError>}
         </div>

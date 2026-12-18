@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { SubmitBar, Toast, Loader, CardLabel, TextInput, MobileNumber, CollapsibleCardPage } from "@nudmcdgnpm/digit-ui-react-components";
+import { SubmitBar, Toast, Loader, CardLabel, TextInput, MobileNumber, CollapsibleCardPage } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";

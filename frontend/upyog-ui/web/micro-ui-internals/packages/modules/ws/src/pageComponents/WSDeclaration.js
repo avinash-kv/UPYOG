@@ -10,7 +10,7 @@ import {
   CardSubHeader,
   Modal,
   ViewsIcon,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";

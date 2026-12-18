@@ -1,13 +1,4 @@
-import {
-  CardLabel,
-  Dropdown,
-  LabelFieldPair,
-  LinkButton,
-  TextInput,
-  CardLabelError,
-  DeleteIcon,
-  Loader,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, Dropdown, LabelFieldPair, LinkButton, TextInput, CardLabelError, DeleteIcon, Loader } from "@djb25/digit-ui-react-components";
 import _, { filter } from "lodash";
 import React, { useState, useEffect, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";

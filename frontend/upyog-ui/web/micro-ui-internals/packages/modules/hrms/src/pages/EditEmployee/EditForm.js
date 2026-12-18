@@ -1,4 +1,4 @@
-import { FormComposer, Toast, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Toast, Loader } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -170,7 +170,7 @@ const EditForm = ({ tenantId, data }) => {
             acc[sum.tenantId] = acc[sum.tenantId] ? acc[sum.tenantId] + 1 : 1;
           }
           return acc;
-        }, {})
+        }, {}),
       ).every((s) => s == 1)
     ) {
       setShowToast({ key: true, label: "ERR_INVALID_JURISDICTION" });

@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { AppContainer } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer } from "@djb25/digit-ui-react-components";
 import { Route, Routes } from "react-router-dom";
 import { loginConfig } from "./config";
 import ForgotPasswordComponent from "./forgotPassword";
@@ -17,8 +17,8 @@ const EmployeeForgotPassword = () => {
         }
         return { ...step, texts };
       },
-      [loginConfig]
-    )
+      [loginConfig],
+    ),
   );
 
   return (

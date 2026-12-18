@@ -1,21 +1,20 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import React, { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Route, useLocation,  Routes, Navigate } from "react-router-dom";
+import { Route, useLocation, Routes, Navigate } from "react-router-dom";
 import { citizenConfig } from "../../../config/Create/citizenconfig";
 import { EWDataConvert } from "../../../utils";
 
 /**
  * Main component for E-Waste creation workflow.
  * Handles multi-step form navigation, data management and submission for E-Waste requests.
- * 
+ *
  * @param {Object} props Component properties
  * @param {string} props.parentRoute Base route for the creation workflow
  * @returns {JSX.Element} Multi-step form interface for E-Waste creation
  */
 const EWCreate = ({ parentRoute }) => {
-
   const queryClient = useQueryClient();
   const match = Digit.Hooks.useModuleBasePath();
   const { t } = useTranslation();
@@ -31,7 +30,7 @@ const EWCreate = ({ parentRoute }) => {
   /**
    * Handles navigation between form steps
    * Determines next route based on current path and navigation parameters
-   * 
+   *
    * @param {boolean} skipStep Whether to skip the current step
    * @param {number} index Current step index
    * @param {boolean} isAddMultiple Whether adding multiple items
@@ -61,7 +60,6 @@ const EWCreate = ({ parentRoute }) => {
     }
     let { nextStep = {} } = config.find((routeObj) => routeObj.route === currentPath);
 
-
     let redirectWithHistory = (to, state) => navigate(to, state != null ? { state } : undefined);
     if (skipStep) {
       redirectWithHistory = (to, state) => navigate(to, state != null ? { replace: true, state } : { replace: true });
@@ -74,8 +72,7 @@ const EWCreate = ({ parentRoute }) => {
     }
     if (!isNaN(nextStep.split("/").pop())) {
       nextPage = `${nextStep}`;
-    }
-    else {
+    } else {
       nextPage = isMultiple && nextStep !== "map" ? `${nextStep}/${index}` : `${nextStep}`;
     }
 
@@ -85,7 +82,7 @@ const EWCreate = ({ parentRoute }) => {
   /**
    * Handles form section data updates
    * Updates session storage with new form data
-   * 
+   *
    * @param {string} key Section identifier
    * @param {Object} data Section form data
    * @param {boolean} skipStep Whether to skip next step
@@ -107,13 +104,13 @@ const EWCreate = ({ parentRoute }) => {
           },
         });
       },
-  
+
       onError: (error) => {
         navigate("acknowledgement", {
           state: {
             data: null,
             isSuccess: false,
-            error:error
+            error: error,
           },
         });
       },
@@ -136,8 +133,8 @@ const EWCreate = ({ parentRoute }) => {
     goNext(skipStep, index, isAddMultiple, key);
   }
 
-  const handleSkip = () => { };
-  const handleMultiple = () => { };
+  const handleSkip = () => {};
+  const handleMultiple = () => {};
 
   /**
    * Handles successful form submission
@@ -183,7 +180,7 @@ const EWCreate = ({ parentRoute }) => {
       })}
 
       <Route path={`check`} element={<CheckPage onSubmit={handleSubmit} value={params} />} />
-      <Route path={`acknowledgement`} element={<EWASTEAcknowledgement/>} />
+      <Route path={`acknowledgement`} element={<EWASTEAcknowledgement />} />
       <Route path="*" element={<Navigate to={`${config.indexRoute}`} replace />} />
     </Routes>
   );

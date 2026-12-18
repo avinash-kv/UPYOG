@@ -13,7 +13,7 @@ import {
   MobileNumber,
   Loader,
   Header,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { Link } from "react-router-dom";
 import { getGCStatusOptions } from "../utils";
 
@@ -21,7 +21,7 @@ import { getGCStatusOptions } from "../utils";
  * `GCSearchApplication` component provides a search interface for Garbage Collection (GC) applications.
  * It allows users to search, filter, and sort application records based on parameters like application number,
  * applicant name, mobile number, status, and date range.
- * 
+ *
  * Props:
  * - `tenantId`: Current tenant ID for data scoping
  * - `isLoading`: Boolean indicating if the search results are loading
@@ -48,51 +48,53 @@ const GCSearchApplication = ({ tenantId, isLoading, t, onSubmit, onClear, data, 
   const user = Digit.UserService.getUser().info;
   const GetCell = (value) => <span className="cell-text">{value}</span>;
 
-  const columns = useMemo(() => [
-    {
-      Header: t("GC_APPLICATION_NUMBER_LABEL"),
-      accessor: "applicationNo",
-      disableSortBy: true,
-      Cell: ({ row }) => {
-        const appNo = row.original?.grbgApplication?.applicationNo || row.original?.applicationNo;
-        return (
-          <div>
-            <span className="link">
-              <Link to={`/upyog-ui/employee/gc/application-details/${encodeURIComponent(appNo)}`}>
-                {appNo || t("CS_NA")}
-              </Link>
-            </span>
-          </div>
-        );
+  const columns = useMemo(
+    () => [
+      {
+        Header: t("GC_APPLICATION_NUMBER_LABEL"),
+        accessor: "applicationNo",
+        disableSortBy: true,
+        Cell: ({ row }) => {
+          const appNo = row.original?.grbgApplication?.applicationNo || row.original?.applicationNo;
+          return (
+            <div>
+              <span className="link">
+                <Link to={`/upyog-ui/employee/gc/application-details/${encodeURIComponent(appNo)}`}>{appNo || t("CS_NA")}</Link>
+              </span>
+            </div>
+          );
+        },
       },
-    },
-    {
-      Header: t("GC_APPLICANT_NAME"),
-      disableSortBy: true,
-      Cell: ({ row }) => {
-        const owners = row.original?.applicantDetails || [];
-        const name = owners?.map((o) => o?.name || o?.applicantName)?.join(", ") || row.original?.name || row.original?.garbageSpecification?.name;
-        return GetCell(name || t("CS_NA"));
+      {
+        Header: t("GC_APPLICANT_NAME"),
+        disableSortBy: true,
+        Cell: ({ row }) => {
+          const owners = row.original?.applicantDetails || [];
+          const name = owners?.map((o) => o?.name || o?.applicantName)?.join(", ") || row.original?.name || row.original?.garbageSpecification?.name;
+          return GetCell(name || t("CS_NA"));
+        },
       },
-    },
-    {
-      Header: t("GC_MOBILE_NUMBER"),
-      disableSortBy: true,
-      Cell: ({ row }) => {
-        const owners = row.original?.applicantDetails || [];
-        const mobile = owners?.map((o) => o?.mobileNumber)?.join(", ") || row.original?.mobileNumber || row.original?.garbageSpecification?.phoneNumber;
-        return GetCell(mobile || t("CS_NA"));
+      {
+        Header: t("GC_MOBILE_NUMBER"),
+        disableSortBy: true,
+        Cell: ({ row }) => {
+          const owners = row.original?.applicantDetails || [];
+          const mobile =
+            owners?.map((o) => o?.mobileNumber)?.join(", ") || row.original?.mobileNumber || row.original?.garbageSpecification?.phoneNumber;
+          return GetCell(mobile || t("CS_NA"));
+        },
       },
-    },
-    {
-      Header: t("PT_COMMON_TABLE_COL_STATUS_LABEL"),
-      disableSortBy: true,
-      Cell: ({ row }) => {
-        const status = row.original?.applicationStatus || row.original?.status || row.original?.grbgApplication?.status;
-        return GetCell(status ? t(`GC_STATUS_${status}`) : t("CS_NA"));
+      {
+        Header: t("PT_COMMON_TABLE_COL_STATUS_LABEL"),
+        disableSortBy: true,
+        Cell: ({ row }) => {
+          const status = row.original?.applicationStatus || row.original?.status || row.original?.grbgApplication?.status;
+          return GetCell(status ? t(`GC_STATUS_${status}`) : t("CS_NA"));
+        },
       },
-    },
-  ], [t]);
+    ],
+    [t],
+  );
 
   const statusOptions = getGCStatusOptions(t);
 
@@ -126,41 +128,121 @@ const GCSearchApplication = ({ tenantId, isLoading, t, onSubmit, onClear, data, 
             <span className="gc-search-application-wrapper">{t("PROVIDE_ATLEAST_ONE_PARAMETERS")}</span>
           </Card>
         )}
-        {user?.type === "CITIZEN" && (
-          <span className="gc-search-application-bottom-spacing">{t("PROVIDE_ATLEAST_ONE_PARAMETERS")}</span>
-        )}
+        {user?.type === "CITIZEN" && <span className="gc-search-application-bottom-spacing">{t("PROVIDE_ATLEAST_ONE_PARAMETERS")}</span>}
 
         <SearchForm onSubmit={onSubmit} handleSubmit={handleSubmit}>
           <SearchField>
             <label>{t("GC_APPLICATION_NUMBER_LABEL")}</label>
-            <Controller control={control} name="applicationNo" render={({ field }) => <TextInput name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} />} />
+            <Controller
+              control={control}
+              name="applicationNo"
+              render={({ field }) => (
+                <TextInput name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} />
+              )}
+            />
           </SearchField>
           <SearchField>
             <label>{t("PT_COMMON_TABLE_COL_STATUS_LABEL")}</label>
-            <Controller control={control} name="status" render={({ field }) => <Dropdown selected={field.value} select={field.onChange} onBlur={field.onBlur} option={statusOptions} optionKey="i18nKey" t={t} disable={false} />} />
+            <Controller
+              control={control}
+              name="status"
+              render={({ field }) => (
+                <Dropdown
+                  selected={field.value}
+                  select={field.onChange}
+                  onBlur={field.onBlur}
+                  option={statusOptions}
+                  optionKey="i18nKey"
+                  t={t}
+                  disable={false}
+                />
+              )}
+            />
           </SearchField>
           <SearchField>
             <label>{t("GC_MOBILE_NUMBER")}</label>
-            <Controller control={control} name="mobileNumber" rules={{ minLength: { value: 10, message: t("CORE_COMMON_MOBILE_ERROR") }, maxLength: { value: 10, message: t("CORE_COMMON_MOBILE_ERROR") }, pattern: { value: /[6789][0-9]{9}/, message: t("CORE_COMMON_MOBILE_ERROR") } }} render={({ field }) => <MobileNumber name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} />} />
+            <Controller
+              control={control}
+              name="mobileNumber"
+              rules={{
+                minLength: { value: 10, message: t("CORE_COMMON_MOBILE_ERROR") },
+                maxLength: { value: 10, message: t("CORE_COMMON_MOBILE_ERROR") },
+                pattern: { value: /[6789][0-9]{9}/, message: t("CORE_COMMON_MOBILE_ERROR") },
+              }}
+              render={({ field }) => (
+                <MobileNumber name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} />
+              )}
+            />
             <CardLabelError>{formState?.errors?.["mobileNumber"]?.message}</CardLabelError>
           </SearchField>
           <SearchField>
             <label>{t("FROM_DATE")}</label>
-            <Controller render={({ field }) => <DatePicker date={field.value} disabled={false} onChange={field.onChange} max={new Date().toISOString().split("T")[0]} />} name="fromDate" control={control} />
+            <Controller
+              render={({ field }) => (
+                <DatePicker date={field.value} disabled={false} onChange={field.onChange} max={new Date().toISOString().split("T")[0]} />
+              )}
+              name="fromDate"
+              control={control}
+            />
           </SearchField>
           <SearchField>
             <label>{t("TO_DATE")}</label>
-            <Controller render={({ field }) => <DatePicker date={field.value} disabled={false} onChange={field.onChange} />} name="toDate" control={control} />
+            <Controller
+              render={({ field }) => <DatePicker date={field.value} disabled={false} onChange={field.onChange} />}
+              name="toDate"
+              control={control}
+            />
           </SearchField>
           <SearchField></SearchField>
           <SearchField className="submit">
             <SubmitBar label={t("ES_COMMON_SEARCH")} submit />
-            <p className="gc-search-application-clickable" onClick={() => { reset({ applicationNo: "", fromDate: "", toDate: "", mobileNumber: "", status: undefined, offset: 0, limit: 10 }); setShowToast(null); onClear(); }}>
+            <p
+              className="gc-search-application-clickable"
+              onClick={() => {
+                reset({ applicationNo: "", fromDate: "", toDate: "", mobileNumber: "", status: undefined, offset: 0, limit: 10 });
+                setShowToast(null);
+                onClear();
+              }}
+            >
               {t(`ES_COMMON_CLEAR_ALL`)}
             </p>
           </SearchField>
         </SearchForm>
-        {!isLoading && data?.display ? <Card className="gc-gcdesktop-inbox-card">{t(data.display).split("\\n").map((text, index) => (<p key={index} className="gc-gcdesktop-inbox-centered">{text}</p>))}</Card> : !isLoading && data !== "" ? <Table t={t} data={data} totalRecords={count} columns={columns} getCellProps={(cellInfo) => { return { style: { minWidth: cellInfo.column.Header === t("GC_APPLICATION_NUMBER_LABEL") ? "240px" : "", padding: "20px 18px", fontSize: "16px" } }; }} onPageSizeChange={onPageSizeChange} currentPage={getValues("offset") / getValues("limit")} onNextPage={nextPage} onPrevPage={previousPage} pageSizeLimit={getValues("limit")} disableSort={true} /> : data !== "" || (isLoading && <Loader />)}
+        {!isLoading && data?.display ? (
+          <Card className="gc-gcdesktop-inbox-card">
+            {t(data.display)
+              .split("\\n")
+              .map((text, index) => (
+                <p key={index} className="gc-gcdesktop-inbox-centered">
+                  {text}
+                </p>
+              ))}
+          </Card>
+        ) : !isLoading && data !== "" ? (
+          <Table
+            t={t}
+            data={data}
+            totalRecords={count}
+            columns={columns}
+            getCellProps={(cellInfo) => {
+              return {
+                style: {
+                  minWidth: cellInfo.column.Header === t("GC_APPLICATION_NUMBER_LABEL") ? "240px" : "",
+                  padding: "20px 18px",
+                  fontSize: "16px",
+                },
+              };
+            }}
+            onPageSizeChange={onPageSizeChange}
+            currentPage={getValues("offset") / getValues("limit")}
+            onNextPage={nextPage}
+            onPrevPage={previousPage}
+            pageSizeLimit={getValues("limit")}
+            disableSort={true}
+          />
+        ) : (
+          data !== "" || (isLoading && <Loader />)
+        )}
       </div>
     </React.Fragment>
   );

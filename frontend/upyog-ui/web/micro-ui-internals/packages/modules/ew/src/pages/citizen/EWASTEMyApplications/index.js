@@ -1,4 +1,4 @@
-import { Header, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, Loader } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -51,12 +51,12 @@ export const EWASTEMyApplications = () => {
 
   const { isLoading: serviceloading, data: servicedata } = Digit.Hooks.useFeedBackSearch(
     { filters: { serviceSearchArgs } },
-    { filters: { serviceSearchArgs }, enabled: combinedApplicationNumber?.length > 0 ? true : false, cacheTime: 0 }
+    { filters: { serviceSearchArgs }, enabled: combinedApplicationNumber?.length > 0 ? true : false, cacheTime: 0 },
   );
 
   /**
    * Determines button label based on feedback status
-   * 
+   *
    * @param {Object} curservice Current application data
    * @returns {string} Translated label text
    */
@@ -68,7 +68,6 @@ export const EWASTEMyApplications = () => {
   if (isLoading || serviceloading) {
     return <Loader />;
   }
-
 
   return (
     <React.Fragment>

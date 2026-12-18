@@ -1,4 +1,4 @@
-import { Loader, PDFSvg, CheckBox } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, PDFSvg, CheckBox } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { pdfDocumentName, pdfDownloadLink } from "../utils";

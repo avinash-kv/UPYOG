@@ -1,4 +1,4 @@
-import { CitizenHomeCard, PTIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { CitizenHomeCard, PTIcon } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -21,9 +21,7 @@ import PTRCard from "./components/PTRCard";
 import InboxFilter from "./components/inbox/NewInboxFilter";
 import { TableConfig } from "./config/inbox-table-config";
 import ApplicationDetails from "./pages/employee/ApplicationDetails";
-import { ReportSearchApplication, EnhancedReport } from "@nudmcdgnpm/digit-ui-module-reports";
-
-
+import { ReportSearchApplication, EnhancedReport } from "@djb25/digit-ui-module-reports";
 
 // Registering all components to be used in the module
 const componentsToRegister = {
@@ -41,7 +39,7 @@ const componentsToRegister = {
   PTRServiceDoc,
   PTRWFApplicationTimeline,
   EnhancedReport,
-  ReportSearchApplication
+  ReportSearchApplication,
 };
 
 // function of component registry to add entries in the registry
@@ -60,10 +58,9 @@ export const PTRModule = ({ stateCode, userType, tenants }) => {
 
   addComponentsToRegistry();
 
-  
-  Digit.SessionStorage.set("PTR_TENANTS", tenants);  // setting a value in a session storage object
+  Digit.SessionStorage.set("PTR_TENANTS", tenants); // setting a value in a session storage object
 
-// Fetch localization data if the user is an employee if the user type is employee, fetch localization data for the current tenant and language
+  // Fetch localization data if the user is an employee if the user type is employee, fetch localization data for the current tenant and language
   useEffect(() => {
     if (userType === "employee") {
       Digit.LocalizationService.getLocale({
@@ -74,7 +71,7 @@ export const PTRModule = ({ stateCode, userType, tenants }) => {
     }
   }, [userType]);
 
-    // Displaying employee module if userType is 'employee', otherwise displaying citizen module
+  // Displaying employee module if userType is 'employee', otherwise displaying citizen module
   if (userType === "employee") {
     return <EmployeeApp path={path} url={url} userType={userType} />;
   } else return <CitizenApp />;
@@ -90,7 +87,7 @@ export const PTRLinks = ({ matchPath, userType }) => {
   }, []);
 
   const links = [];
-  
+
   // returns CitizenHomeCard component while passing links to be used in card and an Icon to display
   return <CitizenHomeCard header={t("ACTION_TEST_PTR")} links={links} Icon={() => <PTIcon className="fill-path-primary-main" />} />;
 };

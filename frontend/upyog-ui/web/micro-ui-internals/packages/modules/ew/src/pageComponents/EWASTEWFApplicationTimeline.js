@@ -1,4 +1,4 @@
-import { ActionLinks, CardSectionHeader, CheckPoint, CloseSvg, ConnectingCheckPoints, Loader, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { ActionLinks, CardSectionHeader, CheckPoint, CloseSvg, ConnectingCheckPoints, Loader, SubmitBar } from "@djb25/digit-ui-react-components";
 import React, { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -28,7 +28,7 @@ const EWASTEWFApplicationTimeline = (props) => {
 
   /**
    * Opens the full-size image in a new tab
-   * 
+   *
    * @param {string} imageSource Source URL of the image
    * @param {number} index Index of the image in the collection
    * @param {Object} thumbnailsToShow Collection of thumbnail and full-size images
@@ -39,7 +39,7 @@ const EWASTEWFApplicationTimeline = (props) => {
 
   /**
    * Generates caption content for timeline checkpoints based on state
-   * 
+   *
    * @param {Object} checkpoint Workflow checkpoint data
    * @returns {JSX.Element} Caption component with checkpoint details
    */
@@ -72,7 +72,7 @@ const EWASTEWFApplicationTimeline = (props) => {
 
   /**
    * Determines and renders the next available actions in the workflow
-   * 
+   *
    * @param {Array} nextActions List of possible next actions
    * @returns {JSX.Element|null} Action buttons or null if no actions available
    */

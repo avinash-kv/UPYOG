@@ -1,10 +1,9 @@
 {
-  "name": "@upyog/digit-ui-module-ws",
-  "version": "3.10.0",
+  "name": "@djb25/digit-ui-module-ws",
+  "version": "1.0.144",
   "description": "",
   "main": "src/Module.js",
   "source": "src/Module.js",
-
   "peerDependencies": {
     "react": "19.2.0",
     "react-dom": "19.2.0",
@@ -13,8 +12,8 @@
     "react-router-dom": "^6.23.0"
   },
   "dependencies": {
-    "@nudmcdgnpm/digit-ui-react-components": "4.0.5",
-    "@nudmcdgnpm/digit-ui-module-reports": "1.0.0",
+    "@djb25/digit-ui-react-components": "4.0.5",
+    "@djb25/digit-ui-module-reports": "1.0.0",
     "react-hook-form": "^7.51.0",
     "xlsx": "0.17.5"
   },

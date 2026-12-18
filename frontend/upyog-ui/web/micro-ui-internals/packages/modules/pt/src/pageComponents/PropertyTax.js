@@ -1,25 +1,16 @@
-import { Card, CardHeader, CardSubHeader, CardText, Loader, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardHeader, CardSubHeader, CardText, Loader, SubmitBar } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { cardBodyStyle, stringReplaceAll } from "../utils";
 //import { map } from "lodash-es";
 
-const PropertyTax = ({
-  t,
-  config,
-  onSelect,
-  userType,
-  formData
-}) => {
+const PropertyTax = ({ t, config, onSelect, userType, formData }) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
   sessionStorage.removeItem("docReqScreenByBack");
   const docType = config?.isMutation ? ["MutationDocuments"] : "Documents";
-  const {
-    isLoading,
-    data: Documentsob = {}
-  } = Digit.Hooks.pt.usePropertyMDMS(stateId, "PropertyTax", docType);
+  const { isLoading, data: Documentsob = {} } = Digit.Hooks.pt.usePropertyMDMS(stateId, "PropertyTax", docType);
   let docs = Documentsob?.PropertyTax?.[config?.isMutation ? docType[0] : docType];
-  if (!config?.isMutation) docs = docs?.filter(doc => doc["digit-citizen"]);
+  if (!config?.isMutation) docs = docs?.filter((doc) => doc["digit-citizen"]);
   function onSave() {}
   function goNext() {
     onSelect();
@@ -42,7 +33,7 @@ const PropertyTax = ({
     return window.crypto.subtle.digest("SHA-256", data);
   }
   function base64UrlEncode(buffer) {
-    const padding = "=".repeat((4 - buffer.length % 4) % 4);
+    const padding = "=".repeat((4 - (buffer.length % 4)) % 4);
     const base64 = btoa(String.fromCharCode.apply(null, new Uint8Array(buffer)));
     return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") + padding;
   }
@@ -51,55 +42,50 @@ const PropertyTax = ({
     const codeChallenge = base64UrlEncode(hashedBuffer);
     return codeChallenge;
   }
-  useEffect(()=>{
-window.process={...window.process}
-// console.log("enviorement Variable",process.env.NODE_ENV,process.env.REACT_APP_PROXY_API,
-// process.env)
+  useEffect(() => {
+    window.process = { ...window.process };
+    // console.log("enviorement Variable",process.env.NODE_ENV,process.env.REACT_APP_PROXY_API,
+    // process.env)
+  }, []);
 
-  },[])
+  const { isSuccess, error, count, mutate: assessmentMutate } = Digit.Hooks.createTokenAPI();
+  const onConcent = async (e) => {
+    const data = await Digit.DigiLockerService.authorization({ module: "PT" });
+    e.preventDefault();
+    console.log("data", data);
+    sessionStorage.setItem("code_verfier", data?.dlReqRef);
+    //let redirectURL=data?.redirectURL.replace("https://upyog-test.niua.org","http://localhost:3000")
+    window.location.href = data?.redirectURL;
+  };
+  useEffect(() => {
+    async function run() {
+      if (window.location.href.includes("code")) {
+        let code = window.location.href.split("=")[1].split("&")[0];
 
-  const {  isSuccess,error,count, mutate: assessmentMutate } = Digit.Hooks.createTokenAPI();
-const onConcent=async (e)=>{
-  const data = await Digit.DigiLockerService.authorization({module:"PT"});
-  e.preventDefault()
-  console.log("data",data)
-  sessionStorage.setItem("code_verfier",data?.dlReqRef)
-  //let redirectURL=data?.redirectURL.replace("https://upyog-test.niua.org","http://localhost:3000")
-  window.location.href=data?.redirectURL    
- 
-}
-useEffect(() => {
-  async function run() {
-    if (window.location.href.includes("code")) {
-      let code = window.location.href.split("=")[1].split("&")[0];
+        let TokenReq = {
+          dlReqRef: sessionStorage.getItem("code_verfier"),
+          code: code,
+          module: "PT",
+        };
 
-      let TokenReq = {
-        dlReqRef: sessionStorage.getItem("code_verfier"),
-        code: code,
-        module: "PT",
-      };
+        console.log("token", code, TokenReq, sessionStorage.getItem("code_verfier"));
 
-      console.log("token", code, TokenReq, sessionStorage.getItem("code_verfier"));
+        const data = await Digit.DigiLockerService.token({ TokenReq });
 
-      const data = await Digit.DigiLockerService.token({ TokenReq });
-
-      sessionStorage.setItem(
-        "DigiLocker.token1",
-        data?.TokenRes?.access_token
-      );
+        sessionStorage.setItem("DigiLocker.token1", data?.TokenRes?.access_token);
+      }
     }
-  }
 
-  run();
-}, []);
-// Function to set data with an expiration time in sessionStorage
-function setItemWithExpiry(key, value, expiryMinutes) {
-  const now = new Date();
-  const expiryTime = now.getTime() + (expiryMinutes * 60 * 1000); // Convert minutes to milliseconds
+    run();
+  }, []);
+  // Function to set data with an expiration time in sessionStorage
+  function setItemWithExpiry(key, value, expiryMinutes) {
+    const now = new Date();
+    const expiryTime = now.getTime() + expiryMinutes * 60 * 1000; // Convert minutes to milliseconds
 
     const item = {
       value: value,
-      expiry: expiryTime
+      expiry: expiryTime,
     };
     sessionStorage.setItem(key, JSON.stringify(item));
   }
@@ -119,7 +105,8 @@ function setItemWithExpiry(key, value, expiryMinutes) {
     }
     return item.value;
   }
-  return <React.Fragment>
+  return (
+    <React.Fragment>
       <Card>
         <CardHeader>{!config.isMutation ? t("PT_DOC_REQ_SCREEN_HEADER") : t("PT_REQIURED_DOC_TRANSFER_OWNERSHIP")}</CardHeader>
         <div>
@@ -130,37 +117,45 @@ function setItemWithExpiry(key, value, expiryMinutes) {
           <CardText className={"primaryColor"}>{t("PT_DOC_REQ_SCREEN_LABEL_TEXT")}</CardText>
           <div>
             {isLoading && <Loader />}
-            {Array.isArray(docs) ? config?.isMutation ? docs.map(({
-            code,
-            dropdownData
-          }, index) => <div key={index}>
+            {Array.isArray(docs)
+              ? config?.isMutation
+                ? docs.map(({ code, dropdownData }, index) => (
+                    <div key={index}>
                       <CardSubHeader>
                         {index + 1}. {t(code)}
                       </CardSubHeader>
-                      <CardText className={"primaryColor"}>
-                        {dropdownData.map(dropdownData => t(dropdownData?.code)).join(', ')}
-                      </CardText>
+                      <CardText className={"primaryColor"}>{dropdownData.map((dropdownData) => t(dropdownData?.code)).join(", ")}</CardText>
                       {/* <CardText>{t(`${code.split('.')[0]}.${code.split('.')[1]}.${code.split('.')[1]}_DESCRIPTION`)}</CardText> */}
-                    </div>) : docs.map(({
-            code,
-            dropdownData
-          }, index) => <div key={index}>
+                    </div>
+                  ))
+                : docs.map(({ code, dropdownData }, index) => (
+                    <div key={index}>
                       <CardSubHeader>
                         {index + 1}. {t("PROPERTYTAX_" + stringReplaceAll(code, ".", "_") + "_HEADING")}
                       </CardSubHeader>
-                      {dropdownData.map(dropdownData => <CardText className={"primaryColor"}>{t("PROPERTYTAX_" + stringReplaceAll(dropdownData?.code, ".", "_") + "_LABEL")}</CardText>)}
-                    </div>) : null}
+                      {dropdownData.map((dropdownData) => (
+                        <CardText className={"primaryColor"}>
+                          {t("PROPERTYTAX_" + stringReplaceAll(dropdownData?.code, ".", "_") + "_LABEL")}
+                        </CardText>
+                      ))}
+                    </div>
+                  ))
+              : null}
           </div>
         </div>
         <span>
           <SubmitBar label={t("PT_COMMON_NEXT")} onSubmit={onSelect} />
         </span>
         <span className="pt-property-tax-link-mt-sm">
-          <SubmitBar label={t("PT_DIGILOCKER_CONSENT")} onSubmit={e => {
-          onConcent(e);
-        }} />
+          <SubmitBar
+            label={t("PT_DIGILOCKER_CONSENT")}
+            onSubmit={(e) => {
+              onConcent(e);
+            }}
+          />
         </span>
       </Card>
-    </React.Fragment>;
+    </React.Fragment>
+  );
 };
 export default PropertyTax;

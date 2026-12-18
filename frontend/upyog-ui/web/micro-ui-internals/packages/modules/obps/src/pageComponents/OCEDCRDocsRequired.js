@@ -1,5 +1,5 @@
 import React, { Fragment } from "react";
-import { Card, CardHeader, CardLabel, CardText, CitizenInfoLabel, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardHeader, CardLabel, CardText, CitizenInfoLabel, SubmitBar } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
 const OCEDCRDocsRequired = ({ onSelect, onSkip, config }) => {
@@ -7,16 +7,18 @@ const OCEDCRDocsRequired = ({ onSelect, onSkip, config }) => {
 
   const data = [
     {
-      code: "BPA_PERMIT_NUMBER_OC_SCRUTINY_LABEL"
+      code: "BPA_PERMIT_NUMBER_OC_SCRUTINY_LABEL",
     },
     {
-      code: "BPA_PERMIT_DATE_LABEL"
+      code: "BPA_PERMIT_DATE_LABEL",
     },
     {
-      code: "BPA_OC_PLAN_DXF_FILE"
-    }
-  ]
-  const goNext = () => { onSelect(); };
+      code: "BPA_OC_PLAN_DXF_FILE",
+    },
+  ];
+  const goNext = () => {
+    onSelect();
+  };
 
   return (
     <Fragment>
@@ -29,14 +31,18 @@ const OCEDCRDocsRequired = ({ onSelect, onSkip, config }) => {
             <CardLabel className="obps-ocedcrdocs-required-card" key={index}>
               <div className="obps-docs-required-flex-container">
                 <div>{`${index + 1}.`}&nbsp;</div>
-                <div>{` ${t(doc?.code.replace('.', '_'))}`}</div>
+                <div>{` ${t(doc?.code.replace(".", "_"))}`}</div>
               </div>
             </CardLabel>
           ))}
         </Fragment>
         <SubmitBar label={t(`CS_COMMON_NEXT`)} onSubmit={goNext} />
       </Card>
-      <CitizenInfoLabel info={t("CS_FILE_APPLICATION_INFO_LABEL")} text={t(`OBPS_OC_DOCS_FILE_SIZE`)} className={"info-banner-wrap-citizen-override"}/>
+      <CitizenInfoLabel
+        info={t("CS_FILE_APPLICATION_INFO_LABEL")}
+        text={t(`OBPS_OC_DOCS_FILE_SIZE`)}
+        className={"info-banner-wrap-citizen-override"}
+      />
     </Fragment>
   );
 };

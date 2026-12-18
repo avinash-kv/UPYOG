@@ -1,4 +1,4 @@
-import { Modal, FormComposer, Toast, CloseSvg} from "@nudmcdgnpm/digit-ui-react-components";
+import { Modal, FormComposer, Toast, CloseSvg } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { Loader } from "../components/Loader";
 
@@ -11,11 +11,11 @@ const Heading = (props) => {
 const CloseBtn = (props) => {
   return (
     <div className="icon-bg-secondary" onClick={props.onClick}>
-      <CloseSvg/>
+      <CloseSvg />
     </div>
   );
 };
-// Modal component for workflow actions in NDC application. 
+// Modal component for workflow actions in NDC application.
 // It renders a form based on the action and allows the user to submit comments, select approver and upload documents.
 //  It also handles the submission of the workflow action and displays appropriate toasts based on the success or failure of the action.
 const NDCModal = ({
@@ -56,7 +56,6 @@ const NDCModal = ({
 
   const allRolesNew = [...new Set(getEmployees?.flatMap((a) => a.roles))];
 
-
   const { data: approverData, isLoading: PTALoading } = Digit.Hooks.useEmployeeSearch(
     tenantId,
     {
@@ -64,7 +63,7 @@ const NDCModal = ({
       // roles: allRolesString,
       isActive: true,
     },
-    { enabled: !action?.isTerminateState }
+    { enabled: !action?.isTerminateState },
   );
 
   const { isLoading: financialYearsLoading, data: financialYearsData } = Digit.Hooks.pt.useMDMS(
@@ -77,7 +76,7 @@ const NDCModal = ({
         tenantId: Digit.ULBService.getStateId(),
         moduleDetails: [{ moduleName: "egf-master", masterDetails: [{ name: "FinancialYear", filter: "[?(@.module == 'TL')]" }] }],
       },
-    }
+    },
   );
 
   useEffect(() => {
@@ -96,7 +95,7 @@ const NDCModal = ({
           const deptCode = employee?.assignments?.[0]?.department;
           const matchedDept = departments?.find((d) => d?.code === deptCode);
           return { uuid: employee?.uuid, name: `${employee?.user?.name} - ${matchedDept?.name}` };
-        })
+        }),
       );
     }
   }, [approverData, EmployeeStatusData]);
@@ -164,7 +163,7 @@ const NDCModal = ({
           uploadedFile,
           setUploadedFile,
           businessService,
-        })
+        }),
       );
     }
   }, [action, approvers, financialYears, selectedFinancialYear, uploadedFile]);

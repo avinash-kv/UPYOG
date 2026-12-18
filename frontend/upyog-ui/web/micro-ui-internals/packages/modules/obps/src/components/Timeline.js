@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { TickMark } from "@nudmcdgnpm/digit-ui-react-components";
+import { TickMark } from "@djb25/digit-ui-react-components";
 
 let actions = [];
 
@@ -22,7 +22,7 @@ const getAction = (flow) => {
         "BPA_OWNER_DETAILS",
         "BPA_DOCUMENT_DETAILS",
         "BPA_STEPPER_SUMMARY_HEADER",
-      ]
+      ];
       break;
     default:
       actions = [

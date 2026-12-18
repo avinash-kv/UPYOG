@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Modal } from "@nudmcdgnpm/digit-ui-react-components";
+import { Modal } from "@djb25/digit-ui-react-components";
 import "../css/gis-inline.css";
 
 const Close = () => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#FFFFFF">
     <path d="M0 0h24v24H0V0z" fill="none" />
-    <path d="M19 6.41L17.59 5 12 10.59 6.41 5 
+    <path
+      d="M19 6.41L17.59 5 12 10.59 6.41 5 
              5 6.41 10.59 12 5 17.59 6.41 19 
              12 13.41 17.59 19 19 17.59 
-             13.41 12 19 6.41z" />
+             13.41 12 19 6.41z"
+    />
   </svg>
 );
 
@@ -19,24 +21,23 @@ const CloseBtn = ({ onClick }) => (
 );
 
 /**
- * 
- * Displays an interactive Leaflet map inside a modal for visualizing 
- * an immovable asset’s location and geometry (Point or Polygon). 
- * 
- * The component dynamically loads the Leaflet library (if not already loaded), 
- * initializes a map centered on the provided geometry, and adds the asset as 
- * a styled GeoJSON layer. When the asset is clicked, a popup shows key 
- * asset details such as application number, classification, category, 
+ *
+ * Displays an interactive Leaflet map inside a modal for visualizing
+ * an immovable asset’s location and geometry (Point or Polygon).
+ *
+ * The component dynamically loads the Leaflet library (if not already loaded),
+ * initializes a map centered on the provided geometry, and adds the asset as
+ * a styled GeoJSON layer. When the asset is clicked, a popup shows key
+ * asset details such as application number, classification, category,
  * possession date, area, city, and pincode.
- * 
+ *
  * Props:
  *  - closeModal: Function to close the modal.
  *  - location: GeoJSON object representing the asset geometry.
  *  - assetDetails: Object containing metadata displayed in the popup.
  */
 
-
-const ViewOnMap = ({ closeModal, location,assetDetails }) => {
+const ViewOnMap = ({ closeModal, location, assetDetails }) => {
   const mapRef = useRef(null);
 
   useEffect(() => {
@@ -98,11 +99,11 @@ const ViewOnMap = ({ closeModal, location,assetDetails }) => {
         weight: 2,
         opacity: 0.65,
       },
-      
-        onEachFeature: (feature, layer) => {
-            const props = assetDetails || {};
 
-            const popupContent = `
+      onEachFeature: (feature, layer) => {
+        const props = assetDetails || {};
+
+        const popupContent = `
                 <div class="gis-asset-popup">
                 <h3 class="gis-asset-popup__title">
                     Asset Details
@@ -111,30 +112,24 @@ const ViewOnMap = ({ closeModal, location,assetDetails }) => {
                     <div><b>Application No:</b> ${props.applicationNo || "-"}</div>
                     <div><b>Classification:</b> ${props.assetClassification || "-"}</div>
                     <div><b>Category:</b> ${props.assetCategory || "-"}</div>
-                    <div><b>Date of Possession:</b> ${props.additionalDetails.dateOfPossession|| "-"}</div>
-                    <div><b>Area:</b> ${(props.additionalDetails?.area ? Number(props.additionalDetails.area).toFixed(3) : "-")} Sq. m</div>
+                    <div><b>Date of Possession:</b> ${props.additionalDetails.dateOfPossession || "-"}</div>
+                    <div><b>Area:</b> ${props.additionalDetails?.area ? Number(props.additionalDetails.area).toFixed(3) : "-"} Sq. m</div>
                     <div><b>City:</b> ${props.addressDetails.city || "-"}</div>
-                    <div><b>Pincode:</b> ${props.addressDetails.pincode|| "-"}</div>
+                    <div><b>Pincode:</b> ${props.addressDetails.pincode || "-"}</div>
                 </div>
                 </div>
             `;
 
         layer.bindPopup(popupContent);
-        }}).addTo(map);
+      },
+    }).addTo(map);
 
-        // Zoom to feature
-        map.fitBounds(window.L.geoJSON(geoJsonData).getBounds());
-    };
-
-  
+    // Zoom to feature
+    map.fitBounds(window.L.geoJSON(geoJsonData).getBounds());
+  };
 
   return (
-    <Modal
-      headerBarEnd={<CloseBtn onClick={closeModal} />}
-      hideSubmit={true}
-      formId="modal-action"
-      popupStyles={{ width: "90vw", height: "85vh" }}
-    >
+    <Modal headerBarEnd={<CloseBtn onClick={closeModal} />} hideSubmit={true} formId="modal-action" popupStyles={{ width: "90vw", height: "85vh" }}>
       <div ref={mapRef} className="gis-modal-map" />
     </Modal>
   );

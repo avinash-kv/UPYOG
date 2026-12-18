@@ -1,4 +1,4 @@
-import { Loader, VerticalTimeline, SubmitBar, CollapsibleCardPage } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, VerticalTimeline, SubmitBar, CollapsibleCardPage } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";

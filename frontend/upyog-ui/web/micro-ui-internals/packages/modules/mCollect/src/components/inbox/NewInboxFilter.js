@@ -1,5 +1,15 @@
 import React, { useState } from "react";
-import { Dropdown, RadioButtons, ActionBar, RemoveableTag, CloseSvg, CheckBox, Localities, SubmitBar, RefreshSVG } from "@nudmcdgnpm/digit-ui-react-components";
+import {
+  Dropdown,
+  RadioButtons,
+  ActionBar,
+  RemoveableTag,
+  CloseSvg,
+  CheckBox,
+  Localities,
+  SubmitBar,
+  RefreshSVG,
+} from "@djb25/digit-ui-react-components";
 
 import { useTranslation } from "react-i18next";
 
@@ -8,11 +18,11 @@ import ServiceCategory from "./ServiceCategory";
 import _ from "lodash";
 import { stringReplaceAll } from "../../utils";
 
-const Filter = ({ searchParams, onFilterChange,onRefresh, defaultSearchParams, ...props }) => {
+const Filter = ({ searchParams, onFilterChange, onRefresh, defaultSearchParams, ...props }) => {
   const { t } = useTranslation();
 
   const [_searchParams, setSearchParams] = useState(() => searchParams);
-  const [ clearCheck, setclearCheck] = useState(false);
+  const [clearCheck, setclearCheck] = useState(false);
   const [selectedCategories, setselectedCategories] = useState([]);
 
   const localParamChange = (filterParam) => {
@@ -32,9 +42,9 @@ const Filter = ({ searchParams, onFilterChange,onRefresh, defaultSearchParams, .
   };
 
   const Refresh = () => {
-    onRefresh(defaultSearchParams,true);
+    onRefresh(defaultSearchParams, true);
     setclearCheck(true);
-  }
+  };
 
   return (
     <React.Fragment>
@@ -67,14 +77,14 @@ const Filter = ({ searchParams, onFilterChange,onRefresh, defaultSearchParams, .
               </span>
             )}
             {props.type === "mobile" && (
-            <div>
-              <span onClick={props.Close}>
-                <CloseSvg />
-              </span>
-              <span className="clear-search mc-new-inbox-filter-top-spacing" onClick={Refresh}>
-                <RefreshSVG />
-              </span>
-            </div>
+              <div>
+                <span onClick={props.Close}>
+                  <CloseSvg />
+                </span>
+                <span className="clear-search mc-new-inbox-filter-top-spacing" onClick={Refresh}>
+                  <RefreshSVG />
+                </span>
+              </div>
             )}
           </div>
           <div>
@@ -103,13 +113,17 @@ const Filter = ({ searchParams, onFilterChange,onRefresh, defaultSearchParams, .
                   let filterParam = [];
                   let selectedCategory = [];
                   _searchParams["businessService"] = [];
-                  e && e.map((ob) => {
-                    filterParam.push(ob?.[1]?.code);
-                    selectedCategory.push({"code":ob?.[1]?.code, "i18nKey":`BILLINGSERVICE_BUSINESSSERVICE_${stringReplaceAll(ob?.[1]?.code,".","_").toUpperCase()}`});
-                  })
+                  e &&
+                    e.map((ob) => {
+                      filterParam.push(ob?.[1]?.code);
+                      selectedCategory.push({
+                        code: ob?.[1]?.code,
+                        i18nKey: `BILLINGSERVICE_BUSINESSSERVICE_${stringReplaceAll(ob?.[1]?.code, ".", "_").toUpperCase()}`,
+                      });
+                    });
                   let _new = { ..._searchParams, businessService: [...filterParam] };
-                  setSearchParams({..._new})
-                  setselectedCategories([...selectedCategory])
+                  setSearchParams({ ..._new });
+                  setselectedCategories([...selectedCategory]);
                   // if (e.target.checked) localParamChange({ businessService: [..._searchParams?.businessService, businessService?.code] });
                   // else localParamChange({ businessService: _searchParams?.businessService.filter((e) => e !== businessService?.code) });
                 }}

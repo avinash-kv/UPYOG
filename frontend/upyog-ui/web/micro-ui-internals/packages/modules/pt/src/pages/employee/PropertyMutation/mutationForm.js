@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { FormComposer, Toast, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Toast, Loader } from "@djb25/digit-ui-react-components";
 import { newConfigMutate } from "../../../config/Mutate/config";
-
 
 const MutationForm = ({ applicationData, tenantId }) => {
   const { t } = useTranslation();
@@ -40,22 +39,8 @@ const MutationForm = ({ applicationData, tenantId }) => {
 
     if (!hasOtherErrors && formData?.additionalDetails && allDocsUploaded) {
       let { additionalDetails } = formData;
-      let {
-        documentDate,
-        documentNumber,
-        documentValue,
-        marketValue,
-        reasonForTransfer,
-      } = additionalDetails || {};
-      setSubmitValve(
-        !(
-          !documentDate ||
-          !documentNumber ||
-          !documentValue ||
-          !marketValue ||
-          !reasonForTransfer
-        )
-      );
+      let { documentDate, documentNumber, documentValue, marketValue, reasonForTransfer } = additionalDetails || {};
+      setSubmitValve(!(!documentDate || !documentNumber || !documentValue || !marketValue || !reasonForTransfer));
     } else {
       setSubmitValve(false);
     }
@@ -64,13 +49,12 @@ const MutationForm = ({ applicationData, tenantId }) => {
     }
   };
 
-
   const onSubmit = (data) => {
     data.originalData.owners = data.originalData?.owners?.filter((owner) => owner.status == "ACTIVE");
     let { additionalDetails } = data;
     let prevDocs =
       data?.originalData?.documents?.filter(
-        (oldDoc) => !mutationDocs?.PropertyTax?.MutationDocuments.some((mut) => oldDoc.documentType.includes(mut.code))
+        (oldDoc) => !mutationDocs?.PropertyTax?.MutationDocuments.some((mut) => oldDoc.documentType.includes(mut.code)),
       ) || [];
     const submitData = {
       Property: {
@@ -88,7 +72,7 @@ const MutationForm = ({ applicationData, tenantId }) => {
             let gender = owner.gender.code;
             let ownerType = owner.ownerType.code;
             let relationship = owner.relationship.code;
-            let additionalDetails = { ownerSequence: index, ownerName: owner?.name }
+            let additionalDetails = { ownerSequence: index, ownerName: owner?.name };
             obj.documents = [data?.documents?.documents?.find((e) => e.documentType?.includes("OWNER.IDENTITYPROOF"))];
             if (owner.documents) {
               let { documentUid, documentType } = owner.documents;
@@ -103,7 +87,7 @@ const MutationForm = ({ applicationData, tenantId }) => {
               landlineNumber: owner?.altContactNumber,
               ...obj,
               status: "ACTIVE",
-              additionalDetails
+              additionalDetails,
             };
           }),
         ],
@@ -126,7 +110,7 @@ const MutationForm = ({ applicationData, tenantId }) => {
               let gender = owner.gender.code;
               let ownerType = owner.ownerType.code;
               let relationship = owner.relationship.code;
-              let additionalDetails = { ownerSequence: index, ownerName: owner?.name }
+              let additionalDetails = { ownerSequence: index, ownerName: owner?.name };
               obj.documents = [data?.documents?.documents?.find((e) => e.documentType?.includes("OWNER.IDENTITYPROOF"))];
               if (owner.documents) {
                 let { documentUid, documentType } = owner.documents;
@@ -141,7 +125,7 @@ const MutationForm = ({ applicationData, tenantId }) => {
                 landlineNumber: owner?.altContactNumber,
                 ...obj,
                 status: "ACTIVE",
-                additionalDetails
+                additionalDetails,
               };
             }),
           ],
@@ -150,7 +134,7 @@ const MutationForm = ({ applicationData, tenantId }) => {
         documents: [
           ...prevDocs,
           ...data?.documents?.documents.map((e) =>
-            e.documentType.includes("OWNER.TRANSFERREASONDOCUMENT") ? { ...e, documentType: e.documentType.split(".")[2] } : e
+            e.documentType.includes("OWNER.TRANSFERREASONDOCUMENT") ? { ...e, documentType: e.documentType.split(".")[2] } : e,
           ),
         ],
         workflow: { action: "OPEN", businessService: "PT.MUTATION", moduleName: "PT", tenantId: data.originalData.tenantId },
@@ -165,40 +149,36 @@ const MutationForm = ({ applicationData, tenantId }) => {
         tenantId: data.originalData.tenantId,
         type: data.owners[0].institution.type.code,
       };
-    }
-    else {
+    } else {
       submitData.Property.institution = null;
     }
-    mutation.mutate(
-      submitData,
-      {
-        onSuccess: (responseData) => {
-          navigate("/upyog-ui/employee/pt/response", {
-            replace: true,
-            state: {
-              Property: submitData.Property,
-              responseData,
-              isSuccess: true,
-              action: "SUBMIT",
-              key: "UPDATE"
-            }
-          });
-        },
-        onError: (error) => {
-          navigate("/upyog-ui/employee/pt/response", {
-            replace: true,
-            state: {
-              Property: submitData.Property,
-              responseData: null,
-              isSuccess: false,
-              error: error?.response?.data?.Errors?.[0]?.message || error?.message || "Error updating mutation",
-              action: "SUBMIT",
-              key: "UPDATE"
-            }
-          });
-        }
-      }
-    );
+    mutation.mutate(submitData, {
+      onSuccess: (responseData) => {
+        navigate("/upyog-ui/employee/pt/response", {
+          replace: true,
+          state: {
+            Property: submitData.Property,
+            responseData,
+            isSuccess: true,
+            action: "SUBMIT",
+            key: "UPDATE",
+          },
+        });
+      },
+      onError: (error) => {
+        navigate("/upyog-ui/employee/pt/response", {
+          replace: true,
+          state: {
+            Property: submitData.Property,
+            responseData: null,
+            isSuccess: false,
+            error: error?.response?.data?.Errors?.[0]?.message || error?.message || "Error updating mutation",
+            action: "SUBMIT",
+            key: "UPDATE",
+          },
+        });
+      },
+    });
   };
 
   if (isLoading || mutation.isPending) {

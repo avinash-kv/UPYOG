@@ -5,31 +5,13 @@
 
 import React from "react";
 import { useTranslation } from "react-i18next";
-import {
-  extractUrlFromFilefetchResponse,
-  resolveFilePreviewUrl,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { extractUrlFromFilefetchResponse, resolveFilePreviewUrl } from "@djb25/digit-ui-react-components";
 import styles from "../styles/ESTDocumentPreview.module.scss";
 
 const LargePdfSvg = ({ size = 48 }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden
-    className={styles.pdfIcon}
-  >
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden className={styles.pdfIcon}>
     <rect width="24" height="24" rx="4" fill="#D32F2F" />
-    <text
-      x="3"
-      y="16"
-      fontFamily="Arial, sans-serif"
-      fontSize="10"
-      fontWeight="700"
-      fill="#FFFFFF"
-    >
+    <text x="3" y="16" fontFamily="Arial, sans-serif" fontSize="10" fontWeight="700" fill="#FFFFFF">
       PDF
     </text>
   </svg>
@@ -44,10 +26,7 @@ const openFilePreview = async (fileStoreId, previewUrl = "") => {
 
   if (!fileStoreId) return;
 
-  const tenantIds = [
-    Digit.ULBService.getCurrentTenantId(),
-    Digit.ULBService.getStateId(),
-  ].filter(Boolean);
+  const tenantIds = [Digit.ULBService.getCurrentTenantId(), Digit.ULBService.getStateId()].filter(Boolean);
 
   for (const tenantId of [...new Set(tenantIds)]) {
     try {
@@ -63,13 +42,7 @@ const openFilePreview = async (fileStoreId, previewUrl = "") => {
   }
 };
 
-const DocThumbnail = ({
-  label,
-  url,
-  thumbSize = 72,
-  fileStoreId,
-  fileName,
-}) => {
+const DocThumbnail = ({ label, url, thumbSize = 72, fileStoreId, fileName }) => {
   const handleClick = (e) => {
     e.preventDefault();
     openFilePreview(fileStoreId, url);
@@ -91,15 +64,7 @@ const DocThumbnail = ({
   );
 };
 
-function DocLink({
-  label,
-  url,
-  titleStyles = {},
-  pdfSize = 48,
-  labelWidth = 220,
-  fileStoreId,
-  fileName,
-}) {
+function DocLink({ label, url, titleStyles = {}, pdfSize = 48, labelWidth = 220, fileStoreId, fileName }) {
   const handleClick = (e) => {
     e.preventDefault();
     openFilePreview(fileStoreId, url);
@@ -107,10 +72,7 @@ function DocLink({
 
   return (
     <a href="#" role="button" onClick={handleClick} className={styles.docLink}>
-      <div
-        className={styles.meta}
-        style={Object.assign({ ["--est-doc-label-width"]: `${labelWidth}px` }, titleStyles)}
-      >
+      <div className={styles.meta} style={Object.assign({ ["--est-doc-label-width"]: `${labelWidth}px` }, titleStyles)}>
         <div className={styles.label}>{label}</div>
         {fileName ? <div className={styles.reference}>{fileName}</div> : null}
       </div>
@@ -142,10 +104,7 @@ export function ESTDocumnetPreview({
       const fileStoreId = v.fileStoreId || v.documentType;
       const rawName = v.fileName || null;
       // Never treat fileStoreId / reference as a display name.
-      const fileName =
-        rawName && rawName !== fileStoreId && rawName !== v.reference
-          ? rawName
-          : null;
+      const fileName = rawName && rawName !== fileStoreId && rawName !== v.reference ? rawName : null;
       return {
         url: v.url,
         title: t(v.title || "DOCUMENT"),
@@ -153,50 +112,33 @@ export function ESTDocumnetPreview({
         fileStoreId,
         fileName,
       };
-    })
+    }),
   );
 
-  const rootClass = [
-    styles.estDocumentPreview,
-    useThumbnails ? styles["estDocumentPreview--withThumbnails"] : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const rootClass = [styles.estDocumentPreview, useThumbnails ? styles["estDocumentPreview--withThumbnails"] : ""].filter(Boolean).join(" ");
 
   return (
     <div className={rootClass}>
-      {flattened.length > 0 ? (
-        flattened.map((val, idx) => (
-          <div key={`est-link-${idx}`}>
-            {useThumbnails ? (
-              <DocThumbnail
-                label={val.title}
-                url={val.url}
-                thumbSize={thumbSize}
-                fileStoreId={val.fileStoreId}
-                fileName={val.fileName}
-              />
-            ) : (
-              <DocLink
-                label={val.title}
-                url={val.url}
-                titleStyles={titleStyles}
-                pdfSize={pdfSize}
-                labelWidth={labelWidth}
-                fileStoreId={val.fileStoreId}
-                fileName={val.fileName}
-              />
-            )}
-            {isHrLine && idx !== flattened.length - 1 ? (
-              <hr className={styles.divider} />
-            ) : null}
-          </div>
-        ))
-      ) : (
-        !window.location.href.includes("citizen") && (
-          <div className={styles.emptyState}>{t("EST_NO_DOCUMENTS_UPLOADED_LABEL")}</div>
-        )
-      )}
+      {flattened.length > 0
+        ? flattened.map((val, idx) => (
+            <div key={`est-link-${idx}`}>
+              {useThumbnails ? (
+                <DocThumbnail label={val.title} url={val.url} thumbSize={thumbSize} fileStoreId={val.fileStoreId} fileName={val.fileName} />
+              ) : (
+                <DocLink
+                  label={val.title}
+                  url={val.url}
+                  titleStyles={titleStyles}
+                  pdfSize={pdfSize}
+                  labelWidth={labelWidth}
+                  fileStoreId={val.fileStoreId}
+                  fileName={val.fileName}
+                />
+              )}
+              {isHrLine && idx !== flattened.length - 1 ? <hr className={styles.divider} /> : null}
+            </div>
+          ))
+        : !window.location.href.includes("citizen") && <div className={styles.emptyState}>{t("EST_NO_DOCUMENTS_UPLOADED_LABEL")}</div>}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Loader, Timeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Timeline } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -24,7 +24,7 @@ const GCCreate = () => {
   const tenantId = Digit.ULBService.getCitizenCurrentTenant(true) || Digit.ULBService.getCurrentTenantId();
   const mutation = Digit.Hooks.gc.useGCCreateAPI(tenantId);
   const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage("GC_Create", {});
-  
+
   let { data: commonFieldsData, isLoading } = Digit.Hooks.pt.useMDMS(stateId, "PropertyTax", "CommonFieldsConfig");
 
   const goNext = (skipStep, index, isAddMultiple, key) => {
@@ -84,7 +84,7 @@ const GCCreate = () => {
   const handleSubmit = async () => {
     try {
       const formdata = GCDataConvert(params);
-      
+
       mutation.mutate(formdata, {
         onSuccess: (response) => {
           clearSession();
@@ -101,10 +101,10 @@ const GCCreate = () => {
             state: {
               data: null,
               isSuccess: false,
-              error: error
+              error: error,
             },
           });
-        }
+        },
       });
     } catch (err) {
       console.error("Data Conversion Error:", err);
@@ -142,17 +142,17 @@ const GCCreate = () => {
     <React.Fragment>
       <Timeline config={config} />
       <Routes>
-      {config.map((routeObj, index) => {
-        const { component, texts, inputs, key, additionaFields } = routeObj;
-        const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
-        return (
-          <Route
+        {config.map((routeObj, index) => {
+          const { component, texts, inputs, key, additionaFields } = routeObj;
+          const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
+          return (
+            <Route
               path={`${routeObj.route}`}
-            key={index}
+              key={index}
               element={<Component config={{ texts, inputs, key, additionaFields }} onSelect={handleSelect} t={t} formData={params} />}
-          />
-        );
-      })}
+            />
+          );
+        })}
 
         <Route path="check/*" element={<CheckPage onSubmit={handleSubmit} value={params} />} />
         <Route path="acknowledgement/*" element={<GCAcknowledgement />} />

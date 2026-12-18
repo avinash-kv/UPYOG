@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import StatusCount from "./StatusCount";
 
@@ -18,9 +18,7 @@ const Status = ({ onAssignmentChange, searchParams, businessServices, clearCheck
 
   return (
     <div className="status-container">
-      <div className="filter-label cg-font-normal">
-        {t("UC_COMMON_TABLE_COL_STATUS")}
-      </div>
+      <div className="filter-label cg-font-normal">{t("UC_COMMON_TABLE_COL_STATUS")}</div>
       {statutes?.map((option, index) => {
         return (
           <StatusCount

@@ -1,8 +1,8 @@
-/** 
+/**
  * Displays NOC application submission status (success banner, application number, and download receipts/acknowledgement options).
  * Clears intermediate form wizard state from session storage upon successful backend payload creation.
  */
-import { Banner, Card, CardText, LinkButton, Loader, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, CardText, LinkButton, Loader, SubmitBar } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -12,7 +12,9 @@ import { convertToFireNOCPayload, getNocAcknowledgementData } from "../../../uti
 const NOCAcknowledgement = ({ data, onSuccess, onUpdateSuccess, clearParams }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [tenantId] = useState(() => data?.property?.location?.property?.city?.code || data?.location?.city?.code || Digit.ULBService.getCurrentTenantId());
+  const [tenantId] = useState(
+    () => data?.property?.location?.property?.city?.code || data?.location?.city?.code || Digit.ULBService.getCurrentTenantId(),
+  );
 
   // Determine if it is a new application vs update flow
   const [isUpdate] = useState(() => !!(data?.id || data?.applicationNumber || data?.fireNOCNumber));
@@ -26,7 +28,7 @@ const NOCAcknowledgement = ({ data, onSuccess, onUpdateSuccess, clearParams }) =
         isSuccess: true,
         isError: false,
         application: successApp,
-        error: null
+        error: null,
       };
     }
     return {
@@ -34,14 +36,14 @@ const NOCAcknowledgement = ({ data, onSuccess, onUpdateSuccess, clearParams }) =
       isSuccess: false,
       isError: false,
       application: null,
-      error: null
+      error: null,
     };
   });
 
   const { path: modulePath } = Digit.Hooks.useModuleBasePath();
   Digit.Hooks.useCustomBackNavigation({
     redirectPath: `${modulePath}/home`,
-    enableConfirmation: false
+    enableConfirmation: false,
   });
 
   const hasSubmitted = useRef(false);
@@ -67,7 +69,7 @@ const NOCAcknowledgement = ({ data, onSuccess, onUpdateSuccess, clearParams }) =
           // New Application: First Stage (INITIATE)
           const createPayload = convertToFireNOCPayload(data, {
             action: "INITIATE",
-            isUpdate: false
+            isUpdate: false,
           });
           const createRes = await Digit.NOCService.create(createPayload, tenantId);
           const createdApp = createRes?.FireNOCs?.[0];
@@ -76,7 +78,7 @@ const NOCAcknowledgement = ({ data, onSuccess, onUpdateSuccess, clearParams }) =
           const updatePayload = convertToFireNOCPayload(data, {
             action: "APPLY",
             isUpdate: true,
-            existingApplication: createdApp
+            existingApplication: createdApp,
           });
           const updateRes = await Digit.NOCService.update(updatePayload, tenantId);
           finalApp = updateRes?.FireNOCs?.[0];
@@ -85,7 +87,7 @@ const NOCAcknowledgement = ({ data, onSuccess, onUpdateSuccess, clearParams }) =
           const updatePayload = convertToFireNOCPayload(data, {
             action: "APPLY",
             isUpdate: true,
-            existingApplication: data.existingApplication
+            existingApplication: data.existingApplication,
           });
           const updateRes = await Digit.NOCService.update(updatePayload, tenantId);
           finalApp = updateRes?.FireNOCs?.[0];
@@ -98,7 +100,7 @@ const NOCAcknowledgement = ({ data, onSuccess, onUpdateSuccess, clearParams }) =
           isSuccess: true,
           isError: false,
           application: finalApp || data?.existingApplication,
-          error: null
+          error: null,
         });
 
         Digit.SessionStorage.set("NOC_SUCCESSFUL_APPLICATION", finalApp || data?.existingApplication);
@@ -116,7 +118,7 @@ const NOCAcknowledgement = ({ data, onSuccess, onUpdateSuccess, clearParams }) =
             isSuccess: true,
             isError: false,
             application: data?.existingApplication,
-            error: null
+            error: null,
           });
           Digit.SessionStorage.set("NOC_SUCCESSFUL_APPLICATION", data?.existingApplication);
           if (isUpdate && onUpdateSuccess) onUpdateSuccess();
@@ -127,7 +129,7 @@ const NOCAcknowledgement = ({ data, onSuccess, onUpdateSuccess, clearParams }) =
             isSuccess: false,
             isError: true,
             application: null,
-            error: err
+            error: err,
           });
         }
       }
@@ -169,21 +171,12 @@ const NOCAcknowledgement = ({ data, onSuccess, onUpdateSuccess, clearParams }) =
   }
 
   if (!isSuccess) {
-    const errorMsg = submissionError?.response?.data?.Errors?.[0]?.message ||
-      submissionError?.message;
+    const errorMsg = submissionError?.response?.data?.Errors?.[0]?.message || submissionError?.message;
     return (
       <Card>
-        <Banner
-          message={t("NOC_APPLICATION_FAILED_MESSAGE")}
-          info=""
-          successful={false}
-        />
+        <Banner message={t("NOC_APPLICATION_FAILED_MESSAGE")} info="" successful={false} />
         <CardText>{t("NOC_APPLICATION_FAILED_TEXT")}</CardText>
-        {errorMsg && (
-          <CardText className="noc-nocacknowledgement-required-asterisk">
-            Error Details: {errorMsg}
-          </CardText>
-        )}
+        {errorMsg && <CardText className="noc-nocacknowledgement-required-asterisk">Error Details: {errorMsg}</CardText>}
         <Link to="/upyog-ui/citizen">
           <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} />
         </Link>
@@ -195,32 +188,42 @@ const NOCAcknowledgement = ({ data, onSuccess, onUpdateSuccess, clearParams }) =
     <Card>
       <Banner
         message={isUpdate ? t("NOC_UPDATE_APPLICATION_SUCCESS") : t("NOC_APPLICATION_SUCCESS_MESSAGE")}
-        applicationNumber={application?.fireNOCDetails?.applicationNumber || data?.applicationNumber || data?.fireNOCNumber || data?.existingApplication?.fireNOCDetails?.applicationNumber}
+        applicationNumber={
+          application?.fireNOCDetails?.applicationNumber ||
+          data?.applicationNumber ||
+          data?.fireNOCNumber ||
+          data?.existingApplication?.fireNOCDetails?.applicationNumber
+        }
         info={t("NOC_APPLICATION_NUMBER_LABEL")}
         successful={true}
       />
-      <CardText>
-        {isUpdate ? t("NOC_APPLICATION_UPDATED_TEXT") : t("NOC_APPLICATION_SUCCESS_TEXT")}
-      </CardText>
+      <CardText>{isUpdate ? t("NOC_APPLICATION_UPDATED_TEXT") : t("NOC_APPLICATION_SUCCESS_TEXT")}</CardText>
       <div className="noc-nocacknowledgement-flex-container">
         <div className="noc-fire-noc-desktop-inbox-wrapper">
           <SubmitBar label={t("NOC_DOWNLOAD_ACK")} onSubmit={handleDownloadPdf} className="noc-search-fullwidth" />
         </div>
         {application?.fireNOCDetails?.status === "PENDINGPAYMENT" && (
-          <Link to={{
-            pathname: `/upyog-ui/citizen/payment/collect/FIRENOC/${application?.fireNOCDetails?.applicationNumber || data?.applicationNumber || data?.fireNOCNumber || data?.existingApplication?.fireNOCDetails?.applicationNumber}`,
-            state: { tenantId: application?.tenantId || tenantId }
-          }} className="noc-fire-noc-desktop-inbox-wrapper">
+          <Link
+            to={{
+              pathname: `/upyog-ui/citizen/payment/collect/FIRENOC/${application?.fireNOCDetails?.applicationNumber || data?.applicationNumber || data?.fireNOCNumber || data?.existingApplication?.fireNOCDetails?.applicationNumber}`,
+              state: { tenantId: application?.tenantId || tenantId },
+            }}
+            className="noc-fire-noc-desktop-inbox-wrapper"
+          >
             <SubmitBar label={t("COMMON_MAKE_PAYMENT")} className="noc-search-fullwidth" />
           </Link>
         )}
       </div>
       <div className="noc-nocacknowledgement-flex-row">
         <Link to="/upyog-ui/citizen">
-          <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} onClick={() => {
-            Digit.SessionStorage.del("NOC_CREATE_APPLICATION");
-            Digit.SessionStorage.del("NOC_SUCCESSFUL_APPLICATION");
-          }} className="noc-nocacknowledgement-action-btn" />
+          <LinkButton
+            label={t("CORE_COMMON_GO_TO_HOME")}
+            onClick={() => {
+              Digit.SessionStorage.del("NOC_CREATE_APPLICATION");
+              Digit.SessionStorage.del("NOC_SUCCESSFUL_APPLICATION");
+            }}
+            className="noc-nocacknowledgement-action-btn"
+          />
         </Link>
       </div>
     </Card>

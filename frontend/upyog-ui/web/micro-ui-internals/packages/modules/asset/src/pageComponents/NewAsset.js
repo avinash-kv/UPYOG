@@ -9,7 +9,7 @@ import {
   Card,
   CardHeader,
   CardCaption,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { useLocation } from "react-router-dom";
 import Timeline from "../components/ASTTimeline";
 import { Controller, useForm } from "react-hook-form";
@@ -417,8 +417,7 @@ const NewAsset = ({ t, config, onSelect, formData }) => {
               }}
             >
               {/* {t("AST_FETCH_LOCATION")} */}
-              <LocationIcon className="fill-path-primary-main location-icon"
-              />
+              <LocationIcon className="fill-path-primary-main location-icon" />
             </div>
           </div>
 

@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes, useNavigate, useResolvedPath, useLocation } from "react-router-dom";
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import CheckPage from "./CheckPage";
 import Response from "./Response";
 import { NewApplication as EmployeeStyleNewApplication } from "../../employee/NewApplication";

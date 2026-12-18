@@ -13,7 +13,7 @@ import {
   Header,
   Modal,
   ViewsIcon,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { Link } from "react-router-dom";
 import { APPLICATION_PATH } from "../utils";
 import CollapsibleCardPage from "./CollapseCard";
@@ -264,7 +264,9 @@ const WTSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count, se
                     <label>{t("WT_MOBILE_NUMBER")}</label>
                     <MobileNumber
                       name="mobileNumber"
-                      inputRef={mobileNumberField.ref} onChange={mobileNumberField.onChange} onBlur={mobileNumberField.onBlur}
+                      inputRef={mobileNumberField.ref}
+                      onChange={mobileNumberField.onChange}
+                      onBlur={mobileNumberField.onBlur}
                       type="number"
                       maxlength={10}
                     />
@@ -292,14 +294,21 @@ const WTSearchApplication = ({ tenantId, isLoading, t, onSubmit, data, count, se
 
                   <div className="search-field-wrapper">
                     <label>{t("WT_APPLICANT_NAME")}</label>
-                    <TextInput name="applicantName" inputRef={applicantNameField.ref} onChange={applicantNameField.onChange} onBlur={applicantNameField.onBlur} />
+                    <TextInput
+                      name="applicantName"
+                      inputRef={applicantNameField.ref}
+                      onChange={applicantNameField.onChange}
+                      onBlur={applicantNameField.onBlur}
+                    />
                   </div>
 
                   <div className="search-field-wrapper">
                     <label>{t("WT_MOBILE_NUMBER")}</label>
                     <MobileNumber
                       name="mobileNumber"
-                      inputRef={mobileNumberField.ref} onChange={mobileNumberField.onChange} onBlur={mobileNumberField.onBlur}
+                      inputRef={mobileNumberField.ref}
+                      onChange={mobileNumberField.onChange}
+                      onBlur={mobileNumberField.onBlur}
                       type="number"
                       maxlength={10}
                     />

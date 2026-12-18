@@ -1,4 +1,4 @@
-import { Banner, Card, Loader, ActionBar, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, Loader, ActionBar, SubmitBar } from "@djb25/digit-ui-react-components";
 import { useQueryClient } from "@tanstack/react-query";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,9 +44,14 @@ const Response = () => {
 
   return (
     <div>
-
       <Card>
-        <BannerPicker t={t} data={mutation.data} mutation={mutation} isSuccess={mutation.isSuccess} isLoading={mutation.isIdle || mutation.isLoading} />
+        <BannerPicker
+          t={t}
+          data={mutation.data}
+          mutation={mutation}
+          isSuccess={mutation.isSuccess}
+          isLoading={mutation.isIdle || mutation.isLoading}
+        />
       </Card>
       <ActionBar>
         <Link to={"/upyog-ui/employee"}>

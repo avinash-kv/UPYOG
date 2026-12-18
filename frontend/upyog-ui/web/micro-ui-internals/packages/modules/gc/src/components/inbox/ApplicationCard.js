@@ -1,17 +1,17 @@
 import React, { useCallback, useEffect, useState } from "react";
 
-import { Card, DetailsCard, Loader, PopUp, SearchAction } from "@nudmcdgnpm/digit-ui-react-components";
-import { FilterAction } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, DetailsCard, Loader, PopUp, SearchAction } from "@djb25/digit-ui-react-components";
+import { FilterAction } from "@djb25/digit-ui-react-components";
 import SearchApplication from "./search";
 import SortBy from "./SortBy";
 
 /**
  * ApplicationCard Component
- * 
+ *
  * Renders the mobile card view for applications with search, filter, and sort actions.
  * Manages popups for each action type (SEARCH, FILTER, SORT) and displays application
  * data using a DetailsCard layout.
- * 
+ *
  * Props:
  * - `data`: Array of application objects to display
  * - `onFilterChange`, `onSearch`, `onSort`: Callbacks for respective actions
@@ -118,9 +118,7 @@ export const ApplicationCard = ({
             </div>
           )}
           {type === "SORT" && (
-            <div className="popup-module">
-              {<SortBy type="mobile" sortParams={sortParams} onClose={handlePopupClose} onSort={onSort} />}
-            </div>
+            <div className="popup-module">{<SortBy type="mobile" sortParams={sortParams} onClose={handlePopupClose} onSort={onSort} />}</div>
           )}
           {type === "SEARCH" && (
             <div className="popup-module">

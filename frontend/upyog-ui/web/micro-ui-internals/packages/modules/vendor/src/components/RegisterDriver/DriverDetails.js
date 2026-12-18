@@ -15,7 +15,7 @@ import {
   Dropdown,
   AddIcon,
   CloseSvg,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
@@ -52,15 +52,7 @@ const DriverDetails = () => {
   const [vendors, setVendors] = useState([]);
   const [selectedOption, setSelectedOption] = useState({});
 
-  const {
-    data: driverData,
-    isLoading,
-    refetch,
-  } = Digit.Hooks.fsm.useDriverDetails(
-    tenantId,
-    { ids: dsoId },
-    { staleTime: Infinity }
-  );
+  const { data: driverData, isLoading, refetch } = Digit.Hooks.fsm.useDriverDetails(tenantId, { ids: dsoId }, { staleTime: Infinity });
 
   const { data: vendorData } = Digit.Hooks.fsm.useDsoSearch(
     tenantId,
@@ -69,14 +61,12 @@ const DriverDetails = () => {
       sortOrder: "ASC",
       status: "ACTIVE",
     },
-    {}
+    {},
   );
 
-  const { mutate: mutateDriver } =
-    Digit.Hooks.fsm.useDriverUpdate(tenantId);
+  const { mutate: mutateDriver } = Digit.Hooks.fsm.useDriverUpdate(tenantId);
 
-  const { mutate: mutateVendor } =
-    Digit.Hooks.fsm.useVendorUpdate(tenantId);
+  const { mutate: mutateVendor } = Digit.Hooks.fsm.useVendorUpdate(tenantId);
 
   function onActionSelect(action) {
     setSelectedAction(action);
@@ -108,18 +98,14 @@ const DriverDetails = () => {
         break;
 
       case "EDIT":
-        navigate(
-          `/digit-ui/${userType}/vendor/registry/modify-driver/${dsoId}`
-        );
+        navigate(`/digit-ui/${userType}/vendor/registry/modify-driver/${dsoId}`);
         break;
 
       case "HOME":
         if (userType === "citizen") {
           navigate("/digit-ui/citizen/vendor");
         } else {
-          navigate(
-            `/digit-ui/${userType}/vendor/search-vendor?selectedTabs=DRIVER`
-          );
+          navigate(`/digit-ui/${userType}/vendor/search-vendor?selectedTabs=DRIVER`);
         }
         break;
 
@@ -200,11 +186,8 @@ const DriverDetails = () => {
   const handleDeleteVendor = () => {
     const dsoDetails = driverData?.[0]?.vendorDetails?.vendor?.[0];
 
-    const getDriverVendorDetails = (dsoDetails?.drivers || []).map(
-      (data) =>
-        data.id === dsoId
-          ? { ...data, vendorDriverStatus: "INACTIVE" }
-          : data
+    const getDriverVendorDetails = (dsoDetails?.drivers || []).map((data) =>
+      data.id === dsoId ? { ...data, vendorDriverStatus: "INACTIVE" } : data,
     );
 
     const formData = {
@@ -258,9 +241,7 @@ const DriverDetails = () => {
           ...dsoDetails.owner,
           gender: dsoDetails.owner?.gender || "OTHERS",
         },
-        drivers: dsoDetails.drivers
-          ? [...dsoDetails.drivers, driverDetails]
-          : [driverDetails],
+        drivers: dsoDetails.drivers ? [...dsoDetails.drivers, driverDetails] : [driverDetails],
       },
     };
 
@@ -306,9 +287,7 @@ const DriverDetails = () => {
           ...dsoDetails.owner,
           gender: dsoDetails.owner?.gender || "OTHERS",
         },
-        drivers: dsoDetails.drivers
-          ? [...dsoDetails.drivers, driverDetails]
-          : [driverDetails],
+        drivers: dsoDetails.drivers ? [...dsoDetails.drivers, driverDetails] : [driverDetails],
       },
     };
 
@@ -354,36 +333,16 @@ const DriverDetails = () => {
   };
 
   const renderModalContent = () => {
-    if (
-      selectedAction === "DELETE" ||
-      selectedAction === "DELETE_VENDOR"
-    ) {
-      return (
-        <ConfirmationBox
-          t={t}
-          title="ES_FSM_REGISTRY_DELETE_TEXT"
-        />
-      );
+    if (selectedAction === "DELETE" || selectedAction === "DELETE_VENDOR") {
+      return <ConfirmationBox t={t} title="ES_FSM_REGISTRY_DELETE_TEXT" />;
     }
 
-    if (
-      selectedAction === "ADD_VENDOR" ||
-      selectedAction === "EDIT_VENDOR"
-    ) {
+    if (selectedAction === "ADD_VENDOR" || selectedAction === "EDIT_VENDOR") {
       return (
         <React.Fragment>
-          <CardText>
-            {t("ES_FSM_REGISTRY_SELECT_VENODOR")}
-          </CardText>
+          <CardText>{t("ES_FSM_REGISTRY_SELECT_VENODOR")}</CardText>
 
-          <Dropdown
-            t={t}
-            option={vendors}
-            value={selectedOption}
-            selected={selectedOption}
-            select={setSelectedOption}
-            optionKey="name"
-          />
+          <Dropdown t={t} option={vendors} value={selectedOption} selected={selectedOption} select={setSelectedOption} optionKey="name" />
         </React.Fragment>
       );
     }
@@ -404,126 +363,97 @@ const DriverDetails = () => {
             backgroundColor: "#fff",
           }}
         >
-          {driverData?.[0]?.employeeResponse?.map(
-            (detail, index) => (
-              <React.Fragment key={index}>
-                {index > 0 && (
-                  <CardSectionHeader
-                    style={{
-                      marginBottom: "16px",
-                      marginTop: "32px",
-                    }}
-                  >
-                    {t(detail.title)}
-                  </CardSectionHeader>
-                )}
+          {driverData?.[0]?.employeeResponse?.map((detail, index) => (
+            <React.Fragment key={index}>
+              {index > 0 && (
+                <CardSectionHeader
+                  style={{
+                    marginBottom: "16px",
+                    marginTop: "32px",
+                  }}
+                >
+                  {t(detail.title)}
+                </CardSectionHeader>
+              )}
 
-                <Card className="card-with-background">
-                  <div className="additional-grid">
-                    {detail?.values?.map((value, index) => {
-                      return value?.type === "custom" ? (
-                        <React.Fragment key={index}>
-                          <div className="additional-label">
-                            {t(value.title)}
-                          </div>
+              <Card className="card-with-background">
+                <div className="additional-grid">
+                  {detail?.values?.map((value, index) => {
+                    return value?.type === "custom" ? (
+                      <React.Fragment key={index}>
+                        <div className="additional-label">{t(value.title)}</div>
 
-                          <div
-                            className="additional-value"
-                            style={{
-                              color: "#a82227",
-                              display: "flex",
-                              gap: "20px",
-                              alignItems: "center",
-                            }}
-                          >
-                            {t(value.value) || "N/A"}
+                        <div
+                          className="additional-value"
+                          style={{
+                            color: "#a82227",
+                            display: "flex",
+                            gap: "20px",
+                            alignItems: "center",
+                          }}
+                        >
+                          {t(value.value) || "N/A"}
 
-                            {value.value ===
-                              "ES_FSM_REGISTRY_DETAILS_ADD_VENDOR" && (
-                              <span
+                          {value.value === "ES_FSM_REGISTRY_DETAILS_ADD_VENDOR" && (
+                            <span
+                              className="add-details-link hover-button"
+                              onClick={() => onActionSelect("ADD_VENDOR")}
+                              style={{ cursor: "pointer" }}
+                            >
+                              <AddIcon fill="#a82227" />
+                            </span>
+                          )}
+
+                          {value.value !== "ES_FSM_REGISTRY_DETAILS_ADD_VENDOR" && (
+                            <React.Fragment>
+                              <div
                                 className="add-details-link hover-button"
-                                onClick={() =>
-                                  onActionSelect("ADD_VENDOR")
-                                }
+                                onClick={() => onActionSelect("EDIT_VENDOR")}
                                 style={{ cursor: "pointer" }}
                               >
-                                <AddIcon fill="#a82227" />
-                              </span>
-                            )}
+                                <EditIcon />
+                              </div>
 
-                            {value.value !==
-                              "ES_FSM_REGISTRY_DETAILS_ADD_VENDOR" && (
-                              <React.Fragment>
-                                <div
-                                  className="add-details-link hover-button"
-                                  onClick={() =>
-                                    onActionSelect("EDIT_VENDOR")
-                                  }
-                                  style={{ cursor: "pointer" }}
-                                >
-                                  <EditIcon />
-                                </div>
+                              <div
+                                className="add-details-link hover-button"
+                                onClick={() => onActionSelect("DELETE_VENDOR")}
+                                style={{ cursor: "pointer" }}
+                              >
+                                <DeleteIcon className="delete" fill="#a82227" />
+                              </div>
+                            </React.Fragment>
+                          )}
+                        </div>
+                      </React.Fragment>
+                    ) : (
+                      <React.Fragment key={index}>
+                        <div className="additional-label">{t(value.title)}</div>
 
-                                <div
-                                  className="add-details-link hover-button"
-                                  onClick={() =>
-                                    onActionSelect("DELETE_VENDOR")
-                                  }
-                                  style={{ cursor: "pointer" }}
-                                >
-                                  <DeleteIcon
-                                    className="delete"
-                                    fill="#a82227"
-                                  />
-                                </div>
-                              </React.Fragment>
-                            )}
-                          </div>
-                        </React.Fragment>
-                      ) : (
-                        <React.Fragment key={index}>
-                          <div className="additional-label">
-                            {t(value.title)}
-                          </div>
-
-                          <div className="additional-value">
-                            {t(value.value) || "N/A"}
-                          </div>
-                        </React.Fragment>
-                      );
-                    })}
-                  </div>
-                </Card>
-              </React.Fragment>
-            )
-          )}
+                        <div className="additional-value">{t(value.value) || "N/A"}</div>
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              </Card>
+            </React.Fragment>
+          ))}
         </Card>
       </div>
 
       {showModal && (
         <Modal
-          headerBarMain={
-            <Heading label={t(modalHeading())} />
-          }
+          headerBarMain={<Heading label={t(modalHeading())} />}
           headerBarEnd={<CloseBtn onClick={closeModal} />}
           actionCancelLabel={t("CS_COMMON_CANCEL")}
           actionCancelOnSubmit={closeModal}
-          actionSaveLabel={t(
-            selectedAction === "DELETE" ||
-              selectedAction === "DELETE_VENDOR"
-              ? "ES_EVENT_DELETE"
-              : "CS_COMMON_SUBMIT"
-          )}
+          actionSaveLabel={t(selectedAction === "DELETE" || selectedAction === "DELETE_VENDOR" ? "ES_EVENT_DELETE" : "CS_COMMON_SUBMIT")}
           actionSaveOnSubmit={handleModalAction}
           formId="modal-action"
         >
-          {selectedAction === "DELETE" ||
-          selectedAction === "DELETE_VENDOR" ? (
+          {selectedAction === "DELETE" || selectedAction === "DELETE_VENDOR" ? (
             renderModalContent()
           ) : (
-            <Card style={{ boxShadow: "none" }}>
-              {renderModalContent()}
-            </Card>
+            <Card style={{ boxShadow: "none" }}>{renderModalContent()}</Card>
           )}
         </Modal>
       )}
@@ -531,29 +461,15 @@ const DriverDetails = () => {
       {showToast && (
         <Toast
           error={showToast.key === "error"}
-          label={t(
-            showToast.key === "success"
-              ? `ES_FSM_REGISTRY_${showToast.action}_SUCCESS`
-              : showToast.action
-          )}
+          label={t(showToast.key === "success" ? `ES_FSM_REGISTRY_${showToast.action}_SUCCESS` : showToast.action)}
           onClose={closeToast}
         />
       )}
 
       <ActionBar style={{ zIndex: "19" }}>
-        {displayMenu ? (
-          <Menu
-            localeKeyPrefix="ES_FSM_REGISTRY_ACTION"
-            options={["EDIT", "DELETE"]}
-            t={t}
-            onSelect={onActionSelect}
-          />
-        ) : null}
+        {displayMenu ? <Menu localeKeyPrefix="ES_FSM_REGISTRY_ACTION" options={["EDIT", "DELETE"]} t={t} onSelect={onActionSelect} /> : null}
 
-        <SubmitBar
-          label={t("ES_COMMON_TAKE_ACTION")}
-          onSubmit={() => setDisplayMenu(!displayMenu)}
-        />
+        <SubmitBar label={t("ES_COMMON_TAKE_ACTION")} onSubmit={() => setDisplayMenu(!displayMenu)} />
       </ActionBar>
     </React.Fragment>
   );

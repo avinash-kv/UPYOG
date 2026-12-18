@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { EmployeeModuleCard } from "@nudmcdgnpm/digit-ui-react-components";
+import { EmployeeModuleCard } from "@djb25/digit-ui-react-components";
 
 const ASSETV2Card = () => {
   const { t } = useTranslation();
@@ -13,7 +13,7 @@ const ASSETV2Card = () => {
 
     config: {
       select: (data) => {
-        return {totalCount:data?.totalCount,nearingSlaCount:data?.nearingSlaCount} || "0";
+        return { totalCount: data?.totalCount, nearingSlaCount: data?.nearingSlaCount } || "0";
       },
       enabled: Digit.Utils.assetAccess(),
     },
@@ -23,12 +23,10 @@ const ASSETV2Card = () => {
     if (!isFetching && isSuccess) setTotal(data);
   }, [isFetching]);
 
-  
-
   if (!Digit.Utils.assetAccess()) {
     return null;
   }
-  const links=[
+  const links = [
     {
       count: isLoading ? "0" : total?.totalCount,
       label: t("Inbox"),
@@ -37,18 +35,17 @@ const ASSETV2Card = () => {
     {
       label: t("ASSET_ADD"),
       link: `/upyog-ui/employee/assetv2/assetservice/new-assets`,
-      role: "ASSET_INITIATOR"
+      role: "ASSET_INITIATOR",
     },
     {
       label: t("MY_ASSET_APPLICATION"),
       link: `/upyog-ui/employee/assetv2/assetservice/my-asset`,
-    }
+    },
     // {
     //   label: t("AST_REPORT"),
     //   link: `/upyog-ui/employee/asset/assetservice/report`,
     // }
-   
-  ]
+  ];
   const ASSETRole = Digit.UserService.hasAccess(["ASSET_INITIATOR"]) || false;
   const propsForModuleCard = {
     // Icon: <PropertyHouse />,
@@ -57,11 +54,10 @@ const ASSETV2Card = () => {
       {
         count: total?.totalCount,
         label: t("Inbox"),
-        link: `/upyog-ui/employee/assetv2/assetservice/inbox`
+        link: `/upyog-ui/employee/assetv2/assetservice/inbox`,
       },
-      
     ],
-    links:links.filter(link=>!link?.role || ASSETRole ),
+    links: links.filter((link) => !link?.role || ASSETRole),
   };
 
   return <EmployeeModuleCard {...propsForModuleCard} />;

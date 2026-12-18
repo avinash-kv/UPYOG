@@ -1,8 +1,8 @@
-import { FormComposer, Header, Toast, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Header, Toast, Loader } from "@djb25/digit-ui-react-components";
 import cloneDeep from "lodash/cloneDeep";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { convertDateToEpoch, convertEpochToDate, stringReplaceAll } from "../../../utils";
 import { newConfig as newConfigTL } from "../../../config/config";
 
@@ -12,24 +12,18 @@ const ReNewApplication = (props) => {
   const applicationData = cloneDeep(loc?.state?.applicationData) || {};
   const stateCode = Digit.ULBService.getStateId();
 
-  console.log("loc", loc)
-  const propertyId = new URLSearchParams(loc.search).get("propertyId") || loc?.state?.applicationDetails
-    .find((details) => details?.title === "PT_DETAILS")?.values
-    .find((value) => value?.title === "TL_PROPERTY_ID")?.value;
+  console.log("loc", loc);
+  const propertyId =
+    new URLSearchParams(loc.search).get("propertyId") ||
+    loc?.state?.applicationDetails.find((details) => details?.title === "PT_DETAILS")?.values.find((value) => value?.title === "TL_PROPERTY_ID")
+      ?.value;
   const tenantId = Digit.ULBService.getCurrentTenantId();
-  const {
-    t
-  } = useTranslation();
+  const { t } = useTranslation();
   const [canSubmit, setSubmitValve] = useState(false);
-  let {
-    data: newConfig,
-    isLoading
-  } = Digit.Hooks.tl.useMDMS.getFormConfig(tenantId?.split?.(".")?.[0], {});
+  let { data: newConfig, isLoading } = Digit.Hooks.tl.useMDMS.getFormConfig(tenantId?.split?.(".")?.[0], {});
   let propertyDetails;
-  if (applicationData?.tradeLicenseDetail?.structureType.split('.')[0] === "IMMOVABLE") {
-    const {
-      data: propertydetails
-    } = Digit.Hooks.pt.usePropertySearch({ filters: { propertyIds: propertyId }, tenantId: tenantId });
+  if (applicationData?.tradeLicenseDetail?.structureType.split(".")[0] === "IMMOVABLE") {
+    const { data: propertydetails } = Digit.Hooks.pt.usePropertySearch({ filters: { propertyIds: propertyId }, tenantId: tenantId });
     propertyDetails = propertydetails;
   }
 
@@ -39,54 +33,62 @@ const ReNewApplication = (props) => {
   const [mutationHappened, setMutationHappened, clear] = Digit.Hooks.useSessionStorage("EMPLOYEE_MUTATION_HAPPENED", false);
   const [successData, setsuccessData, clearSuccessData] = Digit.Hooks.useSessionStorage("EMPLOYEE_MUTATION_SUCCESS_DATA", {});
   const isEmpNewApplication = window.location.href.includes("/employee/tl/new-application");
-  const isEmpRenewLicense = window.location.href.includes("/employee/tl/renew-application-details") || window.location.href.includes("/employee/tl/edit-application-details");
+  const isEmpRenewLicense =
+    window.location.href.includes("/employee/tl/renew-application-details") || window.location.href.includes("/employee/tl/edit-application-details");
   const [showToast, setShowToast] = useState(null);
   const [error, setError] = useState(null);
   let financialYear = cloneDeep(applicationData?.financialYear);
   let financialYearDate = applicationData?.financialYear?.split("-")[1];
   let finalFinancialYear = `20${Number(financialYearDate)}-${Number(financialYearDate) + 1}`;
   if (window.location.href.includes("edit-application-details")) finalFinancialYear = financialYear;
-  const tradeDetails = [{
-    tradeName: applicationData?.tradeName,
-    financialYear: {
-      code: finalFinancialYear,
-      i18nKey: `FY${finalFinancialYear}`,
-      id: finalFinancialYear?.split("-")[0]
+  const tradeDetails = [
+    {
+      tradeName: applicationData?.tradeName,
+      financialYear: {
+        code: finalFinancialYear,
+        i18nKey: `FY${finalFinancialYear}`,
+        id: finalFinancialYear?.split("-")[0],
+      },
+      licenseType: "",
+      structureType: {
+        i18nKey: t(
+          `COMMON_MASTERS_STRUCTURETYPE_${stringReplaceAll(applicationData?.tradeLicenseDetail?.structureType?.split(".")[0]?.toUpperCase(), ".", "_")}`,
+        ),
+        code: applicationData?.tradeLicenseDetail?.structureType?.split(".")[0],
+      },
+      structureSubType: {
+        i18nKey: `COMMON_MASTERS_STRUCTURETYPE_${stringReplaceAll(applicationData?.tradeLicenseDetail?.structureType?.toUpperCase(), ".", "_")}`,
+        code: applicationData?.tradeLicenseDetail?.structureType,
+      },
+      commencementDate: convertEpochToDate(applicationData?.commencementDate),
+      gstNo: applicationData?.tradeLicenseDetail?.additionalDetail?.gstNo || applicationData?.tradeLicenseDetail?.additionalDetail?.tradeGstNo || "",
+      operationalArea: applicationData?.tradeLicenseDetail?.operationalArea || "",
+      noOfEmployees: applicationData?.tradeLicenseDetail?.noOfEmployees || "",
+      key: Date.now(),
     },
-    licenseType: "",
-    structureType: {
-      i18nKey: t(`COMMON_MASTERS_STRUCTURETYPE_${stringReplaceAll(applicationData?.tradeLicenseDetail?.structureType?.split(".")[0]?.toUpperCase(), ".", "_")}`),
-      code: applicationData?.tradeLicenseDetail?.structureType?.split(".")[0]
-    },
-    structureSubType: {
-      i18nKey: `COMMON_MASTERS_STRUCTURETYPE_${stringReplaceAll(applicationData?.tradeLicenseDetail?.structureType?.toUpperCase(), ".", "_")}`,
-      code: applicationData?.tradeLicenseDetail?.structureType
-    },
-    commencementDate: convertEpochToDate(applicationData?.commencementDate),
-    gstNo: applicationData?.tradeLicenseDetail?.additionalDetail?.gstNo || applicationData?.tradeLicenseDetail?.additionalDetail?.tradeGstNo || "",
-    operationalArea: applicationData?.tradeLicenseDetail?.operationalArea || "",
-    noOfEmployees: applicationData?.tradeLicenseDetail?.noOfEmployees || "",
-    key: Date.now()
-  }];
+  ];
   if (applicationData?.tradeLicenseDetail?.tradeUnits?.length > 0) {
     applicationData?.tradeLicenseDetail?.tradeUnits?.forEach((data, index) => {
       let tradeType1 = cloneDeep(data?.tradeType);
       let tradeType2 = cloneDeep(data?.tradeType);
       let tradeType3 = cloneDeep(data?.tradeType);
       let code1 = typeof data?.tradeType == "string" && stringReplaceAll(tradeType3, "-", "_");
-      if (typeof data?.tradeType == "string") data.tradeCategory = {
-        code: tradeType1?.split(".")[0],
-        i18nKey: `TRADELICENSE_TRADETYPE_${tradeType1?.split(".")[0]}`
-      };
-      if (typeof data?.tradeType == "string") data.tradeSubType = {
-        code: tradeType3,
-        i18nKey: t(`TRADELICENSE_TRADETYPE_${stringReplaceAll(code1, ".", "_")}`),
-        uom: data?.uom || ""
-      };
-      if (typeof data?.tradeType == "string") data.tradeType = {
-        code: tradeType2?.split(".")[1],
-        i18nKey: `TRADELICENSE_TRADETYPE_${tradeType2?.split(".")[1]}`
-      };
+      if (typeof data?.tradeType == "string")
+        data.tradeCategory = {
+          code: tradeType1?.split(".")[0],
+          i18nKey: `TRADELICENSE_TRADETYPE_${tradeType1?.split(".")[0]}`,
+        };
+      if (typeof data?.tradeType == "string")
+        data.tradeSubType = {
+          code: tradeType3,
+          i18nKey: t(`TRADELICENSE_TRADETYPE_${stringReplaceAll(code1, ".", "_")}`),
+          uom: data?.uom || "",
+        };
+      if (typeof data?.tradeType == "string")
+        data.tradeType = {
+          code: tradeType2?.split(".")[1],
+          i18nKey: `TRADELICENSE_TRADETYPE_${tradeType2?.split(".")[1]}`,
+        };
       data.uom = data?.uom;
       data.uomValue = data?.uomValue;
       data.key = Date.now() + (index + 1) * 20;
@@ -96,11 +98,12 @@ const ReNewApplication = (props) => {
     applicationData?.tradeLicenseDetail?.accessories?.forEach((data, index) => {
       let accessory1 = cloneDeep(data?.accessoryCategory);
       let accessory2 = cloneDeep(data?.accessoryCategory);
-      if (typeof data?.accessoryCategory == "string") data.accessoryCategory = {
-        code: accessory1,
-        i18nKey: `TRADELICENSE_ACCESSORIESCATEGORY_${stringReplaceAll(accessory1, "-", "_")}`,
-        uom: data?.uom
-      };
+      if (typeof data?.accessoryCategory == "string")
+        data.accessoryCategory = {
+          code: accessory1,
+          i18nKey: `TRADELICENSE_ACCESSORIESCATEGORY_${stringReplaceAll(accessory1, "-", "_")}`,
+          uom: data?.uom,
+        };
       data.uom = data?.uom;
       data.uomValue = data?.uomValue || "";
       data.count = data?.count || "";
@@ -112,29 +115,35 @@ const ReNewApplication = (props) => {
     applicationData.tradeLicenseDetail.address.locality = {
       ...applicationData?.tradeLicenseDetail?.address?.locality,
       ...{
-        i18nkey: applicationData?.tradeLicenseDetail?.address?.locality?.name
-      }
+        i18nkey: applicationData?.tradeLicenseDetail?.address?.locality?.name,
+      },
     };
   }
   const ownershipCategory = {
     code: applicationData?.tradeLicenseDetail?.subOwnerShipCategory,
-    i18nKey: `COMMON_MASTERS_OWNERSHIPCATEGORY_INDIVIDUAL_${applicationData?.tradeLicenseDetail?.subOwnerShipCategory?.includes("INSTITUTIONAL") ? applicationData?.tradeLicenseDetail?.subOwnerShipCategory?.includes("GOVERNMENT") ? "OTHERGOVERNMENTINSTITUITION" : "OTHERSPRIVATEINSTITUITION" : applicationData?.tradeLicenseDetail?.subOwnerShipCategory?.split(".")[1]}`,
-    isSameAsPropertyOwner: applicationData?.tradeLicenseDetail?.additionalDetail?.isSameAsPropertyOwner === "null" ? null : applicationData?.tradeLicenseDetail?.additionalDetail?.isSameAsPropertyOwner
+    i18nKey: `COMMON_MASTERS_OWNERSHIPCATEGORY_INDIVIDUAL_${applicationData?.tradeLicenseDetail?.subOwnerShipCategory?.includes("INSTITUTIONAL") ? (applicationData?.tradeLicenseDetail?.subOwnerShipCategory?.includes("GOVERNMENT") ? "OTHERGOVERNMENTINSTITUITION" : "OTHERSPRIVATEINSTITUITION") : applicationData?.tradeLicenseDetail?.subOwnerShipCategory?.split(".")[1]}`,
+    isSameAsPropertyOwner:
+      applicationData?.tradeLicenseDetail?.additionalDetail?.isSameAsPropertyOwner === "null"
+        ? null
+        : applicationData?.tradeLicenseDetail?.additionalDetail?.isSameAsPropertyOwner,
   };
   if (applicationData?.tradeLicenseDetail?.owners?.length > 0) {
     applicationData?.tradeLicenseDetail?.owners?.forEach((data, index) => {
-      if (typeof data?.gender == "string") data.gender = {
-        code: data?.gender,
-        i18nKey: `TL_GENDER_${data?.gender}`
-      };
-      if (typeof data?.relationship == "string") data.relationship = {
-        code: data?.relationship,
-        i18nKey: `COMMON_RELATION_${data?.relationship}`
-      };
-      if (typeof data?.ownerType == "string") data.ownerType = {
-        code: data?.ownerType,
-        i18nKey: data?.ownerType
-      };
+      if (typeof data?.gender == "string")
+        data.gender = {
+          code: data?.gender,
+          i18nKey: `TL_GENDER_${data?.gender}`,
+        };
+      if (typeof data?.relationship == "string")
+        data.relationship = {
+          code: data?.relationship,
+          i18nKey: `COMMON_RELATION_${data?.relationship}`,
+        };
+      if (typeof data?.ownerType == "string")
+        data.ownerType = {
+          code: data?.ownerType,
+          i18nKey: data?.ownerType,
+        };
       if (!data?.fatherOrHusbandName) data.fatherOrHusbandName = "";
       if (!data?.emailId) data.emailId = "";
       if (!data?.permanentAddress) data.permanentAddress = "";
@@ -144,7 +153,7 @@ const ReNewApplication = (props) => {
 
   let clonedData = cloneDeep(loc?.state?.applicationData) || {};
   clonedData.checkForRenewal = false;
-  const getOwners = application => {
+  const getOwners = (application) => {
     if (application?.tradeLicenseDetail?.subOwnerShipCategory?.includes("INSTITUTIONAL")) {
       let owner = [];
       owner.push({
@@ -155,8 +164,8 @@ const ReNewApplication = (props) => {
         designation: application?.tradeLicenseDetail?.institution?.designation,
         subOwnerShipCategory: {
           code: applicationData?.tradeLicenseDetail?.subOwnerShipCategory,
-          i18nKey: `COMMON_MASTERS_OWNERSHIPCATEGORY_${stringReplaceAll(applicationData?.tradeLicenseDetail?.subOwnerShipCategory, ".", "_")}`
-        }
+          i18nKey: `COMMON_MASTERS_OWNERSHIPCATEGORY_${stringReplaceAll(applicationData?.tradeLicenseDetail?.subOwnerShipCategory, ".", "_")}`,
+        },
       });
       return owner;
     }
@@ -169,11 +178,11 @@ const ReNewApplication = (props) => {
     accessories: applicationData?.tradeLicenseDetail?.accessories,
     address: applicationData?.tradeLicenseDetail?.address || {},
     ownershipCategory: ownershipCategory,
-    owners:  getOwners(applicationData)|| [],
+    owners: getOwners(applicationData) || [],
     documents: { documents: applicationData?.tradeLicenseDetail?.applicationDocuments || [] },
-    cptId: { id: applicationData?.tradeLicenseDetail?.structureType.split('.')[0] === "IMMOVABLE" ? propertyId : "" },
-    cpt: { details: applicationData?.tradeLicenseDetail?.structureType.split('.')[0] === "IMMOVABLE" ? propertyDetails?.Properties?.[0] : "" },
-    applicationData: cloneDeep(loc?.state?.applicationData)
+    cptId: { id: applicationData?.tradeLicenseDetail?.structureType.split(".")[0] === "IMMOVABLE" ? propertyId : "" },
+    cpt: { details: applicationData?.tradeLicenseDetail?.structureType.split(".")[0] === "IMMOVABLE" ? propertyDetails?.Properties?.[0] : "" },
+    applicationData: cloneDeep(loc?.state?.applicationData),
   };
   const closeToast = () => {
     setShowToast(null);
@@ -184,9 +193,17 @@ const ReNewApplication = (props) => {
     clearSuccessData();
   }, []);
   const onFormValueChange = (setValue, formData, formState) => {
-    if (sessionStorage.getItem("isBillingSlabError") === "true") setSubmitValve(false);else if (Object.keys(formState.errors).length > 0 && Object.keys(formState.errors).length == 1 && formState.errors["owners"] && Object.values(formState.errors["owners"].type).filter(ob => ob.type === "required").length == 0) setSubmitValve(true);else setSubmitValve(!Object.keys(formState.errors).length);
+    if (sessionStorage.getItem("isBillingSlabError") === "true") setSubmitValve(false);
+    else if (
+      Object.keys(formState.errors).length > 0 &&
+      Object.keys(formState.errors).length == 1 &&
+      formState.errors["owners"] &&
+      Object.values(formState.errors["owners"].type).filter((ob) => ob.type === "required").length == 0
+    )
+      setSubmitValve(true);
+    else setSubmitValve(!Object.keys(formState.errors).length);
   };
-  const onSubmit = data => {
+  const onSubmit = (data) => {
     // if (!(data?.cpt?.details || propertyDetails)){
     //   if(!data?.address){
     //     setShowToast({ key: "error" });
@@ -197,7 +214,7 @@ const ReNewApplication = (props) => {
     if (data?.cpt?.id) {
       if (!data?.cpt?.details || !propertyDetails) {
         setShowToast({
-          key: "error"
+          key: "error",
         });
         setError(t("ERR_INVALID_PROPERTY_ID"));
         return;
@@ -210,14 +227,14 @@ const ReNewApplication = (props) => {
       sendBackToCitizen = true;
     }
     if (data?.owners?.length > 0) {
-      data?.owners?.forEach(data => {
+      data?.owners?.forEach((data) => {
         data.gender = data?.gender?.code;
         data.relationship = data?.relationship?.code;
         data.ownerType = data?.ownerType?.code;
       });
     }
     for (let i = 0; i < data?.tradedetils1?.tradeLicenseDetail?.owners?.length; i++) {
-      let filteredArray = data?.owners?.filter(owner => owner.id === data?.tradedetils1?.tradeLicenseDetail?.owners[i]?.id);
+      let filteredArray = data?.owners?.filter((owner) => owner.id === data?.tradedetils1?.tradeLicenseDetail?.owners[i]?.id);
       if (filteredArray?.length == 0) {
         let removedOwner = data?.tradedetils1?.tradeLicenseDetail?.owners[i];
         removedOwner.active = false;
@@ -227,12 +244,14 @@ const ReNewApplication = (props) => {
       }
     }
     if (data?.tradeUnits?.length > 0) {
-      data?.tradeUnits?.forEach(data => {
-        data.tradeType = data?.tradeSubType?.code || null, data.uom = data?.tradeSubType?.uom || null, data.uomValue = Number(data?.uomValue) || null;
+      data?.tradeUnits?.forEach((data) => {
+        ((data.tradeType = data?.tradeSubType?.code || null),
+          (data.uom = data?.tradeSubType?.uom || null),
+          (data.uomValue = Number(data?.uomValue) || null));
       });
     }
     for (let i = 0; i < data?.tradedetils1?.tradeLicenseDetail?.tradeUnits?.length; i++) {
-      let filteredArray = data?.tradeUnits?.filter(unit => unit.id === data?.tradedetils1?.tradeLicenseDetail?.tradeUnits[i]?.id);
+      let filteredArray = data?.tradeUnits?.filter((unit) => unit.id === data?.tradedetils1?.tradeLicenseDetail?.tradeUnits[i]?.id);
       if (filteredArray?.length == 0) {
         let removedUnit = data?.tradedetils1?.tradeLicenseDetail?.tradeUnits[i];
         removedUnit.active = false;
@@ -243,15 +262,18 @@ const ReNewApplication = (props) => {
     let accessoriesFlag = false;
     if (data?.accessories?.length > 0) {
       if (data?.accessories?.length === 1 && !data?.accessories?.[0]?.accessoryCategory?.code) accessoriesFlag = true;
-      data?.accessories?.forEach(data => {
+      data?.accessories?.forEach((data) => {
         const accessoryCategory1 = cloneDeep(data?.accessoryCategory);
         const accessoryCategory2 = cloneDeep(data?.accessoryCategory);
-        data.accessoryCategory = accessoryCategory1?.code || null, data.uom = accessoryCategory2?.uom || null, data.count = Number(data?.count) || null, data.uomValue = Number(data?.uomValue) || null;
+        ((data.accessoryCategory = accessoryCategory1?.code || null),
+          (data.uom = accessoryCategory2?.uom || null),
+          (data.count = Number(data?.count) || null),
+          (data.uomValue = Number(data?.uomValue) || null));
       });
     }
     if (accessoriesFlag) data.accessories = null;
     for (let i = 0; i < data?.tradedetils1?.tradeLicenseDetail?.accessories?.length; i++) {
-      let filteredArrayAcc = data?.accessories?.filter(unit => unit.id === data?.tradedetils1?.tradeLicenseDetail?.accessories[i]?.id);
+      let filteredArrayAcc = data?.accessories?.filter((unit) => unit.id === data?.tradedetils1?.tradeLicenseDetail?.accessories[i]?.id);
       if (filteredArrayAcc?.length == 0) {
         let removedUnitAcc = data?.tradedetils1?.tradeLicenseDetail?.accessories[i];
         removedUnitAcc.active = false;
@@ -275,7 +297,12 @@ const ReNewApplication = (props) => {
     if (data?.tradedetils1?.tradeLicenseDetail.address.street !== data?.address?.street) {
       EDITRENEWAL = true;
     }
-    if (new URLSearchParams(loc.search).get("propertyId") && new URLSearchParams(loc.search).get("propertyId") !== loc?.state?.applicationDetails.find(details => details?.title === "PT_DETAILS")?.values.find(value => value?.title === "TL_PROPERTY_ID")?.value) {
+    if (
+      new URLSearchParams(loc.search).get("propertyId") &&
+      new URLSearchParams(loc.search).get("propertyId") !==
+        loc?.state?.applicationDetails.find((details) => details?.title === "PT_DETAILS")?.values.find((value) => value?.title === "TL_PROPERTY_ID")
+          ?.value
+    ) {
       EDITRENEWAL = true;
     }
     let applicationDocuments = data?.documents?.documents || [];
@@ -290,7 +317,10 @@ const ReNewApplication = (props) => {
     let licenseType = data?.tradedetils?.["0"]?.licenseType?.code || "PERMANENT";
     if (!EDITRENEWAL || sendBackToCitizen) {
       let formData = cloneDeep(data.tradedetils1);
-      formData.action = sendBackToCitizen ? "RESUBMIT" : "INITIATE", formData.applicationType = sendBackToCitizen ? data?.tradedetils1?.applicationType : "RENEWAL", formData.workflowCode = sendBackToCitizen ? data?.tradedetils1?.workflowCode : "DIRECTRENEWAL", formData.commencementDate = commencementDate;
+      ((formData.action = sendBackToCitizen ? "RESUBMIT" : "INITIATE"),
+        (formData.applicationType = sendBackToCitizen ? data?.tradedetils1?.applicationType : "RENEWAL"),
+        (formData.workflowCode = sendBackToCitizen ? data?.tradedetils1?.workflowCode : "DIRECTRENEWAL"),
+        (formData.commencementDate = commencementDate));
       formData.financialYear = financialYear;
       formData.licenseType = licenseType;
       formData.tenantId = tenantId;
@@ -302,37 +332,53 @@ const ReNewApplication = (props) => {
       if (data?.tradeUnits?.length > 0) formData.tradeLicenseDetail.tradeUnits = data?.tradeUnits;
       if (data?.owners?.length > 0) formData.tradeLicenseDetail.owners = data?.owners;
       if (structureType) formData.tradeLicenseDetail.structureType = structureType;
-      if (subOwnerShipCategory || data?.owners?.[0]?.subOwnerShipCategory?.code) formData.tradeLicenseDetail.subOwnerShipCategory = formData?.tradeLicenseDetail?.owners?.[0]?.subOwnerShipCategory?.code?.includes("INSTITUTIONAL") ? data?.owners?.[0]?.subOwnerShipCategory.code : subOwnerShipCategory;
-      if (formData?.tradeLicenseDetail?.owners?.[0]?.subOwnerShipCategory?.code?.includes("INSTITUTIONAL")) formData.tradeLicenseDetail.institution = {
-        ...formData?.tradeLicenseDetail?.institution,
-        contactNo: data?.owners?.[0]?.altContactNumber,
-        designation: data?.owners?.[0]?.designation,
-        instituionName: data?.owners?.[0]?.instituionName,
-        name: data?.owners?.[0]?.name,
-        mobileNumber: data?.owners?.[0]?.mobileNumber,
-        emailId: data?.owners?.[0]?.emailId
-      };
+      if (subOwnerShipCategory || data?.owners?.[0]?.subOwnerShipCategory?.code)
+        formData.tradeLicenseDetail.subOwnerShipCategory = formData?.tradeLicenseDetail?.owners?.[0]?.subOwnerShipCategory?.code?.includes(
+          "INSTITUTIONAL",
+        )
+          ? data?.owners?.[0]?.subOwnerShipCategory.code
+          : subOwnerShipCategory;
+      if (formData?.tradeLicenseDetail?.owners?.[0]?.subOwnerShipCategory?.code?.includes("INSTITUTIONAL"))
+        formData.tradeLicenseDetail.institution = {
+          ...formData?.tradeLicenseDetail?.institution,
+          contactNo: data?.owners?.[0]?.altContactNumber,
+          designation: data?.owners?.[0]?.designation,
+          instituionName: data?.owners?.[0]?.instituionName,
+          name: data?.owners?.[0]?.name,
+          mobileNumber: data?.owners?.[0]?.mobileNumber,
+          emailId: data?.owners?.[0]?.emailId,
+        };
       /* use customiseCreateFormData hook to make some chnages to the licence object */
-      formData = Digit?.Customizations?.TL?.customiseSendbackFormData ? Digit?.Customizations?.TL?.customiseSendbackFormData(data, formData) : formData;
-      Digit.TLService.update({
-        Licenses: [formData]
-      }, tenantId).then((result, err) => {
-        if (result?.Licenses?.length > 0) {
+      formData = Digit?.Customizations?.TL?.customiseSendbackFormData
+        ? Digit?.Customizations?.TL?.customiseSendbackFormData(data, formData)
+        : formData;
+      Digit.TLService.update(
+        {
+          Licenses: [formData],
+        },
+        tenantId,
+      )
+        .then((result, err) => {
           if (result?.Licenses?.length > 0) {
             if (result?.Licenses?.length > 0) {
-              navigate(`/upyog-ui/employee/tl/response`, { replace: true, state: { data: result?.Licenses } });
+              if (result?.Licenses?.length > 0) {
+                navigate(`/upyog-ui/employee/tl/response`, { replace: true, state: { data: result?.Licenses } });
+              }
             }
           }
-        }
-      }).catch(e => {
-        setShowToast({
-          key: "error"
+        })
+        .catch((e) => {
+          setShowToast({
+            key: "error",
+          });
+          setError(e?.response?.data?.Errors[0]?.message || null);
         });
-        setError(e?.response?.data?.Errors[0]?.message || null);
-      });
     } else {
       let formData = cloneDeep(data.tradedetils1);
-      formData.action = "INITIATE", formData.applicationType = "RENEWAL", formData.workflowCode = "EDITRENEWAL", formData.commencementDate = commencementDate;
+      ((formData.action = "INITIATE"),
+        (formData.applicationType = "RENEWAL"),
+        (formData.workflowCode = "EDITRENEWAL"),
+        (formData.commencementDate = commencementDate));
       formData.financialYear = financialYear;
       formData.licenseType = licenseType;
       formData.tenantId = tenantId;
@@ -341,15 +387,15 @@ const ReNewApplication = (props) => {
       if (noOfEmployees) formData.tradeLicenseDetail.noOfEmployees = noOfEmployees;
       if (operationalArea) formData.tradeLicenseDetail.operationalArea = operationalArea;
       if (data?.accessories?.length > 0) formData.tradeLicenseDetail.accessories = data?.accessories;
-      if (data?.tradeUnits?.length > 0) formData.tradeLicenseDetail.tradeUnits = data?.tradeUnits?.filter(ob => ob?.active !== false);
-      if (data?.owners?.length > 0) formData.tradeLicenseDetail.owners = data?.owners?.filter(ob => ob?.active !== false);
+      if (data?.tradeUnits?.length > 0) formData.tradeLicenseDetail.tradeUnits = data?.tradeUnits?.filter((ob) => ob?.active !== false);
+      if (data?.owners?.length > 0) formData.tradeLicenseDetail.owners = data?.owners?.filter((ob) => ob?.active !== false);
       if (data?.address) formData.tradeLicenseDetail.address = data?.address;
       if (data?.cpt?.details?.address || propertyDetails) {
         let address = {};
         let ptdet = data?.cpt?.details || propertyDetails;
         address.city = ptdet?.address?.city || null;
         address.locality = {
-          code: ptdet?.address?.locality?.code || null
+          code: ptdet?.address?.locality?.code || null,
         };
         if (ptdet?.address?.doorNo || data?.address?.doorNo) address.doorNo = ptdet?.address?.doorNo || data?.address?.doorNo || null;
         if (ptdet?.address?.street || data?.address?.street) address.street = ptdet?.address?.street || data?.address?.street || null;
@@ -357,28 +403,36 @@ const ReNewApplication = (props) => {
         formData.tradeLicenseDetail.address = address;
       }
       if (structureType) formData.tradeLicenseDetail.structureType = structureType;
-      if (subOwnerShipCategory || data?.owners?.[0]?.subOwnerShipCategory?.code) formData.tradeLicenseDetail["subOwnerShipCategory"] = formData?.tradeLicenseDetail?.owners?.[0]?.subOwnerShipCategory?.code?.includes("INSTITUTIONAL") ? data?.owners?.[0]?.subOwnerShipCategory?.code : subOwnerShipCategory;
+      if (subOwnerShipCategory || data?.owners?.[0]?.subOwnerShipCategory?.code)
+        formData.tradeLicenseDetail["subOwnerShipCategory"] = formData?.tradeLicenseDetail?.owners?.[0]?.subOwnerShipCategory?.code?.includes(
+          "INSTITUTIONAL",
+        )
+          ? data?.owners?.[0]?.subOwnerShipCategory?.code
+          : subOwnerShipCategory;
       if (applicationDocuments) formData.tradeLicenseDetail.applicationDocuments = applicationDocuments;
       if (data?.cpt || propertyDetails) {
         if (!formData?.tradeLicenseDetail?.additionalDetail?.propertyId) {
           formData.tradeLicenseDetail.additionalDetail = {
-            propertyId: null
+            propertyId: null,
           };
         }
         formData.tradeLicenseDetail.additionalDetail.propertyId = data?.cpt?.details?.propertyId || propertyDetails?.propertyId;
       }
-      if (formData?.tradeLicenseDetail?.owners?.[0]?.subOwnerShipCategory?.code?.includes("INSTITUTIONAL")) formData.tradeLicenseDetail.institution = {
-        ...formData?.tradeLicenseDetail?.institution,
-        contactNo: data?.owners?.[0]?.altContactNumber,
-        designation: data?.owners?.[0]?.designation,
-        instituionName: data?.owners?.[0]?.instituionName,
-        name: data?.owners?.[0]?.name,
-        mobileNumber: data?.owners?.[0]?.mobileNumber,
-        emailId: data?.owners?.[0]?.emailId
-      };
+      if (formData?.tradeLicenseDetail?.owners?.[0]?.subOwnerShipCategory?.code?.includes("INSTITUTIONAL"))
+        formData.tradeLicenseDetail.institution = {
+          ...formData?.tradeLicenseDetail?.institution,
+          contactNo: data?.owners?.[0]?.altContactNumber,
+          designation: data?.owners?.[0]?.designation,
+          instituionName: data?.owners?.[0]?.instituionName,
+          name: data?.owners?.[0]?.name,
+          mobileNumber: data?.owners?.[0]?.mobileNumber,
+          emailId: data?.owners?.[0]?.emailId,
+        };
 
       /* use customiseCreateFormData hook to make some chnages to the licence object */
-      formData = Digit?.Customizations?.TL?.customiseRenewalCreateFormData ? Digit?.Customizations?.TL?.customiseRenewalCreateFormData(data, formData) : formData;
+      formData = Digit?.Customizations?.TL?.customiseRenewalCreateFormData
+        ? Digit?.Customizations?.TL?.customiseRenewalCreateFormData(data, formData)
+        : formData;
       Digit.TLService.update({ Licenses: [formData] }, tenantId)
         .then((result, err) => {
           if (result?.Licenses?.length > 0) {
@@ -408,7 +462,7 @@ const ReNewApplication = (props) => {
   }
   let configs = [];
   newConfig = newConfig ? newConfig : newConfigTL;
-  newConfig?.map(conf => {
+  newConfig?.map((conf) => {
     if (conf.head !== "ES_NEW_APPLICATION_PROPERTY_ASSESSMENT") {
       configs.push(conf);
     }
@@ -418,32 +472,50 @@ const ReNewApplication = (props) => {
       return "TL_CHECK_ADDRESS";
     } else if (head === "ES_NEW_APPLICATION_OWNERSHIP_DETAILS") {
       return "TL_OWNERSHIP_DETAILS_HEADER";
-    } else if (head === "TL_NEW_APPLICATION_PROPERTY" && defaultValues?.tradedetils?.[0]?.structureType?.code === "MOVABLE" && (isEmpNewApplication || isEmpRenewLicense)) {
+    } else if (
+      head === "TL_NEW_APPLICATION_PROPERTY" &&
+      defaultValues?.tradedetils?.[0]?.structureType?.code === "MOVABLE" &&
+      (isEmpNewApplication || isEmpRenewLicense)
+    ) {
       return "";
     } else {
       return head;
     }
   }
-  return <div>
+  return (
+    <div>
       <div className="tl-index-ml-md">
         <Header>
-          {window.location.href.includes("employee/tl/edit-application-details") ? t("ES_TITLE_RE_NEW_TRADE_LICESE_APPLICATION") : t("ES_TITLE_RENEW_TRADE_LICESE_APPLICATION")}
+          {window.location.href.includes("employee/tl/edit-application-details")
+            ? t("ES_TITLE_RE_NEW_TRADE_LICESE_APPLICATION")
+            : t("ES_TITLE_RENEW_TRADE_LICESE_APPLICATION")}
         </Header>
       </div>
-      <FormComposer heading={""} isDisabled={!canSubmit} label={t("ES_COMMON_APPLICATION_SUBMIT")} config={configs?.map(config => {
-      return {
-        ...config,
-        body: config.body.filter(a => {
-          return !a.hideInEmployee;
-        }),
-        head: checkHead(config.head)
-      };
-    })} fieldStyle={{
-      marginRight: 0
-    }} onSubmit={onSubmit} defaultValues={defaultValues} onFormValueChange={onFormValueChange} breaklineStyle={{
-      border: "0px"
-    }} />
+      <FormComposer
+        heading={""}
+        isDisabled={!canSubmit}
+        label={t("ES_COMMON_APPLICATION_SUBMIT")}
+        config={configs?.map((config) => {
+          return {
+            ...config,
+            body: config.body.filter((a) => {
+              return !a.hideInEmployee;
+            }),
+            head: checkHead(config.head),
+          };
+        })}
+        fieldStyle={{
+          marginRight: 0,
+        }}
+        onSubmit={onSubmit}
+        defaultValues={defaultValues}
+        onFormValueChange={onFormValueChange}
+        breaklineStyle={{
+          border: "0px",
+        }}
+      />
       {showToast && <Toast error={showToast?.key === "error" ? true : false} label={error} onClose={closeToast} />}
-    </div>;
+    </div>
+  );
 };
 export default ReNewApplication;

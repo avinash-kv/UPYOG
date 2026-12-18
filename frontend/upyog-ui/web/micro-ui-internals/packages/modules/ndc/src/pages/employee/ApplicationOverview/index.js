@@ -14,7 +14,7 @@ import {
   TextInput,
   LinkButton,
   MultiLink,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { Controller, useForm } from "react-hook-form";
 import React, { Fragment, useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -615,10 +615,11 @@ const ApplicationOverview = () => {
                     <Row
                       label={t("CHB_DISCOUNT_REASON")}
                       text={t(
-                        `${applicationDetails?.Applications?.[0]?.reason == "OTHERS"
-                          ? applicationDetails?.Applications?.[0]?.NdcDetails?.find((item) => item?.businessService === "PT")?.additionalDetails
-                            ?.reason
-                          : applicationDetails?.Applications?.[0]?.reason
+                        `${
+                          applicationDetails?.Applications?.[0]?.reason == "OTHERS"
+                            ? applicationDetails?.Applications?.[0]?.NdcDetails?.find((item) => item?.businessService === "PT")?.additionalDetails
+                                ?.reason
+                            : applicationDetails?.Applications?.[0]?.reason
                         }`,
                       )}
                     />
@@ -670,7 +671,7 @@ const ApplicationOverview = () => {
               optionKey={"action"}
               t={t}
               onSelect={onActionSelect}
-            // style={MenuStyle}
+              // style={MenuStyle}
             />
           ) : null}
           <SubmitBar ref={menuRef} label={t("WF_TAKE_ACTION")} onSubmit={() => setDisplayMenu(!displayMenu)} />

@@ -11,7 +11,7 @@ import {
   SubmitBar,
   TextInput,
   WrapUnMaskComponent,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { useForm, Controller } from "react-hook-form";
 import SearchFields from "./SearchFields";
 import { useTranslation } from "react-i18next";
@@ -317,9 +317,11 @@ const SearchWaterConnection = ({ tenantId, onSubmit, data, count, resultOk, busi
     setShowToast({
       label: `${data}`,
     });
-    navigate(`/digit-ui/employee/payment/collect/SW/${encodeURIComponent(row.original?.["connectionNo"])}/${row.original?.["tenantId"]}?tenantId=${
+    navigate(
+      `/digit-ui/employee/payment/collect/SW/${encodeURIComponent(row.original?.["connectionNo"])}/${row.original?.["tenantId"]}?tenantId=${
         row.original?.["tenantId"]
-      }?workflow=WS&ISWSCON`);
+      }?workflow=WS&ISWSCON`,
+    );
   };
   const getActionItem = (status, row) => {
     const userInfo = Digit.UserService.getUser();

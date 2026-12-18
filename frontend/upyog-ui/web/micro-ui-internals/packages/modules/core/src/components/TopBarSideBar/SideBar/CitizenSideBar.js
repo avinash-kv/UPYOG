@@ -1,4 +1,4 @@
-import { Loader, NavBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, NavBar } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -34,14 +34,16 @@ const Profile = ({ info, stateName, t }) => {
   const [profilePic, setProfilePic] = React.useState(null);
   React.useEffect(() => {
     if (info?.photo) {
-      Digit.UploadServices.Filefetch([info.photo], Digit.ULBService.getStateId()).then((res) => {
-        if (res?.data?.fileStoreIds && res.data.fileStoreIds.length > 0) {
-          const url = res.data.fileStoreIds[0].url;
-          setProfilePic(url.split(",")[3] || Digit.Utils.getFileUrl(url));
-        }
-      }).catch(() => {
-        setProfilePic(info?.photo?.split(",")?.at(0));
-      });
+      Digit.UploadServices.Filefetch([info.photo], Digit.ULBService.getStateId())
+        .then((res) => {
+          if (res?.data?.fileStoreIds && res.data.fileStoreIds.length > 0) {
+            const url = res.data.fileStoreIds[0].url;
+            setProfilePic(url.split(",")[3] || Digit.Utils.getFileUrl(url));
+          }
+        })
+        .catch(() => {
+          setProfilePic(info?.photo?.split(",")?.at(0));
+        });
     } else {
       setProfilePic(null);
     }
@@ -50,12 +52,7 @@ const Profile = ({ info, stateName, t }) => {
     <div className="profile-section">
       <div className="imageloader imageloader-loaded">
         {profilePic ? (
-          <img
-            className="img-responsive img-circle img-Profile"
-            src={profilePic}
-            style={{ objectFit: "cover", objectPosition: "center" }}
-            alt=""
-          />
+          <img className="img-responsive img-circle img-Profile" src={profilePic} style={{ objectFit: "cover", objectPosition: "center" }} alt="" />
         ) : (
           <div
             className="img-responsive img-circle img-Profile"

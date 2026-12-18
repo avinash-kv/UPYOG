@@ -13,7 +13,7 @@ import {
   CardLabelError,
   LabelFieldPair,
   Toast,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import GIS from "./GIS";
 import { MapLocateIcon } from "../utils";
 
@@ -33,7 +33,9 @@ const NocLocationDetails = ({ t, config, onSelect, userType, formData }) => {
   const [pincode, setPincode] = useState(formData?.property?.location?.property?.pincode || formData?.location?.pincode || "");
   const [latitude, setLatitude] = useState(formData?.property?.location?.property?.latitude || formData?.location?.latitude || "");
   const [longitude, setLongitude] = useState(formData?.property?.location?.property?.longitude || formData?.location?.longitude || "");
-  const [selectedFireStation, setSelectedFireStation] = useState(formData?.property?.location?.property?.fireStation || formData?.location?.fireStation || null);
+  const [selectedFireStation, setSelectedFireStation] = useState(
+    formData?.property?.location?.property?.fireStation || formData?.location?.fireStation || null,
+  );
 
   const [isOpen, setIsOpen] = useState(false);
   const [error, setError] = useState(null);
@@ -47,28 +49,23 @@ const NocLocationDetails = ({ t, config, onSelect, userType, formData }) => {
     {
       enabled: !!selectedCity,
     },
-    t
+    t,
   );
 
   // Fetch fire stations from MDMS
-  const { data: fireStationsData, isLoading: isFireStationsLoading } = Digit.Hooks.useCustomMDMS(
-    stateId,
-    "firenoc",
-    [{ name: "FireStations" }],
-    {
-      select: (data) => {
-        const list = data?.firenoc?.FireStations || [];
-        return list
-          .filter((fs) => fs.active)
-          .map((fs) => ({
-            code: fs.code,
-            baseTenantId: fs.baseTenantId,
-            i18nKey: `FIRENOC_FIRESTATIONS_${fs.code.toUpperCase()}`,
-            name: t(`FIRENOC_FIRESTATIONS_${fs.code.toUpperCase()}`),
-          }));
-      },
-    }
-  );
+  const { data: fireStationsData, isLoading: isFireStationsLoading } = Digit.Hooks.useCustomMDMS(stateId, "firenoc", [{ name: "FireStations" }], {
+    select: (data) => {
+      const list = data?.firenoc?.FireStations || [];
+      return list
+        .filter((fs) => fs.active)
+        .map((fs) => ({
+          code: fs.code,
+          baseTenantId: fs.baseTenantId,
+          i18nKey: `FIRENOC_FIRESTATIONS_${fs.code.toUpperCase()}`,
+          name: t(`FIRENOC_FIRESTATIONS_${fs.code.toUpperCase()}`),
+        }));
+    },
+  });
 
   // Filter fire stations based on selected city baseTenantId
   const filteredFirestations = useMemo(() => {
@@ -229,18 +226,16 @@ const NocLocationDetails = ({ t, config, onSelect, userType, formData }) => {
               onChange={(e) => setPropertyId(e.target.value)}
               placeholder={t("NOC_PROPERTY_ID_PLACEHOLDER")}
             />
-            <button
-              className="submit-bar noc-noc-location-details-action-btn"
-              type="button"
-              onClick={handlePropertySearch}
-            >
+            <button className="submit-bar noc-noc-location-details-action-btn" type="button" onClick={handlePropertySearch}>
               {isSearchingProperty ? t("NOC_SEARCHING") : t("NOC_SEARCH")}
             </button>
           </div>
         </LabelFieldPair>
 
         <LabelFieldPair>
-          <CardLabel className="card-label-smaller">{t("NOC_PROPERTY_CITY_LABEL")} <span className="astericColor">*</span></CardLabel>
+          <CardLabel className="card-label-smaller">
+            {t("NOC_PROPERTY_CITY_LABEL")} <span className="astericColor">*</span>
+          </CardLabel>
           <Dropdown
             className="form-field"
             selected={selectedCity}
@@ -254,7 +249,9 @@ const NocLocationDetails = ({ t, config, onSelect, userType, formData }) => {
         {fieldErrors.city && <CardLabelError>{fieldErrors.city}</CardLabelError>}
 
         <LabelFieldPair>
-          <CardLabel className="card-label-smaller">{t("NOC_PROPERTY_DETAILS_MOHALLA_LABEL")} <span className="astericColor">*</span></CardLabel>
+          <CardLabel className="card-label-smaller">
+            {t("NOC_PROPERTY_DETAILS_MOHALLA_LABEL")} <span className="astericColor">*</span>
+          </CardLabel>
           <Dropdown
             className="form-field"
             selected={selectedLocality}
@@ -324,7 +321,9 @@ const NocLocationDetails = ({ t, config, onSelect, userType, formData }) => {
         {fieldErrors.pincode && <CardLabelError>{fieldErrors.pincode}</CardLabelError>}
 
         <LabelFieldPair>
-          <CardLabel className="card-label-smaller">{t("NOC_PROPERTY_DETAILS_FIRESTATION_LABEL")} <span className="astericColor">*</span></CardLabel>
+          <CardLabel className="card-label-smaller">
+            {t("NOC_PROPERTY_DETAILS_FIRESTATION_LABEL")} <span className="astericColor">*</span>
+          </CardLabel>
           <Dropdown
             className="form-field"
             selected={selectedFireStation}
@@ -340,8 +339,6 @@ const NocLocationDetails = ({ t, config, onSelect, userType, formData }) => {
           />
         </LabelFieldPair>
         {fieldErrors.fireStation && <CardLabelError>{fieldErrors.fireStation}</CardLabelError>}
-
-
       </div>
     );
   }
@@ -349,14 +346,7 @@ const NocLocationDetails = ({ t, config, onSelect, userType, formData }) => {
   // --- Citizen UI Layout ---
   return (
     <React.Fragment>
-
-      <FormStep
-        config={config}
-        onSelect={goNext}
-        onSkip={onSkip}
-        t={t}
-        isDisabled={false}
-      >
+      <FormStep config={config} onSelect={goNext} onSkip={onSkip} t={t} isDisabled={false}>
         <CardLabel>{t("NOC_PROPERTY_ID_LABEL")}</CardLabel>
         <div className="noc-noc-location-details-flex-container-2">
           <TextInput
@@ -368,16 +358,14 @@ const NocLocationDetails = ({ t, config, onSelect, userType, formData }) => {
             placeholder={t("NOC_PROPERTY_ID_PLACEHOLDER")}
             className="noc-fire-noc-desktop-inbox-wrapper"
           />
-          <button
-            className="submit-bar noc-noc-location-details-action-btn-2"
-            type="button"
-            onClick={handlePropertySearch}
-          >
+          <button className="submit-bar noc-noc-location-details-action-btn-2" type="button" onClick={handlePropertySearch}>
             {isSearchingProperty ? t("NOC_SEARCHING") : t("NOC_SEARCH")}
           </button>
         </div>
 
-        <CardLabel>{t("NOC_PROPERTY_CITY_LABEL")} <span className="astericColor">*</span></CardLabel>
+        <CardLabel>
+          {t("NOC_PROPERTY_CITY_LABEL")} <span className="astericColor">*</span>
+        </CardLabel>
         <Dropdown
           selected={selectedCity}
           option={allCities}
@@ -388,7 +376,9 @@ const NocLocationDetails = ({ t, config, onSelect, userType, formData }) => {
         />
         {fieldErrors.city && <CardLabelError>{fieldErrors.city}</CardLabelError>}
 
-        <CardLabel>{t("NOC_PROPERTY_DETAILS_MOHALLA_LABEL")} <span className="astericColor">*</span></CardLabel>
+        <CardLabel>
+          {t("NOC_PROPERTY_DETAILS_MOHALLA_LABEL")} <span className="astericColor">*</span>
+        </CardLabel>
         <Dropdown
           selected={selectedLocality}
           option={fetchedLocalities || []}
@@ -470,7 +460,9 @@ const NocLocationDetails = ({ t, config, onSelect, userType, formData }) => {
           />
         </div>
 
-        <CardLabel>{t("NOC_PROPERTY_DETAILS_FIRESTATION_LABEL")} <span className="astericColor">*</span></CardLabel>
+        <CardLabel>
+          {t("NOC_PROPERTY_DETAILS_FIRESTATION_LABEL")} <span className="astericColor">*</span>
+        </CardLabel>
         <Dropdown
           selected={selectedFireStation}
           option={filteredFirestations}

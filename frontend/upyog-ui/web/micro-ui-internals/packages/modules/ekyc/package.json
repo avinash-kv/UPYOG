@@ -1,5 +1,5 @@
 {
-  "name": "@upyog/digit-ui-module-ekyc",
+  "name": "@djb25/digit-ui-module-ekyc",
   "version": "1.0.90",
   "description": "Digit UI Module for Ekyc",
   "license": "MIT",
@@ -13,8 +13,8 @@
     "react-router-dom": "^6.23.0"
   },
   "dependencies": {
-    "@upyog/digit-ui-libraries": "3.10.0",
-    "@nudmcdgnpm/digit-ui-react-components": "4.0.5",
+    "@djb25/digit-ui-libraries": "3.10.0",
+    "@djb25/digit-ui-react-components": "4.0.5",
     "chart.js": "^4.4.0",
     "lodash.merge": "^4.6.2",
     "react-hook-form": "^7.51.0",

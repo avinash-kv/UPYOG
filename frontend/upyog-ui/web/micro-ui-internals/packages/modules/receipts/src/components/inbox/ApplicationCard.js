@@ -1,4 +1,4 @@
-import { Card, DetailsCard, FilterAction, Loader, PopUp, SearchAction } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, DetailsCard, FilterAction, Loader, PopUp, SearchAction } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import ReceiptsFilter from "../ReceiptsFilter";
 import SearchApplication from "./search";
@@ -17,9 +17,8 @@ export const ApplicationCard = ({
   sortParams,
   linkPrefix,
   removeParam,
-  defaultSearchParams
+  defaultSearchParams,
 }) => {
-
   const [type, setType] = useState(isSearch ? "SEARCH" : "");
   const [popup, setPopup] = useState(isSearch ? true : false);
   const [params, setParams] = useState(searchParams);
@@ -55,7 +54,6 @@ export const ApplicationCard = ({
   if (isLoading) {
     return <Loader />;
   }
-
 
   let result;
   if (!data || data?.length === 0) {

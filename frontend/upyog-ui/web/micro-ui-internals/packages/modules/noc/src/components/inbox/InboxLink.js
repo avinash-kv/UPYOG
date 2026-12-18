@@ -1,4 +1,4 @@
-import { Card, PropertyHouse } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, PropertyHouse } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -18,9 +18,7 @@ const InboxLinks = ({ parentRoute, businessService }) => {
 
   return (
     <Card className="employeeCard filter inboxLinks">
-      <div className="complaint-links-container">
-        {GetLogo()}
-      </div>
+      <div className="complaint-links-container">{GetLogo()}</div>
     </Card>
   );
 };

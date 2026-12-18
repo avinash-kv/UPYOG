@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { FormComposer, Toast, VerticalTimeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Toast, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import { useQueryClient } from "@tanstack/react-query";
 import DriverConfig from "../../config/DriverConfig";
 
@@ -28,7 +28,7 @@ const AddDriver = () => {
   const { data: vendorData, isLoading: isVendorLoading } = Digit.Hooks.fsm.useDsoSearch(
     tenantId,
     { mobileNumber },
-    { enabled: !!(isCitizen && mobileNumber) }
+    { enabled: !!(isCitizen && mobileNumber) },
   );
 
   useEffect(() => {

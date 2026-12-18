@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Navigate, Route, Routes, useLocation, useParams,  } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { newConfig as newConfigBPA } from "../../../config/buildingPermitConfig";
 //import CheckPage from "../OCSendBackToCitizen";
 //import Acknowledgement from "../OCSendBackToCitizen";
 //import OBPSAcknowledgement from "../OCBuildingPermit/OBPSAcknowledgement";
 import { getBPAEditDetails, getPath } from "../../../utils";
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 
 const BPASendBackToCitizen = ({ parentRoute }) => {
   const { t } = useTranslation();
@@ -18,13 +18,11 @@ const BPASendBackToCitizen = ({ parentRoute }) => {
   const routeParams = useParams();
   const { applicationNo: applicationNo, tenantId } = routeParams;
   const { path: modulePath } = Digit.Hooks.useModuleBasePath();
-  const basePath = useMemo(
-    () => getPath(`${modulePath}/sendbacktocitizen/bpa/:tenantId/:applicationNo`, routeParams),
-    [modulePath, routeParams]
-  );
+  const basePath = useMemo(() => getPath(`${modulePath}/sendbacktocitizen/bpa/:tenantId/:applicationNo`, routeParams), [modulePath, routeParams]);
   sessionStorage.setItem("BPA_SUBMIT_APP", JSON.stringify("BPA_SUBMIT_APP"));
 
-  let config = [], application = {};
+  let config = [],
+    application = {};
 
   const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage("BUILDING_PERMIT_EDITFLOW", {});
 
@@ -35,10 +33,15 @@ const BPASendBackToCitizen = ({ parentRoute }) => {
 
   const { data: bpaData, isLoading: isBpaSearchLoading } = Digit.Hooks.obps.useBPASearch(tenantId, { applicationNo: applicationNo });
 
-  let scrutinyNumber = { edcrNumber: bpaData?.[0]?.edcrNumber }, sourceRefId = applicationNo;
+  let scrutinyNumber = { edcrNumber: bpaData?.[0]?.edcrNumber },
+    sourceRefId = applicationNo;
 
-  const { data: edcrDetails, isLoading, refetch } = Digit.Hooks.obps.useScrutinyDetails(stateCode, scrutinyNumber, {
-    enabled: bpaData?.[0]?.edcrNumber ? true : false
+  const {
+    data: edcrDetails,
+    isLoading,
+    refetch,
+  } = Digit.Hooks.obps.useScrutinyDetails(stateCode, scrutinyNumber, {
+    enabled: bpaData?.[0]?.edcrNumber ? true : false,
   });
 
   const { data: nocdata, isLoading: isNocLoading, refetch: nocRefetch } = Digit.Hooks.obps.useNocDetails(tenantId, { sourceRefId: sourceRefId });
@@ -65,7 +68,6 @@ const BPASendBackToCitizen = ({ parentRoute }) => {
     load();
   }, [bpaData, edcrDetails, mdmsData, nocdata]);
 
-
   const goNext = (skipStep) => {
     const currentPath = pathname.split("/").pop();
     const { nextStep } = config.find((routeObj) => routeObj.route === currentPath);
@@ -74,8 +76,7 @@ const BPASendBackToCitizen = ({ parentRoute }) => {
       return redirectWithHistory(`${basePath}/check`);
     }
     redirectWithHistory(`${basePath}/${nextStep}`);
-
-  }
+  };
 
   const onSuccess = () => {
     queryClient.invalidateQueries({ queryKey: ["PT_CREATE_PROPERTY"] });
@@ -89,7 +90,7 @@ const BPASendBackToCitizen = ({ parentRoute }) => {
     else setParams({ ...params, ...{ [key]: { ...params[key], ...data } } });
     goNext(skipStep);
   };
-  const handleSkip = () => { };
+  const handleSkip = () => {};
 
   newConfig = newConfig?.BuildingPermitConfig ? newConfig?.BuildingPermitConfig : newConfigBPA;
   newConfig.forEach((obj) => {
@@ -104,11 +105,11 @@ const BPASendBackToCitizen = ({ parentRoute }) => {
     }
   }, []);
 
-  const CheckPage = Digit?.ComponentRegistryService?.getComponent('OCBPASendBackCheckPage') ;
-  const OBPSAcknowledgement = Digit?.ComponentRegistryService?.getComponent('OCSendBackAcknowledgement');
+  const CheckPage = Digit?.ComponentRegistryService?.getComponent("OCBPASendBackCheckPage");
+  const OBPSAcknowledgement = Digit?.ComponentRegistryService?.getComponent("OCSendBackAcknowledgement");
 
   if (isNocLoading || isBpaSearchLoading || isLoading) {
-    return <Loader />
+    return <Loader />;
   }
 
   return (

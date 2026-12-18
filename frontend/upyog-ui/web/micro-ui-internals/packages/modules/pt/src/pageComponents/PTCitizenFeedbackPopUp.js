@@ -1,18 +1,16 @@
-import { PopUp } from "@nudmcdgnpm/digit-ui-react-components";
+import { PopUp } from "@djb25/digit-ui-react-components";
 import React from "react";
 
-const PTCitizenFeedbackPopUp = ({
-  setpopup,
-  setShowToast,
-  data
-}) => {
+const PTCitizenFeedbackPopUp = ({ setpopup, setShowToast, data }) => {
   const CitizenFeedback = Digit?.ComponentRegistryService?.getComponent("CitizenFeedback");
-  return <React.Fragment>
-    <PopUp>
-          <div className="pt-citizen-feedback-pop-up-relative">
+  return (
+    <React.Fragment>
+      <PopUp>
+        <div className="pt-citizen-feedback-pop-up-relative">
           <CitizenFeedback popup={true} onClose={setpopup} setShowToast={setShowToast} data={data} />
-          </div>
-    </PopUp>
-    </React.Fragment>;
+        </div>
+      </PopUp>
+    </React.Fragment>
+  );
 };
 export default PTCitizenFeedbackPopUp;

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, CardText, SubmitBar, TextInput, Toast, Modal, CloseSvg } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardText, SubmitBar, TextInput, Toast, Modal, CloseSvg } from "@djb25/digit-ui-react-components";
 import { useNavigate } from "react-router-dom";
 
 const Heading = (props) => {

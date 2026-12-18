@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { CardLabel, MultiSelectDropdown, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, MultiSelectDropdown, Loader } from "@djb25/digit-ui-react-components";
 
 const LocalityModal = ({ t, closeModal, onSubmit, initialValues, tenantId, modalMode }) => {
   const isView = modalMode === "VIEW";

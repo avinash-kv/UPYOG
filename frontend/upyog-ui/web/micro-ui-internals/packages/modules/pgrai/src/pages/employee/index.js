@@ -1,4 +1,4 @@
-import { AppContainer, BackButton, PrivateRoute, BreadCrumb } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, BackButton, PrivateRoute, BreadCrumb } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { Route, useLocation, Routes } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -17,7 +17,6 @@ const EmployeeApp = () => {
     },
   };
 
- 
   const ComplaintDetails = Digit?.ComponentRegistryService?.getComponent("PGRAIApplicationDetails");
   const PGRAICreate = Digit?.ComponentRegistryService?.getComponent("PGRAICreate");
   return (
@@ -25,9 +24,16 @@ const EmployeeApp = () => {
       <AppContainer>
         <BackButton className="pgrai-index-action-btn">Back</BackButton>
         <Routes>
-          <Route path= "complaint/create/*" element={<PrivateRoute><PGRAICreate /></PrivateRoute>} />
           <Route
-            path= "inbox/*"
+            path="complaint/create/*"
+            element={
+              <PrivateRoute>
+                <PGRAICreate />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="inbox/*"
             element={
               <PrivateRoute>
                 <Inbox
@@ -41,7 +47,14 @@ const EmployeeApp = () => {
               </PrivateRoute>
             }
           />
-          <Route path= "complaint-details/:id" element={<PrivateRoute><ComplaintDetails /></PrivateRoute>} />
+          <Route
+            path="complaint-details/:id"
+            element={
+              <PrivateRoute>
+                <ComplaintDetails />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </AppContainer>
     </span>

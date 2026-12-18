@@ -1,4 +1,4 @@
-import { DownwardArrow, Loader, Rating, RemoveableTag,  UpwardArrow, Table } from "@nudmcdgnpm/digit-ui-react-components";
+import { DownwardArrow, Loader, Rating, RemoveableTag, UpwardArrow, Table } from "@djb25/digit-ui-react-components";
 import { differenceInCalendarDays, subYears } from "date-fns";
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,12 +14,14 @@ const InsightView = ({ rowValue, insight, t, isFinance }) => {
   return (
     <span>
       {rowValue}
-      {!(isFinance) && <div>
-      {` `}
-      {/* {insight >= 0 ? ArrowUpwardElement() : ArrowDownwardElement()} */}
-      {` `}
-      {/* {isNaN(insight) ? `0%` : `${Digit.Utils.dss.formatter(Math.abs(insight), "number", "Lac", true, t)}%`} */}
-      </div>}
+      {!isFinance && (
+        <div>
+          {` `}
+          {/* {insight >= 0 ? ArrowUpwardElement() : ArrowDownwardElement()} */}
+          {` `}
+          {/* {isNaN(insight) ? `0%` : `${Digit.Utils.dss.formatter(Math.abs(insight), "number", "Lac", true, t)}%`} */}
+        </div>
+      )}
     </span>
   );
 };
@@ -72,23 +74,23 @@ const CustomTable = ({ data = {}, onSearch, setChartData, setChartDenomination, 
     // Get the current year and calculate the last three financial years dynamically
     const currentYear = new Date().getFullYear();
     const lastThreeYears = [
-      `${currentYear - 1}-${currentYear}`,    // 2023-2024
+      `${currentYear - 1}-${currentYear}`, // 2023-2024
       `${currentYear - 2}-${currentYear - 1}`, // 2022-2023
-      `${currentYear}-${currentYear + 1}`  // 2024-2025
+      `${currentYear}-${currentYear + 1}`, // 2024-2025
     ];
 
     // Iterate over the data array
-    data.forEach(item => {
-        lastThreeYears.forEach(year => {
-            // Check if the year is missing in the object, if so, add it with value 0
-            if (!item[year]) {
-                item[year] = 0;
-            }
-        });
+    data.forEach((item) => {
+      lastThreeYears.forEach((year) => {
+        // Check if the year is missing in the object, if so, add it with value 0
+        if (!item[year]) {
+          item[year] = 0;
+        }
+      });
     });
 
     return data;
-};
+  };
 
   useEffect(() => {
     const { id } = data;
@@ -151,22 +153,19 @@ const CustomTable = ({ data = {}, onSearch, setChartData, setChartDenomination, 
         acc[t(`DSS_HEADER_${Digit.Utils.locale.getTransformedLocale(row?.name)}`)] =
           insight !== null ? { value: cellValue, insight } : row?.name === "S.N." ? id + 1 : cellValue;
         acc["key"] = rows?.headerName;
-        console.log("accacc",acc)
+        console.log("accacc", acc);
         return acc;
       }, {});
     });
   }, [response, lastYearResponse]);
- 
 
   useEffect(() => {
     if (tableData) {
-      if(window.location.href.includes("national-propertytax") && tableData?.[0]?.State =="Jharkhand")
-      {
+      if (window.location.href.includes("national-propertytax") && tableData?.[0]?.State == "Jharkhand") {
         const updatedData = addMissingFinancialYears(tableData);
 
-
         const result = updatedData?.map((row) => {
-          console.log("tableDatatableData",tableData)
+          console.log("tableDatatableData", tableData);
           return Object.keys(row).reduce((acc, key) => {
             if (key === "key") return acc;
             acc[key] = typeof row?.[key] === "object" ? row?.[key]?.value : row?.[key];
@@ -174,10 +173,8 @@ const CustomTable = ({ data = {}, onSearch, setChartData, setChartDenomination, 
           }, {});
         });
         setChartData(result);
-      }
-      else {
+      } else {
         const result = tableData?.map((row) => {
-
           return Object.keys(row).reduce((acc, key) => {
             if (key === "key") return acc;
             acc[key] = typeof row?.[key] === "object" ? row?.[key]?.value : row?.[key];
@@ -186,14 +183,12 @@ const CustomTable = ({ data = {}, onSearch, setChartData, setChartDenomination, 
         });
         setChartData(result);
       }
-   
     } else {
       const result = [];
       setChartData(result);
     }
   }, [tableData]);
 
- 
   const filterValue = useCallback((rows, id, filterValue = "") => {
     return rows.filter((row) => {
       const res = Object.keys(row?.values).find((key) => {
@@ -248,7 +243,7 @@ const CustomTable = ({ data = {}, onSearch, setChartData, setChartDenomination, 
     return t(code);
   };
 
-  const getDrilldownCharts = (value, filterKey, label, filters = []) => {   
+  const getDrilldownCharts = (value, filterKey, label, filters = []) => {
     if (response?.responseData?.drillDownChartId && response?.responseData?.drillDownChartId !== "none") {
       let currentValue = value;
       if (filterKey === "tenantId") {
@@ -293,8 +288,11 @@ const CustomTable = ({ data = {}, onSearch, setChartData, setChartDenomination, 
     return (originalRow, rowIndex, columns) => {
       const cellValue = originalRow?.[name];
       if (plot?.symbol === "amount") {
-        return typeof cellValue === "object" 
-          ? { value: Digit.Utils.dss.formatter(convertDenomination(cellValue?.value), "number", "Lac", true, t, isFinance ? true : true), insight: cellValue?.insight }
+        return typeof cellValue === "object"
+          ? {
+              value: Digit.Utils.dss.formatter(convertDenomination(cellValue?.value), "number", "Lac", true, t, isFinance ? true : true),
+              insight: cellValue?.insight,
+            }
           : String(Digit.Utils.dss.formatter(convertDenomination(cellValue), "number", "Lac", true, t, isFinance ? true : true));
       } else if (plot?.symbol === "number" || plot?.symbol === "percentage") {
         return typeof cellValue === "object"
@@ -332,154 +330,147 @@ const CustomTable = ({ data = {}, onSearch, setChartData, setChartDenomination, 
 
   const tableColumns = useMemo(() => {
     // const columns = response?.responseData?.data?.find((row) =>!!row);
-let columns=[]
-if(chartKey == "xptFyByStatesv3")
-{
-   columns= {
-    "headerName": "",
-    "headerValue": 5,
-    "headerSymbol": null,
-    "insight": null,
-    "plots": [
-        {
-            "label": "5",
-            "name": "S.N.",
-            "value": null,
-            "strValue": null,
-            "symbol": "text"
-        },
-        {
-            "label": "",
-            "name": "State",
-            "value": null,
-            "strValue": null,
-            "symbol": "text"
-        },
-       
-        {
-            "label": null,
-            "name": "2022-23",
-            "value": "",
-            "strValue": null,
-            "symbol": "number"
-        },
-        {
-            "label": null,
-            "name": "2023-24",
-            "value": "",
-            "strValue": null,
-            "symbol": "number"
-        },
-        {
-          "label": null,
-          "name": "2024-25",
-          "value": "",
-          "strValue": null,
-          "symbol": "number"
+    let columns = [];
+    if (chartKey == "xptFyByStatesv3") {
+      columns = {
+        headerName: "",
+        headerValue: 5,
+        headerSymbol: null,
+        insight: null,
+        plots: [
+          {
+            label: "5",
+            name: "S.N.",
+            value: null,
+            strValue: null,
+            symbol: "text",
+          },
+          {
+            label: "",
+            name: "State",
+            value: null,
+            strValue: null,
+            symbol: "text",
+          },
+
+          {
+            label: null,
+            name: "2022-23",
+            value: "",
+            strValue: null,
+            symbol: "number",
+          },
+          {
+            label: null,
+            name: "2023-24",
+            value: "",
+            strValue: null,
+            symbol: "number",
+          },
+          {
+            label: null,
+            name: "2024-25",
+            value: "",
+            strValue: null,
+            symbol: "number",
+          },
+        ],
+      };
+    } else if (chartKey == "xptFyByUlbv3") {
+      columns = {
+        headerName: "",
+        headerValue: 5,
+        headerSymbol: null,
+        insight: null,
+        plots: [
+          {
+            label: "5",
+            name: "S.N.",
+            value: null,
+            strValue: null,
+            symbol: "text",
+          },
+          {
+            label: "",
+            name: "Ulb",
+            value: null,
+            strValue: null,
+            symbol: "text",
+          },
+
+          {
+            label: null,
+            name: "2022-23",
+            value: "",
+            strValue: null,
+            symbol: "number",
+          },
+          {
+            label: null,
+            name: "2023-24",
+            value: "",
+            strValue: null,
+            symbol: "number",
+          },
+          {
+            label: null,
+            name: "2024-25",
+            value: "",
+            strValue: null,
+            symbol: "number",
+          },
+        ],
+      };
+    } else if (chartKey == "xptFyByWardv3") {
+      columns = {
+        headerName: "",
+        headerValue: 5,
+        headerSymbol: null,
+        insight: null,
+        plots: [
+          {
+            label: "5",
+            name: "S.N.",
+            value: null,
+            strValue: null,
+            symbol: "text",
+          },
+          {
+            label: "",
+            name: "Ward",
+            value: null,
+            strValue: null,
+            symbol: "text",
+          },
+          {
+            label: null,
+            name: "2022-23",
+            value: "",
+            strValue: null,
+            symbol: "number",
+          },
+          {
+            label: null,
+            name: "2023-24",
+            value: "",
+            strValue: null,
+            symbol: "number",
+          },
+          {
+            label: null,
+            name: "2024-25",
+            value: "",
+            strValue: null,
+            symbol: "number",
+          },
+        ],
+      };
+    } else {
+      columns = response?.responseData?.data?.find((row) => !!row);
+      if (columns?.plots?.length == 13) {
+        columns?.plots?.splice(3, 6);
       }
-    ]
-  }
-  
-}else if (chartKey == "xptFyByUlbv3")
-{
-  columns= {
-    "headerName": "",
-    "headerValue": 5,
-    "headerSymbol": null,
-    "insight": null,
-    "plots": [
-        {
-            "label": "5",
-            "name": "S.N.",
-            "value": null,
-            "strValue": null,
-            "symbol": "text"
-        },
-        {
-            "label": "",
-            "name": "Ulb",
-            "value": null,
-            "strValue": null,
-            "symbol": "text"
-        },
-      
-        {
-            "label": null,
-            "name": "2022-23",
-            "value": "",
-            "strValue": null,
-            "symbol": "number"
-        },
-        {
-            "label": null,
-            "name": "2023-24",
-            "value": "",
-            "strValue": null,
-            "symbol": "number"
-        },
-        {
-          "label": null,
-          "name": "2024-25",
-          "value": "",
-          "strValue": null,
-          "symbol": "number"
-      }
-    ]
-  }
-}
-else if (chartKey == "xptFyByWardv3")
-{
-  columns= {
-    "headerName": "",
-    "headerValue": 5,
-    "headerSymbol": null,
-    "insight": null,
-    "plots": [
-        {
-            "label": "5",
-            "name": "S.N.",
-            "value": null,
-            "strValue": null,
-            "symbol": "text"
-        },
-        {
-            "label": "",
-            "name": "Ward",
-            "value": null,
-            "strValue": null,
-            "symbol": "text"
-        },
-        {
-            "label": null,
-            "name": "2022-23",
-            "value": "",
-            "strValue": null,
-            "symbol": "number"
-        },
-        {
-            "label": null,
-            "name": "2023-24",
-            "value": "",
-            "strValue": null,
-            "symbol": "number"
-        },
-        {
-          "label": null,
-          "name": "2024-25",
-          "value": "",
-          "strValue": null,
-          "symbol": "number"
-      },
-    ]
-  }
-}
-else {
- columns = response?.responseData?.data?.find((row) =>!!row);
- if(columns?.plots?.length == 13)
- {
-  columns?.plots?.splice(3,6)
- }
-}
+    }
     return columns?.plots
       ?.filter((plot) => plot?.name !== "TankCapacity")
       .map((plot, index) => ({
@@ -511,7 +502,7 @@ else {
                     cellValue?.includes("DSS_TB_") ? row?.original?.key : cellValue,
                     filter?.key,
                     t(`DSS_HEADER_${Digit.Utils.locale.getTransformedLocale(plot?.name)}`),
-                    response?.responseData?.filter
+                    response?.responseData?.filter,
                   )
                 }
               >
@@ -559,9 +550,7 @@ else {
   }
   return (
     <div className="dss-custom-table-fullwidth">
-      { !(isFinance) && <span className={`${"dss-table-subheader"} dss-custom-pie-chart-wrapper`}>
-        {t("DSS_CMN_TABLE_INFO")}
-      </span> }
+      {!isFinance && <span className={`${"dss-table-subheader"} dss-custom-pie-chart-wrapper`}>{t("DSS_CMN_TABLE_INFO")}</span>}
       {filterStack?.length > 1 && (
         <div className="tag-container">
           <span className="dss-custom-pie-chart-top-spacing">{t("DSS_FILTERS_APPLIED")}: </span>
@@ -572,14 +561,12 @@ else {
                 text={`${filter?.label}: ${t(`DSS_TB_${Digit.Utils.locale.getTransformedLocale(filter?.name)}`)}`}
                 onClick={() => removeULB(id)}
               />
-            ) : null
+            ) : null,
           )}
         </div>
       )}
       {filterStack?.length > 2 && data?.showOptionalInfo && (
-        <span className={`${"dss-table-subheader"} dss-custom-table-required-asterisk`}>
-          {t(data?.optionalInfo)}
-        </span>
+        <span className={`${"dss-table-subheader"} dss-custom-table-required-asterisk`}>{t(data?.optionalInfo)}</span>
       )}
 
       {!tableColumns || !tableData ? (

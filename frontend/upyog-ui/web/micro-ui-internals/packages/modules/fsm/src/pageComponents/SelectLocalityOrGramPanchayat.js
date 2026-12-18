@@ -1,4 +1,4 @@
-import { CardLabel, Dropdown, FormStep, LabelFieldPair, TextInput } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, Dropdown, FormStep, LabelFieldPair, TextInput } from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useEffect, useState, useRef } from "react";
 import { useForm } from "react-hook-form";

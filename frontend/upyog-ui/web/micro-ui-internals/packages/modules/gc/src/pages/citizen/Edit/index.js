@@ -1,4 +1,4 @@
-import { Loader, Timeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Timeline } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -10,7 +10,7 @@ import GCAcknowledgement from "../Create/GCAcknowledgement";
 
 /**
  * GCEdIt Component — GC Edit Wizard
- * 
+ *
  * Handles the edit flow for an existing GC application in an editable status.
  * Flow:
  *  - Reads applicationNo from URL params
@@ -18,7 +18,7 @@ import GCAcknowledgement from "../Create/GCAcknowledgement";
  *  - Pre-fills the wizard form using session storage
  *  - Submits updated payload via GC update service
  *  - Handles workflow actions (resubmit via "EDIT" action) for applications in "EDIT_APPLICATION" status
- * 
+ *
  * Reuses the same wizard config and check/acknowledgement pages from the create flow.
  */
 const GCEdIt = () => {
@@ -29,33 +29,27 @@ const GCEdIt = () => {
   const stateId = Digit.ULBService.getStateId();
 
   const { applicationNo: applicationNoParam } = useParams();
-  const applicationNo = useMemo(
-    () => decodeURIComponent(applicationNoParam || ""),
-    [applicationNoParam]
-  );
+  const applicationNo = useMemo(() => decodeURIComponent(applicationNoParam || ""), [applicationNoParam]);
 
-  const tenantId =
-    Digit.ULBService.getCitizenCurrentTenant(true) || Digit.ULBService.getCurrentTenantId();
+  const tenantId = Digit.ULBService.getCitizenCurrentTenant(true) || Digit.ULBService.getCurrentTenantId();
 
-  const { data: commonFieldsData, isLoading: isCommonLoading } = Digit.Hooks.pt.useMDMS(
-    stateId,
-    "PropertyTax",
-    "CommonFieldsConfig"
-  );
+  const { data: commonFieldsData, isLoading: isCommonLoading } = Digit.Hooks.pt.useMDMS(stateId, "PropertyTax", "CommonFieldsConfig");
 
-  const { data: gcData, isLoading: isSearchLoading } = Digit.Hooks.gc.useGCSearch({
-    tenantId,
-    data: {
-      searchCriteriaGarbageAccount: {
-        applicationNumber: [applicationNo],
+  const { data: gcData, isLoading: isSearchLoading } = Digit.Hooks.gc.useGCSearch(
+    {
+      tenantId,
+      data: {
+        searchCriteriaGarbageAccount: {
+          applicationNumber: [applicationNo],
+        },
       },
+      filters: { applicationNumber: [applicationNo] },
     },
-    filters: { applicationNumber: [applicationNo] },
-  }, { enabled: !!applicationNo, cacheTime: 0, staleTime: 0 });
+    { enabled: !!applicationNo, cacheTime: 0, staleTime: 0 },
+  );
 
   const applicationList = gcData?.garbageAccounts || gcData?.GarbageApplications || gcData?.data || [];
   const application = applicationList.length > 0 ? applicationList[0] : null;
-
 
   // IMPORTANT: keep wizard logic identical to Create, but with a different session storage key
   const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage("GC_Edit", {});
@@ -99,8 +93,7 @@ const GCEdIt = () => {
 
     let redirectWithHistory = (to, state) => navigate(to, state != null ? { state } : undefined);
     if (skipStep) {
-      redirectWithHistory = (to, state) =>
-        navigate(to, state != null ? { replace: true, state } : { replace: true });
+      redirectWithHistory = (to, state) => navigate(to, state != null ? { replace: true, state } : { replace: true });
     }
 
     if (isAddMultiple) {
@@ -136,8 +129,7 @@ const GCEdIt = () => {
   const handleSubmit = async () => {
     try {
       const formdata = GCAPIToFormData(application, params);
-      const applicationStatus =
-        application?.applicationStatus || application?.status || application?.grbgApplication?.status;
+      const applicationStatus = application?.applicationStatus || application?.status || application?.grbgApplication?.status;
 
       // Persist the edited form first. The garbage-service deliberately treats
       // workflow-only requests separately and reloads the account from storage.
@@ -221,16 +213,21 @@ const GCEdIt = () => {
       <Routes>
         {config.map((routeObj, index) => {
           const { component, texts, inputs, key, additionaFields } = routeObj;
-          const Component =
-            typeof component === "string"
-              ? Digit.ComponentRegistryService.getComponent(component)
-              : component;
+          const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
 
           return (
             <Route
               path={`${routeObj.route}`}
               key={index}
-              element={<Component config={{ texts, inputs, key, additionaFields }} onSelect={handleSelect} t={t} formData={params} renewApplication={application} />}
+              element={
+                <Component
+                  config={{ texts, inputs, key, additionaFields }}
+                  onSelect={handleSelect}
+                  t={t}
+                  formData={params}
+                  renewApplication={application}
+                />
+              }
             />
           );
         })}

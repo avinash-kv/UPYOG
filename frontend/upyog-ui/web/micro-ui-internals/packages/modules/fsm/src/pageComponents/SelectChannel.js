@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Loader, Dropdown, LabelFieldPair, CardLabel } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Dropdown, LabelFieldPair, CardLabel } from "@djb25/digit-ui-react-components";
 import { useLocation } from "react-router-dom";
 
 const SelectChannel = ({ t, config, onSelect, formData = {}, userType, isInline }) => {

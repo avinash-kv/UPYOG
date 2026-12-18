@@ -1,4 +1,4 @@
-import { EmployeeModuleCard, WSICon } from "@nudmcdgnpm/digit-ui-react-components";
+import { EmployeeModuleCard, WSICon } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 

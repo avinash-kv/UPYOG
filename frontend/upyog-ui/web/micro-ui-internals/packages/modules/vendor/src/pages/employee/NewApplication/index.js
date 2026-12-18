@@ -1,5 +1,5 @@
 import React from "react";
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { Navigate, Route, Routes, useLocation, useNavigate, useMatch } from "react-router-dom";
@@ -63,12 +63,7 @@ const VENDOREMPCreate = ({ parentRoute }) => {
     navigate(nextPage, { replace: skipStep });
   };
 
-  if (
-    params &&
-    Object.keys(params).length > 0 &&
-    window.location.href.includes("/info") &&
-    sessionStorage.getItem("docReqScreenByBack") !== "true"
-  ) {
+  if (params && Object.keys(params).length > 0 && window.location.href.includes("/info") && sessionStorage.getItem("docReqScreenByBack") !== "true") {
     clearParams();
     queryClient.invalidateQueries({ queryKey: ["VEN_CREATE"] });
   }
@@ -127,14 +122,7 @@ const VENDOREMPCreate = ({ parentRoute }) => {
             path={routeObj.route}
             key={index}
             element={
-              <Component
-                config={{ texts, inputs, key }}
-                onSelect={handleSelect}
-                onSkip={handleSkip}
-                t={t}
-                formData={params}
-                onAdd={handleMultiple}
-              />
+              <Component config={{ texts, inputs, key }} onSelect={handleSelect} onSkip={handleSkip} t={t} formData={params} onAdd={handleMultiple} />
             }
           />
         );

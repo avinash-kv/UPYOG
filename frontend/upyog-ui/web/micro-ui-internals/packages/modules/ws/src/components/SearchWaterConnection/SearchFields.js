@@ -1,5 +1,5 @@
 import React, { Fragment } from "react";
-import { TextInput, SubmitBar, SearchField, MobileNumber } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, SubmitBar, SearchField, MobileNumber } from "@djb25/digit-ui-react-components";
 
 const SearchFields = ({ register, control, reset, tenantId, t, hideSubmitButton = false }) => {
   const propsForMobileNumber = {

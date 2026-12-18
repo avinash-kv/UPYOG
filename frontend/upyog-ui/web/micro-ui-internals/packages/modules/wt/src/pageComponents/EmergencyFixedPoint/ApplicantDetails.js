@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FormStep, TextInput, CardLabel, MobileNumber, RadioButtons, Dropdown } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep, TextInput, CardLabel, MobileNumber, RadioButtons, Dropdown } from "@djb25/digit-ui-react-components";
 
 const EmergencyFixedPointApplicantDetails = ({ t, config, onSelect, formData }) => {
   const user = Digit.UserService.getUser().info;

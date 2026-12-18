@@ -1,7 +1,7 @@
-import { Dropdown, UploadFile } from "@nudmcdgnpm/digit-ui-react-components";
+import { Dropdown, UploadFile } from "@djb25/digit-ui-react-components";
 import React from "react";
 
-// modal config for employee workflow actions in inbox and application overview pages. 
+// modal config for employee workflow actions in inbox and application overview pages.
 // This config is used to render the modal for workflow actions like approve, reject, send back etc.
 //  It takes the action as a prop and renders the appropriate fields based on the action. It also handles the file upload functionality for the workflow actions.
 export const ModalConfig = ({
@@ -20,7 +20,6 @@ export const ModalConfig = ({
   if (action?.action == "SENDBACKTOCITIZEN" || action?.action == "APPROVE" || action?.action == "REJECT" || action?.action == "SENDBACK")
     checkCondtions = false;
   if (action.isTerminateState) checkCondtions = false;
-
 
   return {
     label: {

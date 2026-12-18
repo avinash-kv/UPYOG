@@ -1,7 +1,7 @@
-import React from 'react';
-import { Modal, CardLabel, CardLabelDesc, CardSubHeader } from "@nudmcdgnpm/digit-ui-react-components";
+import React from "react";
+import { Modal, CardLabel, CardLabelDesc, CardSubHeader } from "@djb25/digit-ui-react-components";
 
-import styles from '../utils/styles';
+import styles from "../utils/styles";
 
 const CloseIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#FFFFFF">
@@ -16,7 +16,6 @@ const CloseBtn = ({ onClick }) => (
   </div>
 );
 
-
 const MODAL_HIDDEN_ACTIONS = {
   actionCancelLabel: null,
   actionCancelOnSubmit: null,
@@ -26,10 +25,10 @@ const MODAL_HIDDEN_ACTIONS = {
   actionSingleSubmit: null,
 };
 
-function parseTermsToList(text = '') {
+function parseTermsToList(text = "") {
   return text
-    .split('\n')
-    .filter((line) => line.trim() !== '')
+    .split("\n")
+    .filter((line) => line.trim() !== "")
     .map((line, index) => (
       <li key={index} className="venue-tc-item">
         {line.trim()}
@@ -37,37 +36,32 @@ function parseTermsToList(text = '') {
     ));
 }
 
-
-
 const VenueDetails = ({ venueData, setShowDetails, t }) => {
   if (!venueData) return null;
 
   const VENUE_FIELDS = [
-    { label: t("CHB_VENUE_NAME"), key: 'value' },
-    { label: t("CHB_GEO_LOCATION"), key: 'geoLocation' },
-    { label: t("CHB_ADDRESS"), key: 'address' },
-    { label: t("CHB_CONTACT"), key: 'contactDetails' },
-    { label: t("CHB_DESCRIPTION"), key: 'venueDescription' },
+    { label: t("CHB_VENUE_NAME"), key: "value" },
+    { label: t("CHB_GEO_LOCATION"), key: "geoLocation" },
+    { label: t("CHB_ADDRESS"), key: "address" },
+    { label: t("CHB_CONTACT"), key: "contactDetails" },
+    { label: t("CHB_DESCRIPTION"), key: "venueDescription" },
   ];
-
 
   return (
     /* can't use className here, Modal prop expects object */
     <Modal
-      headerBarMain={
-        <CardSubHeader style={styles.headerTitle}>{t("CHB_VENUE_DETAILS")}</CardSubHeader>
-      }
+      headerBarMain={<CardSubHeader style={styles.headerTitle}>{t("CHB_VENUE_DETAILS")}</CardSubHeader>}
       headerBarEnd={<CloseBtn onClick={() => setShowDetails(false)} />}
       popupStyles={styles.popup}
       headerBarMainStyle={styles.headerBar}
-      popupModuleActionBarStyles={{ display: 'none' }}
-      popupModuleMianStyles={{ padding: '10px' }}
+      popupModuleActionBarStyles={{ display: "none" }}
+      popupModuleMianStyles={{ padding: "10px" }}
       isOpen
       onClose={() => setShowDetails(false)}
       hideSubmit
       {...MODAL_HIDDEN_ACTIONS}
       error={null}
-      setError={() => { }}
+      setError={() => {}}
       formId="venueDetailsModal"
       isDisabled={false}
       isOBPSFlow={false}
@@ -83,9 +77,7 @@ const VenueDetails = ({ venueData, setShowDetails, t }) => {
         </div>
         <CardLabel className="venue-tc-label">{t("CHB_TERMS_AND_CONDITIONS")}</CardLabel>
         <CardLabelDesc>
-          <ul>
-            {parseTermsToList(venueData.termsAndCondition)}
-          </ul>
+          <ul>{parseTermsToList(venueData.termsAndCondition)}</ul>
         </CardLabelDesc>
       </div>
     </Modal>

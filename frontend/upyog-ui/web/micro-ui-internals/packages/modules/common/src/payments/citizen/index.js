@@ -1,6 +1,6 @@
 import React from "react";
 import { Route, Routes } from "react-router-dom";
-import { PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { PrivateRoute } from "@djb25/digit-ui-react-components";
 import PayersDetails from "./payers-details";
 
 import { MyBills } from "./bills";
@@ -15,10 +15,7 @@ const CitizenPayment = ({ stateCode, cityCode, moduleCode }) => {
     <React.Fragment>
       <div className="bills-citizen-wrapper">
         <Routes>
-          <Route
-            path={`my-bills/:businessService/*`}
-            element={<MyBills stateCode={stateCode} />}
-          />
+          <Route path={`my-bills/:businessService/*`} element={<MyBills stateCode={stateCode} />} />
           <Route
             path={`billDetails/:businessService/:consumerCode/:paymentAmt`}
             element={<PayersDetails {...commonProps} stateCode={stateCode} basePath={currentPath} />}
@@ -31,14 +28,8 @@ const CitizenPayment = ({ stateCode, cityCode, moduleCode }) => {
             path={`collect/:businessService/:consumerCode/:tenantId`}
             element={<SelectPaymentType {...commonProps} stateCode={stateCode} basePath={currentPath} />}
           />
-          <Route
-            path={`success/:businessService/:consumerCode/:tenantId`}
-            element={<SuccessfulPayment {...commonProps} />}
-          />
-          <Route
-            path={`failure`}
-            element={<FailedPayment {...commonProps} />}
-          />
+          <Route path={`success/:businessService/:consumerCode/:tenantId`} element={<SuccessfulPayment {...commonProps} />} />
+          <Route path={`failure`} element={<FailedPayment {...commonProps} />} />
         </Routes>
       </div>
     </React.Fragment>

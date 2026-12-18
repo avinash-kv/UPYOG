@@ -1,4 +1,4 @@
-import { PrivateRoute,BreadCrumb,AppContainer,BackButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { PrivateRoute, BreadCrumb, AppContainer, BackButton } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, Routes, Route } from "react-router-dom";
@@ -20,7 +20,6 @@ const EmployeeApp = ({ path, url, userType }) => {
       services: ["asset-create"],
       applicationStatus: [],
       locality: [],
-
     },
   };
 
@@ -28,7 +27,7 @@ const EmployeeApp = ({ path, url, userType }) => {
     const { t } = useTranslation();
     const search = useLocation().search;
     const fromScreen = new URLSearchParams(search).get("from") || null;
-    const { from : fromScreen2 } = Digit.Hooks.useQueryParams();
+    const { from: fromScreen2 } = Digit.Hooks.useQueryParams();
     const crumbs = [
       {
         path: "/upyog-ui/employee",
@@ -41,10 +40,15 @@ const EmployeeApp = ({ path, url, userType }) => {
         show: location.pathname.includes("asset/assetservice/inbox") ? false : false,
       },
     ];
-    return <BreadCrumb style={isMobile?{display:"flex"}:{margin: "0 0 4px", color:"#000000" }}  spanStyle={{maxWidth:"min-content"}} crumbs={crumbs} />;
-  }
+    return (
+      <BreadCrumb
+        style={isMobile ? { display: "flex" } : { margin: "0 0 4px", color: "#000000" }}
+        spanStyle={{ maxWidth: "min-content" }}
+        crumbs={crumbs}
+      />
+    );
+  };
 
-  
   const NewAssetAssignApplication = Digit?.ComponentRegistryService?.getComponent("AssignAssetApplication");
   const DisposeApplication = Digit?.ComponentRegistryService?.getComponent("DisposeApplication");
   const MaintenanceApplication = Digit?.ComponentRegistryService?.getComponent("MaintenanceApplication");
@@ -68,16 +72,29 @@ const EmployeeApp = ({ path, url, userType }) => {
       <React.Fragment>
         <div className="ground-container">
           {!isRes ? (
-            <div style={isNewRegistration ? { marginLeft: "12px", display: "flex", alignItems: "center" } : { marginLeft: "-4px", display: "flex", alignItems: "center" }}>
+            <div
+              style={
+                isNewRegistration
+                  ? { marginLeft: "12px", display: "flex", alignItems: "center" }
+                  : { marginLeft: "-4px", display: "flex", alignItems: "center" }
+              }
+            >
               <BackButton location={location} />
               <span className="assetv2-index-spacing">|</span>
               <AssetBreadCrumbs location={location} />
             </div>
           ) : null}
           <Routes>
-            <Route path={`/*`} element={<PrivateRoute><ASSETV2Links userType={userType} /></PrivateRoute>} />
             <Route
-              path= "assetservice/inbox/*"
+              path={`/*`}
+              element={
+                <PrivateRoute>
+                  <ASSETV2Links userType={userType} />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/inbox/*"
               element={
                 <PrivateRoute>
                   <Inbox
@@ -91,25 +108,151 @@ const EmployeeApp = ({ path, url, userType }) => {
                 </PrivateRoute>
               }
             />
-            <Route path= "assetservice/assign-assets/:id" element={<PrivateRoute><NewAssetAssignApplication /></PrivateRoute>} />
-            <Route path= "assetservice/maintenance-assets/:id" element={<PrivateRoute><MaintenanceApplication /></PrivateRoute>} />
-            <Route path= "assetservice/dispose-assets/:id" element={<PrivateRoute><DisposeApplication /></PrivateRoute>} />
-            <Route path= "assetservice/return-assets/:id" element={<PrivateRoute><NewAssetReturnApplication /></PrivateRoute>} />
-            <Route path= "assetservice/edit/:id" element={<PrivateRoute><EditAsset /></PrivateRoute>} />
-            <Route path= "assetservice/new-assets/*" element={<PrivateRoute><ASSETCreate parentRoute={path} /></PrivateRoute>} />
-            <Route path= "assetservice/application-details/:id" element={<PrivateRoute><ApplicationDetails /></PrivateRoute>} />
-            <Route path= "assetservice/applicationsearch/application-details/:id" element={<PrivateRoute><ApplicationDetails /></PrivateRoute>} />
-            <Route path= "assetservice/assign-response/*" element={<PrivateRoute><Response parentRoute={path} /></PrivateRoute>} />
-            <Route path= "assetservice/maintenance/*" element={<PrivateRoute><Maintenance parentRoute={path} /></PrivateRoute>} />
-            <Route path= "assetservice/edit-maintenance/*" element={<PrivateRoute><EditMaintenance parentRoute={path} /></PrivateRoute>} />
-            <Route path= "assetservice/maintenance-edit/:id" element={<PrivateRoute><EditAssetMaintenance /></PrivateRoute>} />
-            <Route path= "assetservice/asset-dispose-response/*" element={<PrivateRoute><DisposeResponse parentRoute={path} /></PrivateRoute>} />
-            <Route path= "assetservice/asset-process-depreciation-response/*" element={<PrivateRoute><ProcessDepreciationResponse parentRoute={path} /></PrivateRoute>} />
-            <Route path= "assetservice/return-response/*" element={<PrivateRoute><ReturnResponse parentRoute={path} /></PrivateRoute>} />
+            <Route
+              path="assetservice/assign-assets/:id"
+              element={
+                <PrivateRoute>
+                  <NewAssetAssignApplication />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/maintenance-assets/:id"
+              element={
+                <PrivateRoute>
+                  <MaintenanceApplication />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/dispose-assets/:id"
+              element={
+                <PrivateRoute>
+                  <DisposeApplication />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/return-assets/:id"
+              element={
+                <PrivateRoute>
+                  <NewAssetReturnApplication />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/edit/:id"
+              element={
+                <PrivateRoute>
+                  <EditAsset />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/new-assets/*"
+              element={
+                <PrivateRoute>
+                  <ASSETCreate parentRoute={path} />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/application-details/:id"
+              element={
+                <PrivateRoute>
+                  <ApplicationDetails />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/applicationsearch/application-details/:id"
+              element={
+                <PrivateRoute>
+                  <ApplicationDetails />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/assign-response/*"
+              element={
+                <PrivateRoute>
+                  <Response parentRoute={path} />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/maintenance/*"
+              element={
+                <PrivateRoute>
+                  <Maintenance parentRoute={path} />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/edit-maintenance/*"
+              element={
+                <PrivateRoute>
+                  <EditMaintenance parentRoute={path} />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/maintenance-edit/:id"
+              element={
+                <PrivateRoute>
+                  <EditAssetMaintenance />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/asset-dispose-response/*"
+              element={
+                <PrivateRoute>
+                  <DisposeResponse parentRoute={path} />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/asset-process-depreciation-response/*"
+              element={
+                <PrivateRoute>
+                  <ProcessDepreciationResponse parentRoute={path} />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/return-response/*"
+              element={
+                <PrivateRoute>
+                  <ReturnResponse parentRoute={path} />
+                </PrivateRoute>
+              }
+            />
             {/* <Route path= "assetservice/search" element={<PrivateRoute><Search /></PrivateRoute>} /> */}
-            <Route path= "assetservice/my-asset/*" element={<PrivateRoute><SearchApp parentRoute={path} /></PrivateRoute>} />
-            <Route path= "assetservice/report/*" element={<PrivateRoute><SearchReport /></PrivateRoute>} />
-            <Route path= "assetservice/edit-response/*" element={<PrivateRoute><EditResponse parentRoute={path} /></PrivateRoute>} />
+            <Route
+              path="assetservice/my-asset/*"
+              element={
+                <PrivateRoute>
+                  <SearchApp parentRoute={path} />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/report/*"
+              element={
+                <PrivateRoute>
+                  <SearchReport />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="assetservice/edit-response/*"
+              element={
+                <PrivateRoute>
+                  <EditResponse parentRoute={path} />
+                </PrivateRoute>
+              }
+            />
           </Routes>
         </div>
       </React.Fragment>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Card, Header, Loader, PDFSvg, DownloadIcon, ExternalLinkIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Header, Loader, PDFSvg, DownloadIcon, ExternalLinkIcon } from "@djb25/digit-ui-react-components";
 
 const CommonRedirect = () => {
   const { t } = useTranslation();
@@ -74,10 +74,7 @@ const CommonRedirect = () => {
         setError(null);
         const res = await Digit.UploadServices.Filefetch([filestoreId], tenantId);
 
-        let url =
-          res?.data?.fileStoreIds?.[0]?.url ||
-          res?.data?.[filestoreId] ||
-          (typeof res?.data === "string" ? res.data : null);
+        let url = res?.data?.fileStoreIds?.[0]?.url || res?.data?.[filestoreId] || (typeof res?.data === "string" ? res.data : null);
 
         if (!url && res?.data?.fileStoreIds?.[0]?.fileStoreId) {
           url = res?.data?.fileStoreIds?.[0]?.url;
@@ -121,9 +118,7 @@ const CommonRedirect = () => {
         {error ? (
           <div className="tl-cert-error-box">
             <div className="tl-cert-error-icon">!</div>
-            <h3 className="tl-cert-error-title">
-              {t("TL_COMMON_REDIRECT_ERROR_HEADER", "Unable to Load Certificate")}
-            </h3>
+            <h3 className="tl-cert-error-title">{t("TL_COMMON_REDIRECT_ERROR_HEADER", "Unable to Load Certificate")}</h3>
             <p className="tl-cert-error-msg">{error}</p>
             <button onClick={handleDownloadAndOpen} className="tl-cert-retry-btn">
               {t("TL_COMMON_REDIRECT_RETRY", "Try Again")}
@@ -135,13 +130,11 @@ const CommonRedirect = () => {
               <div className="tl-cert-pdf-icon">
                 <PDFSvg width="80px" height="80px" />
               </div>
-              <h3 className="tl-cert-title">
-                {t("TL_ESIGNED_CERTIFICATE_TITLE", "E-Signed Trade License Certificate")}
-              </h3>
+              <h3 className="tl-cert-title">{t("TL_ESIGNED_CERTIFICATE_TITLE", "E-Signed Trade License Certificate")}</h3>
               <p className="tl-cert-desc">
                 {t(
                   "TL_ESIGNED_CERTIFICATE_DESC",
-                  "Click the button below to fetch, open in a new tab, and download your e-signed Trade License certificate."
+                  "Click the button below to fetch, open in a new tab, and download your e-signed Trade License certificate.",
                 )}
               </p>
               {filestoreId && (
@@ -152,11 +145,7 @@ const CommonRedirect = () => {
             </div>
 
             <div className="tl-cert-btn-row">
-              <button
-                onClick={handleDownloadAndOpen}
-                disabled={loading}
-                className="tl-cert-download-btn"
-              >
+              <button onClick={handleDownloadAndOpen} disabled={loading} className="tl-cert-download-btn">
                 {loading ? (
                   <React.Fragment>
                     <Loader className="tl-cert-loader" />

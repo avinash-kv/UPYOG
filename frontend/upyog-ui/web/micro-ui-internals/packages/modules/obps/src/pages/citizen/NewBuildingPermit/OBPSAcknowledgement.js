@@ -1,8 +1,8 @@
-import { Banner, Card, CardText, LinkButton, Loader, Row, StatusTable, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, CardText, LinkButton, Loader, Row, StatusTable, SubmitBar } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import {convertToNocObject, convertToBPAObject, stringReplaceAll} from "../../../utils/index";
+import { convertToNocObject, convertToBPAObject, stringReplaceAll } from "../../../utils/index";
 import getBPAAcknowledgement from "../../../../getBPAAcknowledgement";
 
 const GetActionMessage = (props) => {
@@ -13,8 +13,13 @@ const GetActionMessage = (props) => {
   let getAppAction = sessionStorage.getItem("BPA_SUBMIT_APP") ? JSON.parse(sessionStorage.getItem("BPA_SUBMIT_APP")) : null;
 
   if (props.isSuccess) {
-    if (getAppAction == "BPA_SUBMIT_APP") return !window.location.href.includes("editApplication") ? props?.t(`BPA_SUBMIT_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${stringReplaceAll(bpaStatus," ","_").toUpperCase()}`) : props?.t(`BPA_SUBMIT_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${stringReplaceAll(bpaStatus," ","_").toUpperCase()}`);
-    return !window.location.href.includes("editApplication") ? props?.t(`BPA_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${stringReplaceAll(bpaStatus," ","_").toUpperCase()}`) : props?.t(`BPA_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${stringReplaceAll(bpaStatus," ","_").toUpperCase()}`);
+    if (getAppAction == "BPA_SUBMIT_APP")
+      return !window.location.href.includes("editApplication")
+        ? props?.t(`BPA_SUBMIT_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${stringReplaceAll(bpaStatus, " ", "_").toUpperCase()}`)
+        : props?.t(`BPA_SUBMIT_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${stringReplaceAll(bpaStatus, " ", "_").toUpperCase()}`);
+    return !window.location.href.includes("editApplication")
+      ? props?.t(`BPA_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${stringReplaceAll(bpaStatus, " ", "_").toUpperCase()}`)
+      : props?.t(`BPA_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${stringReplaceAll(bpaStatus, " ", "_").toUpperCase()}`);
   } else if (props.isLoading) {
     return !window.location.href.includes("editApplication") ? props?.t("CS_BPA_APPLICATION_PENDING") : props?.t("CS_BPA_APPLICATION_PENDING");
   } else if (!props.isSuccess) {
@@ -28,9 +33,14 @@ const getCardText = (t, props) => {
   let bpaStatus = bpaData?.status;
   if (bpaBusinessService == "BPA_LOW") bpaBusinessService = "BPA";
   let getAppAction = sessionStorage.getItem("BPA_SUBMIT_APP") ? JSON.parse(sessionStorage.getItem("BPA_SUBMIT_APP")) : null;
-  if (getAppAction == "BPA_SUBMIT_APP") return t(`BPA_SUBMIT_SUB_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${bpaData?.additionalDetails?.typeOfArchitect ? bpaData?.additionalDetails?.typeOfArchitect : "ARCHITECT"}_${stringReplaceAll(bpaStatus," ","_").toUpperCase()}`)
-  return t(`BPA_SUB_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${bpaData?.additionalDetails?.typeOfArchitect ? bpaData?.additionalDetails?.typeOfArchitect : "ARCHITECT"}_${stringReplaceAll(bpaStatus," ","_").toUpperCase()}`)
-}
+  if (getAppAction == "BPA_SUBMIT_APP")
+    return t(
+      `BPA_SUBMIT_SUB_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${bpaData?.additionalDetails?.typeOfArchitect ? bpaData?.additionalDetails?.typeOfArchitect : "ARCHITECT"}_${stringReplaceAll(bpaStatus, " ", "_").toUpperCase()}`,
+    );
+  return t(
+    `BPA_SUB_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${bpaData?.additionalDetails?.typeOfArchitect ? bpaData?.additionalDetails?.typeOfArchitect : "ARCHITECT"}_${stringReplaceAll(bpaStatus, " ", "_").toUpperCase()}`,
+  );
+};
 
 const rowContainerStyle = {
   padding: "4px 0px",
@@ -40,8 +50,10 @@ const rowContainerStyle = {
 const getApplicationNoLabel = (props) => {
   let bpaBusinessService = props?.BPA?.[0]?.businessService ? props?.BPA?.[0]?.businessService : "BPA";
   if (bpaBusinessService == "BPA_LOW") bpaBusinessService = "BPA";
-  return bpaBusinessService == "BPA" ? props?.t("BPA_PERMIT_APPLICATION_NUMBER_LABEL") : props?.t("BPA_OCCUPANCY_CERTIFICATE_APPLICATION_NUMBER_LABEL")
-}
+  return bpaBusinessService == "BPA"
+    ? props?.t("BPA_PERMIT_APPLICATION_NUMBER_LABEL")
+    : props?.t("BPA_OCCUPANCY_CERTIFICATE_APPLICATION_NUMBER_LABEL");
+};
 
 const BannerPicker = (props) => {
   return (
@@ -50,7 +62,7 @@ const BannerPicker = (props) => {
       applicationNumber={props.data?.BPA?.[0]?.applicationNo}
       info={props.isSuccess ? getApplicationNoLabel(props) : ""}
       successful={props.isSuccess}
-      headerStyles={{fontSize: "32px"}}
+      headerStyles={{ fontSize: "32px" }}
     />
   );
 };
@@ -60,18 +72,12 @@ const OBPSAcknowledgement = ({ data, onSuccess }) => {
   const [planLink, setPlanLink] = useState("");
   const [mutationHappened, setMutationHappened] = React.useState(false);
   const tenantId = Digit.ULBService.getCurrentTenantId();
-  const mutation = Digit.Hooks.obps.useObpsAPI(
-    data?.address?.city ? data.address?.city?.code : tenantId,
-    true
-  ); 
-  const mutation1 = Digit.Hooks.obps.useObpsAPI(
-    data?.address?.city ? data.address?.city?.code : tenantId,
-    false
-  );
-   const { data: storeData } = Digit.Hooks.useStore.getInitData();
+  const mutation = Digit.Hooks.obps.useObpsAPI(data?.address?.city ? data.address?.city?.code : tenantId, true);
+  const mutation1 = Digit.Hooks.obps.useObpsAPI(data?.address?.city ? data.address?.city?.code : tenantId, false);
+  const { data: storeData } = Digit.Hooks.useStore.getInitData();
   const { tenants } = storeData || {};
-  sessionStorage.removeItem("Digit_OBPS_PT")
-  
+  sessionStorage.removeItem("Digit_OBPS_PT");
+
   useEffect(() => {
     const timer = setTimeout(() => {
       if (!mutation1.isPending && !mutation1.isSuccess && !mutationHappened) {
@@ -79,19 +85,18 @@ const OBPSAcknowledgement = ({ data, onSuccess }) => {
           setMutationHappened(true);
           let tenantid = data?.address?.city ? data.address?.city?.code : tenantId;
           data.tenantId = tenantid;
-          let formdata ={};
+          let formdata = {};
           data?.nocDocuments?.NocDetails?.map((noc) => {
-            formdata = convertToNocObject(noc,data);
+            formdata = convertToNocObject(noc, data);
             mutation.mutate(formdata, {
-                onSuccess,
-              });
-          })
+              onSuccess,
+            });
+          });
           formdata = convertToBPAObject(data);
           mutation1.mutate(formdata, {
             onSuccess,
           });
-        } catch (err) {
-        }
+        } catch (err) {}
       }
     }, 0);
     return () => clearTimeout(timer);
@@ -120,7 +125,7 @@ const OBPSAcknowledgement = ({ data, onSuccess }) => {
 
   const handleDownloadPdf = async () => {
     const Property = data;
-    const tenantInfo  = tenants.find((tenant) => tenant.code === Property.tenantId);
+    const tenantInfo = tenants.find((tenant) => tenant.code === Property.tenantId);
     const acknowledgementData = await getBPAAcknowledgement(Property, tenantInfo, t);
     Digit.Utils.pdf.generate(acknowledgementData);
   };
@@ -130,16 +135,16 @@ const OBPSAcknowledgement = ({ data, onSuccess }) => {
   ) : (
     <Card>
       <BannerPicker t={t} data={mutation1.data} isSuccess={mutation1.isSuccess} isLoading={mutation1.isIdle || mutation1.isPending} />
-      {mutation1.isSuccess && <CardText>{getCardText(t,mutation1.data)}</CardText>}
+      {mutation1.isSuccess && <CardText>{getCardText(t, mutation1.data)}</CardText>}
       {!mutation1.isSuccess && <CardText>{t("CS_FILE_PROPERTY_FAILED_RESPONSE")}</CardText>}
       <Link to="/upyog-ui/citizen">
         <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
       </Link>
-     
+
       {mutation1.isSuccess && (
         <>
           <div className="obps-building-plan-scrutiny-top-spacing">
-            <SubmitBar label={t("CS_COMMON_DOWNLOAD")} onSubmit={handleDownloadPdf}/>
+            <SubmitBar label={t("CS_COMMON_DOWNLOAD")} onSubmit={handleDownloadPdf} />
           </div>
           {planLink && (
             <div>
@@ -147,7 +152,7 @@ const OBPSAcknowledgement = ({ data, onSuccess }) => {
             </div>
           )}
         </>
-      )}  
+      )}
     </Card>
   );
 };

@@ -1,10 +1,9 @@
-
 # digit-ui-react-components
 
 ## Install
 
 ```bash
-npm install --save @upyog/digit-ui-react-components
+npm install --save @djb25/digit-ui-react-components
 ```
 
 ## Limitation
@@ -22,7 +21,7 @@ frontend/micro-ui/web/package.json
 ```
 
 ```json
-"@nudmcdgnpm/digit-ui-react-components":"1.5.24",
+"@djb25/digit-ui-react-components":"1.5.24",
 ```
 
 then navigate to App.js
@@ -33,9 +32,9 @@ then navigate to App.js
 
 Syntax for importing any component;
 
-```jsx
+````jsx
 import React, { Component } from "react";
-import MyComponent from "@nudmcdgnpm/digit-ui-react-components";
+import MyComponent from "@djb25/digit-ui-react-components";
 
 class Example extends Component {
   render() {
@@ -47,11 +46,11 @@ class Example extends Component {
 
 ```bash
 1.7.1 UPYOG base version
-```
+````
 
 ### Contributors
 
-[jagankumar-egov] [nipunarora-eGov] [Tulika-eGov] [Ramkrishna-egov] [nabeelmd-eGov] [anil-egov] [vamshikrishnakole-wtt-egov] 
+[jagankumar-egov] [nipunarora-eGov] [Tulika-eGov] [Ramkrishna-egov] [nabeelmd-eGov] [anil-egov] [vamshikrishnakole-wtt-egov]
 
 ## Documentation
 
@@ -61,9 +60,8 @@ Documentation Site (https://core.digit.org/guides/developer-guide/ui-developer-g
 
 - [Shivank-NIUA](https://github.com/ShivankShuklaa)
 
+### Published from UPYOG Frontend
 
-### Published from UPYOG Frontend 
 DIGIT Frontend Repo (https://github.com/upyog/UPYOG/tree/develop)
-
 
 ![Logo](https://s3.ap-south-1.amazonaws.com/works-dev-asset/mseva-white-logo.png)

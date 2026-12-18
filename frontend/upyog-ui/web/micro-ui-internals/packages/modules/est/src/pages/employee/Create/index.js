@@ -5,7 +5,7 @@
  * fetching, and rendering the multi-step application routes.
  */
 
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import React, { useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -16,17 +16,11 @@ const ESTRegCreate = () => {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
 
-  const { data: initialConfig, isLoading } = Digit.Hooks.useEnabledMDMS(
-    Digit.ULBService.getStateId(),
-    "Estate",
-    [{ name: "NewRegistration" }],
-    {
-      // Primary: Estate.NewRegistration (data/pg/Estate/NewRegistration.json).
-      // Fallback: legacy Estate.Config if still deployed.
-      select: (data) =>
-        data?.Estate?.NewRegistration || null,
-    }
-  );
+  const { data: initialConfig, isLoading } = Digit.Hooks.useEnabledMDMS(Digit.ULBService.getStateId(), "Estate", [{ name: "NewRegistration" }], {
+    // Primary: Estate.NewRegistration (data/pg/Estate/NewRegistration.json).
+    // Fallback: legacy Estate.Config if still deployed.
+    select: (data) => data?.Estate?.NewRegistration || null,
+  });
 
   const {
     config,
@@ -53,18 +47,11 @@ const ESTRegCreate = () => {
   const routerEditData = location?.state?.editData;
 
   const effectiveParams = useMemo(() => {
-    return routerEditData && Object.keys(routerEditData).length > 0
-      ? { ...params, newRegistration: { Assets: [routerEditData] } }
-      : params;
+    return routerEditData && Object.keys(routerEditData).length > 0 ? { ...params, newRegistration: { Assets: [routerEditData] } } : params;
   }, [routerEditData, params]);
 
   useEffect(() => {
-    sessionStorage.setItem(
-      "applicationType",
-      pathname.includes("new-application")
-        ? "EST_NEWAPPLICATION"
-        : "EST_RENEWAPPLICATION"
-    );
+    sessionStorage.setItem("applicationType", pathname.includes("new-application") ? "EST_NEWAPPLICATION" : "EST_RENEWAPPLICATION");
   }, [pathname]);
 
   useEffect(() => {
@@ -91,10 +78,7 @@ const ESTRegCreate = () => {
     <Routes>
       {config.map((routeObj, index) => {
         const { component } = routeObj;
-        const Component =
-          typeof component === "string"
-            ? Digit.ComponentRegistryService.getComponent(component)
-            : component;
+        const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
         const user = Digit.UserService.getUser().info.type;
 
         return (
@@ -117,21 +101,10 @@ const ESTRegCreate = () => {
 
       <Route
         path="check/*"
-        element={
-          <ESTDynamicCheckPage
-            flow="registration"
-            onSubmit={estcreate}
-            onError={estcreateError}
-            value={params}
-            config={config}
-          />
-        }
+        element={<ESTDynamicCheckPage flow="registration" onSubmit={estcreate} onError={estcreateError} value={params} config={config} />}
       />
 
-      <Route
-        path="acknowledgement/*"
-        element={<ESTAcknowledgement onSuccess={onAckSuccess} />}
-      />
+      <Route path="acknowledgement/*" element={<ESTAcknowledgement onSuccess={onAckSuccess} />} />
 
       <Route path="/*" element={<Navigate to={config.indexRoute} replace />} />
     </Routes>

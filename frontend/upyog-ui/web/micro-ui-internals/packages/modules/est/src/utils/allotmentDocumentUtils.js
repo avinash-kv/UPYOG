@@ -1,10 +1,7 @@
 /**
  * Shared helpers for allotment document preview (check page + acknowledgement).
  */
-import {
-  extractUrlFromFilefetchResponse,
-  extractFileStoreId,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { extractUrlFromFilefetchResponse, extractFileStoreId } from "@djb25/digit-ui-react-components";
 
 export { extractFileStoreId };
 
@@ -40,11 +37,10 @@ export const fetchAllotmentDocumentPreviews = async (allotment = {}, t = (k) => 
   const entries = collectAllotmentDocumentEntries(allotment);
   if (entries.length === 0) return [];
 
-  const tenantId =
-    Digit.ULBService.getCurrentTenantId() || Digit.ULBService.getStateId();
+  const tenantId = Digit.ULBService.getCurrentTenantId() || Digit.ULBService.getStateId();
   const res = await Digit.UploadServices.Filefetch(
     entries.map((e) => e.id),
-    tenantId
+    tenantId,
   );
   const arr = res?.data?.fileStoreIds || [];
   const byId = {};

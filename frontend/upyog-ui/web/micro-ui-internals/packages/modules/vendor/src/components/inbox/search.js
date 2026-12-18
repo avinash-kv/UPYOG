@@ -1,16 +1,6 @@
-import React, { useState,useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
-import {
-  TextInput,
-  Label,
-  SubmitBar,
-  LinkLabel,
-  ActionBar,
-  CloseSvg,
-  DatePicker,
-  CardLabelError,
-  Header,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, Label, SubmitBar, LinkLabel, ActionBar, CloseSvg, DatePicker, CardLabelError, Header } from "@djb25/digit-ui-react-components";
 import DropdownStatus from "./DropdownStatus";
 import { useTranslation } from "react-i18next";
 
@@ -28,7 +18,6 @@ const SearchApplication = ({ onSearch, type, onClose, isFstpOperator, searchFiel
   const FSTP = Digit.UserService.hasAccess("FSM_EMP_FSTPO") || false;
   const watchSearch = watch(["applicationNos", "mobileNumber", "fromDate", "toDate"]);
   const [isReady, setIsReady] = useState(false);
-
 
   const onSubmitInput = (data) => {
     if (!data.mobileNumber) {
@@ -98,15 +87,7 @@ const SearchApplication = ({ onSearch, type, onClose, isFstpOperator, searchFiel
         const registration = register(input.name, {
           validate: searchValidation,
         });
-        return (
-          <TextInput
-            {...input}
-            {...registration}
-            inputRef={registration.ref}
-            watch={watch}
-            shouldUpdate={true}
-          />
-        );
+        return <TextInput {...input} {...registration} inputRef={registration.ref} watch={watch} shouldUpdate={true} />;
       }
     }
   };

@@ -1,4 +1,4 @@
-import { ActionBar, CloseSvg, DatePicker, Label, LinkLabel, MobileNumber, SubmitBar, TextInput } from "@nudmcdgnpm/digit-ui-react-components";
+import { ActionBar, CloseSvg, DatePicker, Label, LinkLabel, MobileNumber, SubmitBar, TextInput } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -16,7 +16,6 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
 
   const form = watch();
   const mobileView = innerWidth <= 640;
-
 
   useEffect(() => {
     searchFields.forEach(({ pattern, name, maxLength, minLength, errorMessages, ...el }) => {
@@ -102,14 +101,16 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
                       {!input.type ? (
                         <Controller
                           render={(props) => {
-                            return <div className="field-container">
-                              {input?.componentInFront ? (
-                                <span className="employee-card-input employee-card-input--front rcpt-search-wrapper">
-                                  {input?.componentInFront}
-                                </span>
-                              ) : null}
-                              <TextInput {...input} inputRef={register} watch={watch} shouldUpdate={true} />
-                            </div>
+                            return (
+                              <div className="field-container">
+                                {input?.componentInFront ? (
+                                  <span className="employee-card-input employee-card-input--front rcpt-search-wrapper">
+                                    {input?.componentInFront}
+                                  </span>
+                                ) : null}
+                                <TextInput {...input} inputRef={register} watch={watch} shouldUpdate={true} />
+                              </div>
+                            );
                           }}
                           name={input.name}
                           control={control}
@@ -128,11 +129,7 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
                       )}
                     </span>
                     {formState?.dirtyFields?.[input.name] ? (
-                      <span
-                        className="inbox-search-form-error rcpt-search-top-spacing"
-                      >
-                        {formState?.errors?.[input.name]?.message}
-                      </span>
+                      <span className="inbox-search-form-error rcpt-search-top-spacing">{formState?.errors?.[input.name]?.message}</span>
                     ) : null}
                   </div>
                 ))}
@@ -144,25 +141,15 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
                     // disabled={!!Object.keys(formState.errors).length || Object.keys(form).every((key) => !form?.[key])}
                     submit
                   />
-                  <div className="rcpt-search-top-spacing-2">
-                    {clearAll()}
-                  </div>
+                  <div className="rcpt-search-top-spacing-2">{clearAll()}</div>
                 </div>
               )}
             </div>
             {isInboxPage && (
               <div className="inbox-action-container">
+                {type === "desktop" && !mobileView && <span className="clear-search rcpt-search-spacing">{clearAll()}</span>}
                 {type === "desktop" && !mobileView && (
-                  <span className="clear-search rcpt-search-spacing">
-                    {clearAll()}
-                  </span>
-                )}
-                {type === "desktop" && !mobileView && (
-                  <SubmitBar
-                    className="submit-bar-search rcpt-search-top-spacing-3"
-                    label={t("CR_SEARCH_BUTTON")}
-                    submit
-                  />
+                  <SubmitBar className="submit-bar-search rcpt-search-top-spacing-3" label={t("CR_SEARCH_BUTTON")} submit />
                 )}
               </div>
             )}
@@ -170,11 +157,8 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
         </div>
         {(type === "mobile" || mobileView) && (
           <ActionBar className="clear-search-container">
-            <button className="clear-search rcpt-receipts-filter-wrapper">
-              {clearAll(mobileView)}
-            </button>
-            <SubmitBar
-              label={t("CR_SEARCH_BUTTON")} className="rcpt-receipts-filter-wrapper" submit={true} />
+            <button className="clear-search rcpt-receipts-filter-wrapper">{clearAll(mobileView)}</button>
+            <SubmitBar label={t("CR_SEARCH_BUTTON")} className="rcpt-receipts-filter-wrapper" submit={true} />
           </ActionBar>
         )}
       </React.Fragment>

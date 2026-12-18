@@ -12,7 +12,7 @@ import {
   AddIcon,
   Table,
   CloseSvg,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import ConfirmationBox from "../Confirmation";
@@ -37,11 +37,11 @@ const SupervisorDetails = (props) => {
   const [showModal, setShowModal] = useState(false);
   const [showToast, setShowToast] = useState(null);
   const { data: vendorData } = Digit.Hooks.fsm.useDsoSearch(tenantId, { sortBy: "name", sortOrder: "ASC", status: "ACTIVE" }, {});
-  const { data: supervisorSearchResponse, isLoading, refetch } = Digit.Hooks.fsm.useSupervisorSearch(
-    tenantId,
-    { ids: supervisorId },
-    { staleTime: Infinity }
-  );
+  const {
+    data: supervisorSearchResponse,
+    isLoading,
+    refetch,
+  } = Digit.Hooks.fsm.useSupervisorSearch(tenantId, { ids: supervisorId }, { staleTime: Infinity });
 
   const supervisorData = React.useMemo(() => {
     if (!supervisorSearchResponse?.supervisors?.length) return [];
@@ -84,7 +84,7 @@ const SupervisorDetails = (props) => {
           toastMessage: "ES_FSM_REGISTRY_SUPERVISOR_ENABLE_SUCCESS",
           popupButton: "ENABLE",
           popupHeader: "ES_VENDOR_SUPERVISOR_ENABLE_POPUP_HEADER",
-          popupMessage:"ES_VENDOR_SUPERVISOR_ENABLE_POPUP_MESSAGE",
+          popupMessage: "ES_VENDOR_SUPERVISOR_ENABLE_POPUP_MESSAGE",
         }
       : {
           status: "ES_VENDOR_ACTION_DISABLE",
@@ -92,14 +92,14 @@ const SupervisorDetails = (props) => {
           toastMessage: "ES_FSM_REGISTRY_SUPERVISOR_DISABLE_SUCCESS",
           popupButton: "DISABLE",
           popupHeader: "ES_VENDOR_SUPERVISOR_DISABLE_POPUP_HEADER",
-          popupMessage:"ES_VENDOR_SUPERVISOR_DISABLE_POPUP_MESSAGE",
+          popupMessage: "ES_VENDOR_SUPERVISOR_DISABLE_POPUP_MESSAGE",
         };
 
   const { mutate: mutateSupervisor } = Digit.Hooks.fsm.useSupervisorUpdate(tenantId);
 
   useEffect(() => {
     refetch();
-    if (location.state?.showSuccessToast) setShowToast(location.state?.message)
+    if (location.state?.showSuccessToast) setShowToast(location.state?.message);
   }, []);
 
   useEffect(() => {
@@ -127,7 +127,7 @@ const SupervisorDetails = (props) => {
   const { data: dashboardData, isLoading: isDashboradLoading } = Digit.Hooks.fsm.useSurveyorSearch(
     tenantId,
     { ...paginationParms, status: "ACTIVE,DISABLED", supervisorId },
-    { enabled: !!tenantId, keepPreviousData: true }
+    { enabled: !!tenantId, keepPreviousData: true },
   );
 
   const handleDeleteSupervisor = () => {
@@ -144,7 +144,7 @@ const SupervisorDetails = (props) => {
         setShowToast({ key: "error", action: error });
       },
       onSuccess: () => {
-        queryClient.invalidateQueries({queryKey: ["SUPERVISOR_SEARCH"]});
+        queryClient.invalidateQueries({ queryKey: ["SUPERVISOR_SEARCH"] });
         navigate({
           pathname: `/digit-ui/${userType}/vendor/search-vendor`,
           state: {
@@ -359,21 +359,23 @@ const SupervisorDetails = (props) => {
           duration={15000}
         />
       )}
-      {!userInfo?.roles?.map((ele) => ele.code).includes("EMPLOYEE")&&<ActionBar style={{ zIndex: "19" }}>
-        {displayMenu ? (
-          <Menu
-            localeKeyPrefix={"ES_VENDOR_ACTION"}
-            options={["EDIT", nextStatus.popupButton]}
-            t={t}
-            onSelect={(a) => {
-              setDisplayMenu(false);
-              setSelectedAction(a);
-              setShowModal(true);
-            }}
-          />
-        ) : null}
-        <SubmitBar label={t("ES_COMMON_TAKE_ACTION")} onSubmit={() => setDisplayMenu(!displayMenu)} />
-      </ActionBar>}
+      {!userInfo?.roles?.map((ele) => ele.code).includes("EMPLOYEE") && (
+        <ActionBar style={{ zIndex: "19" }}>
+          {displayMenu ? (
+            <Menu
+              localeKeyPrefix={"ES_VENDOR_ACTION"}
+              options={["EDIT", nextStatus.popupButton]}
+              t={t}
+              onSelect={(a) => {
+                setDisplayMenu(false);
+                setSelectedAction(a);
+                setShowModal(true);
+              }}
+            />
+          ) : null}
+          <SubmitBar label={t("ES_COMMON_TAKE_ACTION")} onSubmit={() => setDisplayMenu(!displayMenu)} />
+        </ActionBar>
+      )}
     </React.Fragment>
   );
 };

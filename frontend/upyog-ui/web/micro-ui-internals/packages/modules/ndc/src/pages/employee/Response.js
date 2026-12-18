@@ -1,4 +1,4 @@
-import { Banner, Card, SubmitBar, Toast, ActionBar, LinkButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, SubmitBar, Toast, ActionBar, LinkButton } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, Link } from "react-router-dom";
@@ -12,18 +12,14 @@ const GetActionMessage = (props) => {
       ? t("ES_NDC_RESPONSE_CREATE_ACTION")
       : "NDC Application Submitted Successfully";
   } else if (props?.isLoading) {
-    return t("CS_NDC_APPLICATION_PENDING") !== "CS_NDC_APPLICATION_PENDING"
-      ? t("CS_NDC_APPLICATION_PENDING")
-      : "NDC Application Pending";
+    return t("CS_NDC_APPLICATION_PENDING") !== "CS_NDC_APPLICATION_PENDING" ? t("CS_NDC_APPLICATION_PENDING") : "NDC Application Pending";
   }
-  return t("CS_NDC_APPLICATION_FAILED") !== "CS_NDC_APPLICATION_FAILED"
-    ? t("CS_NDC_APPLICATION_FAILED")
-    : "NDC Application Failed";
+  return t("CS_NDC_APPLICATION_FAILED") !== "CS_NDC_APPLICATION_FAILED" ? t("CS_NDC_APPLICATION_FAILED") : "NDC Application Failed";
 };
 
 /**
  * Employee NDC Response Component
- * 
+ *
  * Displays the status of an NDC application upon submission for employee workflows.
  * Enables downloading of the application acknowledgement PDF, fee receipt, and navigation.
  */
@@ -40,11 +36,9 @@ const Response = (props) => {
   const pathname = window.location.pathname || "";
   const ndcCode = pathname.split("/").pop();
 
-  const { data: fetchedData, isLoading: isSearchLoading } = Digit.Hooks.ndc.useSearchEmployeeApplication(
-    { applicationNo: ndcCode },
-    tenantId,
-    { enabled: !state?.data && !!ndcCode }
-  );
+  const { data: fetchedData, isLoading: isSearchLoading } = Digit.Hooks.ndc.useSearchEmployeeApplication({ applicationNo: ndcCode }, tenantId, {
+    enabled: !state?.data && !!ndcCode,
+  });
 
   const { data: reciept_data } = Digit.Hooks.useRecieptSearch(
     {
@@ -53,11 +47,11 @@ const Response = (props) => {
       consumerCodes: ndcCode,
       isEmployee: true,
     },
-    { enabled: !!ndcCode }
+    { enabled: !!ndcCode },
   );
 
   const applicationData = state?.data || fetchedData;
-  const isSuccess = state?.isSuccess !== undefined ? state?.isSuccess : (applicationData?.Applications?.length > 0 || !!applicationData);
+  const isSuccess = state?.isSuccess !== undefined ? state?.isSuccess : applicationData?.Applications?.length > 0 || !!applicationData;
   const isLoading = !state?.data && isSearchLoading;
 
   useEffect(() => {
@@ -105,9 +99,7 @@ const Response = (props) => {
   };
 
   const handlePayment = () => {
-    navigate(
-      `/upyog-ui/employee/payment/collect/NDC/${ndcCode}/${tenantId}?tenantId=${tenantId}`
-    );
+    navigate(`/upyog-ui/employee/payment/collect/NDC/${ndcCode}/${tenantId}?tenantId=${tenantId}`);
   };
 
   return (
@@ -123,19 +115,11 @@ const Response = (props) => {
         />
 
         {isSuccess && (
-          <SubmitBar
-            label={t("CS_COMMON_DOWNLOAD_ACKNOWLEDGEMENT")}
-            onSubmit={handleDownloadPdf}
-            className="ndc-response-bottom-spacing"
-          />
+          <SubmitBar label={t("CS_COMMON_DOWNLOAD_ACKNOWLEDGEMENT")} onSubmit={handleDownloadPdf} className="ndc-response-bottom-spacing" />
         )}
 
         {reciept_data && reciept_data?.Payments?.length > 0 && (
-          <SubmitBar
-            label={t("NDC_FEE_RECIEPT")}
-            onSubmit={handleDownloadReceipt}
-            className="ndc-response-bottom-spacing"
-          />
+          <SubmitBar label={t("NDC_FEE_RECIEPT")} onSubmit={handleDownloadReceipt} className="ndc-response-bottom-spacing" />
         )}
 
         <ActionBar className="challan-emp-acknowledgement">
@@ -144,9 +128,7 @@ const Response = (props) => {
           <SubmitBar label={t("CS_APPLICATION_DETAILS_MAKE_PAYMENT")} onSubmit={handlePayment} />
         </ActionBar>
 
-        {showToast && (
-          <Toast error={showToast.error} warning={showToast.warning} label={t(showToast.label)} onClose={() => setShowToast(null)} />
-        )}
+        {showToast && <Toast error={showToast.error} warning={showToast.warning} label={t(showToast.label)} onClose={() => setShowToast(null)} />}
       </Card>
     </div>
   );

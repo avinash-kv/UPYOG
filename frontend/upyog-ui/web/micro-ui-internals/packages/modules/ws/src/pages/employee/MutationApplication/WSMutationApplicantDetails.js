@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { CardLabel, CardLabelError, Dropdown, LabelFieldPair, MobileNumber, TextInput, UploadFile } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, CardLabelError, Dropdown, LabelFieldPair, MobileNumber, TextInput, UploadFile } from "@djb25/digit-ui-react-components";
 import { useForm, Controller } from "react-hook-form";
 import _ from "lodash";
 

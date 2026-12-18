@@ -1,16 +1,14 @@
-import { AppContainer, BackButton, PrivateRoute, BreadCrumb } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, BackButton, PrivateRoute, BreadCrumb } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
-import {  useLocation,Routes,Route } from "react-router-dom";
+import { useLocation, Routes, Route } from "react-router-dom";
 import SearchApp from "./SearchApp";
-
 
 /* EmployeeApp component serves as the main application container for employee-related routes.
  * It utilizes the AppContainer, PrivateRoute, and other components for structured navigation.
  * The component handles rendering based on user types and different application states,
  * including displaying a back button.
  */
-
 
 // to do, ApplicationDetail page pending
 const EmployeeApp = ({ path, url, userType }) => {
@@ -48,13 +46,38 @@ const EmployeeApp = ({ path, url, userType }) => {
             <Route path={`${path}/my-applications`} element={<PrivateRoute><SearchApp parentRoute={path} /></PrivateRoute>} />
             <Route path={`${path}/applicationsearch/application-details/:id`} element={<PrivateRoute><ApplicationDetails parentRoute={path} /></PrivateRoute>} /> */}
 
-            <Route path="bookad/*" element={<PrivateRoute><ADSCreate /></PrivateRoute>} />
-            <Route path="my-applications/*" element={<PrivateRoute><SearchApp parentRoute={path} /></PrivateRoute>} />
-            <Route path="applicationsearch/application-details/:id" element={<PrivateRoute><ApplicationDetails parentRoute={path} /></PrivateRoute>} />
-            <Route path="AdvApplicationReport/*" element={<PrivateRoute><EnhancedReport parentRoute={path} moduleName="rainmaker-ads" reportName="AdvApplicationReport" /></PrivateRoute>} />
-
-
-
+            <Route
+              path="bookad/*"
+              element={
+                <PrivateRoute>
+                  <ADSCreate />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="my-applications/*"
+              element={
+                <PrivateRoute>
+                  <SearchApp parentRoute={path} />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="applicationsearch/application-details/:id"
+              element={
+                <PrivateRoute>
+                  <ApplicationDetails parentRoute={path} />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="AdvApplicationReport/*"
+              element={
+                <PrivateRoute>
+                  <EnhancedReport parentRoute={path} moduleName="rainmaker-ads" reportName="AdvApplicationReport" />
+                </PrivateRoute>
+              }
+            />
           </Routes>
         </div>
       </React.Fragment>

@@ -12,11 +12,14 @@ import {
   ActionBar,
   SubmitBar,
   LabelFieldPair,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
 export const FormComposer = (props) => {
-  const { register, handleSubmit, control,
+  const {
+    register,
+    handleSubmit,
+    control,
     setValue,
     getValues,
     reset,
@@ -25,20 +28,19 @@ export const FormComposer = (props) => {
     clearErrors,
     formState,
     formState: { errors },
-   } = useForm();
+  } = useForm();
   const { t } = useTranslation();
   const formData = watch();
   function onSubmit(data) {
     props.onSubmit(data);
   }
-  const changeValue=(name,data)=>{
-    sessionStorage.setItem(name,data)
-  }
+  const changeValue = (name, data) => {
+    sessionStorage.setItem(name, data);
+  };
   useEffect(() => {
     props.getFormAccessors && props.getFormAccessors({ setValue, getValues });
   }, []);
-  const fieldSelector = (type, populators,component,value,config) => {
-  
+  const fieldSelector = (type, populators, component, value, config) => {
     const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
     switch (type) {
       case "text":
@@ -79,40 +81,36 @@ export const FormComposer = (props) => {
             }}
           />
         );
-      case "component":
-        {
-          
-          if(props?.config?.[1]?.body?.[2]?.isProperty)
-          {
-            return (
-              <Controller
-                render={({ field }) => (
-                  <Component
-                    userType={"employee"}
-                    t={t}
-                    setValue={setValue}
-                    onSelect={setValue}
-                    config={config}
-                    data={formData}
-                    formData={formData}
-                    register={register}
-                    errors={errors}
-                    props={field}
-                    setError={setError}
-                    clearErrors={clearErrors}
-                    formState={formState}
-                    onBlur={field.onBlur}
-                  />
-                )}
-                name={config.key}
-                control={control}
-              />
-            );
-          }
+      case "component": {
+        if (props?.config?.[1]?.body?.[2]?.isProperty) {
+          return (
+            <Controller
+              render={({ field }) => (
+                <Component
+                  userType={"employee"}
+                  t={t}
+                  setValue={setValue}
+                  onSelect={setValue}
+                  config={config}
+                  data={formData}
+                  formData={formData}
+                  register={register}
+                  errors={errors}
+                  props={field}
+                  setError={setError}
+                  clearErrors={clearErrors}
+                  formState={formState}
+                  onBlur={field.onBlur}
+                />
+              )}
+              name={config.key}
+              control={control}
+            />
+          );
         }
-       
+      }
 
-        default:
+      default:
         return populators?.dependency !== false ? populators : null;
     }
   };
@@ -134,7 +132,7 @@ export const FormComposer = (props) => {
                       {field.label}
                       {field.isMandatory ? <span className="check-page-link-button"> *</span> : null}
                     </CardLabel>
-                    <div className="field">{fieldSelector(field.type, field.populators,field?.component,field.value, field)}</div>
+                    <div className="field">{fieldSelector(field.type, field.populators, field?.component, field.value, field)}</div>
                   </LabelFieldPair>
                 </React.Fragment>
               );
@@ -143,12 +141,12 @@ export const FormComposer = (props) => {
           </React.Fragment>
         );
       }),
-    [props.config, errors]
+    [props.config, errors],
   );
 
   const isDisabled = props.isDisabled || false;
   return (
-    <form onSubmit={handleSubmit(onSubmit)}  onChange={(e)=> changeValue(e.target.name,e.target.value)}>
+    <form onSubmit={handleSubmit(onSubmit)} onChange={(e) => changeValue(e.target.name, e.target.value)}>
       <Card>
         <CardSubHeader>{props.heading}</CardSubHeader>
         {formFields}

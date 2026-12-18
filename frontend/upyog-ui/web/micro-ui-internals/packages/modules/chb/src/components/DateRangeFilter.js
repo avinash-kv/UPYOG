@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { DateRangePicker } from "react-date-range";
 import { differenceInCalendarDays, addMonths, format, addDays } from "date-fns";
-import { Calender } from "@nudmcdgnpm/digit-ui-react-components";
+import { Calender } from "@djb25/digit-ui-react-components";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 
 /**
- * 
+ *
  * Reusable Date Range Filter component.
  *
  * Supports single-date and date-range selection with configurable
@@ -21,18 +21,12 @@ import "react-date-range/dist/theme/default.css";
  *   onChange={setBookingDate}
  *   setShowToast={setShowToast}
  * />
- * 
- * 
+ *
+ *
  * TODO - Later Move to React Component Library
  */
 
-const DateRangeFilter = ({
-  value,
-  onChange,
-  maxDays = 3,
-  setShowToast,
-  t
-}) => {
+const DateRangeFilter = ({ value, onChange, maxDays = 3, setShowToast, t }) => {
   const wrapperRef = useRef(null);
 
   const [open, setOpen] = useState(false);
@@ -45,31 +39,20 @@ const DateRangeFilter = ({
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
-      if (
-        wrapperRef.current &&
-        !wrapperRef.current.contains(event.target)
-      ) {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
         setOpen(false);
       }
     };
 
     document.addEventListener("mousedown", handleOutsideClick);
 
-    return () =>
-      document.removeEventListener(
-        "mousedown",
-        handleOutsideClick
-      );
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
 
   const handleSelect = (ranges) => {
     const selected = ranges.selection;
 
-    const totalDays =
-      differenceInCalendarDays(
-        selected.endDate,
-        selected.startDate
-      ) + 1;
+    const totalDays = differenceInCalendarDays(selected.endDate, selected.startDate) + 1;
 
     if (totalDays > maxDays) {
       setShowToast({
@@ -89,46 +72,24 @@ const DateRangeFilter = ({
       title:
         totalDays === 1
           ? format(selected.startDate, "dd/MM/yyyy")
-          : `${format(
-              selected.startDate,
-              "dd/MM/yyyy"
-            )} - ${format(
-              selected.endDate,
-              "dd/MM/yyyy"
-            )}`,
+          : `${format(selected.startDate, "dd/MM/yyyy")} - ${format(selected.endDate, "dd/MM/yyyy")}`,
     });
 
-    if (
-      selected.startDate &&
-      selected.endDate &&
-      totalDays >= 1
-    ) {
+    if (selected.startDate && selected.endDate && totalDays >= 1) {
       setOpen(false);
     }
   };
 
   return (
-    <div
-        className="employee-select-wrap chb-date-range-filter-wrapper"
-        ref={wrapperRef}
-    >
-    <div
-        className="select chb-date-range-filter-clickable"
-        onClick={() => setOpen(!open)}
-        >
-        <span
-            className={`employee-select-wrap--elipses ${value?.title ? "text-dark" : "text-muted"}`}
-        >
-            {value?.title || t("CHB_SELECT_DATES")}
-        </span>
+    <div className="employee-select-wrap chb-date-range-filter-wrapper" ref={wrapperRef}>
+      <div className="select chb-date-range-filter-clickable" onClick={() => setOpen(!open)}>
+        <span className={`employee-select-wrap--elipses ${value?.title ? "text-dark" : "text-muted"}`}>{value?.title || t("CHB_SELECT_DATES")}</span>
 
         <Calender className="date-range-calendar-icon" />
-        </div>
+      </div>
 
       {open && (
-        <div
-          className="options-card chb-date-range-filter-wrapper-2"
-        >
+        <div className="options-card chb-date-range-filter-wrapper-2">
           <DateRangePicker
             ranges={[selection]}
             onChange={handleSelect}

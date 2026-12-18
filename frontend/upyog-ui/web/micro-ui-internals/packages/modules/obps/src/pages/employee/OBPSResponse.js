@@ -1,20 +1,18 @@
-import { Banner, Card, CardText, ActionBar, SubmitBar, Loader, LinkButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, CardText, ActionBar, SubmitBar, Loader, LinkButton } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { stringReplaceAll, getBusinessServices } from "../../utils";
 import { Link, useLocation } from "react-router-dom";
 
-
 const OBPSResponse = (props) => {
   const { state } = useLocation();
   const { t } = useTranslation();
   const tenantId = Digit.ULBService.getCurrentTenantId();
-  let bpaData={}
-  let updateData=JSON.parse(sessionStorage.getItem("updateData"))
-  if(state?.data?.response){
+  let bpaData = {};
+  let updateData = JSON.parse(sessionStorage.getItem("updateData"));
+  if (state?.data?.response) {
     bpaData = state?.data?.response?.BPA?.[0];
-  }
-  else{
+  } else {
     bpaData = state?.data?.BPA?.[0];
   }
   const [applicationData, setApplicationData] = useState({});
@@ -25,7 +23,7 @@ const OBPSResponse = (props) => {
 
   let bpaBusinessService = applicationData?.businessService;
   let bpaStatus = applicationData?.status;
-  if (bpaBusinessService == "BPA_LOW") bpaBusinessService = "BPA"
+  if (bpaBusinessService == "BPA_LOW") bpaBusinessService = "BPA";
 
   let workflowDetails = Digit.Hooks.useWorkflowDetails({ tenantId: bpaData?.tenantId, id: bpaData?.applicationNo, moduleCode: "BPA" });
 
@@ -34,22 +32,33 @@ const OBPSResponse = (props) => {
       setIsLoader(true);
       const bpaResponse = await Digit.OBPSService.BPASearch(tenantId, { applicationNo: bpaData?.applicationNo });
       let businessService = await getBusinessServices(bpaResponse?.BPA?.[0]?.businessService, bpaResponse?.BPA?.[0]?.status);
-      const fetchBill = await Digit.PaymentService.fetchBill(tenantId, { consumerCode: bpaResponse?.BPA?.[0]?.applicationNo, businessService: businessService });
+      const fetchBill = await Digit.PaymentService.fetchBill(tenantId, {
+        consumerCode: bpaResponse?.BPA?.[0]?.applicationNo,
+        businessService: businessService,
+      });
       if (bpaResponse?.BPA?.[0]?.status == "APPROVED" && fetchBill?.Bill[0] && fetchBill?.Bill[0]?.totalAmount != 0) setSanctionFee("_SAN_FEE");
       setIsLoader(false);
       setApplicationData(bpaResponse?.BPA?.[0]);
       setBillData(fetchBill?.Bill);
     };
     fetchData();
-  }, [])
+  }, []);
 
   const getHeaderMessage = () => {
-    return t(`BPA_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${stringReplaceAll(bpaStatus, " ", "_").toUpperCase()}${isSanctionFee ? isSanctionFee : ""}`)
-  }
+    return t(
+      `BPA_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${stringReplaceAll(bpaStatus, " ", "_").toUpperCase()}${isSanctionFee ? isSanctionFee : ""}`,
+    );
+  };
 
   const getSubHeaderMessage = () => {
-    return bpaBusinessService==="BPA-PAP" ? t(`BPA_SUB_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${stringReplaceAll(bpaStatus, " ", "_").toUpperCase()}${isSanctionFee ? isSanctionFee : ""}`) : t(`BPA_SUB_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${bpaData?.additionalDetails?.typeOfArchitect ? bpaData?.additionalDetails?.typeOfArchitect : "ARCHITECT"}_${stringReplaceAll(bpaStatus, " ", "_").toUpperCase()}${isSanctionFee ? isSanctionFee : ""}`)
-  }
+    return bpaBusinessService === "BPA-PAP"
+      ? t(
+          `BPA_SUB_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${stringReplaceAll(bpaStatus, " ", "_").toUpperCase()}${isSanctionFee ? isSanctionFee : ""}`,
+        )
+      : t(
+          `BPA_SUB_HEADER_${bpaBusinessService}_${bpaData?.workflow?.action}_${bpaData?.additionalDetails?.typeOfArchitect ? bpaData?.additionalDetails?.typeOfArchitect : "ARCHITECT"}_${stringReplaceAll(bpaStatus, " ", "_").toUpperCase()}${isSanctionFee ? isSanctionFee : ""}`,
+        );
+  };
 
   const printReciept = async () => {
     let response = await Digit.PaymentService.generatePdf(tenantId, { Bpa: [applicationData] }, "bpa-revocation");
@@ -59,34 +68,42 @@ const OBPSResponse = (props) => {
 
   const onSubmit = () => {
     navigate(`/upyog-ui/employee`);
-  }
+  };
 
   const getApplicationNoLabel = () => {
-    return bpaBusinessService == "BPA"||bpaBusinessService=="BPA-PAP" ? t("BPA_PERMIT_APPLICATION_NUMBER_LABEL") : t("BPA_OCCUPANCY_CERTIFICATE_APPLICATION_NUMBER_LABEL")
-  }
+    return bpaBusinessService == "BPA" || bpaBusinessService == "BPA-PAP"
+      ? t("BPA_PERMIT_APPLICATION_NUMBER_LABEL")
+      : t("BPA_OCCUPANCY_CERTIFICATE_APPLICATION_NUMBER_LABEL");
+  };
 
   const getPaymentURL = (isCitizen) => {
-    if (isCitizen == true) return {
-      pathname: `/upyog-ui/citizen/payment/collect/${getBusinessServices(applicationData?.businessService, applicationData?.status)}/${applicationData?.applicationNo}`,
-      search: `?tenantId=${applicationData?.tenantId}`,
-    };
-  }
+    if (isCitizen == true)
+      return {
+        pathname: `/upyog-ui/citizen/payment/collect/${getBusinessServices(applicationData?.businessService, applicationData?.status)}/${applicationData?.applicationNo}`,
+        search: `?tenantId=${applicationData?.tenantId}`,
+      };
+  };
 
   const getPaymentURLEmployee = () => {
-    navigate(`/upyog-ui/employee/payment/collect/${getBusinessServices(applicationData?.businessService, applicationData?.status)}/${applicationData?.applicationNo}?tenantId=${applicationData?.tenantId}`);
-  }
+    navigate(
+      `/upyog-ui/employee/payment/collect/${getBusinessServices(applicationData?.businessService, applicationData?.status)}/${applicationData?.applicationNo}?tenantId=${applicationData?.tenantId}`,
+    );
+  };
 
-  let isWorkflowLoading = true, isPayButtonEnable = false;
+  let isWorkflowLoading = true,
+    isPayButtonEnable = false;
   if (workflowDetails && workflowDetails?.data && !workflowDetails?.isLoading) {
     isWorkflowLoading = false;
-    workflowDetails?.data?.nextActions?.forEach(data => {
+    workflowDetails?.data?.nextActions?.forEach((data) => {
       if (data.action == "PAY" && !isPayButtonEnable) isPayButtonEnable = true;
-    })
+    });
   }
 
   return (
     <div>
-      {isLoader || workflowDetails?.isLoading ? <Loader /> :
+      {isLoader || workflowDetails?.isLoading ? (
+        <Loader />
+      ) : (
         <Card>
           <Banner
             message={getHeaderMessage()}
@@ -97,53 +114,58 @@ const OBPSResponse = (props) => {
             headerStyles={{ fontSize: "32px", wordBreak: "break-word" }}
           />
           <CardText className="obps-obpsresponse-card">{getSubHeaderMessage()}</CardText>
-          {applicationData?.status == "PERMIT REVOCATION" ?
+          {applicationData?.status == "PERMIT REVOCATION" ? (
             <div className="primary-label-btn d-grid obps-edcracknowledgement-bottom-spacing" onClick={printReciept}>
               <svg width="20" height="23" viewBox="0 0 20 23" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M19.3334 8H14V0H6.00002V8H0.666687L10 17.3333L19.3334 8ZM0.666687 20V22.6667H19.3334V20H0.666687Z" fill="#a82227" />
               </svg>
               {t("BPA_REVOCATION_PDF_LABEL")}
-            </div> : null
-          }
-          {
-            window.location.href.includes("/citizen") ?
-              <div>
-                {(applicationData?.status == "PENDING_APPL_FEE" || applicationData?.status == "PENDING_FEE" || applicationData?.status == "PENDING_SANC_FEE_PAYMENT") && billData?.length > 0 && isPayButtonEnable ?
-                  <div>
-                    <Link to={getPaymentURL(true)}>
-                      <SubmitBar label={t("WF_BPA_PAY")} className="obps-obpsresponse-spacing" />
-                    </Link>
-                    <Link to={`/upyog-ui/citizen`} >
-                      <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} />
-                    </Link>
-                  </div> :
-                  <Link to={{ pathname: `/upyog-ui/citizen` }}>
-                    <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} className="obps-obpsresponse-spacing-2" />
-                  </Link>}
-              </div>
-              :
-              <ActionBar className="obps-obpsresponse-flex-row">
+            </div>
+          ) : null}
+          {window.location.href.includes("/citizen") ? (
+            <div>
+              {(applicationData?.status == "PENDING_APPL_FEE" ||
+                applicationData?.status == "PENDING_FEE" ||
+                applicationData?.status == "PENDING_SANC_FEE_PAYMENT") &&
+              billData?.length > 0 &&
+              isPayButtonEnable ? (
                 <div>
-                  {(applicationData?.status == "PENDING_APPL_FEE" || applicationData?.status == "PENDING_FEE" || applicationData?.status == "PENDING_SANC_FEE_PAYMENT") && billData?.length > 0 && isPayButtonEnable ?
-                    <div>
-                      <SubmitBar
-                        label={t("WF_BPA_PAY")}
-                        onSubmit={getPaymentURLEmployee}
-                        className="obps-obpsresponse-spacing"
-                      />
-                      <Link to={`/upyog-ui/employee`} >
-                        {/* <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} /> */}
-                        <span className="obps-obpsresponse-spacing-3">{t("CORE_COMMON_GO_TO_HOME")}</span>
-                      </Link>
-                    </div> : <SubmitBar
-                      label={t("CORE_COMMON_GO_TO_HOME")}
-                      onSubmit={onSubmit}
-                      className="obps-obpsresponse-spacing-2"
-                    />}
+                  <Link to={getPaymentURL(true)}>
+                    <SubmitBar label={t("WF_BPA_PAY")} className="obps-obpsresponse-spacing" />
+                  </Link>
+                  <Link to={`/upyog-ui/citizen`}>
+                    <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} />
+                  </Link>
                 </div>
-              </ActionBar>
-          }
-        </Card>}
+              ) : (
+                <Link to={{ pathname: `/upyog-ui/citizen` }}>
+                  <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} className="obps-obpsresponse-spacing-2" />
+                </Link>
+              )}
+            </div>
+          ) : (
+            <ActionBar className="obps-obpsresponse-flex-row">
+              <div>
+                {(applicationData?.status == "PENDING_APPL_FEE" ||
+                  applicationData?.status == "PENDING_FEE" ||
+                  applicationData?.status == "PENDING_SANC_FEE_PAYMENT") &&
+                billData?.length > 0 &&
+                isPayButtonEnable ? (
+                  <div>
+                    <SubmitBar label={t("WF_BPA_PAY")} onSubmit={getPaymentURLEmployee} className="obps-obpsresponse-spacing" />
+                    <Link to={`/upyog-ui/employee`}>
+                      {/* <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} /> */}
+                      <span className="obps-obpsresponse-spacing-3">{t("CORE_COMMON_GO_TO_HOME")}</span>
+                    </Link>
+                  </div>
+                ) : (
+                  <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} onSubmit={onSubmit} className="obps-obpsresponse-spacing-2" />
+                )}
+              </div>
+            </ActionBar>
+          )}
+        </Card>
+      )}
     </div>
   );
 };

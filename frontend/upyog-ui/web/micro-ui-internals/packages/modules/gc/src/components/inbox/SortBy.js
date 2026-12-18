@@ -1,14 +1,14 @@
 import React, { useState } from "react";
-import { RadioButtons } from "@nudmcdgnpm/digit-ui-react-components";
+import { RadioButtons } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
-import { CloseSvg } from "@nudmcdgnpm/digit-ui-react-components";
+import { CloseSvg } from "@djb25/digit-ui-react-components";
 
 /**
  * SortBy Component
- * 
+ *
  * Renders a sort selector with two options: "Latest First" (DESC) and "Latest Last" (ASC).
  * Displays in a popup/modal for mobile or inline for desktop. Sorts by `createdTime` field.
- * 
+ *
  * Props:
  * - `sortParams`: Current sort parameters array
  * - `onSort`: Callback invoked when a sort option is selected

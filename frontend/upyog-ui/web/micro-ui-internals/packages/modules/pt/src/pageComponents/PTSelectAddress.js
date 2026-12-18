@@ -1,4 +1,4 @@
-import { CardLabel, CardLabelError, Dropdown, FormStep, LabelFieldPair, RadioOrSelect } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, CardLabelError, Dropdown, FormStep, LabelFieldPair, RadioOrSelect } from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -19,8 +19,8 @@ const PTSelectAddress = ({ t, config, onSelect, userType, formData, setError, cl
     userType === "employee"
       ? allCities.filter((city) => city.code === tenantId)
       : pincode
-      ? allCities.filter((city) => city?.pincode?.some((pin) => pin == pincode))
-      : allCities;
+        ? allCities.filter((city) => city?.pincode?.some((pin) => pin == pincode))
+        : allCities;
 
   const [selectedCity, setSelectedCity] = useState(() => {
     return formData?.address?.city || null;
@@ -32,7 +32,7 @@ const PTSelectAddress = ({ t, config, onSelect, userType, formData, setError, cl
     {
       enabled: !!selectedCity,
     },
-    t
+    t,
   );
 
   const [localities, setLocalities] = useState();
@@ -132,7 +132,10 @@ const PTSelectAddress = ({ t, config, onSelect, userType, formData, setError, cl
     return (
       <div>
         <LabelFieldPair>
-          <CardLabel className="card-label-smaller">{t("MYCITY_CODE_LABEL")}<span className="check-page-link-button"> *</span></CardLabel>
+          <CardLabel className="card-label-smaller">
+            {t("MYCITY_CODE_LABEL")}
+            <span className="check-page-link-button"> *</span>
+          </CardLabel>
           <Controller
             name={"city"}
             defaultValue={cities?.length === 1 ? cities[0] : selectedCity}
@@ -153,7 +156,10 @@ const PTSelectAddress = ({ t, config, onSelect, userType, formData, setError, cl
         </LabelFieldPair>
         <CardLabelError style={errorStyle}>{touchedFields?.city ? errors?.city?.message : ""}</CardLabelError>
         <LabelFieldPair>
-          <CardLabel className="card-label-smaller">{t("PT_LOCALITY_LABEL")}<span className="check-page-link-button"> *</span></CardLabel>
+          <CardLabel className="card-label-smaller">
+            {t("PT_LOCALITY_LABEL")}
+            <span className="check-page-link-button"> *</span>
+          </CardLabel>
           <Controller
             name="locality"
             defaultValue={null}
@@ -187,7 +193,10 @@ const PTSelectAddress = ({ t, config, onSelect, userType, formData, setError, cl
       ) : null}
       <FormStep config={config} onSelect={onSubmit} t={t} isDisabled={selectedLocality ? false : true}>
         <div>
-          <CardLabel>{`${t("MYCITY_CODE_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
+          <CardLabel>
+            {`${t("MYCITY_CODE_LABEL")}`}
+            <span className="check-page-link-button"> *</span>
+          </CardLabel>
           <span className={"form-pt-dropdown-only"}>
             <RadioOrSelect
               name="pt-address-city"
@@ -202,7 +211,12 @@ const PTSelectAddress = ({ t, config, onSelect, userType, formData, setError, cl
               disabled={isEditProperty}
             />
           </span>
-          {selectedCity && localities && <CardLabel>{`${t("PT_LOCALITY_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>}
+          {selectedCity && localities && (
+            <CardLabel>
+              {`${t("PT_LOCALITY_LABEL")}`}
+              <span className="check-page-link-button"> *</span>
+            </CardLabel>
+          )}
           {selectedCity && localities && (
             <span className={"form-pt-dropdown-only"}>
               <RadioOrSelect

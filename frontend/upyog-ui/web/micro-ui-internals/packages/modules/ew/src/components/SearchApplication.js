@@ -13,7 +13,7 @@ import {
   Loader,
   CardText,
   Header,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { Link } from "react-router-dom";
 
 /**
@@ -105,7 +105,7 @@ const EWSearchApplication = ({ tenantId, isLoading, t, onSubmit, onClear, data, 
         disableSortBy: true,
       },
     ],
-    []
+    [],
   );
 
   /**
@@ -153,19 +153,13 @@ const EWSearchApplication = ({ tenantId, isLoading, t, onSubmit, onClear, data, 
           {/* Search field for Request ID */}
           <SearchField>
             <label>{t("EW_REQUEST_ID")}</label>
-             <Controller
-                        control={control}
-                        name="requestId"
-                        render={({ field }) => (
-                            <TextInput
-                                name={field.name}
-                                value={field.value}
-                                onChange={field.onChange}
-                                onBlur={field.onBlur}
-                                inputRef={field.ref}
-                            />
-                        )}
-                    />
+            <Controller
+              control={control}
+              name="requestId"
+              render={({ field }) => (
+                <TextInput name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} />
+              )}
+            />
             <CardLabelError>{formState?.errors?.["requestId"]?.message}</CardLabelError>
           </SearchField>
 
@@ -173,32 +167,26 @@ const EWSearchApplication = ({ tenantId, isLoading, t, onSubmit, onClear, data, 
           <SearchField>
             <label>{t("EW_OWNER_MOBILE_NO")}</label>
             <Controller
-                    control={control}
-                    name="mobileNumber"
-                    rules={{
-                        minLength: {
-                            value: 10,
-                            message: t("CORE_COMMON_MOBILE_ERROR"),
-                        },
-                        maxLength: {
-                            value: 10,
-                            message: t("CORE_COMMON_MOBILE_ERROR"),
-                        },
-                        pattern: {
-                            value: /[6789][0-9]{9}/,
-                            message: t("CORE_COMMON_MOBILE_ERROR"),
-                        },
-                    }}
-                    render={({ field }) => (
-                        <MobileNumber
-                            name={field.name}
-                            value={field.value}
-                            onChange={field.onChange}
-                            onBlur={field.onBlur}
-                            inputRef={field.ref}
-                        />
-                    )}
-                />
+              control={control}
+              name="mobileNumber"
+              rules={{
+                minLength: {
+                  value: 10,
+                  message: t("CORE_COMMON_MOBILE_ERROR"),
+                },
+                maxLength: {
+                  value: 10,
+                  message: t("CORE_COMMON_MOBILE_ERROR"),
+                },
+                pattern: {
+                  value: /[6789][0-9]{9}/,
+                  message: t("CORE_COMMON_MOBILE_ERROR"),
+                },
+              }}
+              render={({ field }) => (
+                <MobileNumber name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} />
+              )}
+            />
             <CardLabelError>{formState?.errors?.["mobileNumber"]?.message}</CardLabelError>
           </SearchField>
 
@@ -247,7 +235,6 @@ const EWSearchApplication = ({ tenantId, isLoading, t, onSubmit, onClear, data, 
             </p>
           </SearchField>
         </SearchForm>
-
         {/* Render the table or loader based on the data and loading state */}
         {!isLoading && data?.display ? (
           <Card className="ew-ewdesktop-inbox-card">

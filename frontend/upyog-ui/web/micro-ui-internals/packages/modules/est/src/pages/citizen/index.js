@@ -1,6 +1,6 @@
 import React from "react";
 import { Routes, Route } from "react-router-dom";
-import { AppContainer, BackButton, PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, BackButton, PrivateRoute } from "@djb25/digit-ui-react-components";
 import ESTApplicationDetails from "./ESTApplicationDetails";
 import { ESTPaymentHistory } from "./PaymentHistory";
 import ESTMyApplications from "./MyApplications";
@@ -12,10 +12,38 @@ const CitizenApp = () => {
         <BackButton>Back</BackButton>
         <Routes>
           {/* Same summary page as employee portal */}
-          <Route path="application-details/:assetNo" element={<PrivateRoute><ESTApplicationDetails /></PrivateRoute>} />
-          <Route path="application/:assetNo/:tenantId" element={<PrivateRoute><ESTApplicationDetails /></PrivateRoute>} />
-          <Route path="my-applications/*" element={<PrivateRoute><ESTMyApplications /></PrivateRoute>} />
-          <Route path="payment-history/*" element={<PrivateRoute><ESTPaymentHistory /></PrivateRoute>} />
+          <Route
+            path="application-details/:assetNo"
+            element={
+              <PrivateRoute>
+                <ESTApplicationDetails />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="application/:assetNo/:tenantId"
+            element={
+              <PrivateRoute>
+                <ESTApplicationDetails />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="my-applications/*"
+            element={
+              <PrivateRoute>
+                <ESTMyApplications />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="payment-history/*"
+            element={
+              <PrivateRoute>
+                <ESTPaymentHistory />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </AppContainer>
     </span>

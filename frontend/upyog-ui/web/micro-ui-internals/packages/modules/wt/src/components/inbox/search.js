@@ -1,16 +1,6 @@
 import React, { Fragment, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
-import {
-  TextInput,
-  Label,
-  SubmitBar,
-  LinkLabel,
-  ActionBar,
-  CloseSvg,
-  DatePicker,
-  MobileNumber,
-  Dropdown,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, Label, SubmitBar, LinkLabel, ActionBar, CloseSvg, DatePicker, MobileNumber, Dropdown } from "@djb25/digit-ui-react-components";
 import CollapsibleCardPage from "../CollapseCard";
 
 import { useTranslation } from "react-i18next";

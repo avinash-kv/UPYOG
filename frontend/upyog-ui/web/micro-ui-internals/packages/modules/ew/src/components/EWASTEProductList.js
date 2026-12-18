@@ -1,10 +1,10 @@
 import React, { useEffect } from "react";
 import ApplicationTable from "./inbox/ApplicationTable";
-import { DeleteIcon, StatusTable, Row } from "@nudmcdgnpm/digit-ui-react-components";
+import { DeleteIcon, StatusTable, Row } from "@djb25/digit-ui-react-components";
 
 /**
  * Renders and manages a list of E-Waste products with quantity controls and price calculations.
- * 
+ *
  * @param {Object} props - Component properties
  * @param {Function} props.t - Translation function for internationalization
  * @param {Array} props.prlistName - Array of product names and their details
@@ -16,7 +16,6 @@ import { DeleteIcon, StatusTable, Row } from "@nudmcdgnpm/digit-ui-react-compone
  * @returns {JSX.Element|null} Product list table or null if no products
  */
 const ProductList = ({ t, prlistName, setPrlistName, prlistQuantity, setPrlistQuantity, setCalculatedAmount, calculatedAmount }) => {
-  
   /**
    * Removes a product and its quantity from their respective lists
    * @param {number} index - Index of the product to delete
@@ -42,7 +41,7 @@ const ProductList = ({ t, prlistName, setPrlistName, prlistQuantity, setPrlistQu
   const handleIncrement = (index) => {
     const updatedQuantities = [...prlistQuantity];
     const currentQuantity = parseInt(updatedQuantities[index].code, 10);
-    updatedQuantities[index].code = (currentQuantity + 1);
+    updatedQuantities[index].code = currentQuantity + 1;
     setPrlistQuantity(updatedQuantities);
   };
 
@@ -69,17 +68,11 @@ const ProductList = ({ t, prlistName, setPrlistName, prlistQuantity, setPrlistQu
       accessor: "quantity",
       Cell: ({ row }) => (
         <div className="ew-ewasteproduct-list-flex-row">
-          <button
-            className="ew-ewasteproduct-list-clickable"
-            onClick={() => handleDecrement(row.index)}
-          >
+          <button className="ew-ewasteproduct-list-clickable" onClick={() => handleDecrement(row.index)}>
             -
           </button>
           {row.original.quantity}
-          <button
-            className="ew-ewasteproduct-list-clickable-2"
-            onClick={() => handleIncrement(row.index)}
-          >
+          <button className="ew-ewasteproduct-list-clickable-2" onClick={() => handleIncrement(row.index)}>
             +
           </button>
         </div>
@@ -103,9 +96,7 @@ const ProductList = ({ t, prlistName, setPrlistName, prlistQuantity, setPrlistQu
       name: product.code,
       quantity: prlistQuantity[index].code,
       unit_price: product.price,
-      total_price: parseFloat(
-        (parseFloat(product.price) * parseFloat(prlistQuantity[index].code)).toFixed(2)
-      ),
+      total_price: parseFloat((parseFloat(product.price) * parseFloat(prlistQuantity[index].code)).toFixed(2)),
     })) || [];
 
   /**
@@ -135,10 +126,7 @@ const ProductList = ({ t, prlistName, setPrlistName, prlistQuantity, setPrlistQu
         />
         <br />
         <StatusTable className="ew-ewasteproduct-list-table-cell">
-          <Row
-            label={t("EWASTE_NET_PRICE")}
-            text={<div className="ew-ewasteproduct-list-spacing">{"₹ " + calculatedAmount}</div>}
-          />
+          <Row label={t("EWASTE_NET_PRICE")} text={<div className="ew-ewasteproduct-list-spacing">{"₹ " + calculatedAmount}</div>} />
         </StatusTable>
       </div>
     );

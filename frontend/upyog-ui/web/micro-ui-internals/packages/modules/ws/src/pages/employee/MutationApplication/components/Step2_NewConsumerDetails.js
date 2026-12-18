@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, CardHeader, CardLabel, TextInput, Dropdown, MobileNumber, CardLabelError, Button, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardHeader, CardLabel, TextInput, Dropdown, MobileNumber, CardLabelError, Button, Toast } from "@djb25/digit-ui-react-components";
 import { useForm, Controller, useWatch } from "react-hook-form";
 
 const Step2_NewConsumerDetails = ({ t, onNext, onBack, defaultValues, applicationDetails, existingConnectionHolders }) => {

@@ -10,7 +10,7 @@ import {
   Rating,
   ShareIcon,
   WhatsappIcon,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { format } from "date-fns";
 import React, { useMemo, useRef, useState, useContext } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,17 +18,25 @@ import { useParams } from "react-router-dom";
 import FilterContext from "../components/FilterContext";
 import { ArrowUpwardElement } from "../components/ArrowUpward";
 import { ArrowDownwardElement } from "../components/ArrowDownward";
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis,Line,ComposedChart } from "recharts";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis, Line, ComposedChart } from "recharts";
 import { Icon } from "../components/common/Icon";
 import MapChart from "../components/MapChart";
 import MapDrillChart from "../components/mapDrillDownTable";
 import NoData from "../components/NoData";
 // import { ReactComponent as Arrow_Right } from "../images/Arrow_Right.svg";
 // import { ReactComponent as Arrow_Right_White } from "../images/Arrow_Right_white.svg";
-const Arrow_Right = () => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 0L6.59 1.41L12.17 7H0V9H12.17L6.59 14.59L8 16L16 8L8 0Z" fill="#a82227"/></svg>;
-const Arrow_Right_White = () => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 0L6.59 1.41L12.17 7H0V9H12.17L6.59 14.59L8 16L16 8L8 0Z" fill="#ffffff"/></svg>;
+const Arrow_Right = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 0L6.59 1.41L12.17 7H0V9H12.17L6.59 14.59L8 16L16 8L8 0Z" fill="#a82227" />
+  </svg>
+);
+const Arrow_Right_White = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 0L6.59 1.41L12.17 7H0V9H12.17L6.59 14.59L8 16L16 8L8 0Z" fill="#ffffff" />
+  </svg>
+);
 import { checkCurrentScreen } from "../components/DSSCard";
-import CustomAreaChart from "../components/CustomAreaChart"
+import CustomAreaChart from "../components/CustomAreaChart";
 import LineChartWithData from "../components/LineChart";
 const key = "DSS_FILTERS";
 const getInitialRange = () => {
@@ -42,7 +50,7 @@ const getInitialRange = () => {
   return { startDate, endDate, title, interval, denomination, tenantId };
 };
 const colors = [
-  { dark: "rgba(12, 157, 149, 0.85)", light: "rgba(11, 222, 133, 0.14)", defaultColor: "rgba(244, 119, 56, 1)"},
+  { dark: "rgba(12, 157, 149, 0.85)", light: "rgba(11, 222, 133, 0.14)", defaultColor: "rgba(244, 119, 56, 1)" },
   { dark: "rgba(251, 192, 45, 0.85)", light: "rgba(255, 202, 69, 0.24)", defaultColor: "rgba(244, 119, 56, 1)" },
   { dark: "rgba(75, 31, 165, 0.85)", light: "rgba(138, 83, 255, 0.24)", defaultColor: "rgba(244, 119, 56, 1)" },
   { dark: "rgba(4, 139, 208, 0.85)", light: "rgba(4, 139, 208, 0.24)", defaultColor: "rgba(244, 119, 56, 1)" },
@@ -83,15 +91,12 @@ const Chart = ({ data, moduleLevel, overview = false }) => {
   if (isLoading) {
     return <Loader />;
   }
-  
-  if(response?.responseData?.data?.[0]?.headerName === "DSS_STATE_GDP_REVENUE_COLLECTION" )
-  {
-    
-    response.responseData.data[0].headerValue = response.responseData.data[0].headerValue * 100
+
+  if (response?.responseData?.data?.[0]?.headerName === "DSS_STATE_GDP_REVENUE_COLLECTION") {
+    response.responseData.data[0].headerValue = response.responseData.data[0].headerValue * 100;
   }
- if( response?.responseData?.data?.[0]?.headerName === "NURT_TOTAL_CITIZENS" && response.responseData.data[0].headerValue == 0)
-  {
-    response.responseData.data[0].headerValue = 2652677
+  if (response?.responseData?.data?.[0]?.headerName === "NURT_TOTAL_CITIZENS" && response.responseData.data[0].headerValue == 0) {
+    response.responseData.data[0].headerValue = 2652677;
   }
 
   const insight = response?.responseData?.data?.[0]?.insight?.value?.replace(/[+-]/g, "")?.split("%");
@@ -99,24 +104,69 @@ const Chart = ({ data, moduleLevel, overview = false }) => {
     <div className={"dss-insight-card"} style={overview ? {} : { margin: "0px" }}>
       <div className={`tooltip`}>
         <p className="p1">{t(data?.name)}</p>
-        <span
-          className={`tooltiptext ${t(`TIP_${data.name}`).length < 40 ? "width-max-content" : "width-fit-content"}`}
-        >
+        <span className={`tooltiptext ${t(`TIP_${data.name}`).length < 40 ? "width-max-content" : "width-fit-content"}`}>
           <span className="dss-home-text-style">{t(`TIP_${data.name}`)}</span>
         </span>
       </div>
-      {data.name === "NATIONAL_DSS_OVERVIEW_CITIZEN_FEEDBACK_SCORE" ?
-      <Rating
+      {data.name === "NATIONAL_DSS_OVERVIEW_CITIZEN_FEEDBACK_SCORE" ? (
+        <Rating
           //id={response?.responseData?.data?.[0]?.headerValue}
           currentRating={Math.round(response?.responseData?.data?.[0]?.headerValue * 10) / 10}
           styles={{ width: "unset", marginBottom: 0 }}
           starStyles={{ width: "25px" }}
           toolTipText={t("COMMON_RATING_LABEL")}
-      />
-              :<p className="p2">
-
-        {response?.responseData?.data?.[0]?.headerName == "NATIONAL_DSS_TOTAL_COLLECTION" ? Digit.Utils.dss.formatter(response?.responseData?.data?.[0]?.headerValue, response?.responseData?.data?.[0]?.headerSymbol, "Cr", true, t): response?.responseData?.data?.[0]?.headerName ==  "NATIONAL_DSS_TARGET_COLLECTION"? Digit.Utils.dss.formatter(response?.responseData?.data?.[0]?.headerValue, response?.responseData?.data?.[0]?.headerSymbol, "Cr", true, t): response?.responseData?.data?.[0]?.headerName == "DSS_NON_TAX_REVENUE_PER_HOUSEHOLD"? Digit.Utils.dss.formatter(response?.responseData?.data?.[0]?.headerValue, response?.responseData?.data?.[0]?.headerSymbol, "Unit", true, t): response?.responseData?.data?.[0]?.headerName == "PropertyTaxRevenuePerHouseholdOverview" ? Digit.Utils.dss.formatter(response?.responseData?.data?.[0]?.headerValue, response?.responseData?.data?.[0]?.headerSymbol, "Unit", true, t): response?.responseData?.data?.[0]?.headerName == "DSS_STATE_GDP_REVENUE_COLLECTION"  ? Digit.Utils.dss.formatter(response?.responseData?.data?.[0]?.headerValue, response?.responseData?.data?.[0]?.headerSymbol, "UnitGDP", true, t): Digit.Utils.dss.formatter(response?.responseData?.data?.[0]?.headerValue, response?.responseData?.data?.[0]?.headerSymbol, "Unit", true, t)}
-      </p>}
+        />
+      ) : (
+        <p className="p2">
+          {response?.responseData?.data?.[0]?.headerName == "NATIONAL_DSS_TOTAL_COLLECTION"
+            ? Digit.Utils.dss.formatter(
+                response?.responseData?.data?.[0]?.headerValue,
+                response?.responseData?.data?.[0]?.headerSymbol,
+                "Cr",
+                true,
+                t,
+              )
+            : response?.responseData?.data?.[0]?.headerName == "NATIONAL_DSS_TARGET_COLLECTION"
+              ? Digit.Utils.dss.formatter(
+                  response?.responseData?.data?.[0]?.headerValue,
+                  response?.responseData?.data?.[0]?.headerSymbol,
+                  "Cr",
+                  true,
+                  t,
+                )
+              : response?.responseData?.data?.[0]?.headerName == "DSS_NON_TAX_REVENUE_PER_HOUSEHOLD"
+                ? Digit.Utils.dss.formatter(
+                    response?.responseData?.data?.[0]?.headerValue,
+                    response?.responseData?.data?.[0]?.headerSymbol,
+                    "Unit",
+                    true,
+                    t,
+                  )
+                : response?.responseData?.data?.[0]?.headerName == "PropertyTaxRevenuePerHouseholdOverview"
+                  ? Digit.Utils.dss.formatter(
+                      response?.responseData?.data?.[0]?.headerValue,
+                      response?.responseData?.data?.[0]?.headerSymbol,
+                      "Unit",
+                      true,
+                      t,
+                    )
+                  : response?.responseData?.data?.[0]?.headerName == "DSS_STATE_GDP_REVENUE_COLLECTION"
+                    ? Digit.Utils.dss.formatter(
+                        response?.responseData?.data?.[0]?.headerValue,
+                        response?.responseData?.data?.[0]?.headerSymbol,
+                        "UnitGDP",
+                        true,
+                        t,
+                      )
+                    : Digit.Utils.dss.formatter(
+                        response?.responseData?.data?.[0]?.headerValue,
+                        response?.responseData?.data?.[0]?.headerSymbol,
+                        "Unit",
+                        true,
+                        t,
+                      )}
+        </p>
+      )}
       {/* {response?.responseData?.data?.[0]?.insight?.value ? (
         <p className={`p3 ${response?.responseData?.data?.[0]?.insight?.indicator === "upper_green" ? "color-green" : "color-red"}`}>
           {response?.responseData?.data?.[0]?.insight?.indicator === "upper_green" ? ArrowUpwardElement("10px") : ArrowDownwardElement("10px")}
@@ -161,36 +211,34 @@ const HorBarChart = ({ data, setselectState = "" }) => {
 
     // Loop through the objects to swap 'name' properties
     for (let i = 0; i < bottomNameCount; i++) {
-        let topIndex = i;
-        let bottomIndex = len + i; // Fix the bottom index calculation
-console.log("bottomIndexbottomIndex",bottomIndex)
-        // Ensure the bottomIndex is within bounds and has an object to swap with
-        if (arr[bottomIndex]) {
-            // Swap the 'name' property between the top and bottom objects
-            let tempName = arr[topIndex]?.name; // Store the top name temporarily
+      let topIndex = i;
+      let bottomIndex = len + i; // Fix the bottom index calculation
+      console.log("bottomIndexbottomIndex", bottomIndex);
+      // Ensure the bottomIndex is within bounds and has an object to swap with
+      if (arr[bottomIndex]) {
+        // Swap the 'name' property between the top and bottom objects
+        let tempName = arr[topIndex]?.name; // Store the top name temporarily
 
-            // Assign the bottom 'name' to the top object
-            arr[topIndex].name = arr[bottomIndex]?.name;
+        // Assign the bottom 'name' to the top object
+        arr[topIndex].name = arr[bottomIndex]?.name;
 
-            // Remove the 'name' property from the bottom object
-            delete arr[bottomIndex].name;
+        // Remove the 'name' property from the bottom object
+        delete arr[bottomIndex].name;
 
-            // Assign the temporarily stored top 'name' to the bottom object
-            if (tempName !== undefined) {
-                arr[bottomIndex].name = tempName;
-            }
+        // Assign the temporarily stored top 'name' to the bottom object
+        if (tempName !== undefined) {
+          arr[bottomIndex].name = tempName;
         }
+      }
     }
 
     return arr;
-}
-
+  }
 
   const constructChartData = (data) => {
-
-    let transformedData
+    let transformedData;
     if (data?.[0]) {
-      console.log("datasssssswsss", data)
+      console.log("datasssssswsss", data);
       transformedData = swapNames(data[0].plots);
       console.log("ddddddd", transformedData);
     }
@@ -201,70 +249,69 @@ console.log("bottomIndexbottomIndex",bottomIndex)
       monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
     for (var i = 0; i < 12; i++) {
-      months.push(monthNames[date.getMonth()] + '-' + date.getFullYear());
+      months.push(monthNames[date.getMonth()] + "-" + date.getFullYear());
       date.setMonth(date.getMonth() - 1);
     }
-    console.log("monthsmonths", months)
+    console.log("monthsmonths", months);
 
     if (data?.[0]) {
-
       let plotsss = transformedData.map((data, index) => {
         //console.log("ssssssssssss", { ...data })
-        return { ...data }
-      })
-      data[0].plots = plotsss.reverse()
+        return { ...data };
+      });
+      data[0].plots = plotsss.reverse();
       let plotulb = data[1].plots.map((data, index) => {
-        return { ...data, name: months[index] }
-      })
-      data[1].plots = plotulb.reverse()
+        return { ...data, name: months[index] };
+      });
+      data[1].plots = plotulb.reverse();
     }
-    console.log("datadatadata"), data
+    (console.log("datadatadata"), data);
     let result = {};
     for (let i = 0; i < data?.length; i++) {
       const row = data[i];
       for (let j = 0; j < row.plots.length; j++) {
         const plot = row.plots[j];
         if (months.includes(plot?.name)) {
-
           if (plot?.value > 10000) {
-            result[plot.name] = { ...result[plot.name], [t(row.headerName)]: currencyFormatter.format((plot?.value / 10000000).toFixed(2) || 0), name: t(plot.name) };
-          }
-          else {
+            result[plot.name] = {
+              ...result[plot.name],
+              [t(row.headerName)]: currencyFormatter.format((plot?.value / 10000000).toFixed(2) || 0),
+              name: t(plot.name),
+            };
+          } else {
             result[plot.name] = { ...result[plot.name], [t(row.headerName)]: plot?.value, name: t(plot.name) };
           }
         }
       }
     }
     return Object.keys(result)
-    .sort((a, b) => {
-      const monthA = new Date(a.split('-').reverse().join('-'));
-      const monthB = new Date(b.split('-').reverse().join('-'));
-      return monthB - monthA; 
-    })
-    .map((key) => {
-      return {
-        name: key,
-        ...result[key],
-      };
-    });
+      .sort((a, b) => {
+        const monthA = new Date(a.split("-").reverse().join("-"));
+        const monthB = new Date(b.split("-").reverse().join("-"));
+        return monthB - monthA;
+      })
+      .map((key) => {
+        return {
+          name: key,
+          ...result[key],
+        };
+      });
   };
-const renderLegend = (value) => {
-
-  return (
-    <li className="dss-home-wrapper">
-      {
-        value == "TotalCollection"?
-          <span className="dss-custom-area-chart-text-style">{t(`DSS_${Digit.Utils.locale.getTransformedLocale(value)}`)}(Cr)</span>:<span className="dss-custom-area-chart-text-style">{t(`DSS_${Digit.Utils.locale.getTransformedLocale(value)}`)}</span>
-        
-      }
-    </li>
-  )
-}
+  const renderLegend = (value) => {
+    return (
+      <li className="dss-home-wrapper">
+        {value == "TotalCollection" ? (
+          <span className="dss-custom-area-chart-text-style">{t(`DSS_${Digit.Utils.locale.getTransformedLocale(value)}`)}(Cr)</span>
+        ) : (
+          <span className="dss-custom-area-chart-text-style">{t(`DSS_${Digit.Utils.locale.getTransformedLocale(value)}`)}</span>
+        )}
+      </li>
+    );
+  };
   const chartData = useMemo(() => constructChartData(response?.responseData?.data));
-  console.log("chartDatachartData",chartData,response)
+  console.log("chartDatachartData", chartData, response);
   const tooltipFormatter = (value, name) => {
-    return name == "TotalCollection"?`${value} Cr`:`${value}`
-
+    return name == "TotalCollection" ? `${value} Cr` : `${value}`;
   };
   if (isLoading) {
     return <Loader />;
@@ -285,26 +332,26 @@ const renderLegend = (value) => {
       {chartData?.length === 0 || !chartData ? (
         <NoData t={t} />
       ) : (
-          <ComposedChart
-            width="100%"
-            height="100%"
-            margin={{
-              top: 5,
-              right: 5,
-              left: 5,
-              bottom: 5,
-            }}
-            data={chartData}
-          >
-            <CartesianGrid stroke="#f5f5f5" strokeDasharray="3 3" />
-            <XAxis dataKey={"name"} type={"category"} tick={{ fontSize: "14px", fill: "#505A5F" }} tickCount={12} />
-            <YAxis yAxisId="left"  type={"number"} orientation="left" stroke="#54d140" tickCount={10} domain={[0, 600]}/>
-            <YAxis yAxisId="right" type={"number"} orientation="right" stroke="#a82227" tickCount={10} />
-            <Tooltip cursor={false} formatter={tooltipFormatter}/>
-             <Legend formatter={renderLegend} iconType="circle" />
-            <Bar yAxisId="left" dataKey="TotalCollection" fill="#54d140" />
-            <Line yAxisId="right" type="monotone" dataKey="liveUlbsCount" stroke="#a82227" />
-          </ComposedChart>
+        <ComposedChart
+          width="100%"
+          height="100%"
+          margin={{
+            top: 5,
+            right: 5,
+            left: 5,
+            bottom: 5,
+          }}
+          data={chartData}
+        >
+          <CartesianGrid stroke="#f5f5f5" strokeDasharray="3 3" />
+          <XAxis dataKey={"name"} type={"category"} tick={{ fontSize: "14px", fill: "#505A5F" }} tickCount={12} />
+          <YAxis yAxisId="left" type={"number"} orientation="left" stroke="#54d140" tickCount={10} domain={[0, 600]} />
+          <YAxis yAxisId="right" type={"number"} orientation="right" stroke="#a82227" tickCount={10} />
+          <Tooltip cursor={false} formatter={tooltipFormatter} />
+          <Legend formatter={renderLegend} iconType="circle" />
+          <Bar yAxisId="left" dataKey="TotalCollection" fill="#54d140" />
+          <Line yAxisId="right" type="monotone" dataKey="liveUlbsCount" stroke="#a82227" />
+        </ComposedChart>
       )}
     </ResponsiveContainer>
   );
@@ -339,7 +386,7 @@ const Home = ({ stateCode }) => {
       value: filters,
       setValue: handleFilters,
     }),
-    [filters]
+    [filters],
   );
 
   const mobileView = innerWidth <= 640;
@@ -414,14 +461,21 @@ const Home = ({ stateCode }) => {
   if (isLoading || localizationLoading) {
     return <Loader />;
   }
-  console.log("selectedState",selectedState)
-  console.log("totalCount",totalCount)
-  console.log("liveCount",liveCount)
+  console.log("selectedState", selectedState);
+  console.log("totalCount", totalCount);
+  console.log("liveCount", liveCount);
   return (
     <FilterContext.Provider value={provided}>
       <div ref={fullPageRef}>
         <div className="options dss-home-spacing">
-        <Header styles={{ marginBottom: "0px" }}><span className="dss-home-wrapper-2">UMEED</span> - <span><span className="dss-home-wrapper-2">U</span>rban <span className="dss-home-wrapper-2">M</span>onitoring for <span className="dss-home-wrapper-2">E</span>fficient and <span className="dss-home-wrapper-2">E</span>ffective <span className="dss-home-wrapper-2">D</span>ecision-making</span></Header>
+          <Header styles={{ marginBottom: "0px" }}>
+            <span className="dss-home-wrapper-2">UMEED</span> -{" "}
+            <span>
+              <span className="dss-home-wrapper-2">U</span>rban <span className="dss-home-wrapper-2">M</span>onitoring for{" "}
+              <span className="dss-home-wrapper-2">E</span>fficient and <span className="dss-home-wrapper-2">E</span>ffective{" "}
+              <span className="dss-home-wrapper-2">D</span>ecision-making
+            </span>
+          </Header>
           {mobileView ? null : (
             <div>
               <div className="mrlg">
@@ -442,7 +496,7 @@ const Home = ({ stateCode }) => {
             </div>
           )}
         </div>
- 
+
         {mobileView ? (
           <div className="options-m">
             <div>
@@ -475,15 +529,13 @@ const Home = ({ stateCode }) => {
                         item.vizType == "collection"
                           ? "w-100"
                           : item.name.includes("PROJECT_STAUS") || item.name.includes("LIVE_ACTIVE_ULBS")
-                          ? "dss-h-100"
-                          : ""
+                            ? "dss-h-100"
+                            : ""
                       }`}
                       style={item.vizType == "collection" ? { backgroundColor: "#fff", height: "600px" } : { backgroundColor: colors[index].light }}
                       key={index}
                     >
-                      <div
-                        className="dss-home-flex-row"
-                      >
+                      <div className="dss-home-flex-row">
                         <div className="dss-card-header">
                           {Icon(item.name)}
                           <p className="dss-home-spacing-2">
@@ -533,41 +585,30 @@ const Home = ({ stateCode }) => {
                       </div>
                     </div>
                   );
-                }else if (item?.charts?.[0]?.chartType == "line") {
+                } else if (item?.charts?.[0]?.chartType == "line") {
                   return (
                     <div
-                      className={`dss-card-parent  ${
-                        item.vizType == "chart"
-                          ? "w-100"
-                          : item.name.includes("NO_OF_TRANSACTION")
-                          ? "dss-h-100"
-                          : ""
-                      }`}
+                      className={`dss-card-parent  ${item.vizType == "chart" ? "w-100" : item.name.includes("NO_OF_TRANSACTION") ? "dss-h-100" : ""}`}
                       style={item.vizType == "chart" ? { backgroundColor: "#fff", height: "600px" } : { backgroundColor: colors[index].light }}
                       key={index}
                     >
-                      <div
-                        className="dss-home-flex-row"
-                      >
-                       
-                      </div>
+                      <div className="dss-home-flex-row"></div>
                       <div className="dss-card-body">
-                        {item?.charts?.[0]?.chartType == "line" &&
-                          <LineChartWithData data={item?.charts?.[0]} title={"NURT_NO_OF_TRANSACTION_CUMULATIVE"}  moduleCode={moduleCode} />
-                          }
-                       
+                        {item?.charts?.[0]?.chartType == "line" && (
+                          <LineChartWithData data={item?.charts?.[0]} title={"NURT_NO_OF_TRANSACTION_CUMULATIVE"} moduleCode={moduleCode} />
+                        )}
                       </div>
                     </div>
                   );
-                } else if(item?.moduleLevel!=="BIRTH-DEATH") {
+                } else if (item?.moduleLevel !== "BIRTH-DEATH") {
                   return (
                     <div
                       className={`dss-card-parent  ${
                         item.vizType == "collection"
                           ? "dss-w-100"
                           : item.name.includes("PROJECT_STAUS") || item.name.includes("LIVE_ACTIVE_ULBS")
-                          ? "h-100"
-                          : ""
+                            ? "h-100"
+                            : ""
                       }`}
                       style={
                         item.vizType == "collection" || item.name.includes("PROJECT_STAUS") || item.name.includes("LIVE_ACTIVE_ULBS")
@@ -583,14 +624,16 @@ const Home = ({ stateCode }) => {
                           <p className="dss-home-spacing-2">{t(item.name)}</p>
                         </div>
                         {item.vizType == "collection" ? (
-                          <div
-                            className="dss-home-flex-container"
-                          >
-                            {!isLandingPage && <span><span className="dss-home-spacing-4">{t("DSS_OVERVIEW")}</span>
+                          <div className="dss-home-flex-container">
+                            {!isLandingPage && (
                               <span>
-                                {" "}
-                                <Arrow_Right />
-                              </span></span>}
+                                <span className="dss-home-spacing-4">{t("DSS_OVERVIEW")}</span>
+                                <span>
+                                  {" "}
+                                  <Arrow_Right />
+                                </span>
+                              </span>
+                            )}
                           </div>
                         ) : null}
                       </div>
@@ -602,17 +645,22 @@ const Home = ({ stateCode }) => {
                           </div>
                         ))}
                       </div>
-                      {isLandingPage && <div
-                        style={(item.vizType === "collection" || item.name.includes("PROJECT_STAUS") || item.name.includes("LIVE_ACTIVE_ULBS")) ? { background: colors?.[index]?.defaultColor } : { background: colors?.[index]?.dark }} className="dss-card-landing-btn"
-                        onClick={() => routeTo(`/upyog-ui/employee/dss/dashboard/${item.ref.url}`)}
-                      >
-                        <div className="dss-home-flex-row-3">
-                          <span className="dss-home-spacing-5">
-                            {`${t("COMMON_DSS_VIEW_DASH_BOARD_LABEL")} `}
-                          </span>
-                          <Arrow_Right_White />
+                      {isLandingPage && (
+                        <div
+                          style={
+                            item.vizType === "collection" || item.name.includes("PROJECT_STAUS") || item.name.includes("LIVE_ACTIVE_ULBS")
+                              ? { background: colors?.[index]?.defaultColor }
+                              : { background: colors?.[index]?.dark }
+                          }
+                          className="dss-card-landing-btn"
+                          onClick={() => routeTo(`/upyog-ui/employee/dss/dashboard/${item.ref.url}`)}
+                        >
+                          <div className="dss-home-flex-row-3">
+                            <span className="dss-home-spacing-5">{`${t("COMMON_DSS_VIEW_DASH_BOARD_LABEL")} `}</span>
+                            <Arrow_Right_White />
+                          </div>
                         </div>
-                      </div>}
+                      )}
                     </div>
                   );
                 }

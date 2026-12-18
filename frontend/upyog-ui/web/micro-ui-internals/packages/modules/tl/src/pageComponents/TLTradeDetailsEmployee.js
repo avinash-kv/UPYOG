@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { CardLabel, LabelFieldPair, Dropdown, TextInput, CardLabelError, DatePicker } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, LabelFieldPair, Dropdown, TextInput, CardLabelError, DatePicker } from "@djb25/digit-ui-react-components";
 import { useForm, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import _ from "lodash";
 import { useLocation } from "react-router-dom";
 import isUndefined from "lodash/isUndefined";
-import { getUniqueItemsFromArray, stringReplaceAll,getPattern, convertEpochToDate } from "../utils";
+import { getUniqueItemsFromArray, stringReplaceAll, getPattern, convertEpochToDate } from "../utils";
 
 const defaultFinancialYear = () => {
   const data = convertEpochToDate(Date.now());
@@ -16,7 +16,7 @@ const defaultFinancialYear = () => {
   return {
     code: currentFinancialYear,
     i18nKey: `FY${currentFinancialYear}`,
-    id: currentFinancialYear?.split('-')[0]
+    id: currentFinancialYear?.split("-")[0],
   };
 };
 const createTradeDetailsDetails = () => ({
@@ -28,23 +28,11 @@ const createTradeDetailsDetails = () => ({
   gstNo: "",
   operationalArea: "",
   noOfEmployees: "",
-  key: Date.now()
+  key: Date.now(),
 });
-const TLTradeDetailsEmployee = ({
-  config,
-  onSelect,
-  userType,
-  formData,
-  setError,
-  formState,
-  clearErrors
-}) => {
-  const {
-    t
-  } = useTranslation();
-  const {
-    pathname
-  } = useLocation();
+const TLTradeDetailsEmployee = ({ config, onSelect, userType, formData, setError, formState, clearErrors }) => {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
   const isEditScreen = pathname.includes("/modify-application/");
   const [tradedetils, setTradedetils] = useState(formData?.tradedetils || [createTradeDetailsDetails()]);
   const [previousLicenseDetails, setPreviousLicenseDetails] = useState(formData?.tradedetils1 || []);
@@ -52,35 +40,28 @@ const TLTradeDetailsEmployee = ({
   const [owners, setOwners] = useState(formData?.owners || [createTradeDetailsDetails()]);
   const [focusIndex, setFocusIndex] = useState({
     index: -1,
-    type: ""
+    type: "",
   });
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
   const [isErrors, setIsErrors] = useState(false);
   const [licenseTypeList, setLicenseTypeList] = useState([]);
   const [licenseTypeValue, setLicenseTypeValue] = useState([]);
-  const {
-    isLoading: menuLoading,
-    data: Menu = {}
-  } = Digit.Hooks.tl.useTradeLicenseMDMS(stateId, "common-masters", "StructureType");
-  const {
-    data: FinaceMenu = {}
-  } = Digit.Hooks.tl.useTradeLicenseMDMS(stateId, "egf-master", ["FinancialYear"]);
-  const {
-    data: billingSlabData
-  } = Digit.Hooks.tl.useTradeLicenseBillingslab({
+  const { isLoading: menuLoading, data: Menu = {} } = Digit.Hooks.tl.useTradeLicenseMDMS(stateId, "common-masters", "StructureType");
+  const { data: FinaceMenu = {} } = Digit.Hooks.tl.useTradeLicenseMDMS(stateId, "egf-master", ["FinancialYear"]);
+  const { data: billingSlabData } = Digit.Hooks.tl.useTradeLicenseBillingslab({
     tenantId,
-    filters: {}
+    filters: {},
   });
   const addNewOwner = () => {
     const newOwner = createTradeDetailsDetails();
-    setOwners(prev => [...prev, newOwner]);
+    setOwners((prev) => [...prev, newOwner]);
   };
-  const removeOwner = owner => {
-    setOwners(prev => prev.filter(o => o.key != owner.key));
+  const removeOwner = (owner) => {
+    setOwners((prev) => prev.filter((o) => o.key != owner.key));
   };
   useEffect(() => {
-    const data = tradedetils?.map(e => {
+    const data = tradedetils?.map((e) => {
       return e;
     });
     onSelect(config?.key, data);
@@ -117,16 +98,20 @@ const TLTradeDetailsEmployee = ({
     setPreviousLicenseDetails,
     licenseTypeValue,
     setLicenseTypeValue,
-    menuLoading
+    menuLoading,
   };
   if (isEditScreen) {
     return <React.Fragment />;
   }
-  return <React.Fragment>
-      {tradedetils?.map((tradedetail, index) => <OwnerForm1 key={tradedetail.key} index={index} tradedetail={tradedetail} {...commonProps} />)}
-    </React.Fragment>;
+  return (
+    <React.Fragment>
+      {tradedetils?.map((tradedetail, index) => (
+        <OwnerForm1 key={tradedetail.key} index={index} tradedetail={tradedetail} {...commonProps} />
+      ))}
+    </React.Fragment>
+  );
 };
-const OwnerForm1 = _props => {
+const OwnerForm1 = (_props) => {
   const {
     tradedetail,
     index,
@@ -155,7 +140,7 @@ const OwnerForm1 = _props => {
     setPreviousLicenseDetails,
     licenseTypeValue,
     setLicenseTypeValue,
-    menuLoading
+    menuLoading,
   } = _props;
   const {
     control,
@@ -165,55 +150,57 @@ const OwnerForm1 = _props => {
     clearErrors: clearLocalErrors,
     setValue,
     trigger,
-    getValues
+    getValues,
   } = useForm();
   const formValue = watch();
-  const {
-    errors
-  } = localFormState;
+  const { errors } = localFormState;
   useEffect(() => {
     if (billingSlabData && billingSlabData?.billingSlab && billingSlabData?.billingSlab?.length > 0) {
-      const processedData = billingSlabData.billingSlab && billingSlabData.billingSlab.reduce((acc, item) => {
-        let accessory = {
-          active: true
-        };
-        let tradeType = {
-          active: true
-        };
-        if (item.accessoryCategory && item.tradeType === null) {
-          accessory.code = item.accessoryCategory;
-          accessory.uom = item.uom;
-          accessory.rate = item.rate;
-          item.rate && item.rate > 0 && acc.accessories.push(accessory);
-        } else if (item.accessoryCategory === null && item.tradeType) {
-          tradeType.code = item.tradeType;
-          tradeType.uom = item.uom;
-          tradeType.structureType = item.structureType;
-          tradeType.licenseType = item.licenseType;
-          tradeType.rate = item.rate;
-          !isUndefined(item.rate) && item.rate !== null && acc.tradeTypeData.push(tradeType);
-        }
-        return acc;
-      }, {
-        accessories: [],
-        tradeTypeData: []
-      });
+      const processedData =
+        billingSlabData.billingSlab &&
+        billingSlabData.billingSlab.reduce(
+          (acc, item) => {
+            let accessory = {
+              active: true,
+            };
+            let tradeType = {
+              active: true,
+            };
+            if (item.accessoryCategory && item.tradeType === null) {
+              accessory.code = item.accessoryCategory;
+              accessory.uom = item.uom;
+              accessory.rate = item.rate;
+              item.rate && item.rate > 0 && acc.accessories.push(accessory);
+            } else if (item.accessoryCategory === null && item.tradeType) {
+              tradeType.code = item.tradeType;
+              tradeType.uom = item.uom;
+              tradeType.structureType = item.structureType;
+              tradeType.licenseType = item.licenseType;
+              tradeType.rate = item.rate;
+              !isUndefined(item.rate) && item.rate !== null && acc.tradeTypeData.push(tradeType);
+            }
+            return acc;
+          },
+          {
+            accessories: [],
+            tradeTypeData: [],
+          },
+        );
       let licenseTypes = getUniqueItemsFromArray(processedData.tradeTypeData, "licenseType");
-      licenseTypes = licenseTypes?.map(item => {
+      licenseTypes = licenseTypes?.map((item) => {
         return {
           code: item.licenseType,
-          active: true
+          active: true,
         };
       });
       if (licenseTypes && licenseTypes.length > 0) {
-        licenseTypes?.forEach(data => {
+        licenseTypes?.forEach((data) => {
           data.i18nKey = `TRADELICENSE_LICENSETYPE_${data.code}`;
         });
       }
-      ;
       let licenseTypeValue = [];
       if (licenseTypes && licenseTypes.length > 0) {
-        licenseTypes?.map(data => {
+        licenseTypes?.map((data) => {
           if (data.code == "PERMANENT") licenseTypeValue.push(data);
         });
       }
@@ -222,13 +209,16 @@ const OwnerForm1 = _props => {
     }
   }, [billingSlabData]);
   let financialYearOptions = [];
-  FinaceMenu && FinaceMenu["egf-master"] && FinaceMenu["egf-master"].FinancialYear?.map(data => {
-    if (data.module == "TL") financialYearOptions.push({
-      code: data.name,
-      i18nKey: `FY${data.name}`,
-      id: data.name.split('-')[0]
+  FinaceMenu &&
+    FinaceMenu["egf-master"] &&
+    FinaceMenu["egf-master"].FinancialYear?.map((data) => {
+      if (data.module == "TL")
+        financialYearOptions.push({
+          code: data.name,
+          i18nKey: `FY${data.name}`,
+          id: data.name.split("-")[0],
+        });
     });
-  });
   if (financialYearOptions && financialYearOptions.length > 0) {
     financialYearOptions.sort(function (a, b) {
       return Number(a.id) - Number(b.id);
@@ -237,14 +227,18 @@ const OwnerForm1 = _props => {
   let structureTypeOptions = [];
   // let structureSubTypeOptions = [];
   // let optionsOfStructureType = []
-  structureTypeOptions = Menu && Menu["common-masters"] && Menu["common-masters"].StructureType?.map(e => {
-    let code = e?.code.split('.')[0];
-    return {
-      i18nKey: t(`COMMON_MASTERS_STRUCTURETYPE_${stringReplaceAll(code?.toUpperCase(), ".", "_")}`),
-      label: code,
-      ...e
-    };
-  }) || [];
+  structureTypeOptions =
+    (Menu &&
+      Menu["common-masters"] &&
+      Menu["common-masters"].StructureType?.map((e) => {
+        let code = e?.code.split(".")[0];
+        return {
+          i18nKey: t(`COMMON_MASTERS_STRUCTURETYPE_${stringReplaceAll(code?.toUpperCase(), ".", "_")}`),
+          label: code,
+          ...e,
+        };
+      })) ||
+    [];
   let selectedStructureTypeOptions = [];
   if (structureTypeOptions && structureTypeOptions.length > 0) {
     var flags = [],
@@ -256,7 +250,7 @@ const OwnerForm1 = _props => {
       flags[structureTypeOptions[i].label] = true;
       selectedStructureTypeOptions.push({
         code: structureTypeOptions[i].label,
-        i18nKey: t(`COMMON_MASTERS_STRUCTURETYPE_${stringReplaceAll(structureTypeOptions[i]?.label?.toUpperCase(), ".", "_")}`)
+        i18nKey: t(`COMMON_MASTERS_STRUCTURETYPE_${stringReplaceAll(structureTypeOptions[i]?.label?.toUpperCase(), ".", "_")}`),
       });
     }
   }
@@ -264,16 +258,15 @@ const OwnerForm1 = _props => {
   if (window.location.href.includes("edit-application-details")) isRenewal = true;
   let isFieldsDisabled = false;
 
-
   useEffect(() => {
     if (isRenewal && structureTypeOptions?.length > 0 && !menuLoading) {
-      let selectedOption = tradedetail?.structureType?.code?.split('.')[0];
+      let selectedOption = tradedetail?.structureType?.code?.split(".")[0];
       let structureSubTypeOption = [];
-      structureTypeOptions?.map(data => {
-        if (selectedOption === data?.code?.split('.')[0]) {
+      structureTypeOptions?.map((data) => {
+        if (selectedOption === data?.code?.split(".")[0]) {
           structureSubTypeOption.push({
             code: data?.code,
-            i18nKey: t(`COMMON_MASTERS_STRUCTURETYPE_${stringReplaceAll(data?.code?.toUpperCase(), ".", "_")}`)
+            i18nKey: t(`COMMON_MASTERS_STRUCTURETYPE_${stringReplaceAll(data?.code?.toUpperCase(), ".", "_")}`),
           });
         }
       });
@@ -290,30 +283,34 @@ const OwnerForm1 = _props => {
   useEffect(() => {
     const keys = Object.keys(formValue);
     const part = {};
-    keys?.forEach(key => part[key] = tradedetail[key]);
+    keys?.forEach((key) => (part[key] = tradedetail[key]));
     let _ownerType = {};
     if (!_.isEqual(formValue, part)) {
-      Object.keys(formValue)?.map(data => {
+      Object.keys(formValue)?.map((data) => {
         if (data != "key" && formValue[data] != undefined && formValue[data] != "" && formValue[data] != null && !isErrors) {
           setIsErrors(true);
         }
       });
-      setTradedetils(prev => prev?.map(o => {
-        return o.key && o.key === tradedetail.key ? {
-          ...o,
-          ...formValue,
-          ..._ownerType
-        } : {
-          ...o
-        };
-      }));
+      setTradedetils((prev) =>
+        prev?.map((o) => {
+          return o.key && o.key === tradedetail.key
+            ? {
+                ...o,
+                ...formValue,
+                ..._ownerType,
+              }
+            : {
+                ...o,
+              };
+        }),
+      );
       trigger();
     }
   }, [formValue]);
   useEffect(() => {
     if (Object.keys(errors).length && !_.isEqual(formState.errors[config.key]?.type || {}, errors)) {
       setError(config.key, {
-        type: errors
+        type: errors,
       });
     } else if (!Object.keys(errors).length && formState.errors[config.key]) {
       clearErrors(config.key);
@@ -323,13 +320,17 @@ const OwnerForm1 = _props => {
     width: "70%",
     marginLeft: "30%",
     fontSize: "12px",
-    marginTop: "-21px"
+    marginTop: "-21px",
   };
-  return <React.Fragment>
+  return (
+    <React.Fragment>
       <div className="tl-trade-details-employee-item">
         <div>
           <LabelFieldPair>
-            <CardLabel className="card-label-smaller">{`${t("TL_FINANCIAL_YEAR_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
+            <CardLabel className="card-label-smaller">
+              {`${t("TL_FINANCIAL_YEAR_LABEL")}`}
+              <span className="check-page-link-button"> *</span>
+            </CardLabel>
             <Controller
               name="financialYear"
               rules={{ required: t("REQUIRED_FIELD") }}
@@ -339,7 +340,7 @@ const OwnerForm1 = _props => {
                 <Dropdown
                   className="form-field"
                   selected={field.value}
-                  errorStyle={(localFormState.touchedFields.financialYear && errors?.financialYear?.message) ? true : false}
+                  errorStyle={localFormState.touchedFields.financialYear && errors?.financialYear?.message ? true : false}
                   // disable={financialYearOptions?.length === 1}
                   option={financialYearOptions}
                   select={field.onChange}
@@ -353,7 +354,10 @@ const OwnerForm1 = _props => {
           </LabelFieldPair>
           <CardLabelError style={errorStyle}>{localFormState.touchedFields.financialYear ? errors?.financialYear?.message : ""}</CardLabelError>
           <LabelFieldPair>
-            <CardLabel className="card-label-smaller">{`${t("TL_NEW_TRADE_DETAILS_LIC_TYPE_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
+            <CardLabel className="card-label-smaller">
+              {`${t("TL_NEW_TRADE_DETAILS_LIC_TYPE_LABEL")}`}
+              <span className="check-page-link-button"> *</span>
+            </CardLabel>
             <Controller
               name="licenseType"
               defaultValue={tradedetail?.licenseType}
@@ -368,25 +372,28 @@ const OwnerForm1 = _props => {
                   optionKey="i18nKey"
                   onBlur={field.onBlur}
                   t={t}
-                  errorStyle={(localFormState.touchedFields.licenseType && errors?.licenseType?.message) ? true : false}
+                  errorStyle={localFormState.touchedFields.licenseType && errors?.licenseType?.message ? true : false}
                 />
               )}
             />
           </LabelFieldPair>
 
           <LabelFieldPair>
-            <CardLabel className="card-label-smaller">{`${t("TL_COMMON_TABLE_COL_TRD_NAME")}`}<span className="check-page-link-button"> *</span></CardLabel>
+            <CardLabel className="card-label-smaller">
+              {`${t("TL_COMMON_TABLE_COL_TRD_NAME")}`}
+              <span className="check-page-link-button"> *</span>
+            </CardLabel>
             <div className="field">
               <Controller
                 control={control}
                 name={"tradeName"}
                 defaultValue={tradedetail?.tradeName}
-                rules={{ required: t("REQUIRED_FIELD"), validate: {pattern: (val) => (/.*$/.test(val) ? true : t("INVALID_NAME")) } }}
+                rules={{ required: t("REQUIRED_FIELD"), validate: { pattern: (val) => (/.*$/.test(val) ? true : t("INVALID_NAME")) } }}
                 render={({ field }) => (
                   <TextInput
                     value={field.value}
                     autoFocus={focusIndex.index === tradedetail?.key && focusIndex.type === "name"}
-                    errorStyle={(localFormState.touchedFields.tradeName && errors?.tradeName?.message) ? true : false}
+                    errorStyle={localFormState.touchedFields.tradeName && errors?.tradeName?.message ? true : false}
                     onChange={(e) => {
                       field.onChange(e.target.value);
                       setFocusIndex({ index: tradedetail.key, type: "tradeName" });
@@ -403,7 +410,10 @@ const OwnerForm1 = _props => {
           </LabelFieldPair>
           <CardLabelError style={errorStyle}>{localFormState.touchedFields.tradeName ? errors?.tradeName?.message : ""}</CardLabelError>
           <LabelFieldPair>
-            <CardLabel className="card-label-smaller">{`${t("TL_NEW_TRADE_DETAILS_STRUCT_TYPE_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
+            <CardLabel className="card-label-smaller">
+              {`${t("TL_NEW_TRADE_DETAILS_STRUCT_TYPE_LABEL")}`}
+              <span className="check-page-link-button"> *</span>
+            </CardLabel>
             <Controller
               name="structureType"
               rules={{ required: t("REQUIRED_FIELD") }}
@@ -415,16 +425,16 @@ const OwnerForm1 = _props => {
                   selected={field.value}
                   disable={isFieldsDisabled}
                   option={selectedStructureTypeOptions}
-                  errorStyle={(localFormState.touchedFields.structureType && errors?.structureType?.message) ? true : false}
+                  errorStyle={localFormState.touchedFields.structureType && errors?.structureType?.message ? true : false}
                   select={(e) => {
-                    let selectedOption = e?.code?.split('.')[0];
+                    let selectedOption = e?.code?.split(".")[0];
                     let structureSubTypeOption = [];
-                    structureTypeOptions?.map(data => {
-                      if (selectedOption === data?.code?.split('.')[0]) {
+                    structureTypeOptions?.map((data) => {
+                      if (selectedOption === data?.code?.split(".")[0]) {
                         structureSubTypeOption.push({
                           code: data?.code,
                           i18nKey: t(`COMMON_MASTERS_STRUCTURETYPE_${stringReplaceAll(data?.code?.toUpperCase(), ".", "_")}`),
-                        })
+                        });
                       }
                     });
                     setValue("structureSubType", "");
@@ -440,7 +450,10 @@ const OwnerForm1 = _props => {
           </LabelFieldPair>
           <CardLabelError style={errorStyle}>{localFormState.touchedFields.structureType ? errors?.structureType?.message : ""}</CardLabelError>
           <LabelFieldPair>
-            <CardLabel className="card-label-smaller">{`${t("TL_NEW_TRADE_DETAILS_STRUCT_SUB_TYPE_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
+            <CardLabel className="card-label-smaller">
+              {`${t("TL_NEW_TRADE_DETAILS_STRUCT_SUB_TYPE_LABEL")}`}
+              <span className="check-page-link-button"> *</span>
+            </CardLabel>
             <Controller
               name="structureSubType"
               rules={{ required: t("REQUIRED_FIELD") }}
@@ -453,20 +466,24 @@ const OwnerForm1 = _props => {
                   disable={false}
                   option={structureSubTypeOptions}
                   select={(e) => {
-                    if(e?.code != tradedetail?.structureSubType?.code && isRenewal) setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true});
-                    field.onChange(e)
+                    if (e?.code != tradedetail?.structureSubType?.code && isRenewal)
+                      setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
+                    field.onChange(e);
                   }}
                   optionKey="i18nKey"
                   onBlur={field.onBlur}
                   t={t}
-                  errorStyle={(localFormState.touchedFields.structureSubType && errors?.structureSubType?.message) ? true : false}
+                  errorStyle={localFormState.touchedFields.structureSubType && errors?.structureSubType?.message ? true : false}
                 />
               )}
             />
           </LabelFieldPair>
           <CardLabelError style={errorStyle}>{localFormState.touchedFields.structureSubType ? errors?.structureSubType?.message : ""}</CardLabelError>
           <LabelFieldPair>
-            <CardLabel className="card-label-smaller">{`${t("TL_NEW_TRADE_DETAILS_TRADE_COMM_DATE_LABEL")} `}<span className="check-page-link-button"> *</span></CardLabel>
+            <CardLabel className="card-label-smaller">
+              {`${t("TL_NEW_TRADE_DETAILS_TRADE_COMM_DATE_LABEL")} `}
+              <span className="check-page-link-button"> *</span>
+            </CardLabel>
             <div className="field">
               <Controller
                 name="commencementDate"
@@ -476,7 +493,7 @@ const OwnerForm1 = _props => {
                 render={({ field }) => (
                   <DatePicker
                     date={field.value}
-                    // date={CommencementDate} 
+                    // date={CommencementDate}
                     name="CommencementDate"
                     onChange={field.onChange}
                     disabled={isFieldsDisabled}
@@ -498,7 +515,7 @@ const OwnerForm1 = _props => {
                   <TextInput
                     value={field.value}
                     autoFocus={focusIndex.index === tradedetail?.key && focusIndex.type === "gstNo"}
-                    errorStyle={(localFormState.touchedFields.gstNo && errors?.gstNo?.message) ? true : false}
+                    errorStyle={localFormState.touchedFields.gstNo && errors?.gstNo?.message ? true : false}
                     onChange={(e) => {
                       field.onChange(e.target.value);
                       setFocusIndex({ index: tradedetail?.key, type: "gstNo" });
@@ -511,7 +528,9 @@ const OwnerForm1 = _props => {
               />
             </div>
           </LabelFieldPair>
-          <CardLabelError style={errorStyle}>{localFormState.touchedFields.gstNo ? errors?.gstNo?.message ? t("GST_PATTERN_ERROR") : "": ""}</CardLabelError>
+          <CardLabelError style={errorStyle}>
+            {localFormState.touchedFields.gstNo ? (errors?.gstNo?.message ? t("GST_PATTERN_ERROR") : "") : ""}
+          </CardLabelError>
           <LabelFieldPair>
             <CardLabel className="card-label-smaller">{`${t("TL_NEW_OPERATIONAL_SQ_FT_AREA_LABEL")} `}</CardLabel>
             <div className="field">
@@ -528,7 +547,7 @@ const OwnerForm1 = _props => {
                     }}
                     value={field.value}
                     autoFocus={focusIndex.index === tradedetail?.key && focusIndex.type === "operationalArea"}
-                    errorStyle={(localFormState.touchedFields.operationalArea && errors?.operationalArea?.message) ? true : false}
+                    errorStyle={localFormState.touchedFields.operationalArea && errors?.operationalArea?.message ? true : false}
                     onBlur={field.onBlur}
                     disable={isFieldsDisabled}
                   />
@@ -553,7 +572,7 @@ const OwnerForm1 = _props => {
                     }}
                     value={field.value}
                     autoFocus={focusIndex.index === tradedetail?.key && focusIndex.type === "noOfEmployees"}
-                    errorStyle={(localFormState.touchedFields.noOfEmployees && errors?.noOfEmployees?.message) ? true : false}
+                    errorStyle={localFormState.touchedFields.noOfEmployees && errors?.noOfEmployees?.message ? true : false}
                     onBlur={field.onBlur}
                     disable={isFieldsDisabled}
                   />
@@ -564,6 +583,7 @@ const OwnerForm1 = _props => {
           <CardLabelError style={errorStyle}>{localFormState.touchedFields.noOfEmployees ? errors?.noOfEmployees?.message : ""}</CardLabelError>
         </div>
       </div>
-    </React.Fragment>;
+    </React.Fragment>
+  );
 };
 export default TLTradeDetailsEmployee;

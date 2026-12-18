@@ -2,38 +2,25 @@
  * allotmentFormUtils.js
  * Allotment form helpers for assign-assets (status checks, rent recompute, prefill).
  */
-import {
-  calculateRentByBillingCycle,
-  findFieldConfig,
-  rehydrateBillingCycleOption,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { calculateRentByBillingCycle, findFieldConfig, rehydrateBillingCycleOption } from "@djb25/digit-ui-react-components";
 
 // import { useTranslation } from "react-i18next";
 // const { t } = useTranslation();
 
-export const getAssetIdentity = (asset = {}) =>
-  asset?.estateNo || asset?.assetId || asset?.refAssetNo || "";
+export const getAssetIdentity = (asset = {}) => asset?.estateNo || asset?.assetId || asset?.refAssetNo || "";
 
 const hasMeaningfulFormValue = (value) => {
   if (value === null || value === undefined || value === "") return false;
   if (typeof value === "object" && !Array.isArray(value)) {
-    return Boolean(
-      value.filestoreId || value.fileStoreId || value.documentuuid || value.code
-    );
+    return Boolean(value.filestoreId || value.fileStoreId || value.documentuuid || value.code);
   }
   return true;
 };
 
 export const pickMeaningfulFormValues = (values = {}) =>
-  Object.fromEntries(
-    Object.entries(values).filter(([, value]) => hasMeaningfulFormValue(value))
-  );
+  Object.fromEntries(Object.entries(values).filter(([, value]) => hasMeaningfulFormValue(value)));
 
-export const mergeAllotmentPrefill = (
-  apiData = {},
-  sessionDraft = {},
-  assetDisplay = {}
-) => {
+export const mergeAllotmentPrefill = (apiData = {}, sessionDraft = {}, assetDisplay = {}) => {
   const merged = {
     ...assetDisplay,
     ...(apiData || {}),
@@ -50,10 +37,9 @@ export const mergeAllotmentPrefill = (
 
   return merged;
 };
- 
+
 /** Allot Asset is allowed only when backend status is PENDING_FOR_ALLOTMENT. */
-export const isPendingForAllotment = (asset = {}) =>
-  String(asset?.assetAllotmentStatus || "").toUpperCase() ===  "PENDING_FOR_ALLOTMENT";
+export const isPendingForAllotment = (asset = {}) => String(asset?.assetAllotmentStatus || "").toUpperCase() === "PENDING_FOR_ALLOTMENT";
 
 export const normalizeAllotmentFlatData = (flatData = {}, assetData = {}, routeConfig = {}) => {
   const merged = {
@@ -66,12 +52,7 @@ export const normalizeAllotmentFlatData = (flatData = {}, assetData = {}, routeC
   const billingOptions = billingField?.options || [];
   const billingCycle = rehydrateBillingCycleOption(merged, routeConfig);
 
-  const monthlyRent = calculateRentByBillingCycle(
-    merged.rentRate,
-    merged.totalFloorArea,
-    billingCycle,
-    billingOptions
-  );
+  const monthlyRent = calculateRentByBillingCycle(merged.rentRate, merged.totalFloorArea, billingCycle, billingOptions);
 
   // Always mirror rent into advance (including "0" when billing cycle is unset).
   merged.monthlyRent = monthlyRent;

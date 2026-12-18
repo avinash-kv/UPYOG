@@ -5,13 +5,9 @@
  */
 import { useCallback, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { mergeSessionStepWithRouteConfig } from "@nudmcdgnpm/digit-ui-react-components";
+import { mergeSessionStepWithRouteConfig } from "@djb25/digit-ui-react-components";
 import { useLocation } from "react-router-dom";
-import {
-  buildWizardSteps,
-  createWizardGoNext,
-  getWizardBasePath,
-} from "./estWizardUtils";
+import { buildWizardSteps, createWizardGoNext, getWizardBasePath } from "./estWizardUtils";
 
 /**
  * Shared MDMS wizard router state for EST flows.
@@ -35,27 +31,23 @@ const useEstWizard = ({
 
   const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage(sessionKey, {});
 
-  const config = useMemo(
-    () => buildWizardSteps(mdmsData, indexRoute),
-    [mdmsData, indexRoute]
-  );
+  const config = useMemo(() => buildWizardSteps(mdmsData, indexRoute), [mdmsData, indexRoute]);
 
-  const getBasePath = useCallback(
-    () => getWizardBasePath(pathname, match?.pathnameBase, terminalSegments),
-    [pathname, match, terminalSegments]
-  );
+  const getBasePath = useCallback(() => getWizardBasePath(pathname, match?.pathnameBase, terminalSegments), [pathname, match, terminalSegments]);
 
-  const goNext = useCallback(
-    createWizardGoNext({ pathname, config, navigate, multiStep: multiStepNavigation }),
-    [pathname, config, navigate, multiStepNavigation]
-  );
+  const goNext = useCallback(createWizardGoNext({ pathname, config, navigate, multiStep: multiStepNavigation }), [
+    pathname,
+    config,
+    navigate,
+    multiStepNavigation,
+  ]);
 
   const handleSelect = useCallback(
     (key, data, skipStep, index, isAddMultiple = false) => {
       setParams((prev) => mergeSessionStepWithRouteConfig(prev, key, data));
       goNext(skipStep, index, isAddMultiple, key);
     },
-    [setParams, goNext]
+    [setParams, goNext],
   );
 
   const onAckSuccess = useCallback(() => {
@@ -85,7 +77,7 @@ const useEstWizard = ({
       if (invalidateQueryKey) queryClient.invalidateQueries(invalidateQueryKey);
       navigate(`${getBasePath()}/acknowledgement`, { state: ackState });
     },
-    [clearParams, queryClient, invalidateQueryKey, buildSuccessAckState, params, navigate, getBasePath]
+    [clearParams, queryClient, invalidateQueryKey, buildSuccessAckState, params, navigate, getBasePath],
   );
 
   const onCheckError = useCallback(
@@ -120,7 +112,7 @@ const useEstWizard = ({
         },
       });
     },
-    [navigate, getBasePath, buildSuccessAckState, params, clearParams]
+    [navigate, getBasePath, buildSuccessAckState, params, clearParams],
   );
 
   const isReady = !isLoading && mdmsData && config.length > 0;

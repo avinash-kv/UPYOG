@@ -8,7 +8,7 @@ import {
   MobileNumber,
   SubmitBar,
   TextInput,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -70,13 +70,7 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
                           control={control}
                           defaultValue=""
                           render={({ field }) => (
-                            <MobileNumber
-                              {...input}
-                              inputRef={field.ref}
-                              value={field.value || ""}
-                              onChange={field.onChange}
-                              onBlur={field.onBlur}
-                            />
+                            <MobileNumber {...input} inputRef={field.ref} value={field.value || ""} onChange={field.onChange} onBlur={field.onBlur} />
                           )}
                         />
                       </LabelFieldPair>

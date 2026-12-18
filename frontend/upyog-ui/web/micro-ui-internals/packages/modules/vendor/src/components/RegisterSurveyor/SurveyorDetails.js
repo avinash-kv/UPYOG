@@ -1,17 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Card,
-  SubmitBar,
-  Loader,
-  CardSectionHeader,
-  ActionBar,
-  Menu,
-  Toast,
-  Modal,
-  AddIcon,
-  CloseSvg,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, SubmitBar, Loader, CardSectionHeader, ActionBar, Menu, Toast, Modal, AddIcon, CloseSvg } from "@djb25/digit-ui-react-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import ConfirmationBox from "../../components/Confirmation";
@@ -51,37 +40,24 @@ const SurveyorDetails = (props) => {
       sortOrder: "ASC",
       status: "ACTIVE",
     },
-    {}
+    {},
   );
 
   const {
     data: surveyorSearchResponse,
     isLoading,
     refetch,
-  } = Digit.Hooks.fsm.useSurveyorSearch(
-    tenantId,
-    { ids: surveyorId },
-    { staleTime: Infinity }
-  );
+  } = Digit.Hooks.fsm.useSurveyorSearch(tenantId, { ids: surveyorId }, { staleTime: Infinity });
 
   const surveyorData = React.useMemo(() => {
     if (!surveyorSearchResponse?.surveyors?.length) return [];
 
     return surveyorSearchResponse.surveyors.map((data) => {
-      const mappedVendor = vendorData?.find(
-        (v) =>
-          v.dsoDetails?.id === data.vendorId ||
-          v.dsoDetails?.vendorId === data.vendorId
-      );
+      const mappedVendor = vendorData?.find((v) => v.dsoDetails?.id === data.vendorId || v.dsoDetails?.vendorId === data.vendorId);
 
-      const vendorName =
-        data.vendorName ||
-        mappedVendor?.dsoDetails?.name ||
-        data.vendorId ||
-        "ES_FSM_REGISTRY_DETAILS_ADD_VENDOR";
+      const vendorName = data.vendorName || mappedVendor?.dsoDetails?.name || data.vendorId || "ES_FSM_REGISTRY_DETAILS_ADD_VENDOR";
 
-      const supervisorName =
-        data.supervisorName || data.reportingManager?.name || "N/A";
+      const supervisorName = data.supervisorName || data.reportingManager?.name || "N/A";
 
       return {
         surveyorData: data,
@@ -143,8 +119,7 @@ const SurveyorDetails = (props) => {
           popupMessage: "ES_VENDOR_SURVEYOR_DISABLE_POPUP_MESSAGE",
         };
 
-  const { mutate: mutateSurveyor } =
-    Digit.Hooks.fsm.useSurveyorUpdate(tenantId);
+  const { mutate: mutateSurveyor } = Digit.Hooks.fsm.useSurveyorUpdate(tenantId);
 
   useEffect(() => {
     refetch();
@@ -161,9 +136,7 @@ const SurveyorDetails = (props) => {
         break;
 
       case "EDIT":
-        navigate(
-          `/digit-ui/${userType.toLowerCase()}/vendor/registry/modify-surveyor/${surveyorId}`
-        );
+        navigate(`/digit-ui/${userType.toLowerCase()}/vendor/registry/modify-surveyor/${surveyorId}`);
         break;
 
       default:
@@ -199,18 +172,15 @@ const SurveyorDetails = (props) => {
           queryKey: ["SURVEYOR_SEARCH"],
         });
 
-        navigate(
-          `/digit-ui/${userType.toLowerCase()}/vendor/search-vendor`,
-          {
-            state: {
-              showSuccessToast: true,
-              message: {
-                key: "success",
-                action: t("ES_VENDOR_DELETE_SURVEYOR_SUCCESS"),
-              },
+        navigate(`/digit-ui/${userType.toLowerCase()}/vendor/search-vendor`, {
+          state: {
+            showSuccessToast: true,
+            message: {
+              key: "success",
+              action: t("ES_VENDOR_DELETE_SURVEYOR_SUCCESS"),
             },
-          }
-        );
+          },
+        });
       },
     });
 
@@ -248,9 +218,7 @@ const SurveyorDetails = (props) => {
                   {detail?.values?.map((value, index) => {
                     return value?.type === "custom" ? (
                       <React.Fragment key={index}>
-                        <div className="additional-label">
-                          {t(value.title)}
-                        </div>
+                        <div className="additional-label">{t(value.title)}</div>
 
                         <div
                           className="additional-value"
@@ -263,8 +231,7 @@ const SurveyorDetails = (props) => {
                         >
                           {t(value.value) || "N/A"}
 
-                          {value.value ===
-                            "ES_FSM_REGISTRY_DETAILS_ADD_VENDOR" && (
+                          {value.value === "ES_FSM_REGISTRY_DETAILS_ADD_VENDOR" && (
                             <span
                               className="add-details-link hover-button"
                               onClick={() => setSelectedAction("ADD_VENDOR")}
@@ -277,13 +244,9 @@ const SurveyorDetails = (props) => {
                       </React.Fragment>
                     ) : (
                       <React.Fragment key={index}>
-                        <div className="additional-label">
-                          {t(value.title)}
-                        </div>
+                        <div className="additional-label">{t(value.title)}</div>
 
-                        <div className="additional-value">
-                          {t(value.value) || "N/A"}
-                        </div>
+                        <div className="additional-value">{t(value.value) || "N/A"}</div>
                       </React.Fragment>
                     );
                   })}
@@ -312,12 +275,7 @@ const SurveyorDetails = (props) => {
           error={showToast.key === "error"}
           label={
             showToast.key === "success"
-              ? t(
-                  `ES_VENDOR_${showToast.action}_SUCCESS`,
-                  showToast.action === "UPDATE_SURVEYOR"
-                    ? "Surveyor updated successfully"
-                    : undefined
-                )
+              ? t(`ES_VENDOR_${showToast.action}_SUCCESS`, showToast.action === "UPDATE_SURVEYOR" ? "Surveyor updated successfully" : undefined)
               : t(showToast.action)
           }
           onClose={closeToast}
@@ -339,10 +297,7 @@ const SurveyorDetails = (props) => {
             />
           ) : null}
 
-          <SubmitBar
-            label={t("ES_COMMON_TAKE_ACTION")}
-            onSubmit={() => setDisplayMenu(!displayMenu)}
-          />
+          <SubmitBar label={t("ES_COMMON_TAKE_ACTION")} onSubmit={() => setDisplayMenu(!displayMenu)} />
         </ActionBar>
       )}
     </React.Fragment>

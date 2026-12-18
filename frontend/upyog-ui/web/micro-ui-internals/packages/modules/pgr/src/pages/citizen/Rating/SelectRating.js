@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { useDispatch } from "react-redux";
-import { RatingCard, CardLabelError } from "@nudmcdgnpm/digit-ui-react-components";
-import { useParams,  Navigate } from "react-router-dom";
+import { RatingCard, CardLabelError } from "@djb25/digit-ui-react-components";
+import { useParams, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { updateComplaints } from "../../../redux/actions/index";
 
@@ -14,10 +14,10 @@ const SelectRating = ({ parentRoute }) => {
   let tenantId = Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code || Digit.ULBService.getCurrentTenantId();
   const complaintDetails = Digit.Hooks.pgr.useComplaintDetails({ tenantId: tenantId, id: id }).data;
   const updateComplaint = useCallback((complaintDetails) => dispatch(updateComplaints(complaintDetails)), [dispatch]);
-  const [submitError, setError] = useState(false)
-  
+  const [submitError, setError] = useState(false);
+
   function log(data) {
-    if (complaintDetails && data.rating > 0 ) {
+    if (complaintDetails && data.rating > 0) {
       complaintDetails.service.rating = data.rating;
       complaintDetails.service.additionalDetail = Array.isArray(data.CS_FEEDBACK_WHAT_WAS_GOOD)
         ? data.CS_FEEDBACK_WHAT_WAS_GOOD.join(",")
@@ -29,9 +29,8 @@ const SelectRating = ({ parentRoute }) => {
       };
       updateComplaint({ service: complaintDetails.service, workflow: complaintDetails.workflow });
       navigate(`${parentRoute}/response`);
-    }
-    else{
-      setError(true)
+    } else {
+      setError(true);
     }
   }
 
@@ -45,7 +44,7 @@ const SelectRating = ({ parentRoute }) => {
         type: "rate",
         maxRating: 5,
         label: t("CS_COMPLAINT_RATE_TEXT"),
-        error: submitError ? <CardLabelError>{t("CS_FEEDBACK_ENTER_RATING_ERROR")}</CardLabelError> : null
+        error: submitError ? <CardLabelError>{t("CS_FEEDBACK_ENTER_RATING_ERROR")}</CardLabelError> : null,
       },
       {
         type: "checkbox",

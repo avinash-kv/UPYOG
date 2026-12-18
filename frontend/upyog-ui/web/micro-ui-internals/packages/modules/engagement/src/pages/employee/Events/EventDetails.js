@@ -2,7 +2,19 @@ import React, { Fragment, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Header, Card, CardSectionHeader, PDFSvg, Loader, StatusTable, Menu, ActionBar, SubmitBar, Modal, CardText } from "@nudmcdgnpm/digit-ui-react-components";
+import {
+  Header,
+  Card,
+  CardSectionHeader,
+  PDFSvg,
+  Loader,
+  StatusTable,
+  Menu,
+  ActionBar,
+  SubmitBar,
+  Modal,
+  CardText,
+} from "@djb25/digit-ui-react-components";
 import ApplicationDetailsTemplate from "../../../../../templates/ApplicationDetails";
 
 const Heading = (props) => {
@@ -38,7 +50,7 @@ const EventDetails = () => {
   function onActionSelect(action) {
     // setSelectedAction(action);
     if (action === "EDIT") {
-      navigate(`/upyog-ui/employee/engagement/event/edit-event/${id}`)
+      navigate(`/upyog-ui/employee/engagement/event/edit-event/${id}`);
     }
     if (action === "DELETE") {
       setShowModal(true);
@@ -62,7 +74,7 @@ const EventDetails = () => {
       },
       onError: (error) => {
         navigate("/upyog-ui/employee/engagement/event/response?delete=true", { state: { isSuccess: false, error } });
-      }
+      },
     });
   };
 
@@ -74,38 +86,31 @@ const EventDetails = () => {
         applicationDetails={data}
         isLoading={isLoading || updateEventMutation.isPending}
         isDataLoading={isLoading || updateEventMutation.isPending}
-      // workflowDetails={workflowDetails}
-      // businessService={
-      //   workflowDetails?.data?.applicationBusinessService
-      //     ? workflowDetails?.data?.applicationBusinessService
-      //     : data?.applicationData?.businessService
-      // }
+        // workflowDetails={workflowDetails}
+        // businessService={
+        //   workflowDetails?.data?.applicationBusinessService
+        //     ? workflowDetails?.data?.applicationBusinessService
+        //     : data?.applicationData?.businessService
+        // }
       />
       <ActionBar>
-        {displayMenu ? (
-          <Menu
-            localeKeyPrefix={"ES_EVENT"}
-            options={['EDIT', 'DELETE']}
-            t={t}
-            onSelect={onActionSelect}
-          />
-        ) : null}
+        {displayMenu ? <Menu localeKeyPrefix={"ES_EVENT"} options={["EDIT", "DELETE"]} t={t} onSelect={onActionSelect} /> : null}
         <SubmitBar label={t("ES_COMMON_TAKE_ACTION")} onSubmit={() => setDisplayMenu(!displayMenu)} />
       </ActionBar>
-      {showModal &&
+      {showModal && (
         <Modal
-          headerBarMain={<Heading label={t('ES_EVENT_DELETE_POPUP_HEADER')} />}
+          headerBarMain={<Heading label={t("ES_EVENT_DELETE_POPUP_HEADER")} />}
           headerBarEnd={<CloseBtn onClick={() => setShowModal(false)} />}
           actionCancelLabel={t("CS_COMMON_CANCEL")}
           actionCancelOnSubmit={() => setShowModal(false)}
-          actionSaveLabel={t('ES_EVENT_DELETE')}
+          actionSaveLabel={t("ES_EVENT_DELETE")}
           actionSaveOnSubmit={handleDelete}
         >
           <Card className="eng-mark-active-card">
             <CardText>{t(`ES_EVENT_DELETE_TEXT`)}</CardText>
           </Card>
         </Modal>
-      }
+      )}
     </Fragment>
   );
 };

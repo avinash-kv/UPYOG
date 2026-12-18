@@ -1,4 +1,4 @@
-import { CardLabelError, Dropdown, RemoveableTag, TextInput, MultiSelectDropdown } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabelError, Dropdown, RemoveableTag, TextInput, MultiSelectDropdown } from "@djb25/digit-ui-react-components";
 import React, { Fragment, useMemo } from "react";
 import { Controller } from "react-hook-form";
 
@@ -15,18 +15,17 @@ const SurveyDetailsForms = ({ t, registerRef, controlSurveyForm, surveyFormState
     return filtered;
   }, [ulbs]);
   const checkRemovableTagDisabled = (isFormDisabled, isActiveSurveyEdit) => {
-
-    //survey details page 
-    if (!isActiveSurveyEdit && isFormDisabled){
-      return true
+    //survey details page
+    if (!isActiveSurveyEdit && isFormDisabled) {
+      return true;
     }
     //active survey editing
-    else if(isActiveSurveyEdit){
-      return true
+    else if (isActiveSurveyEdit) {
+      return true;
     }
     //inactive survey editing
-    return false
-  }
+    return false;
+  };
 
   return (
     <div className="surveydetailsform-wrapper">
@@ -45,18 +44,18 @@ const SurveyDetailsForms = ({ t, registerRef, controlSurveyForm, surveyFormState
                     <RemoveableTag
                       key={index}
                       text={ulb.name}
-                      disabled = {checkRemovableTagDisabled(disableInputs,enableDescriptionOnly)}
+                      disabled={checkRemovableTagDisabled(disableInputs, enableDescriptionOnly)}
                       onClick={() => {
                         field.onChange(field?.value?.filter((loc) => loc.code !== ulb.code));
                       }}
                     />
                   );
                 }),
-              [field?.value]
+              [field?.value],
             );
             return (
               <div className="eng-survey-details-view-grid-container">
-                 {/* <Dropdown
+                {/* <Dropdown
                   allowMultiselect={true}
                   optionKey={"i18nKey"}
                   option={userUlbs}
@@ -101,18 +100,10 @@ const SurveyDetailsForms = ({ t, registerRef, controlSurveyForm, surveyFormState
             },
             pattern: {
               value: /^[A-Za-z_-][A-Za-z0-9_\ -]*$/,
-              message: t("ES_SURVEY_DONT_START_WITH_NUMBER")
-            }
+              message: t("ES_SURVEY_DONT_START_WITH_NUMBER"),
+            },
           });
-          return (
-            <TextInput
-              name="title"
-              type="text"
-              inputRef={titleRef}
-              {...titleRest}
-              disable={disableInputs}
-            />
-          );
+          return <TextInput name="title" type="text" inputRef={titleRef} {...titleRest} disable={disableInputs} />;
         })()}
         {surveyFormState?.errors?.title && <CardLabelError>{surveyFormState?.errors?.["title"]?.message}</CardLabelError>}
       </span>
@@ -127,8 +118,8 @@ const SurveyDetailsForms = ({ t, registerRef, controlSurveyForm, surveyFormState
             },
             pattern: {
               value: /^[A-Za-z_-][A-Za-z0-9_\ -]*$/,
-              message: t("ES_SURVEY_DONT_START_WITH_NUMBER")
-            }
+              message: t("ES_SURVEY_DONT_START_WITH_NUMBER"),
+            },
           });
           return (
             <TextInput

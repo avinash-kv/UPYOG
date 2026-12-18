@@ -1,16 +1,11 @@
-import { Banner, Card, ActionBar, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, ActionBar, SubmitBar } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
 const BannerPicker = (props) => {
   const { t } = useTranslation();
-  return (
-    <Banner
-      message={props.isSuccess ? t(`ENGAGEMENT_SURVEY_DELETED`) : t("ENGAGEMENT_SURVEY_DELETE_FAILURE")}
-      successful={props.isSuccess}
-    />
-  );
+  return <Banner message={props.isSuccess ? t(`ENGAGEMENT_SURVEY_DELETED`) : t("ENGAGEMENT_SURVEY_DELETE_FAILURE")} successful={props.isSuccess} />;
 };
 
 const Response = (props) => {

@@ -2,7 +2,7 @@
  * Renders the Employee workflow action response screen.
  * Displays application approval/rejection banner, NOC reference number, and a return to home action.
  */
-import { Banner, Card, CardText, ActionBar, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, CardText, ActionBar, SubmitBar } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
@@ -18,7 +18,7 @@ const Response = (props) => {
 
   const onSubmit = () => {
     navigate(`/upyog-ui/employee`);
-  }
+  };
 
   return (
     <div>
@@ -29,14 +29,15 @@ const Response = (props) => {
           info={nocData?.applicationStatus == "REJECTED" ? "" : t(`NOC_${stringReplaceAll(nocData?.nocType, ".", "_")}_APPROVAL_NUMBER`)}
           successful={nocData?.applicationStatus == "REJECTED" ? false : true}
           className="noc-noc-document-details-container-padding"
-          headerStyles={{fontSize: "32px", wordBreak: "break-word"}}
+          headerStyles={{ fontSize: "32px", wordBreak: "break-word" }}
         />
-        { nocData?.applicationStatus !== "REJECTED" ? <CardText>{t(`NOC_${stringReplaceAll(nocData?.nocType, ".", "_")}_${stringReplaceAll(nocData?.applicationStatus, ".", "_")}_SUB_HEADER`)}</CardText> : null}
+        {nocData?.applicationStatus !== "REJECTED" ? (
+          <CardText>
+            {t(`NOC_${stringReplaceAll(nocData?.nocType, ".", "_")}_${stringReplaceAll(nocData?.applicationStatus, ".", "_")}_SUB_HEADER`)}
+          </CardText>
+        ) : null}
         <ActionBar className="noc-response-flex-row">
-          <SubmitBar
-            label={t("CORE_COMMON_GO_TO_HOME")}
-            onSubmit={onSubmit}
-          />
+          <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} onSubmit={onSubmit} />
         </ActionBar>
       </Card>
     </div>

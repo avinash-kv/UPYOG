@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormComposer, Toast, Header, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Toast, Header, Loader } from "@djb25/digit-ui-react-components";
 import { newConfig as newConfigMcollect } from "../../../config/config";
 
 import { stringReplaceAll } from "../../../utils";
 
-const getformDataforEdit = (ChallanData,fetchBillData) => {
+const getformDataforEdit = (ChallanData, fetchBillData) => {
   let defaultval = {
     ConsumerName: ChallanData[0].citizen.name,
     mobileNumber: ChallanData[0].citizen.mobileNumber,
@@ -14,20 +14,29 @@ const getformDataforEdit = (ChallanData,fetchBillData) => {
     building: ChallanData[0].address.buildingName,
     streetName: ChallanData[0].address.street,
     pincode: ChallanData[0].address.pincode || "143001",
-    mohalla: { ...ChallanData[0].address.locality, i18nkey: `${stringReplaceAll(ChallanData[0].tenantId, ".", "_").toUpperCase()}_ADMIN_${ChallanData[0]?.address?.locality?.code}` },
-    category: { code: ChallanData[0].businessService, i18nkey: `BILLINGSERVICE_BUSINESSSERVICE_${ChallanData[0]?.businessService.split(".")[0].toUpperCase()}` },
-    categoryType: { code: ChallanData[0].businessService, i18nkey: `BILLINGSERVICE_BUSINESSSERVICE_${stringReplaceAll(ChallanData[0].businessService, ".", "_").toUpperCase()}` },
+    mohalla: {
+      ...ChallanData[0].address.locality,
+      i18nkey: `${stringReplaceAll(ChallanData[0].tenantId, ".", "_").toUpperCase()}_ADMIN_${ChallanData[0]?.address?.locality?.code}`,
+    },
+    category: {
+      code: ChallanData[0].businessService,
+      i18nkey: `BILLINGSERVICE_BUSINESSSERVICE_${ChallanData[0]?.businessService.split(".")[0].toUpperCase()}`,
+    },
+    categoryType: {
+      code: ChallanData[0].businessService,
+      i18nkey: `BILLINGSERVICE_BUSINESSSERVICE_${stringReplaceAll(ChallanData[0].businessService, ".", "_").toUpperCase()}`,
+    },
     fromDate: ChallanData[0]
       ? new Date(ChallanData[0].taxPeriodFrom).getFullYear().toString() +
         "-" +
-        `${(new Date(ChallanData[0].taxPeriodFrom).getMonth() + 1) < 10 ? "0" : ""}${new Date(ChallanData[0].taxPeriodFrom).getMonth() + 1}` +
+        `${new Date(ChallanData[0].taxPeriodFrom).getMonth() + 1 < 10 ? "0" : ""}${new Date(ChallanData[0].taxPeriodFrom).getMonth() + 1}` +
         "-" +
         `${new Date(ChallanData[0].taxPeriodFrom).getDate() < 10 ? "0" : ""}${new Date(ChallanData[0].taxPeriodFrom).getDate()}`
       : null,
     toDate: ChallanData[0]
       ? new Date(ChallanData[0].taxPeriodTo).getFullYear().toString() +
         "-" +
-        `${(new Date(ChallanData[0].taxPeriodTo).getMonth() + 1) < 10 ? "0" : ""}${new Date(ChallanData[0].taxPeriodTo).getMonth() + 1}` +
+        `${new Date(ChallanData[0].taxPeriodTo).getMonth() + 1 < 10 ? "0" : ""}${new Date(ChallanData[0].taxPeriodTo).getMonth() + 1}` +
         "-" +
         `${new Date(ChallanData[0].taxPeriodTo).getDate() < 10 ? "0" : ""}${new Date(ChallanData[0].taxPeriodTo).getDate()}`
       : null,
@@ -36,7 +45,7 @@ const getformDataforEdit = (ChallanData,fetchBillData) => {
   defaultval[prefix] = {};
   if (fetchBillData.Bill[0].billDetails[0].billAccountDetails.length > 0) {
     fetchBillData.Bill[0].billDetails[0].billAccountDetails.forEach(
-      (ele) => (defaultval[prefix][`${ele.taxHeadCode.split(".")[1]}`] = `${ele.amount}`)
+      (ele) => (defaultval[prefix][`${ele.taxHeadCode.split(".")[1]}`] = `${ele.amount}`),
     );
   }
   sessionStorage.setItem("InitialTaxFeilds", JSON.stringify(defaultval[prefix]));
@@ -65,7 +74,7 @@ const NewChallan = ({ ChallanData }) => {
   const { data: fetchBillData } = ChallanData
     ? Digit.Hooks.useFetchBillsForBuissnessService(
         { businessService: ChallanData[0].businessService, consumerCode: ChallanData[0].challanNo },
-        { lastModTime }
+        { lastModTime },
       )
     : {};
 
@@ -190,13 +199,18 @@ const NewChallan = ({ ChallanData }) => {
               if (response.Bill?.length > 0) {
                 navigate(
                   `/upyog-ui/employee/mcollect/acknowledgement?purpose=challan&status=success&tenantId=${tenantId}&billNumber=${response.Bill[0].billNumber}&serviceCategory=${response.Bill[0].businessService}&challanNumber=${response.Bill[0].consumerCode}&isEdit=true`,
-                  { from: url }
+                  { from: url },
                 );
               }
             });
           }
         })
-        .catch((e) => setShowToast({ key: "error", label: e?.response?.data?.Errors?.[0]?.message || e?.response?.data?.Errors?.[0]?.code || e?.message || "Error creating challan" }));
+        .catch((e) =>
+          setShowToast({
+            key: "error",
+            label: e?.response?.data?.Errors?.[0]?.message || e?.response?.data?.Errors?.[0]?.code || e?.message || "Error creating challan",
+          }),
+        );
     } else {
       Digit.MCollectService.create({ Challan }, tenantId)
         .then((result) => {
@@ -207,17 +221,22 @@ const NewChallan = ({ ChallanData }) => {
               if (response.Bill?.length > 0) {
                 navigate(
                   `/upyog-ui/employee/mcollect/acknowledgement?purpose=challan&status=success&tenantId=${tenantId}&billNumber=${response.Bill[0].billNumber}&serviceCategory=${response.Bill[0].businessService}&challanNumber=${response.Bill[0].consumerCode}`,
-                  { from: url }
+                  { from: url },
                 );
               }
             });
           }
         })
-        .catch((e) => setShowToast({ key: "error", label: e?.response?.data?.Errors?.[0]?.message || e?.response?.data?.Errors?.[0]?.code || e?.message || "Error creating challan" }));
+        .catch((e) =>
+          setShowToast({
+            key: "error",
+            label: e?.response?.data?.Errors?.[0]?.message || e?.response?.data?.Errors?.[0]?.code || e?.message || "Error creating challan",
+          }),
+        );
     }
   };
 
-  const configs = (newConfig || newConfigMcollect || []);
+  const configs = newConfig || newConfigMcollect || [];
 
   const checkHead = (head) => {
     if (head === "ES_NEW_APPLICATION_LOCATION_DETAILS") return "TL_CHECK_ADDRESS";
@@ -248,13 +267,7 @@ const NewChallan = ({ ChallanData }) => {
         onFormValueChange={onFormValueChange}
         breaklineStyle={{ border: "0px" }}
       />
-      {showToast && (
-        <Toast
-          error={showToast?.key === "error"}
-          label={showToast?.label}
-          onClose={() => setShowToast(null)}
-        />
-      )}
+      {showToast && <Toast error={showToast?.key === "error"} label={showToast?.label} onClose={() => setShowToast(null)} />}
     </div>
   );
 };

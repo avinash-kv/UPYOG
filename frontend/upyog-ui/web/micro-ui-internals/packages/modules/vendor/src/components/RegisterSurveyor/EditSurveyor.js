@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { FormComposer, Loader, Toast, VerticalTimeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Loader, Toast, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import SurveyorConfig from "../../config/SurveyorConfig";
 
 const EditSurveyor = () => {
@@ -22,44 +22,28 @@ const EditSurveyor = () => {
   const [defaultValues, setDefaultValues] = useState({});
   const [surveyorDetails, setSurveyorDetails] = useState({});
 
-  const {
-    data: surveyorSearchResponse,
-    isLoading,
-  } = Digit.Hooks.fsm.useSurveyorSearch(
-    tenantId,
-    { ids: surveyorId },
-    { staleTime: Infinity }
-  );
+  const { data: surveyorSearchResponse, isLoading } = Digit.Hooks.fsm.useSurveyorSearch(tenantId, { ids: surveyorId }, { staleTime: Infinity });
 
   const { mutate } = Digit.Hooks.fsm.useSurveyorUpdate(tenantId);
 
   const [genderMenu, setGenderMenu] = useState([]);
   const stateId = Digit.ULBService.getStateId();
 
-  const { data: genderTypeData } = Digit.Hooks.obps.useMDMS(
-    stateId,
-    "common-masters",
-    ["GenderType"]
-  );
+  const { data: genderTypeData } = Digit.Hooks.obps.useMDMS(stateId, "common-masters", ["GenderType"]);
 
   useEffect(() => {
     if (genderTypeData && genderTypeData["common-masters"]?.GenderType?.length) {
-      const menuItems = genderTypeData["common-masters"].GenderType
-        .filter((data) => data.active)
-        .map((genderDetails) => ({
-          i18nKey: `COMMON_GENDER_${genderDetails.code}`,
-          code: `${genderDetails.code}`,
-          value: `${genderDetails.code}`,
-        }));
+      const menuItems = genderTypeData["common-masters"].GenderType.filter((data) => data.active).map((genderDetails) => ({
+        i18nKey: `COMMON_GENDER_${genderDetails.code}`,
+        code: `${genderDetails.code}`,
+        value: `${genderDetails.code}`,
+      }));
 
       setGenderMenu(menuItems);
     }
   }, [genderTypeData]);
 
-  const Config = React.useMemo(
-    () => SurveyorConfig(t, genderMenu, true),
-    [t, genderMenu]
-  );
+  const Config = React.useMemo(() => SurveyorConfig(t, genderMenu, true), [t, genderMenu]);
 
   useEffect(() => {
     if (surveyorSearchResponse?.surveyors?.length > 0) {
@@ -87,11 +71,8 @@ const EditSurveyor = () => {
               i18nKey: `ES_COMMON_RELATION_${details.owner.relationship}`,
             }
           : null,
-        dob:
-          details?.owner?.dob &&
-          Digit.DateUtils.ConvertTimestampToDate(details.owner.dob, "yyyy-MM-dd"),
-        correspondenceAddress:
-          details?.correspondenceAddress || details?.owner?.correspondenceAddress,
+        dob: details?.owner?.dob && Digit.DateUtils.ConvertTimestampToDate(details.owner.dob, "yyyy-MM-dd"),
+        correspondenceAddress: details?.correspondenceAddress || details?.owner?.correspondenceAddress,
         description: details?.description,
       };
 
@@ -108,10 +89,7 @@ const EditSurveyor = () => {
     let age = today.getFullYear() - dob.getFullYear();
     const monthDifference = today.getMonth() - dob.getMonth();
 
-    if (
-      monthDifference < 0 ||
-      (monthDifference === 0 && today.getDate() < dob.getDate())
-    ) {
+    if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < dob.getDate())) {
       age--;
     }
 
@@ -120,12 +98,7 @@ const EditSurveyor = () => {
 
   const onFormValueChange = (setValue, formData) => {
     const isBasicDetailsFilled =
-      formData?.fullName &&
-      formData?.mobileNumber &&
-      formData?.emailId &&
-      formData?.dob &&
-      formData?.gender &&
-      formData?.correspondenceAddress;
+      formData?.fullName && formData?.mobileNumber && formData?.emailId && formData?.dob && formData?.gender && formData?.correspondenceAddress;
 
     setCanSubmit(Boolean(isBasicDetailsFilled && isValidAge(formData?.dob)));
   };
@@ -159,22 +132,16 @@ const EditSurveyor = () => {
         name: data?.fullName || surveyorDetails?.name,
         mobileNo: data?.mobileNumber || surveyorDetails?.mobileNo,
         employeeId: data?.employeeId || surveyorDetails?.employeeId,
-        correspondenceAddress:
-          data?.correspondenceAddress || surveyorDetails?.correspondenceAddress,
+        correspondenceAddress: data?.correspondenceAddress || surveyorDetails?.correspondenceAddress,
         owner: {
           ...surveyorDetails.owner,
           name: data?.fullName || surveyorDetails.owner?.name,
-          fatherOrHusbandName:
-            data?.fatherOrHusbandName || surveyorDetails.owner?.fatherOrHusbandName,
-          relationship:
-            data?.relationship?.code || surveyorDetails.owner?.relationship,
+          fatherOrHusbandName: data?.fatherOrHusbandName || surveyorDetails.owner?.fatherOrHusbandName,
+          relationship: data?.relationship?.code || surveyorDetails.owner?.relationship,
           gender: data?.gender?.code || surveyorDetails.owner?.gender || "OTHERS",
-          dob: data?.dob
-            ? new Date(data.dob).getTime()
-            : surveyorDetails.owner?.dob,
+          dob: data?.dob ? new Date(data.dob).getTime() : surveyorDetails.owner?.dob,
           emailId: data?.emailId || surveyorDetails.owner?.emailId,
-          mobileNumber:
-            data?.mobileNumber || surveyorDetails.owner?.mobileNumber,
+          mobileNumber: data?.mobileNumber || surveyorDetails.owner?.mobileNumber,
         },
       },
     };
@@ -189,18 +156,15 @@ const EditSurveyor = () => {
           queryKey: ["SURVEYOR_SEARCH"],
         });
 
-        navigate(
-          `/digit-ui/${type.toLowerCase()}/vendor/registry/surveyor-details/${surveyorId}`,
-          {
-            state: {
-              showSuccessToast: true,
-              message: {
-                key: "success",
-                action: "UPDATE_SURVEYOR",
-              },
+        navigate(`/digit-ui/${type.toLowerCase()}/vendor/registry/surveyor-details/${surveyorId}`, {
+          state: {
+            showSuccessToast: true,
+            message: {
+              key: "success",
+              action: "UPDATE_SURVEYOR",
             },
-          }
-        );
+          },
+        });
       },
     });
   };
@@ -247,11 +211,7 @@ const EditSurveyor = () => {
         {showToast && (
           <Toast
             error={showToast.key === "error"}
-            label={t(
-              showToast.key === "success"
-                ? `ES_VENDOR_${showToast.action}_SUCCESS`
-                : showToast.action
-            )}
+            label={t(showToast.key === "success" ? `ES_VENDOR_${showToast.action}_SUCCESS` : showToast.action)}
             onClose={closeToast}
           />
         )}

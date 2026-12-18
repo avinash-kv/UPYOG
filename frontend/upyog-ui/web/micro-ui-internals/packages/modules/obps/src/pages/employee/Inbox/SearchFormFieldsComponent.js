@@ -1,5 +1,5 @@
 import React from "react";
-import { CardLabelError, SearchField, TextInput, MobileNumber } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabelError, SearchField, TextInput, MobileNumber } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Controller } from "react-hook-form";
 
@@ -20,12 +20,7 @@ const SearchFormFieldsComponents = ({ registerRef, searchFormState, searchFieldC
       control={controlSearchForm}
       defaultValue=""
       render={({ field }) => (
-        <TextInput
-          inputRef={field.ref}
-          value={field.value || ""}
-          onChange={(e) => field.onChange(e.target.value)}
-          onBlur={field.onBlur}
-        />
+        <TextInput inputRef={field.ref} value={field.value || ""} onChange={(e) => field.onChange(e.target.value)} onBlur={field.onBlur} />
       )}
     />
   );
@@ -37,13 +32,7 @@ const SearchFormFieldsComponents = ({ registerRef, searchFormState, searchFieldC
       defaultValue=""
       rules={mobileValidation}
       render={({ field }) => (
-        <MobileNumber
-          type="number"
-          inputRef={field.ref}
-          value={field.value || ""}
-          onChange={(val) => field.onChange(val)}
-          onBlur={field.onBlur}
-        />
+        <MobileNumber type="number" inputRef={field.ref} value={field.value || ""} onChange={(val) => field.onChange(val)} onBlur={field.onBlur} />
       )}
     />
   );
@@ -58,16 +47,10 @@ const SearchFormFieldsComponents = ({ registerRef, searchFormState, searchFieldC
         <SearchField>
           <label>{t("CORE_COMMON_MOBILE_NUMBER")}</label>
           {mobileNumberField}
-          {searchFormState?.errors?.["mobileNumber"]?.message && (
-            <CardLabelError>{searchFormState.errors["mobileNumber"].message}</CardLabelError>
-          )}
+          {searchFormState?.errors?.["mobileNumber"]?.message && <CardLabelError>{searchFormState.errors["mobileNumber"].message}</CardLabelError>}
         </SearchField>
       )}
-      {searchFieldComponents ? (
-        <div className="search-action-wrapper SubmitAndClearAllContainer">
-          {searchFieldComponents}
-        </div>
-      ) : null}
+      {searchFieldComponents ? <div className="search-action-wrapper SubmitAndClearAllContainer">{searchFieldComponents}</div> : null}
     </React.Fragment>
   );
 };

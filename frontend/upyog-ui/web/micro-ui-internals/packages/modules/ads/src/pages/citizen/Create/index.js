@@ -1,4 +1,4 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,7 +13,6 @@ import { data } from "jquery";
  * including rendering the appropriate form components based on the current route.
  * It handles user input, navigates between steps, and manages session storage for form data.
  */
-
 
 const ADSCreate = ({ parentRoute }) => {
   const queryClient = useQueryClient();
@@ -71,16 +70,16 @@ const ADSCreate = ({ parentRoute }) => {
   };
 
   const handleSubmit = () => {
-  const formdata = ADSDataConvert(params); 
-  formdata.bookingApplication.tenantId = tenantId;
-  mutation.mutate(formdata, {
-    onSuccess: () => {
-      clearParams();
-      queryClient.invalidateQueries("ADS_CREATE");
-      navigate("acknowledgement", { replace: true });
-    },
-  });
-};
+    const formdata = ADSDataConvert(params);
+    formdata.bookingApplication.tenantId = tenantId;
+    mutation.mutate(formdata, {
+      onSuccess: () => {
+        clearParams();
+        queryClient.invalidateQueries("ADS_CREATE");
+        navigate("acknowledgement", { replace: true });
+      },
+    });
+  };
   function handleSelect(key, data, skipStep, index, isAddMultiple = false) {
     if (key === "owners") {
       let owners = params.owners || [];
@@ -131,7 +130,7 @@ const ADSCreate = ({ parentRoute }) => {
       })}
 
       <Route path={`check`} element={<CheckPage onSubmit={handleSubmit} value={params} />} />
-      <Route path={`acknowledgement`} element={<ADSAcknowledgement data={params} onSuccess={onSuccess} mutation={mutation}/>} />
+      <Route path={`acknowledgement`} element={<ADSAcknowledgement data={params} onSuccess={onSuccess} mutation={mutation} />} />
       <Route path="*" element={<Navigate to={config.indexRoute} replace />} />
     </Routes>
   );

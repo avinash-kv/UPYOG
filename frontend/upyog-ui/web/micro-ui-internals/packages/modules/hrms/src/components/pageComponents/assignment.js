@@ -1,4 +1,4 @@
-import { CardLabel, CheckBox, CloseSvg, DatePicker, Dropdown, LabelFieldPair, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, CheckBox, CloseSvg, DatePicker, Dropdown, LabelFieldPair, Loader } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import cleanup from "../Utils/cleanup";
 import { convertEpochToDate } from "../Utils/index";
@@ -19,7 +19,7 @@ const Assignments = ({ t, config, onSelect, userType, formData, style }) => {
             department: null,
             designation: null,
           },
-        ]
+        ],
   );
   const reviseIndexKeys = () => {
     setassignments((prev) => prev.map((unit, index) => ({ ...unit, key: index })));
@@ -68,7 +68,7 @@ const Assignments = ({ t, config, onSelect, userType, formData, style }) => {
     Promise.all(promises).then(function (results) {
       onSelect(
         config.key,
-        results.filter((value) => Object.keys(value).length !== 0)
+        results.filter((value) => Object.keys(value).length !== 0),
       );
     });
 
@@ -153,7 +153,7 @@ function Assignment({
 
   const onAssignmentChange = (value) => {
     setassignments((pre) =>
-      pre.map((item) => (item.key === assignment.key ? { ...item, isCurrentAssignment: value } : { ...item, isCurrentAssignment: false }))
+      pre.map((item) => (item.key === assignment.key ? { ...item, isCurrentAssignment: value } : { ...item, isCurrentAssignment: false })),
     );
     if (value) {
       setassignments((pre) =>
@@ -163,8 +163,8 @@ function Assignment({
                 ...item,
                 toDate: null,
               }
-            : item
-        )
+            : item,
+        ),
       );
       assignments.map((ele) => {
         if (ele.key == assignment.key) {

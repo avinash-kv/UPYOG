@@ -6,7 +6,7 @@ import {
   CardLabelError,
   WrapUnMaskComponent,
   FieldLabelWithTooltip,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import * as func from "../utils";
 import { useForm, Controller } from "react-hook-form";

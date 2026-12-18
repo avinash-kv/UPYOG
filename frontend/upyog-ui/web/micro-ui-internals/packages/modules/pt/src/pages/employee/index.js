@@ -1,4 +1,4 @@
-import { PrivateRoute, BreadCrumb } from "@nudmcdgnpm/digit-ui-react-components";
+import { PrivateRoute, BreadCrumb } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, Routes, Route } from "react-router-dom";
@@ -8,7 +8,6 @@ import PaymentDetails from "./PaymentDetails";
 import Search from "./Search";
 import SearchApp from "./SearchApp";
 import UlbAssesment from "./UlbAssesment";
-
 
 const EmployeeApp = ({ path, url, userType }) => {
   const { t } = useTranslation();
@@ -107,7 +106,10 @@ const EmployeeApp = ({ path, url, userType }) => {
       {
         path: `${path}/application-search`,
         content: t("ES_COMMON_APPLICATION_SEARCH"),
-        show: location.pathname.includes("/pt/application-search") || location.pathname.includes("/pt/applicationsearch/application-details/") ? true : false,
+        show:
+          location.pathname.includes("/pt/application-search") || location.pathname.includes("/pt/applicationsearch/application-details/")
+            ? true
+            : false,
       },
       {
         path: `${path}/ulb-assesment`,
@@ -117,11 +119,16 @@ const EmployeeApp = ({ path, url, userType }) => {
       {
         path: `${path}/ptsearch/property-details/${sessionStorage.getItem("propertyIdinPropertyDetail")}`,
         content: fromScreen || fromScreen2 ? `${t(fromScreen || fromScreen2)} / ${t("PT_PROPERTY_INFORMATION")}` : t("PT_PROPERTY_INFORMATION"),
-        show: location.pathname.includes("/pt/ptsearch/property-details/") || location.pathname.includes("/pt/ptsearch/payment-details/") || location.pathname.includes("/pt/ptsearch/assessment-details/") ? true : false,
+        show:
+          location.pathname.includes("/pt/ptsearch/property-details/") ||
+          location.pathname.includes("/pt/ptsearch/payment-details/") ||
+          location.pathname.includes("/pt/ptsearch/assessment-details/")
+            ? true
+            : false,
         isBack: fromScreen && true,
       },
       {
-        path: `${path}/property-details/${sessionStorage.getItem("propertyIdinPropertyDetail")}?${fromScreen2 ? `from=${fromScreen2}` : ''}`,
+        path: `${path}/property-details/${sessionStorage.getItem("propertyIdinPropertyDetail")}?${fromScreen2 ? `from=${fromScreen2}` : ""}`,
         content: fromScreen || fromScreen2 ? `${t(fromScreen || fromScreen2)} / ${t("PT_PROPERTY_INFORMATION")}` : t("PT_PROPERTY_INFORMATION"),
         show: location.pathname.includes("/pt/property-details/") || location.pathname.includes("/pt/payment-details/") ? true : false,
         isBack: true,
@@ -129,12 +136,14 @@ const EmployeeApp = ({ path, url, userType }) => {
       {
         path: `${path}/applicationsearch/application-details/${sessionStorage.getItem("applicationNoinAppDetails")}`,
         content: t("PT_APPLICATION_TITLE"),
-        show: location.pathname.includes("/pt/application-details/") || location.pathname.includes("/pt/applicationsearch/application-details/") ? true : false,
+        show:
+          location.pathname.includes("/pt/application-details/") || location.pathname.includes("/pt/applicationsearch/application-details/")
+            ? true
+            : false,
       },
       {
         path: `${path}/payment-details/`,
-        content: fromScreen ? `${t(fromScreen)} / ${t("PT_PAYMENT_HISTORY")
-          } ` : t("PT_PAYMENT_HISTORY"),
+        content: fromScreen ? `${t(fromScreen)} / ${t("PT_PAYMENT_HISTORY")} ` : t("PT_PAYMENT_HISTORY"),
         show: location.pathname.includes("/pt/ptsearch/payment-details") || location.pathname.includes("/pt/payment-details") ? true : false,
         isBack: fromScreen && true,
       },
@@ -146,7 +155,7 @@ const EmployeeApp = ({ path, url, userType }) => {
     ];
 
     return <BreadCrumb className={`${isMobile ? "pt-employee-breadcrumb-mobile" : ""}`} spanStyle={{ maxWidth: "min-content" }} crumbs={crumbs} />;
-  }
+  };
 
   const NewApplication = Digit?.ComponentRegistryService?.getComponent("PTNewApplication");
   const ApplicationDetails = Digit?.ComponentRegistryService?.getComponent("ApplicationDetails");
@@ -159,7 +168,10 @@ const EmployeeApp = ({ path, url, userType }) => {
   const isRes = window.location.href.includes("pt/response");
   const isLocation = window.location.href.includes("pt") || window.location.href.includes("application");
   const EnhancedReport = Digit?.ComponentRegistryService?.getComponent("EnhancedReport");
-  const isNewRegistration = window.location.href.includes("new-application") || window.location.href.includes("modify-application") || window.location.href.includes("pt/application-details");
+  const isNewRegistration =
+    window.location.href.includes("new-application") ||
+    window.location.href.includes("modify-application") ||
+    window.location.href.includes("pt/application-details");
   return (
     <React.Fragment>
       <div className="ground-container">
@@ -169,7 +181,14 @@ const EmployeeApp = ({ path, url, userType }) => {
           </div>
         ) : null}
         <Routes>
-          <Route path={`*`} element={<PrivateRoute><PTLinks matchPath={path} userType={userType} /></PrivateRoute>} />
+          <Route
+            path={`*`}
+            element={
+              <PrivateRoute>
+                <PTLinks matchPath={path} userType={userType} />
+              </PrivateRoute>
+            }
+          />
           <Route
             path={`inbox`}
             element={
@@ -185,20 +204,118 @@ const EmployeeApp = ({ path, url, userType }) => {
               </PrivateRoute>
             }
           />
-          <Route path={`new-application`} element={<PrivateRoute><NewApplication parentUrl={url} /></PrivateRoute>} />
-          <Route path={`application-details/:id`} element={<PrivateRoute><ApplicationDetails parentRoute={path} /></PrivateRoute>} />
-          <Route path={`property-details/:id`} element={<PrivateRoute><PropertyDetails parentRoute={path} /></PrivateRoute>} />
-          <Route path={`applicationsearch/application-details/:id`} element={<PrivateRoute><ApplicationDetails parentRoute={path} /></PrivateRoute>} />
-          <Route path={`ptsearch/property-details/:id`} element={<PrivateRoute><PropertyDetails parentRoute={path} /></PrivateRoute>} />
-          <Route path={`payment-details/:id`} element={<PrivateRoute><PaymentDetails parentRoute={path} /></PrivateRoute>} />
-          <Route path={`ptsearch/payment-details/:id`} element={<PrivateRoute><PaymentDetails parentRoute={path} /></PrivateRoute>} />
-          <Route path={`assessment-details/:id`} element={<PrivateRoute><AssessmentDetails parentRoute={path} /></PrivateRoute>} />
-          <Route path={`ptsearch/assessment-details/:id`} element={<PrivateRoute><AssessmentDetails parentRoute={path} /></PrivateRoute>} />
-          <Route path={`modify-application/:id`} element={<PrivateRoute><EditApplication /></PrivateRoute>} />
-          <Route path={`response`} element={<PrivateRoute><Response parentRoute={path} /></PrivateRoute>} />
-          <Route path={`property-mutate/:id`} element={<PrivateRoute><TransferOwnership parentRoute={path} /></PrivateRoute>} />
-          <Route path={`property-mutate-docs-required/:id`} element={<PrivateRoute><DocsRequired parentRoute={path} /></PrivateRoute>} />
-          <Route path={`search`} element={<PrivateRoute><Search t={t} parentRoute={path} /></PrivateRoute>} />
+          <Route
+            path={`new-application`}
+            element={
+              <PrivateRoute>
+                <NewApplication parentUrl={url} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`application-details/:id`}
+            element={
+              <PrivateRoute>
+                <ApplicationDetails parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`property-details/:id`}
+            element={
+              <PrivateRoute>
+                <PropertyDetails parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`applicationsearch/application-details/:id`}
+            element={
+              <PrivateRoute>
+                <ApplicationDetails parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`ptsearch/property-details/:id`}
+            element={
+              <PrivateRoute>
+                <PropertyDetails parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`payment-details/:id`}
+            element={
+              <PrivateRoute>
+                <PaymentDetails parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`ptsearch/payment-details/:id`}
+            element={
+              <PrivateRoute>
+                <PaymentDetails parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`assessment-details/:id`}
+            element={
+              <PrivateRoute>
+                <AssessmentDetails parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`ptsearch/assessment-details/:id`}
+            element={
+              <PrivateRoute>
+                <AssessmentDetails parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`modify-application/:id`}
+            element={
+              <PrivateRoute>
+                <EditApplication />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`response`}
+            element={
+              <PrivateRoute>
+                <Response parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`property-mutate/:id`}
+            element={
+              <PrivateRoute>
+                <TransferOwnership parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`property-mutate-docs-required/:id`}
+            element={
+              <PrivateRoute>
+                <DocsRequired parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`search`}
+            element={
+              <PrivateRoute>
+                <Search t={t} parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
           <Route
             path={`searchold`}
             element={
@@ -214,14 +331,70 @@ const EmployeeApp = ({ path, url, userType }) => {
               </PrivateRoute>
             }
           />
-          <Route path={`application-search`} element={<PrivateRoute><SearchApp parentRoute={path} /></PrivateRoute>} />
-          <Route path={`ulb-assesment`} element={<PrivateRoute><UlbAssesment parentRoute={path} /></PrivateRoute>} />
-          <Route path={`PTReceiptRegister`} element={<PrivateRoute><EnhancedReport parentRoute={path} moduleName="pt-reports" reportName="PTReceiptRegister" /></PrivateRoute>} />
-          <Route path={`PTCollectionReport`} element={<PrivateRoute><EnhancedReport parentRoute={path} moduleName="pt-reports" reportName="PTCollectionReport" /></PrivateRoute>} />
-          <Route path={`DefaulterReport`} element={<PrivateRoute><EnhancedReport parentRoute={path} moduleName="pt-reports" reportName="DefaulterReport" /></PrivateRoute>} />
-          <Route path={`PTGrievances`} element={<PrivateRoute><EnhancedReport parentRoute={path} moduleName="pt-reports" reportName="PTGrievances" /></PrivateRoute>} />
-          <Route path={`PTCoverageReport`} element={<PrivateRoute><EnhancedReport parentRoute={path} moduleName="pt-reports" reportName="PTCoverageReport" /></PrivateRoute>} />
-          <Route path={`PTTop20TaxPayers`} element={<PrivateRoute><EnhancedReport parentRoute={path} moduleName="pt-reports" reportName="PTTop20TaxPayers" /></PrivateRoute>} />
+          <Route
+            path={`application-search`}
+            element={
+              <PrivateRoute>
+                <SearchApp parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`ulb-assesment`}
+            element={
+              <PrivateRoute>
+                <UlbAssesment parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`PTReceiptRegister`}
+            element={
+              <PrivateRoute>
+                <EnhancedReport parentRoute={path} moduleName="pt-reports" reportName="PTReceiptRegister" />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`PTCollectionReport`}
+            element={
+              <PrivateRoute>
+                <EnhancedReport parentRoute={path} moduleName="pt-reports" reportName="PTCollectionReport" />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`DefaulterReport`}
+            element={
+              <PrivateRoute>
+                <EnhancedReport parentRoute={path} moduleName="pt-reports" reportName="DefaulterReport" />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`PTGrievances`}
+            element={
+              <PrivateRoute>
+                <EnhancedReport parentRoute={path} moduleName="pt-reports" reportName="PTGrievances" />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`PTCoverageReport`}
+            element={
+              <PrivateRoute>
+                <EnhancedReport parentRoute={path} moduleName="pt-reports" reportName="PTCoverageReport" />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`PTTop20TaxPayers`}
+            element={
+              <PrivateRoute>
+                <EnhancedReport parentRoute={path} moduleName="pt-reports" reportName="PTTop20TaxPayers" />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </div>
     </React.Fragment>

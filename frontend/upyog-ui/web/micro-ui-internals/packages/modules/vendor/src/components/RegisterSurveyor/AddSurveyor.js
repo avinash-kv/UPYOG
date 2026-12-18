@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { FormComposer, Loader, Toast, VerticalTimeline } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Loader, Toast, VerticalTimeline } from "@djb25/digit-ui-react-components";
 import { useQueryClient } from "@tanstack/react-query";
 import SurveyorConfig from "../../config/SurveyorConfig";
 
@@ -28,13 +28,10 @@ const AddSurveyor = ({ parentUrl, heading }) => {
 
   const isSupervisor = userInfo?.roles?.some((role) => role.code === "EKYC_SUPERVISOR");
 
-  const {
-    data: supervisorSearchResponse,
-    isLoading: isSupervisorSearchLoading,
-  } = Digit.Hooks.fsm.useSupervisorSearch(
+  const { data: supervisorSearchResponse, isLoading: isSupervisorSearchLoading } = Digit.Hooks.fsm.useSupervisorSearch(
     tenantId,
     { status: "ACTIVE" },
-    { enabled: isSupervisor, staleTime: Infinity }
+    { enabled: isSupervisor, staleTime: Infinity },
   );
 
   const matchedSupervisor = useMemo(() => {
@@ -45,7 +42,7 @@ const AddSurveyor = ({ parentUrl, heading }) => {
         supervisor.id?.toLowerCase() === userInfo?.uuid?.toLowerCase() ||
         supervisor.owner?.uuid?.toLowerCase() === userInfo?.uuid?.toLowerCase() ||
         supervisor.owner?.mobileNumber === userInfo?.mobileNumber ||
-        supervisor.mobileNo === userInfo?.mobileNumber
+        supervisor.mobileNo === userInfo?.mobileNumber,
     );
   }, [supervisorSearchResponse, userInfo]);
 
@@ -69,21 +66,15 @@ const AddSurveyor = ({ parentUrl, heading }) => {
   const [genderMenu, setGenderMenu] = useState([]);
   const stateId = Digit.ULBService.getStateId();
 
-  const { data: genderTypeData } = Digit.Hooks.obps.useMDMS(
-    stateId,
-    "common-masters",
-    ["GenderType"]
-  );
+  const { data: genderTypeData } = Digit.Hooks.obps.useMDMS(stateId, "common-masters", ["GenderType"]);
 
   useEffect(() => {
     if (genderTypeData && genderTypeData["common-masters"]?.GenderType?.length) {
-      const menuItems = genderTypeData["common-masters"].GenderType
-        .filter((data) => data.active)
-        .map((genderDetails) => ({
-          i18nKey: `COMMON_GENDER_${genderDetails.code}`,
-          code: `${genderDetails.code}`,
-          value: `${genderDetails.code}`,
-        }));
+      const menuItems = genderTypeData["common-masters"].GenderType.filter((data) => data.active).map((genderDetails) => ({
+        i18nKey: `COMMON_GENDER_${genderDetails.code}`,
+        code: `${genderDetails.code}`,
+        value: `${genderDetails.code}`,
+      }));
 
       setGenderMenu(menuItems);
     }
@@ -123,10 +114,7 @@ const AddSurveyor = ({ parentUrl, heading }) => {
     let age = today.getFullYear() - dob.getFullYear();
     const monthDifference = today.getMonth() - dob.getMonth();
 
-    if (
-      monthDifference < 0 ||
-      (monthDifference === 0 && today.getDate() < dob.getDate())
-    ) {
+    if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < dob.getDate())) {
       age--;
     }
 
@@ -144,11 +132,7 @@ const AddSurveyor = ({ parentUrl, heading }) => {
 
         try {
           const tenant = Digit.ULBService.getStateId() || "dl";
-          const response = await Digit.UserService.userSearch(
-            tenant,
-            { mobileNumber: mobile },
-            {}
-          );
+          const response = await Digit.UserService.userSearch(tenant, { mobileNumber: mobile }, {});
 
           const exists = Boolean(response?.user && response.user.length > 0);
 
@@ -158,10 +142,7 @@ const AddSurveyor = ({ parentUrl, heading }) => {
           if (exists) {
             setShowToast({
               key: "error",
-              action: t(
-                "ES_USER_ALREADY_EXISTS_WITH_MOBILE",
-                "User already exists with this mobile number"
-              ),
+              action: t("ES_USER_ALREADY_EXISTS_WITH_MOBILE", "User already exists with this mobile number"),
             });
 
             setCanSubmit(false);
@@ -183,17 +164,9 @@ const AddSurveyor = ({ parentUrl, heading }) => {
     }
 
     const isBasicDetailsFilled =
-      formData?.fullName &&
-      formData?.mobileNumber &&
-      formData?.emailId &&
-      formData?.dob &&
-      formData?.correspondenceAddress;
+      formData?.fullName && formData?.mobileNumber && formData?.emailId && formData?.dob && formData?.correspondenceAddress;
 
-    const isFormValid =
-      isBasicDetailsFilled &&
-      isValidAge(formData?.dob) &&
-      !mobileExistsRef.current &&
-      !isCheckingMobileRef.current;
+    const isFormValid = isBasicDetailsFilled && isValidAge(formData?.dob) && !mobileExistsRef.current && !isCheckingMobileRef.current;
 
     setCanSubmit(Boolean(isFormValid));
   };
@@ -208,21 +181,14 @@ const AddSurveyor = ({ parentUrl, heading }) => {
     if (mobileExistsRef.current) {
       setShowToast({
         key: "error",
-        action: t(
-          "ES_USER_ALREADY_EXISTS_WITH_MOBILE",
-          "User already exists with this mobile number"
-        ),
+        action: t("ES_USER_ALREADY_EXISTS_WITH_MOBILE", "User already exists with this mobile number"),
       });
       return;
     }
 
     try {
       const tenant = Digit.ULBService.getStateId() || "dl";
-      const response = await Digit.UserService.userSearch(
-        tenant,
-        { mobileNumber: mobile },
-        {}
-      );
+      const response = await Digit.UserService.userSearch(tenant, { mobileNumber: mobile }, {});
 
       if (response?.user && response.user.length > 0) {
         mobileExistsRef.current = true;
@@ -230,10 +196,7 @@ const AddSurveyor = ({ parentUrl, heading }) => {
 
         setShowToast({
           key: "error",
-          action: t(
-            "ES_USER_ALREADY_EXISTS_WITH_MOBILE",
-            "User already exists with this mobile number"
-          ),
+          action: t("ES_USER_ALREADY_EXISTS_WITH_MOBILE", "User already exists with this mobile number"),
         });
 
         setCanSubmit(false);
@@ -243,9 +206,7 @@ const AddSurveyor = ({ parentUrl, heading }) => {
       console.error("Error verifying mobile number on submit:", error);
     }
 
-    const assignedZone = Array.isArray(data?.zoneIds)
-      ? data.zoneIds.map((ele) => ele.code).join(",") || ""
-      : data?.zoneIds || "";
+    const assignedZone = Array.isArray(data?.zoneIds) ? data.zoneIds.map((ele) => ele.code).join(",") || "" : data?.zoneIds || "";
 
     const formData = {
       RequestInfo: {
@@ -354,11 +315,7 @@ const AddSurveyor = ({ parentUrl, heading }) => {
         {showToast && (
           <Toast
             error={showToast.key === "error"}
-            label={t(
-              showToast.key === "success"
-                ? `ES_VENDOR_${showToast.action}_SUCCESS`
-                : showToast.action
-            )}
+            label={t(showToast.key === "success" ? `ES_VENDOR_${showToast.action}_SUCCESS` : showToast.action)}
             onClose={closeToast}
           />
         )}

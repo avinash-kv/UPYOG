@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import WorkflowTimeline from "../../components/WorkflowTimeline";
-import { Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Toast } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import ApplicationDetailsTemplate from "../../../../templates/ApplicationDetails";
 import * as func from "../../utils";

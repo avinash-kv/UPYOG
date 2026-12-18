@@ -1,11 +1,11 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-import { Card, DateWrap, KeyNote } from "@nudmcdgnpm/digit-ui-react-components";
-import { CardSubHeader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, DateWrap, KeyNote } from "@djb25/digit-ui-react-components";
+import { CardSubHeader } from "@djb25/digit-ui-react-components";
 import { LOCALIZATION_KEY } from "../constants/Localization";
 
-// import { ConvertTimestampToDate } from "../@upyog/digit-utils/services/date";
+// import { ConvertTimestampToDate } from "../@djb25/digit-utils/services/date";
 
 const Complaint = ({ data, path }) => {
   let { serviceCode, serviceRequestId, applicationStatus } = data;

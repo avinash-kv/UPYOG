@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, Banner, CardText, SubmitBar, ActionBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Banner, CardText, SubmitBar, ActionBar } from "@djb25/digit-ui-react-components";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -37,7 +37,7 @@ const EditResponse = (props) => {
 
   // Safe check for parentRoute
   const isEmployee = props?.parentRoute?.includes?.("employee") || false;
-  
+
   // Extract data from navigation state
   const isSuccess = state?.isSuccess ?? true; // Default to true if not specified
   const assetsData = state?.Assets || {};
@@ -46,18 +46,10 @@ const EditResponse = (props) => {
   return (
     <div>
       <Card>
-        <BannerPicker
-          t={t}
-          data={assetsData}
-          action={action}
-          isSuccess={isSuccess}
-          isEmployee={isEmployee}
-        />
-        <CardText>
-          {DisplayText(action, isSuccess, isEmployee, t)}
-        </CardText>
+        <BannerPicker t={t} data={assetsData} action={action} isSuccess={isSuccess} isEmployee={isEmployee} />
+        <CardText>{DisplayText(action, isSuccess, isEmployee, t)}</CardText>
       </Card>
-      
+
       <ActionBar>
         <Link to={"/upyog-ui/employee"}>
           <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />

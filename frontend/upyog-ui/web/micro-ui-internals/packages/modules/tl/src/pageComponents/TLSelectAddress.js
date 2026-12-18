@@ -1,4 +1,4 @@
-import { CardLabel, Dropdown, FormStep, LabelFieldPair, RadioOrSelect, RadioButtons, CardLabelError } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, Dropdown, FormStep, LabelFieldPair, RadioOrSelect, RadioButtons, CardLabelError } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import _ from "lodash";
@@ -8,15 +8,15 @@ const TLSelectAddress = ({ t, config, onSelect, userType, formData, setError, fo
   const allCities = Digit.Hooks.tl.useTenants();
   let tenantId = Digit.ULBService.getCurrentTenantId();
   //let isEditProperty = formData?.isEditProperty || false;
-  const isEdit = window.location.href.includes("/edit-application/")||window.location.href.includes("renew-trade");
+  const isEdit = window.location.href.includes("/edit-application/") || window.location.href.includes("renew-trade");
   //if (formData?.isUpdateProperty) isEditProperty = true;
   const { pincode, city } = formData?.address || "";
   const cities =
     userType === "employee"
       ? allCities.filter((city) => city.code === tenantId)
       : pincode
-      ? allCities.filter((city) => city?.pincode?.some((pin) => pin == pincode))
-      : allCities;
+        ? allCities.filter((city) => city?.pincode?.some((pin) => pin == pincode))
+        : allCities;
 
   const [selectedCity, setSelectedCity] = useState(() => formData?.address?.city || null);
 
@@ -26,7 +26,7 @@ const TLSelectAddress = ({ t, config, onSelect, userType, formData, setError, fo
     {
       enabled: !!selectedCity,
     },
-    t
+    t,
   );
 
   const [localities, setLocalities] = useState();
@@ -45,17 +45,15 @@ const TLSelectAddress = ({ t, config, onSelect, userType, formData, setError, fo
 
   useEffect(() => {
     if (formData?.address) {
-      let flag = true;;
-        Object.keys(formData?.address)?.map(dta => {
-          if (dta != "key" || formData?.address[dta] != undefined || formData?.address[dta] != "" || formData?.address[dta] != null) {
-
-          } else {
-            if (flag) setSelectedCity(cities[0]);
-            flag = false;
-          }
-        });
+      let flag = true;
+      Object.keys(formData?.address)?.map((dta) => {
+        if (dta != "key" || formData?.address[dta] != undefined || formData?.address[dta] != "" || formData?.address[dta] != null) {
+        } else {
+          if (flag) setSelectedCity(cities[0]);
+          flag = false;
+        }
+      });
     }
-
   }, [formData?.tradeUnits?.[0]?.tradeCategory?.code]);
 
   useEffect(() => {
@@ -106,7 +104,16 @@ const TLSelectAddress = ({ t, config, onSelect, userType, formData, setError, fo
     onSelect(config.key, { city: selectedCity, locality: selectedLocality });
   }
 
-  const { control, formState: localFormState, watch, setError: setLocalError, clearErrors: clearLocalErrors, setValue, getValues, trigger } = useForm();
+  const {
+    control,
+    formState: localFormState,
+    watch,
+    setError: setLocalError,
+    clearErrors: clearLocalErrors,
+    setValue,
+    getValues,
+    trigger,
+  } = useForm();
   const formValue = watch();
   const { errors } = localFormState;
   const errorStyle = { width: "70%", marginLeft: "30%", fontSize: "12px", marginTop: "-21px" };
@@ -122,7 +129,7 @@ const TLSelectAddress = ({ t, config, onSelect, userType, formData, setError, fo
 
     if (userType === "employee") {
       if (!_.isEqual(formValue, part)) {
-        Object.keys(formValue)?.map(data => {
+        Object.keys(formValue)?.map((data) => {
           if (data != "key" && formValue[data] != undefined && formValue[data] != "" && formValue[data] != null && !isErrors) {
             setIsErrors(true);
           }
@@ -160,8 +167,7 @@ const TLSelectAddress = ({ t, config, onSelect, userType, formData, setError, fo
     if (userType === "employee") {
       if (Object.keys(errors).length && !_.isEqual(formState.errors[config.key]?.type || {}, errors)) {
         setError(config.key, { type: errors });
-      }
-      else if (!Object.keys(errors).length && formState.errors[config.key]) {
+      } else if (!Object.keys(errors).length && formState.errors[config.key]) {
         clearErrors(config.key);
       }
     }
@@ -173,12 +179,15 @@ const TLSelectAddress = ({ t, config, onSelect, userType, formData, setError, fo
     return (
       <div>
         <LabelFieldPair>
-          <CardLabel className="card-label-smaller">{`${t("MYCITY_CODE_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
+          <CardLabel className="card-label-smaller">
+            {`${t("MYCITY_CODE_LABEL")}`}
+            <span className="check-page-link-button"> *</span>
+          </CardLabel>
           <Controller
             name={"city"}
             defaultValue={cities?.length === 1 ? cities[0] : selectedCity}
             control={control}
-            rules={{required: t("REQUIRED_FIELD")}}
+            rules={{ required: t("REQUIRED_FIELD") }}
             render={({ field }) => (
               <Dropdown
                 className="form-field"
@@ -195,23 +204,30 @@ const TLSelectAddress = ({ t, config, onSelect, userType, formData, setError, fo
         </LabelFieldPair>
         <CardLabelError style={errorStyle}>{localFormState.touchedFields.city ? errors?.city?.message : ""}</CardLabelError>
         <LabelFieldPair>
-          <CardLabel className="card-label-smaller">{`${t("TL_LOCALIZATION_LOCALITY")}`}<span className="check-page-link-button"> *</span></CardLabel>
+          <CardLabel className="card-label-smaller">
+            {`${t("TL_LOCALIZATION_LOCALITY")}`}
+            <span className="check-page-link-button"> *</span>
+          </CardLabel>
           <Controller
             name="locality"
             defaultValue={checkingLocationForRenew ? formData?.address?.locality : null}
             control={control}
-            rules={{required: t("REQUIRED_FIELD")}}
+            rules={{ required: t("REQUIRED_FIELD") }}
             render={({ field }) => (
               <Dropdown
                 className="form-field"
-                selected={checkingLocationForRenew && formData?.cpt?.details ? ({...formData?.cpt?.details?.address?.locality, i18nkey:formData?.cpt?.details?.address?.locality?.name}) :(field.value || {...formData?.cpt?.details?.address?.locality, i18nkey:formData?.cpt?.details?.address?.locality?.name})}
+                selected={
+                  checkingLocationForRenew && formData?.cpt?.details
+                    ? { ...formData?.cpt?.details?.address?.locality, i18nkey: formData?.cpt?.details?.address?.locality?.name }
+                    : field.value || { ...formData?.cpt?.details?.address?.locality, i18nkey: formData?.cpt?.details?.address?.locality?.name }
+                }
                 option={localities}
                 select={field.onChange}
                 onBlur={field.onBlur}
                 optionKey="i18nkey"
                 t={t}
                 disable={checkingLocationForRenew || formData?.cpt?.details ? true : false}
-                errorStyle={(localFormState.touchedFields.locality && errors?.locality?.message) ? true : false}
+                errorStyle={localFormState.touchedFields.locality && errors?.locality?.message ? true : false}
               />
             )}
           />
@@ -222,40 +238,43 @@ const TLSelectAddress = ({ t, config, onSelect, userType, formData, setError, fo
   }
   return (
     <React.Fragment>
-    {window.location.href.includes("/citizen") ? <Timeline currentStep={2}/> : null}
-    <FormStep config={config} onSelect={onSubmit} t={t} isDisabled={selectedLocality ? false : true}>
-      <CardLabel>{`${t("MYCITY_CODE_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-      <span className={"form-pt-dropdown-only"}>
-        <RadioOrSelect
-          options={cities.sort((a, b) => a.name.localeCompare(b.name))}
-          selectedOption={selectedCity}
-          optionKey="i18nKey"
-          onSelect={selectCity}
-          t={t}
-          isDependent={true}
-          labelKey=""
-          disabled={isEdit}
-        />
-      </span>
-      {selectedCity && localities && <CardLabel>{`${t("TL_LOCALIZATION_LOCALITY")} `}</CardLabel>}
-      {selectedCity && localities && (
+      {window.location.href.includes("/citizen") ? <Timeline currentStep={2} /> : null}
+      <FormStep config={config} onSelect={onSubmit} t={t} isDisabled={selectedLocality ? false : true}>
+        <CardLabel>
+          {`${t("MYCITY_CODE_LABEL")}`}
+          <span className="check-page-link-button"> *</span>
+        </CardLabel>
         <span className={"form-pt-dropdown-only"}>
           <RadioOrSelect
-            dropdownStyle={{ paddingBottom: "20px" }}
-            isMandatory={config.isMandatory}
-            options={localities.sort((a, b) => a.name.localeCompare(b.name))}
-            selectedOption={selectedLocality}
-            optionKey="i18nkey"
-            onSelect={selectLocality}
+            options={cities.sort((a, b) => a.name.localeCompare(b.name))}
+            selectedOption={selectedCity}
+            optionKey="i18nKey"
+            onSelect={selectCity}
             t={t}
-            optionCardStyles={{maxHeight:"210px",overflow:"scroll"}}
-            //isDependent={true}
+            isDependent={true}
             labelKey=""
             disabled={isEdit}
           />
         </span>
-      )}
-    </FormStep>
+        {selectedCity && localities && <CardLabel>{`${t("TL_LOCALIZATION_LOCALITY")} `}</CardLabel>}
+        {selectedCity && localities && (
+          <span className={"form-pt-dropdown-only"}>
+            <RadioOrSelect
+              dropdownStyle={{ paddingBottom: "20px" }}
+              isMandatory={config.isMandatory}
+              options={localities.sort((a, b) => a.name.localeCompare(b.name))}
+              selectedOption={selectedLocality}
+              optionKey="i18nkey"
+              onSelect={selectLocality}
+              t={t}
+              optionCardStyles={{ maxHeight: "210px", overflow: "scroll" }}
+              //isDependent={true}
+              labelKey=""
+              disabled={isEdit}
+            />
+          </span>
+        )}
+      </FormStep>
     </React.Fragment>
   );
 };

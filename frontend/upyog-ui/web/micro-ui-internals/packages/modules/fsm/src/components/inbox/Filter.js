@@ -1,6 +1,6 @@
 import React from "react";
-import { ActionBar, RemoveableTag, CloseSvg, Loader, Localities } from "@nudmcdgnpm/digit-ui-react-components";
-import { ApplyFilterBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { ActionBar, RemoveableTag, CloseSvg, Loader, Localities } from "@djb25/digit-ui-react-components";
+import { ApplyFilterBar } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import Status from "./Status";
 import AssignedTo from "./AssignedTo";

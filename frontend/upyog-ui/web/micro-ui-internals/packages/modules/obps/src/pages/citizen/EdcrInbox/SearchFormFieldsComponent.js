@@ -1,4 +1,4 @@
-import { SearchField, TextInput } from "@nudmcdgnpm/digit-ui-react-components";
+import { SearchField, TextInput } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Controller } from "react-hook-form";
@@ -13,12 +13,7 @@ const SearchFormFieldsComponents = ({ registerRef, searchFormState, searchFieldC
       control={controlSearchForm}
       defaultValue=""
       render={({ field }) => (
-        <TextInput
-          inputRef={field.ref}
-          value={field.value || ""}
-          onChange={(e) => field.onChange(e.target.value)}
-          onBlur={field.onBlur}
-        />
+        <TextInput inputRef={field.ref} value={field.value || ""} onChange={(e) => field.onChange(e.target.value)} onBlur={field.onBlur} />
       )}
     />
   );
@@ -33,11 +28,7 @@ const SearchFormFieldsComponents = ({ registerRef, searchFormState, searchFieldC
         <label>{t("BPA_EDCR_NO_LABEL")}</label>
         {renderField("edcrNumber")}
       </SearchField>
-      {searchFieldComponents ? (
-        <div className="search-action-wrapper SubmitAndClearAllContainer">
-          {searchFieldComponents}
-        </div>
-      ) : null}
+      {searchFieldComponents ? <div className="search-action-wrapper SubmitAndClearAllContainer">{searchFieldComponents}</div> : null}
     </>
   );
 };

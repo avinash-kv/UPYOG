@@ -1,6 +1,6 @@
 import React, { Fragment } from "react";
 import { Controller } from "react-hook-form";
-import { TextInput, SubmitBar, DatePicker, SearchField, Dropdown, MobileNumber, CardLabelError } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, SubmitBar, DatePicker, SearchField, Dropdown, MobileNumber, CardLabelError } from "@djb25/digit-ui-react-components";
 
 const SearchFields = ({ register, control, reset, tenantId, t, previousPage, formState, moduleCode, onClear }) => {
   const bookingNoField = register("bookingNo");
@@ -79,7 +79,9 @@ const SearchFields = ({ register, control, reset, tenantId, t, previousPage, for
         <label>{t("WT_MOBILE_NUMBER")}</label>
         <MobileNumber
           name="mobileNumber"
-          inputRef={mobileNumberField.ref} onChange={mobileNumberField.onChange} onBlur={mobileNumberField.onBlur}
+          inputRef={mobileNumberField.ref}
+          onChange={mobileNumberField.onChange}
+          onBlur={mobileNumberField.onBlur}
           type="number"
           componentInFront={<div className="employee-card-input employee-card-input--front">+91</div>}
           maxlength={10}

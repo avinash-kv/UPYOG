@@ -1,4 +1,4 @@
-import { Card, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Loader } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -56,9 +56,7 @@ const DesktopInbox = ({ tableConfig, filterComponent, columns, statutes, ...prop
       Cell: ({ row }) => {
         return (
           <span className="challan-id-link">
-            <Link to={`${props.parentRoute}/application/${row.original?.challanNo}/${tenantId}`}>
-              {row.original?.["challanNo"]}
-            </Link>
+            <Link to={`${props.parentRoute}/application/${row.original?.challanNo}/${tenantId}`}>{row.original?.["challanNo"]}</Link>
           </span>
         );
       },
@@ -107,11 +105,7 @@ const DesktopInbox = ({ tableConfig, filterComponent, columns, statutes, ...prop
     },
     {
       Header: t("WF_INBOX_HEADER_CREATED_DATE"),
-      Cell: ({ row }) => (
-        <span className="challan-date-cell">
-          {row.original?.date ? format(new Date(row.original?.date), "dd/MM/yyyy") : "—"}
-        </span>
-      ),
+      Cell: ({ row }) => <span className="challan-date-cell">{row.original?.date ? format(new Date(row.original?.date), "dd/MM/yyyy") : "—"}</span>,
     },
   ];
 
@@ -120,7 +114,16 @@ const DesktopInbox = ({ tableConfig, filterComponent, columns, statutes, ...prop
     result = (
       <Card className="challan-empty-card">
         <div className="challan-empty-state">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            width="48"
+            height="48"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#94a3b8"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
             <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -189,9 +192,7 @@ const DesktopInbox = ({ tableConfig, filterComponent, columns, statutes, ...prop
           isInboxPage={!props?.isSearch}
           searchParams={props.searchParams}
         />
-        <div className="challan-table-result">
-          {result}
-        </div>
+        <div className="challan-table-result">{result}</div>
       </div>
     </div>
   );

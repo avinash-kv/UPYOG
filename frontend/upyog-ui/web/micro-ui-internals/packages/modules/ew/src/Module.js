@@ -1,4 +1,4 @@
-import { Header, CitizenHomeCard, PTIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, CitizenHomeCard, PTIcon } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { TableConfig } from "./config/inbox-table-config";
@@ -24,7 +24,7 @@ import EWASTEWFCaption from "./components/EWASTEWFCaption";
 import EWASTEWFReason from "./components/EWASTEWFReason";
 import EWASTEDocuments from "./pageComponents/EWASTEDocuments";
 import EWASTEDocumentView from "./components/EWASTEDocumentView";
-import { ReportSearchApplication, EnhancedReport } from "@nudmcdgnpm/digit-ui-module-reports";
+import { ReportSearchApplication, EnhancedReport } from "@djb25/digit-ui-module-reports";
 
 // Object containing all components to be registered with the Digit Component Registry Service
 const componentsToRegister = {
@@ -70,7 +70,7 @@ export const EWModule = ({ stateCode, userType, tenants }) => {
 
   Digit.SessionStorage.set("EW_TENANTS", tenants);
 
-// Fetch localization data if the user is an employee if the user type is employee, fetch localization data for the current tenant and language
+  // Fetch localization data if the user is an employee if the user type is employee, fetch localization data for the current tenant and language
   useEffect(() => {
     if (userType === "employee") {
       Digit.LocalizationService.getLocale({

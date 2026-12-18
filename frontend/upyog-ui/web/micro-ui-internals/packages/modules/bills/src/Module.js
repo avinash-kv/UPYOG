@@ -15,13 +15,13 @@ import SearchCitizenFilter from "./components/citizen/SearchCitizenFilter";
 import CitizenInbox from "./components/citizen/inbox";
 import CitizenMobileInbox from "./components/citizen/CitizenMobileInbox";
 import CitizenApp from "./pages/citizen";
-import { CitizenHomeCard, CollectionIcon } from "@nudmcdgnpm/digit-ui-react-components";
-import CancelBills from "./components/CancelBill"; 
-import GroupBills from "./components/GroupBill"; 
+import { CitizenHomeCard, CollectionIcon } from "@djb25/digit-ui-react-components";
+import CancelBills from "./components/CancelBill";
+import GroupBills from "./components/GroupBill";
 
 export const BillsModule = ({ stateCode, userType, tenants }) => {
-  const tenantId =  Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code || Digit.ULBService.getCurrentTenantId();
-  const moduleCode = ["abg","ws", "pt", "common", tenantId, "bill-amend"];
+  const tenantId = Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code || Digit.ULBService.getCurrentTenantId();
+  const moduleCode = ["abg", "ws", "pt", "common", tenantId, "bill-amend"];
 
   const language = Digit.StoreData.getCurrentLanguage();
   const { isLoading, data: store } = Digit.Services.useStore({ stateCode, moduleCode, language });

@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import footerConfig from "./configs/footerConfig";
-import { SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { SubmitBar } from "@djb25/digit-ui-react-components";
 
 const Footer = ({ logoUrl, stateInfo }) => {
   const navigate = useNavigate();
@@ -115,8 +115,8 @@ const Footer = ({ logoUrl, stateInfo }) => {
                   className="link-text"
                   style={{ cursor: "pointer", transition: "color 0.2s" }}
                   onClick={() => navigate(`/${window?.contextPath || "digit-ui"}/home/privacy-policy`)}
-                  onMouseEnter={(e) => e.target.style.color = "#005bbb"}
-                  onMouseLeave={(e) => e.target.style.color = ""}
+                  onMouseEnter={(e) => (e.target.style.color = "#005bbb")}
+                  onMouseLeave={(e) => (e.target.style.color = "")}
                 >
                   {item}
                 </span>

@@ -1,10 +1,10 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useParams, useLocation, Route, Routes } from "react-router-dom";
 import { BillList } from "../bills/routes/my-bills/my-bills";
 import BillDetails from "./routes/bill-details/bill-details";
 import { useTranslation } from "react-i18next";
-import { BackButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { BackButton } from "@djb25/digit-ui-react-components";
 
 export const MyBills = ({ stateCode }) => {
   const { businessService } = useParams();
@@ -28,7 +28,7 @@ export const MyBills = ({ stateCode }) => {
 
   const { isLoading, data } = Digit.Hooks.useFetchCitizenBillsForBuissnessService(
     { businessService },
-    { refetchOnMount: true, enabled: !location?.state?.fromSearchResults }
+    { refetchOnMount: true, enabled: !location?.state?.fromSearchResults },
   );
   const { isLoading: mdmsLoading, data: mdmsBillingData } = Digit.Hooks.useGetPaymentRulesForBusinessServices(tenantId);
 
@@ -36,13 +36,17 @@ export const MyBills = ({ stateCode }) => {
 
   const getPaymentRestrictionDetails = () => {
     const payRestrictiondetails = mdmsBillingData?.MdmsRes?.BillingService?.BusinessService;
-    let updatedBussinessService = ((businessService === "WS" || businessService === "SW") && isDisoconnectFlow === "true") ? "DISCONNECT" : businessService;
-    if (payRestrictiondetails?.length) return payRestrictiondetails.filter((e) => e.code == updatedBussinessService)?.[0]||{
-      isAdvanceAllowed: false,
-      isVoucherCreationEnabled: true,
-      minAmountPayable: 100,
-      partPaymentAllowed: false,
-    };
+    let updatedBussinessService =
+      (businessService === "WS" || businessService === "SW") && isDisoconnectFlow === "true" ? "DISCONNECT" : businessService;
+    if (payRestrictiondetails?.length)
+      return (
+        payRestrictiondetails.filter((e) => e.code == updatedBussinessService)?.[0] || {
+          isAdvanceAllowed: false,
+          isVoucherCreationEnabled: true,
+          minAmountPayable: 100,
+          partPaymentAllowed: false,
+        }
+      );
     else
       return {
         // isAdvanceAllowed: false,
@@ -63,25 +67,8 @@ export const MyBills = ({ stateCode }) => {
       <BackButton />
       <Routes>
         {/* index route = exactly /upyog-ui/citizen/payment/my-bills */}
-<Route
-  index
-  element={
-    <BillList
-      billsList={billsList}
-      paymentRules={getPaymentRestrictionDetails()}
-      businessService={businessService}
-    />
-  }
-/>
-<Route
-  path=":consumerCode"
-  element={
-    <BillDetails
-      paymentRules={getPaymentRestrictionDetails()}
-      businessService={businessService}
-    />
-  }
-/>
+        <Route index element={<BillList billsList={billsList} paymentRules={getPaymentRestrictionDetails()} businessService={businessService} />} />
+        <Route path=":consumerCode" element={<BillDetails paymentRules={getPaymentRestrictionDetails()} businessService={businessService} />} />
       </Routes>
     </React.Fragment>
   );

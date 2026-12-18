@@ -15,7 +15,7 @@ import {
   Modal,
   PDFSvg,
   Toast,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React, { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -2322,8 +2322,8 @@ const WSApplicationDetails = () => {
                                 <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.totalAmount)}</td>
                                 <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.remarks)}</td>
                                 <td style={{ padding: "12px 8px" }}>
-                                  {Number(dueItem?.dueAmount) > 0 || Number(dueItem?.totalAmount) > 0 ? //     to={{ //   <Link // <span className="link">
-                                  //       pathname: `/digit-ui/citizen/payment/collect/${
+                                  {Number(dueItem?.dueAmount) > 0 ||
+                                  Number(dueItem?.totalAmount) > 0 ? //       pathname: `/digit-ui/citizen/payment/collect/${ //     to={{ //   <Link // <span className="link">
                                   //         applicationData?.serviceType === "WATER" || applicationData?.applicationType?.includes("WATER") ? "WS" : "SW"
                                   //       }/${dueItem?.kno?.replaceAll("/", "+")}`,
                                   //       search: `?workflow=WNS&tenantId=${applicationData?.tenantId}&ConsumerName=${dueItem?.fullName}&consumerCode=${dueItem?.kno}`,

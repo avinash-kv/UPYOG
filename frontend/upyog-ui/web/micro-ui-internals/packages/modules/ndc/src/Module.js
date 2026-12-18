@@ -1,4 +1,4 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import React from "react";
 import EmployeeApp from "./pages/employee";
 import CitizenApp from "./pages/citizen";
@@ -71,7 +71,7 @@ const componentsToRegister = {
   NDCMyApplications: MyApplications,
   NDCResponseCitizen,
   CitizenApplicationOverview,
-  Timeline
+  Timeline,
 };
 
 export const initNDCComponents = () => {

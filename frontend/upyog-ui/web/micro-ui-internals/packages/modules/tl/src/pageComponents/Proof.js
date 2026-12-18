@@ -1,15 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { FormStep, UploadFile, CardLabelDesc, Dropdown, CardLabel } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep, UploadFile, CardLabelDesc, Dropdown, CardLabel } from "@djb25/digit-ui-react-components";
 import { stringReplaceAll } from "../utils";
 import Timeline from "../components/TLTimeline";
 
-const Proof = ({
-  t,
-  config,
-  onSelect,
-  userType,
-  formData
-}) => {
+const Proof = ({ t, config, onSelect, userType, formData }) => {
   //let index = window.location.href.charAt(window.location.href.length - 1);
   const [uploadedFile, setUploadedFile] = useState(formData?.owners?.documents?.OwnerPhotoProof?.fileStoreId || null);
   const [file, setFile] = useState(formData?.owners?.documents?.OwnerPhotoProof);
@@ -20,11 +14,9 @@ const Proof = ({
   // let dropdownData = [];
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
-  const {
-    data: Documentsob = {}
-  } = Digit.Hooks.pt.usePropertyMDMS(stateId, "PropertyTax", "Documents");
+  const { data: Documentsob = {} } = Digit.Hooks.pt.usePropertyMDMS(stateId, "PropertyTax", "Documents");
   const docs = Documentsob?.PropertyTax?.Documents;
-  const ownerPhotoProof = Array.isArray(docs) && docs.filter(doc => doc.code.includes("ADDRESSPROOF"));
+  const ownerPhotoProof = Array.isArray(docs) && docs.filter((doc) => doc.code.includes("ADDRESSPROOF"));
   // if (ownerPhotoProof.length > 0) {
   //   dropdownData = ownerPhotoProof[0]?.dropdownData;
   //   dropdownData.forEach((data) => {
@@ -79,7 +71,8 @@ const Proof = ({
       }
     })();
   }, [file]);
-  return <React.Fragment>
+  return (
+    <React.Fragment>
       {window.location.href.includes("/citizen") ? <Timeline currentStep={3} /> : null}
       <FormStep config={config} onSelect={handleSubmit} onSkip={onSkip} t={t} isDisabled={!uploadedFile || error}>
         <CardLabelDesc className="tl-proof-label">{t(`TL_UPLOAD_PHOTO_RESTRICTIONS_TYPES`)}</CardLabelDesc>
@@ -94,12 +87,21 @@ const Proof = ({
          select={setTypeOfDropdownValue}
          //placeholder={t(`PT_MUTATION_SELECT_DOC_LABEL`)}
          /> */}
-        <UploadFile id={"tl-doc"} extraStyleName={"propertyCreate"} accept=".jpg,.png,.pdf,.jpeg" onUpload={selectfile} onDelete={() => {
-        setUploadedFile(null);
-      }} message={uploadedFile ? `1 ${t(`TL_ACTION_FILEUPLOADED`)}` : t(`TL_ACTION_NO_FILEUPLOADED`)} error={error} />
+        <UploadFile
+          id={"tl-doc"}
+          extraStyleName={"propertyCreate"}
+          accept=".jpg,.png,.pdf,.jpeg"
+          onUpload={selectfile}
+          onDelete={() => {
+            setUploadedFile(null);
+          }}
+          message={uploadedFile ? `1 ${t(`TL_ACTION_FILEUPLOADED`)}` : t(`TL_ACTION_NO_FILEUPLOADED`)}
+          error={error}
+        />
         {error ? <div className="tl-proof-full-width-title-md">{error}</div> : ""}
         <div className="tl-proof-full-width"></div>
       </FormStep>
-    </React.Fragment>;
+    </React.Fragment>
+  );
 };
 export default Proof;

@@ -11,10 +11,9 @@ import {
   MobileNumber,
   Dropdown,
   Localities,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 
 import { useTranslation } from "react-i18next";
-
 
 const fieldComponents = {
   date: DatePicker,
@@ -73,7 +72,6 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
       }
     });
   }, [form, formState, setError, clearErrors]);
-
 
   const onSubmitInput = (data) => {
     if (!data.mobileNumber) {
@@ -158,9 +156,7 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
                       )}
                     </span>
                     {formState?.dirtyFields?.[input.name] ? (
-                      <span className="inbox-search-form-error pt-inline-inbox-search-error">
-                        {formState?.errors?.[input.name]?.message}
-                      </span>
+                      <span className="inbox-search-form-error pt-inline-inbox-search-error">{formState?.errors?.[input.name]?.message}</span>
                     ) : null}
                   </div>
                 ))}
@@ -187,9 +183,7 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
         </div>
         {(type === "mobile" || mobileView) && (
           <ActionBar className="clear-search-container">
-            <button className="clear-search pt-inline-flex-1">
-              {clearAll(mobileView)}
-            </button>
+            <button className="clear-search pt-inline-flex-1">{clearAll(mobileView)}</button>
             <SubmitBar
               disabled={!!Object.keys(formState.errors).length}
               label={t("ES_COMMON_SEARCH")}

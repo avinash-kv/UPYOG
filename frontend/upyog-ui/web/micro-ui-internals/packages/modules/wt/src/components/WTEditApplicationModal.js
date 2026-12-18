@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Modal, Card, TextInput, CardLabel, Dropdown, MobileNumber, TextArea, Loader, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Modal, Card, TextInput, CardLabel, Dropdown, MobileNumber, TextArea, Loader, Toast } from "@djb25/digit-ui-react-components";
 import { updateEmergencyWaterTankerPayload } from "../utils";
 
 const Close = () => (

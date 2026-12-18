@@ -1,15 +1,8 @@
-import { CardLabel, CardLabelDesc, UploadFile, FormStep } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, CardLabelDesc, UploadFile, FormStep } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import Timeline from "../components/TLTimeline";
 
-const SelectOwnershipProof = ({
-  t,
-  config,
-  onSelect,
-  userType,
-  formData,
-  isMandatory
-}) => {
+const SelectOwnershipProof = ({ t, config, onSelect, userType, formData, isMandatory }) => {
   const [uploadedFile, setUploadedFile] = useState(formData?.owners?.documents?.ProofOfOwnership?.fileStoreId || null);
   const [file, setFile] = useState(formData?.owners?.documents?.ProofOfOwnership);
   const [error, setError] = useState(null);
@@ -19,11 +12,9 @@ const SelectOwnershipProof = ({
   //let dropdownData = [];
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
-  const {
-    data: Documentsob = {}
-  } = Digit.Hooks.pt.usePropertyMDMS(stateId, "PropertyTax", "Documents");
+  const { data: Documentsob = {} } = Digit.Hooks.pt.usePropertyMDMS(stateId, "PropertyTax", "Documents");
   const docs = Documentsob?.PropertyTax?.Documents;
-  const proofOfOwnership = Array.isArray(docs) && docs.filter(doc => doc.code.includes("ADDRESSPROOF"));
+  const proofOfOwnership = Array.isArray(docs) && docs.filter((doc) => doc.code.includes("ADDRESSPROOF"));
   // if (proofOfOwnership.length > 0) {
   //   dropdownData = proofOfOwnership[0]?.dropdownData;
   //   dropdownData.forEach((data) => {
@@ -75,13 +66,17 @@ const SelectOwnershipProof = ({
       }
     })();
   }, [file]);
-  return <React.Fragment>
-    {window.location.href.includes("/citizen") ? <Timeline currentStep={3} /> : null}
-    <FormStep config={config} onSelect={handleSubmit} onSkip={onSkip} t={t} isDisabled={!uploadedFile || error} isMandatory={isMandatory}>
-      <CardLabelDesc className="tl-select-ownership-proof-label">{t(`TL_UPLOAD_OWNERSHIP_RESTRICTIONS_TYPES`)}</CardLabelDesc>
-      <CardLabelDesc className="tl-select-ownership-proof-label">{t(`TL_UPLOAD_RESTRICTIONS_SIZE`)}</CardLabelDesc>
-      <CardLabel>{`${t("TL_CATEGORY_DOCUMENT_TYPE")}`}<span className="check-page-link-button"> *</span></CardLabel>
-      {/* <Dropdown
+  return (
+    <React.Fragment>
+      {window.location.href.includes("/citizen") ? <Timeline currentStep={3} /> : null}
+      <FormStep config={config} onSelect={handleSubmit} onSkip={onSkip} t={t} isDisabled={!uploadedFile || error} isMandatory={isMandatory}>
+        <CardLabelDesc className="tl-select-ownership-proof-label">{t(`TL_UPLOAD_OWNERSHIP_RESTRICTIONS_TYPES`)}</CardLabelDesc>
+        <CardLabelDesc className="tl-select-ownership-proof-label">{t(`TL_UPLOAD_RESTRICTIONS_SIZE`)}</CardLabelDesc>
+        <CardLabel>
+          {`${t("TL_CATEGORY_DOCUMENT_TYPE")}`}
+          <span className="check-page-link-button"> *</span>
+        </CardLabel>
+        {/* <Dropdown
         t={t}
         isMandatory={false}
         option={dropdownData}
@@ -90,12 +85,21 @@ const SelectOwnershipProof = ({
         select={setTypeOfDropdownValue}
         //placeholder={t(`PT_MUTATION_SELECT_DOC_LABEL`)}
        /> */}
-      <UploadFile id={"tl-doc"} extraStyleName={"propertyCreate"} accept=".jpg,.png,.pdf,.jpeg" onUpload={selectfile} onDelete={() => {
-        setUploadedFile(null);
-      }} message={uploadedFile ? `1 ${t(`TL_ACTION_FILEUPLOADED`)}` : t(`TL_ACTION_NO_FILEUPLOADED`)} error={error} />
-      {error ? <div className="tl-select-ownership-proof-full-width-title-md">{error}</div> : ""}
-      <div className="tl-select-ownership-proof-full-width"></div>
-    </FormStep>
-    </React.Fragment>;
+        <UploadFile
+          id={"tl-doc"}
+          extraStyleName={"propertyCreate"}
+          accept=".jpg,.png,.pdf,.jpeg"
+          onUpload={selectfile}
+          onDelete={() => {
+            setUploadedFile(null);
+          }}
+          message={uploadedFile ? `1 ${t(`TL_ACTION_FILEUPLOADED`)}` : t(`TL_ACTION_NO_FILEUPLOADED`)}
+          error={error}
+        />
+        {error ? <div className="tl-select-ownership-proof-full-width-title-md">{error}</div> : ""}
+        <div className="tl-select-ownership-proof-full-width"></div>
+      </FormStep>
+    </React.Fragment>
+  );
 };
 export default SelectOwnershipProof;

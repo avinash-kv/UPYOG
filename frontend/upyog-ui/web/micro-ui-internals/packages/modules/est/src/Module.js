@@ -1,4 +1,4 @@
-import { CitizenHomeCard, PropertyHouse } from "@nudmcdgnpm/digit-ui-react-components";
+import { CitizenHomeCard, PropertyHouse } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import CitizenApp from "./pages/citizen";
@@ -68,13 +68,7 @@ export const ESTLinks = () => {
     },
   ];
 
-  return (
-    <CitizenHomeCard
-      header={t("ESTATE_MANAGEMENT")}
-      links={links}
-      Icon={() => <PropertyHouse />}
-    />
-  );
+  return <CitizenHomeCard header={t("ESTATE_MANAGEMENT")} links={links} Icon={() => <PropertyHouse />} />;
 };
 
 export const ESTComponents = {

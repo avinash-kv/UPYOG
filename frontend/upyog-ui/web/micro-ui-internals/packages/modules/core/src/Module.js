@@ -1,14 +1,11 @@
 import React, { useState } from "react";
-import {
-  QueryClient,
-  QueryClientProvider,
-} from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { Provider } from "react-redux";
 import { BrowserRouter as Router } from "react-router-dom";
 import { getI18n } from "react-i18next";
 
-import { Body, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Body, Loader } from "@djb25/digit-ui-react-components";
 
 import { DigitApp } from "./App";
 
@@ -44,26 +41,15 @@ const queryClient = new QueryClient({
 // DIGIT UI WRAPPER
 // --------------------------------------------------
 
-const DigitUIWrapper = ({
-  stateCode,
-  enabledModules,
-  moduleReducers,
-}) => {
-  const {
-    isLoading,
-    data: initData,
-  } = Digit.Hooks.useInitStore(stateCode, enabledModules);
+const DigitUIWrapper = ({ stateCode, enabledModules, moduleReducers }) => {
+  const { isLoading, data: initData } = Digit.Hooks.useInitStore(stateCode, enabledModules);
 
   if (isLoading) {
     return <Loader page={true} />;
   }
 
   if (!initData) {
-    return (
-      <div style={{ padding: 20, textAlign: "center" }}>
-        Unable to initialize application data.
-      </div>
-    );
+    return <div style={{ padding: 20, textAlign: "center" }}>Unable to initialize application data.</div>;
   }
 
   const i18n = getI18n();
@@ -94,15 +80,8 @@ const DigitUIWrapper = ({
 // DIGIT UI
 // --------------------------------------------------
 
-export const DigitUI = ({
-  stateCode,
-  registry,
-  enabledModules,
-  moduleReducers,
-}) => {
-  const [privacy, setPrivacy] = useState(
-    Digit.Utils.getPrivacyObject() || {}
-  );
+export const DigitUI = ({ stateCode, registry, enabledModules, moduleReducers }) => {
+  const [privacy, setPrivacy] = useState(Digit.Utils.getPrivacyObject() || {});
 
   const ComponentProvider = Digit.Contexts.ComponentProvider;
   const PrivacyProvider = Digit.Contexts.PrivacyProvider;
@@ -114,10 +93,7 @@ export const DigitUI = ({
           if (window.history.length > 1) {
             window.history.back();
           } else {
-            const path =
-              Digit.UserService.getType() === "employee"
-                ? "/digit-ui/employee"
-                : "/digit-ui/citizen";
+            const path = Digit.UserService.getType() === "employee" ? "/digit-ui/employee" : "/digit-ui/citizen";
 
             window.location.href = path;
           }
@@ -149,23 +125,15 @@ export const DigitUI = ({
 
                 Digit.Utils.setPrivacyObject(newObj);
 
-                setPrivacy(
-                  privacyObj?.[window.location.pathname] || {}
-                );
+                setPrivacy(privacyObj?.[window.location.pathname] || {});
               },
 
               updatePrivacy: (uuid, fieldName) => {
-                setPrivacy(
-                  Digit.Utils.updatePrivacy(uuid, fieldName) || {}
-                );
+                setPrivacy(Digit.Utils.updatePrivacy(uuid, fieldName) || {});
               },
             }}
           >
-            <DigitUIWrapper
-              stateCode={stateCode}
-              enabledModules={enabledModules}
-              moduleReducers={moduleReducers}
-            />
+            <DigitUIWrapper stateCode={stateCode} enabledModules={enabledModules} moduleReducers={moduleReducers} />
           </PrivacyProvider.Provider>
         </ComponentProvider.Provider>
       </ErrorBoundary>

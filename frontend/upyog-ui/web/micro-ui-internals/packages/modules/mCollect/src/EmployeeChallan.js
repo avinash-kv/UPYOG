@@ -1,7 +1,19 @@
-import { Card, CardSubHeader, Header, Row, StatusTable, SubmitBar, ActionBar, Menu, Toast,MultiLink,DownloadBtnCommon} from "@nudmcdgnpm/digit-ui-react-components";
+import {
+  Card,
+  CardSubHeader,
+  Header,
+  Row,
+  StatusTable,
+  SubmitBar,
+  ActionBar,
+  Menu,
+  Toast,
+  MultiLink,
+  DownloadBtnCommon,
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams,  } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { stringReplaceAll, convertEpochToDate } from "./utils";
 import ActionModal from "./components/Modal";
 import { downloadAndPrintChallan, downloadAndPrintReciept } from "./utils";
@@ -28,9 +40,7 @@ const EmployeeChallan = (props) => {
       case "UPDATE_CHALLAN":
         return navigate(`/upyog-ui/employee/mcollect/modify-challan/${challanno}`);
       case "BUTTON_PAY":
-        return navigate(
-          `/upyog-ui/employee/payment/collect/${challanDetails?.businessService}/${challanno}/${tenantId}?workflow=mcollect`
-        );
+        return navigate(`/upyog-ui/employee/payment/collect/${challanDetails?.businessService}/${challanno}/${tenantId}?workflow=mcollect`);
       default:
         break;
     }
@@ -54,7 +64,7 @@ const EmployeeChallan = (props) => {
           let LastModifiedTime = Digit.SessionStorage.set("isMcollectAppChanged", challan.challanNo);
           navigate(
             `/upyog-ui/employee/mcollect/acknowledgement?purpose=challan&status=success&tenantId=${challan?.tenantId}&serviceCategory=${challan.businessService}&challanNumber=${challan.challanNo}&applicationStatus=${challan.applicationStatus}`,
-            { from: url }
+            { from: url },
           );
         }
       })
@@ -84,12 +94,11 @@ const EmployeeChallan = (props) => {
         billDetails.push(bill);
       });
       setTotalDueAmount(res?.Bill[0]?.totalAmount);
-      billDetails && billDetails.map((ob) => {
-        if(ob.taxHeadCode.includes("CGST"))
-          ob.order = 3;
-        else if(ob.taxHeadCode.includes("SGST"))
-          ob.order = 4;
-      });
+      billDetails &&
+        billDetails.map((ob) => {
+          if (ob.taxHeadCode.includes("CGST")) ob.order = 3;
+          else if (ob.taxHeadCode.includes("SGST")) ob.order = 4;
+        });
       billDetails.sort((a, b) => a.order - b.order);
       setChallanBillDetails(billDetails);
     }
@@ -110,8 +119,8 @@ const EmployeeChallan = (props) => {
     onClick: () => downloadAndPrintReciept(challanDetails?.businessService, challanno),
   };
 
-  let dowloadOptions = []
-  dowloadOptions = challanDetails?.applicationStatus === "PAID" ? [challanDownload , receiptDownload] : [challanDownload];
+  let dowloadOptions = [];
+  dowloadOptions = challanDetails?.applicationStatus === "PAID" ? [challanDownload, receiptDownload] : [challanDownload];
 
   const workflowActions = ["CANCEL_CHALLAN", "UPDATE_CHALLAN", "BUTTON_PAY"];
 
@@ -174,7 +183,7 @@ const EmployeeChallan = (props) => {
               text={`${t(
                 `${stringReplaceAll(challanDetails?.address?.tenantId?.toUpperCase(), ".", "_")}_REVENUE_${
                   challanDetails?.address?.locality?.code
-                }` || t("CS_NA")
+                }` || t("CS_NA"),
               )}`}
             />
           </StatusTable>

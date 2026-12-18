@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Modal } from "@nudmcdgnpm/digit-ui-react-components";
+import { Modal } from "@djb25/digit-ui-react-components";
 
 const TIME_SLOTS = [
   { id: "09_12", label: "09:00 AM – 12:00 PM", startHour: 9, endHour: 12 },

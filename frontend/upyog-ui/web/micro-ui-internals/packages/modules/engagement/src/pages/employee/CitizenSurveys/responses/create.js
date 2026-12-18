@@ -1,4 +1,4 @@
-import { Banner, Card, Loader, CardText, ActionBar, SubmitBar, Menu } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, Loader, CardText, ActionBar, SubmitBar, Menu } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
@@ -31,9 +31,9 @@ const Acknowledgement = (props) => {
   const survey = data?.Surveys?.[0] || data?.ServiceDefinition?.[0] || data?.ServiceDefinition;
 
   const handleActionClick = () => {
-    setIsActionClicked((prevState => {
+    setIsActionClicked((prevState) => {
       return !prevState;
-    }));
+    });
   };
 
   const actionClickHandler = (option) => {
@@ -43,18 +43,14 @@ const Acknowledgement = (props) => {
 
   return (
     <Card>
-      <BannerPicker
-        t={t}
-        isSuccess={isSuccess}
-        data={data}
-      />
+      <BannerPicker t={t} isSuccess={isSuccess} data={data} />
       <CardText>
         {isSuccess
           ? t(`SURVEY_FORM_CREATION_MESSAGE`, {
-            surveyName: survey?.title || survey?.additionalDetails?.title || survey?.code,
-            fromDate: Digit.DateUtils.ConvertTimestampToDate(survey?.startDate || survey?.additionalDetails?.startDate),
-            toDate: Digit.DateUtils.ConvertTimestampToDate(survey?.endDate || survey?.additionalDetails?.endDate),
-          })
+              surveyName: survey?.title || survey?.additionalDetails?.title || survey?.code,
+              fromDate: Digit.DateUtils.ConvertTimestampToDate(survey?.startDate || survey?.additionalDetails?.startDate),
+              toDate: Digit.DateUtils.ConvertTimestampToDate(survey?.endDate || survey?.additionalDetails?.endDate),
+            })
           : null}
       </CardText>
 

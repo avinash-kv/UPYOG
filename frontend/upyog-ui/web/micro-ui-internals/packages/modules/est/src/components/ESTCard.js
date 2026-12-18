@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { EmployeeModuleCard, PropertyHouse } from "@nudmcdgnpm/digit-ui-react-components";
+import { EmployeeModuleCard, PropertyHouse } from "@djb25/digit-ui-react-components";
 import { getCreateAssetPath, getEstModulePath } from "../utils/estRoutes";
 
 const ESTCard = () => {
@@ -34,11 +34,7 @@ const ESTCard = () => {
 
   const propsForModuleCard = {
     Icon: <PropertyHouse />,
-    moduleName: (
-      <div className={`est-card-item ${isMobile ? "width-150-mobile" : "width-200-desktop"}`}>
-        {t("ESTATE_MANAGEMENT")}
-      </div>
-    ),
+    moduleName: <div className={`est-card-item ${isMobile ? "width-150-mobile" : "width-200-desktop"}`}>{t("ESTATE_MANAGEMENT")}</div>,
     kpis: [],
     links: links.filter((link) => !link?.role || EST_CEMP),
   };

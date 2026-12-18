@@ -20,7 +20,7 @@ import {
   ActionBar,
   Dropdown,
   InfoIcon,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState, Fragment } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import DisconnectTimeline from "../components/DisconnectTimeline";

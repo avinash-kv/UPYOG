@@ -2,7 +2,7 @@
  * Main sub-router and navigation controller for the NOC Employee module.
  * Renders breadcrumb navigation and handles routes for Inbox, Application Overview, Search, and Response pages.
  */
-import { BreadCrumb, PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { BreadCrumb, PrivateRoute } from "@djb25/digit-ui-react-components";
 import React, { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import SearchApplication from "./SearchApplication";
@@ -57,38 +57,88 @@ const EmployeeApp = ({ path }) => {
       services: ["FIRENOC"],
       applicationStatus: [],
       locality: [],
-
     },
   };
 
   return (
     <Fragment>
-      {!isResponse ? <div>
-        <NOCBreadCrumbs location={location} />
-      </div> : null} 
+      {!isResponse ? (
+        <div>
+          <NOCBreadCrumbs location={location} />
+        </div>
+      ) : null}
       <Routes>
         <Route
-            path= "firenoc/inbox/*"
-            element={
-              <PrivateRoute>
-                <FireNocInbox
-                  useNewInboxAPI={true}
-                  businessService="FIRENOC"
-                  filterComponent="FIRENOC_INBOX_FILTER"
-                  initialStates={inboxInitialState}
-                  isInbox={true}
-                  parentRoute={path}
-                />
-              </PrivateRoute>
-            }
-          />
-        <Route path="inbox/application-overview/:id" element={<PrivateRoute><ApplicationOverview /></PrivateRoute>} />
-        <Route path="search/application-overview/:id" element={<PrivateRoute><ApplicationOverview /></PrivateRoute>} />
-        <Route path="inbox" element={<PrivateRoute><Inbox parentRoute={path} /></PrivateRoute>} />
-        <Route path="search" element={<PrivateRoute><SearchApplication parentRoute={path} /></PrivateRoute>} />
-        <Route path="response" element={<PrivateRoute><Response /></PrivateRoute>} />
-        <Route path= "firenoc/application-overview/:id" element={<PrivateRoute><ApplicationDetails /></PrivateRoute>} />
-        <Route path= "firenoc/my-applications/*" element={<PrivateRoute><SearchApp /></PrivateRoute>} />
+          path="firenoc/inbox/*"
+          element={
+            <PrivateRoute>
+              <FireNocInbox
+                useNewInboxAPI={true}
+                businessService="FIRENOC"
+                filterComponent="FIRENOC_INBOX_FILTER"
+                initialStates={inboxInitialState}
+                isInbox={true}
+                parentRoute={path}
+              />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="inbox/application-overview/:id"
+          element={
+            <PrivateRoute>
+              <ApplicationOverview />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="search/application-overview/:id"
+          element={
+            <PrivateRoute>
+              <ApplicationOverview />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="inbox"
+          element={
+            <PrivateRoute>
+              <Inbox parentRoute={path} />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="search"
+          element={
+            <PrivateRoute>
+              <SearchApplication parentRoute={path} />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="response"
+          element={
+            <PrivateRoute>
+              <Response />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="firenoc/application-overview/:id"
+          element={
+            <PrivateRoute>
+              <ApplicationDetails />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="firenoc/my-applications/*"
+          element={
+            <PrivateRoute>
+              <SearchApp />
+            </PrivateRoute>
+          }
+        />
       </Routes>
     </Fragment>
   );

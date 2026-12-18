@@ -7,7 +7,7 @@ import {
   PropertyHouse,
   LayoutWrapper,
   NotFound,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Routes, useMatch, useLocation, Route } from "react-router-dom";
@@ -79,11 +79,7 @@ const CitizenVendorApp = () => {
       crumbs.push({
         label: t("WT_MY_APPLICATIONS"),
       });
-    } else if (
-      pathname.includes("/booking/") ||
-      pathname.includes("/booking-details") ||
-      pathname.includes("/bookingsearch/booking-details")
-    ) {
+    } else if (pathname.includes("/booking/") || pathname.includes("/booking-details") || pathname.includes("/bookingsearch/booking-details")) {
       crumbs.push({
         label: t("ES_COMMON_INBOX"),
         path: pathname.includes("/mt/") ? `${path}/mt/inbox` : `${path}/inbox`,
@@ -166,11 +162,7 @@ const CitizenVendorApp = () => {
   const EditDriver = Digit.ComponentRegistryService.getComponent("EditDriver");
   const EditVehicle = Digit.ComponentRegistryService.getComponent("EditVehicle");
 
-  const hasVendorAccess = Digit.UserService.hasAccess([
-    "WT_VENDOR",
-    "EKYC_VENDOR",
-    "EKYC_SUPERVISOR",
-  ]);
+  const hasVendorAccess = Digit.UserService.hasAccess(["WT_VENDOR", "EKYC_VENDOR", "EKYC_SUPERVISOR"]);
 
   return (
     <AppContainer>
@@ -365,11 +357,7 @@ const CitizenVendorApp = () => {
                   />
                 </div>
               ) : (
-                <Navigate
-                  to="/digit-ui/citizen/login"
-                  state={{ from: path, role: "CITIZEN_VENDOR" }}
-                  replace
-                />
+                <Navigate to="/digit-ui/citizen/login" state={{ from: path, role: "CITIZEN_VENDOR" }} replace />
               )
             }
           />

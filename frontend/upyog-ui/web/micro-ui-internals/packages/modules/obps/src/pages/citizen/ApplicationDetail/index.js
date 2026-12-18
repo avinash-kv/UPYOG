@@ -1,4 +1,15 @@
-import { StatusTable, Header, Card, CardHeader, Row, PDFSvg, CardSectionHeader, MultiLink, Loader, LinkButton } from "@nudmcdgnpm/digit-ui-react-components";
+import {
+  StatusTable,
+  Header,
+  Card,
+  CardHeader,
+  Row,
+  PDFSvg,
+  CardSectionHeader,
+  MultiLink,
+  Loader,
+  LinkButton,
+} from "@djb25/digit-ui-react-components";
 import React, { Fragment, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -26,9 +37,9 @@ const ApplicationDetails = () => {
       consumerCodes: id,
       isEmployee: false,
     },
-    {}
+    {},
   );
-  const [viewTimeline, setViewTimeline]=useState(false);
+  const [viewTimeline, setViewTimeline] = useState(false);
   useEffect(() => {
     if (License?.tradeLicenseDetail?.applicationDocuments?.length) {
       const fileStoresIds = License?.tradeLicenseDetail?.applicationDocuments?.map((document) => document?.fileStoreId);
@@ -48,7 +59,7 @@ const ApplicationDetails = () => {
                 reciept_data?.Payments?.[0]?.paymentDetails?.[0]?.businessService || "BPAREG",
                 License?.applicationNumber,
                 License?.tenantId,
-                reciept_data?.Payments
+                reciept_data?.Payments,
               ),
           },
         ]);
@@ -68,35 +79,33 @@ const ApplicationDetails = () => {
       }
     });
   }
-  const handleViewTimeline=()=>{
+  const handleViewTimeline = () => {
     setViewTimeline(true);
-      const timelineSection=document.getElementById('timeline');
-      if(timelineSection){
-        timelineSection.scrollIntoView({behavior: 'smooth'});
-      } 
+    const timelineSection = document.getElementById("timeline");
+    if (timelineSection) {
+      timelineSection.scrollIntoView({ behavior: "smooth" });
+    }
   };
   if (isLoading) return <Loader />;
 
   return (
     <Fragment>
-      <div className="cardHeaderWithOptions" style={isMobile ? {} : {maxWidth:"980px"}}>
+      <div className="cardHeaderWithOptions" style={isMobile ? {} : { maxWidth: "980px" }}>
         {/* <div className="custom-style"> */}
         <Header styles={{ fontSize: "32px", marginLeft: isMobile ? "0px" : "10px" }}>{t("BPA_TASK_DETAILS_HEADER")}</Header>
         <div className="obps-index-flex-row">
-         
-        {reciept_data?.Payments?.length > 0 && (
-          // <div className="custom-style">
-          <MultiLink
-            className="multilinkWrapper obps-index-wrapper"
-            onHeadClick={() => setShowOptions(!showOptions)}
-            displayOptions={showOptions}
-            options={dowloadOptions}
-          />
-        )}        
-        <LinkButton label={t("VIEW_TIMELINE")} className="obps-index-action-btn" onClick={handleViewTimeline}></LinkButton>
-        {/* </div> */}
+          {reciept_data?.Payments?.length > 0 && (
+            // <div className="custom-style">
+            <MultiLink
+              className="multilinkWrapper obps-index-wrapper"
+              onHeadClick={() => setShowOptions(!showOptions)}
+              displayOptions={showOptions}
+              options={dowloadOptions}
+            />
+          )}
+          <LinkButton label={t("VIEW_TIMELINE")} className="obps-index-action-btn" onClick={handleViewTimeline}></LinkButton>
+          {/* </div> */}
         </div>
-        
       </div>
       <div>
         <Card>
@@ -153,11 +162,7 @@ const ApplicationDetails = () => {
                     <CardSectionHeader styles={{ fontSize: "18px" }}>
                       {t(`BPAREG_HEADER_${stringReplaceAll(document?.documentType?.toUpperCase(), ".", "_")}`)}
                     </CardSectionHeader>
-                    {document?.info ? (
-                      <div className="obps-index-spacing-2">{`${t(
-                        document?.info
-                      )}`}</div>
-                    ) : null}
+                    {document?.info ? <div className="obps-index-spacing-2">{`${t(document?.info)}`}</div> : null}
                     <a target="_blank" href={documents[document.fileStoreId]?.split(",")[0]}>
                       <PDFSvg />
                     </a>
@@ -175,10 +180,10 @@ const ApplicationDetails = () => {
           </Card>
         )}
         <div id="timeline">
-        <Card>
-          <ApplicationTimeline id={id} tenantId={License?.tenantId} />
-        </Card>
-        </div>       
+          <Card>
+            <ApplicationTimeline id={id} tenantId={License?.tenantId} />
+          </Card>
+        </div>
       </div>
     </Fragment>
   );

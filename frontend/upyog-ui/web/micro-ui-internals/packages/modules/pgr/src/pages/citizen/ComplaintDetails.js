@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { LinkButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { LinkButton } from "@djb25/digit-ui-react-components";
 
 import { LOCALIZATION_KEY } from "../../constants/Localization";
 
@@ -17,7 +17,7 @@ import {
   ImageViewer,
   Loader,
   Toast,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 
 import TimeLine from "../../components/TimeLine";
 
@@ -55,7 +55,7 @@ const ComplaintDetailsPage = (props) => {
   let { id } = useParams();
 
   let tenantId = Digit.SessionStorage.get("CITIZEN.COMMON.HOME.CITY")?.code || Digit.ULBService.getCurrentTenantId(); // ToDo: fetch from state
-  const { isLoading, error, isError, data:complaintDetails, refetch:revalidate } = Digit.Hooks.pgr.useComplaintDetails({ tenantId, id });
+  const { isLoading, error, isError, data: complaintDetails, refetch: revalidate } = Digit.Hooks.pgr.useComplaintDetails({ tenantId, id });
 
   const [imageShownBelowComplaintDetails, setImageToShowBelowComplaintDetails] = useState({});
 
@@ -70,7 +70,7 @@ const ComplaintDetailsPage = (props) => {
   const [disableComment, setDisableComment] = useState(true);
 
   const [loader, setLoader] = useState(false);
-  const [viewTimeline, setViewTimeline]=useState(false);
+  const [viewTimeline, setViewTimeline] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -92,13 +92,13 @@ const ComplaintDetailsPage = (props) => {
   function onCloseImageZoom() {
     setImageZoom(null);
   }
-  
-  const handleViewTimeline=()=>{ 
-    const timelineSection=document.getElementById('timeline');
-      if(timelineSection){
-        timelineSection.scrollIntoView({behavior: 'smooth'});
-      } 
-      setViewTimeline(true);   
+
+  const handleViewTimeline = () => {
+    const timelineSection = document.getElementById("timeline");
+    if (timelineSection) {
+      timelineSection.scrollIntoView({ behavior: "smooth" });
+    }
+    setViewTimeline(true);
   };
   const onWorkFlowChange = (data) => {
     let timeline = data?.timeline;
@@ -142,10 +142,10 @@ const ComplaintDetailsPage = (props) => {
     <React.Fragment>
       <div className="complaint-summary">
         <div className="pgr-complaint-details-flex-row">
-        <Header>{t(`${LOCALIZATION_KEY.CS_HEADER}_COMPLAINT_SUMMARY`)}</Header>
-        <div className="pgr-complaint-details-wrapper">
-        <LinkButton label={t("VIEW_TIMELINE")}  onClick={handleViewTimeline} ></LinkButton>
-        </div>
+          <Header>{t(`${LOCALIZATION_KEY.CS_HEADER}_COMPLAINT_SUMMARY`)}</Header>
+          <div className="pgr-complaint-details-wrapper">
+            <LinkButton label={t("VIEW_TIMELINE")} onClick={handleViewTimeline}></LinkButton>
+          </div>
         </div>
         {Object?.keys(complaintDetails || {}).length > 0 ? (
           <React.Fragment>
@@ -171,10 +171,10 @@ const ComplaintDetailsPage = (props) => {
               {imageZoom ? <ImageViewer imageSrc={imageZoom} onClose={onCloseImageZoom} /> : null}
             </Card>
             <Card>
-            <div id="timeline">
-              {complaintDetails?.service && (
-                <WorkflowComponent getWorkFlow={onWorkFlowChange} complaintDetails={complaintDetails} id={id} zoomImage={zoomImage} />
-              )}
+              <div id="timeline">
+                {complaintDetails?.service && (
+                  <WorkflowComponent getWorkFlow={onWorkFlowChange} complaintDetails={complaintDetails} id={id} zoomImage={zoomImage} />
+                )}
               </div>
             </Card>
             {/* <Card>

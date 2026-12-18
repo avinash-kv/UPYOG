@@ -1,4 +1,4 @@
-import { PrivateRoute, BreadCrumb, BackButton } from "@nudmcdgnpm/digit-ui-react-components";
+import { PrivateRoute, BreadCrumb, BackButton } from "@djb25/digit-ui-react-components";
 import React, { Fragment } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -54,43 +54,132 @@ const OBPSBreadCrumbs = ({ location }) => {
   ];
 
   return <BreadCrumb crumbs={crumbs} />;
-}
+};
 
 const EmployeeApp = ({ path }) => {
-  const location = useLocation()
+  const location = useLocation();
   const { t } = useTranslation();
   const Inbox = Digit.ComponentRegistryService.getComponent("BPAInbox");
   const StakeholderInbox = Digit.ComponentRegistryService.getComponent("StakeholderInbox");
   const ApplicationDetail = Digit.ComponentRegistryService.getComponent("ObpsEmpApplicationDetail");
   const BpaApplicationDetail = Digit.ComponentRegistryService.getComponent("ObpsEmployeeBpaApplicationDetail");
-  const isLocation = window.location.href.includes("bpa") || window.location.href.includes("stakeholder-inbox/stakeholder") || window.location.href.includes("application");
+  const isLocation =
+    window.location.href.includes("bpa") ||
+    window.location.href.includes("stakeholder-inbox/stakeholder") ||
+    window.location.href.includes("application");
   const isFromNoc = window.location.href.includes("upyog-ui/employee/obps/bpa/");
   const isRes = window.location.href.includes("obps/response") || window.location.href.includes("obps/stakeholder-response");
   const EnhancedReport = Digit?.ComponentRegistryService?.getComponent("EnhancedReport");
 
   return (
     <Fragment>
-      {!isFromNoc && !isRes ? <div style={isLocation ? {marginLeft: "10px"} : {}}><OBPSBreadCrumbs location={location} /></div> : null}
-      {isFromNoc ? <BackButton className="obps-index-action-btn-3">{t("CS_COMMON_BACK")}</BackButton>: null}
+      {!isFromNoc && !isRes ? (
+        <div style={isLocation ? { marginLeft: "10px" } : {}}>
+          <OBPSBreadCrumbs location={location} />
+        </div>
+      ) : null}
+      {isFromNoc ? <BackButton className="obps-index-action-btn-3">{t("CS_COMMON_BACK")}</BackButton> : null}
       <Routes>
-        <Route path={`/stakeholder-inbox/stakeholder/:id`} element={<PrivateRoute><ApplicationDetail /></PrivateRoute>} />
-        <Route path={`/search/application/stakeholder/:id`} element={<PrivateRoute><ApplicationDetail /></PrivateRoute>} />
-        <Route path={`/search/application/bpa/:id`} element={<PrivateRoute><BpaApplicationDetail /></PrivateRoute>} />
-<Route path={`/search/application`} element={<PrivateRoute><Search  parentRoute={path} /></PrivateRoute>} />
-        <Route path={`/inbox/bpa/:id`} element={<PrivateRoute><BpaApplicationDetail /></PrivateRoute>} />
-<Route path={`/inbox`} element={<PrivateRoute><Inbox  parentRoute={path} /></PrivateRoute>} />
-<Route path={`/stakeholder-inbox`} element={<PrivateRoute><StakeholderInbox  parentRoute={path} /></PrivateRoute>} />
-        <Route path={`/bpa/:id`} element={<PrivateRoute><BpaApplicationDetail /></PrivateRoute>} />
-        <Route path={`/response`} element={<PrivateRoute><OBPSResponse /></PrivateRoute>} />
-        <Route path={`/stakeholder-response`} element={<PrivateRoute><StakeholderResponse /></PrivateRoute>} />
+        <Route
+          path={`/stakeholder-inbox/stakeholder/:id`}
+          element={
+            <PrivateRoute>
+              <ApplicationDetail />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={`/search/application/stakeholder/:id`}
+          element={
+            <PrivateRoute>
+              <ApplicationDetail />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={`/search/application/bpa/:id`}
+          element={
+            <PrivateRoute>
+              <BpaApplicationDetail />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={`/search/application`}
+          element={
+            <PrivateRoute>
+              <Search parentRoute={path} />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={`/inbox/bpa/:id`}
+          element={
+            <PrivateRoute>
+              <BpaApplicationDetail />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={`/inbox`}
+          element={
+            <PrivateRoute>
+              <Inbox parentRoute={path} />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={`/stakeholder-inbox`}
+          element={
+            <PrivateRoute>
+              <StakeholderInbox parentRoute={path} />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={`/bpa/:id`}
+          element={
+            <PrivateRoute>
+              <BpaApplicationDetail />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={`/response`}
+          element={
+            <PrivateRoute>
+              <OBPSResponse />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={`/stakeholder-response`}
+          element={
+            <PrivateRoute>
+              <StakeholderResponse />
+            </PrivateRoute>
+          }
+        />
 
-        <Route path="ObpsDailyCollectionReport/*" element={<PrivateRoute><EnhancedReport parentRoute={path} moduleName="rainmaker-obps" reportName="ObpsDailyCollectionReport" /></PrivateRoute>} />
-        <Route path="ObpsApplicationStatusReport/*" element={<PrivateRoute><EnhancedReport parentRoute={path} moduleName="rainmaker-obps" reportName="ObpsApplicationStatusReport" /></PrivateRoute>} />
-        
-        
+        <Route
+          path="ObpsDailyCollectionReport/*"
+          element={
+            <PrivateRoute>
+              <EnhancedReport parentRoute={path} moduleName="rainmaker-obps" reportName="ObpsDailyCollectionReport" />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="ObpsApplicationStatusReport/*"
+          element={
+            <PrivateRoute>
+              <EnhancedReport parentRoute={path} moduleName="rainmaker-obps" reportName="ObpsApplicationStatusReport" />
+            </PrivateRoute>
+          }
+        />
       </Routes>
     </Fragment>
-  )
-}
+  );
+};
 
 export default EmployeeApp;

@@ -9,7 +9,7 @@ import {
   MobileNumber,
   CardSectionHeader,
   TextInput,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import _ from "lodash";
 import React, { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -30,9 +30,9 @@ const createOwnerDetails = () => ({
   gender: "",
   subOwnerShipCategory: "",
   correspondenceAddress: "",
-  key: Date.now()
+  key: Date.now(),
 });
-const OwnerForm = _props => {
+const OwnerForm = (_props) => {
   const {
     owner,
     index,
@@ -54,36 +54,21 @@ const OwnerForm = _props => {
     isSameAsPropertyOwner,
     previousLicenseDetails,
     setPreviousLicenseDetails,
-    genderTypeData
+    genderTypeData,
   } = _props;
-  const {
-    control,
-    formState: localFormState,
-    watch,
-    setError: setLocalError,
-    clearErrors: clearLocalErrors,
-    setValue,
-    trigger
-  } = useForm();
+  const { control, formState: localFormState, watch, setError: setLocalError, clearErrors: clearLocalErrors, setValue, trigger } = useForm();
   const formValue = watch();
-  const {
-    errors
-  } = localFormState;
+  const { errors } = localFormState;
   const stateId = Digit.ULBService.getStateId();
   const [part, setPart] = useState({});
-  const {
-    ownershipCategory: {
-      code: keyToSearchOwnershipSubtype
-    } = {}
-  } = formData;
-  const {
-    data: institutionOwnershipTypeOptions
-  } = Digit.Hooks.tl.useTradeLicenseMDMS(stateId, "common-masters", "TradeOwnershipSubType", {
-    keyToSearchOwnershipSubtype: keyToSearchOwnershipSubtype ? keyToSearchOwnershipSubtype.split(".")[0] : undefined
+  const { ownershipCategory: { code: keyToSearchOwnershipSubtype } = {} } = formData;
+  const { data: institutionOwnershipTypeOptions } = Digit.Hooks.tl.useTradeLicenseMDMS(stateId, "common-masters", "TradeOwnershipSubType", {
+    keyToSearchOwnershipSubtype: keyToSearchOwnershipSubtype ? keyToSearchOwnershipSubtype.split(".")[0] : undefined,
   });
   const typeOfOwner = useMemo(() => {
     if (formData?.ownershipCategory?.code?.includes("SINGLEOWNER")) return "SINGLEOWNER";
-    if (formData?.ownershipCategory?.code?.includes("INSTITUTIONAL")) return "INSTITUTIONAL";else return "MULTIOWNER";
+    if (formData?.ownershipCategory?.code?.includes("INSTITUTIONAL")) return "INSTITUTIONAL";
+    else return "MULTIOWNER";
   }, [formData?.ownershipCategory]);
 
   const ownerTypesMenu = useMemo(
@@ -91,9 +76,9 @@ const OwnerForm = _props => {
       mdmsData?.PropertyTax?.OwnerType?.map?.((e) => ({
         i18nKey: `${e.code.replaceAll("PROPERTY", "COMMON_MASTERS").replaceAll(".", "_")}`,
         code: e.code,
-        name: e.name || e.code
+        name: e.name || e.code,
       })) || [],
-    [mdmsData]
+    [mdmsData],
   );
 
   const genderFilterTypeMenu = genderTypeData && genderTypeData["common-masters"]?.GenderType?.filter((e) => e.active);
@@ -104,7 +89,7 @@ const OwnerForm = _props => {
         i18nKey: `TL_GENDER_${e.code}`,
         code: e.code,
       })) || [],
-    [genderFilterTypeMenu]
+    [genderFilterTypeMenu],
   );
 
   //const isIndividualTypeOwner = useMemo(() => formData?.ownershipCategory?.code?.includes("INDIVIDUAL"), [formData?.ownershipCategory?.code]);
@@ -113,7 +98,10 @@ const OwnerForm = _props => {
     trigger();
   }, []);
   useEffect(() => {
-    if ((window.location.href.includes("tl/renew-application-details") || isSameAsPropertyOwner == true || isSameAsPropertyOwner === "true") && formData?.cpt?.details) {
+    if (
+      (window.location.href.includes("tl/renew-application-details") || isSameAsPropertyOwner == true || isSameAsPropertyOwner === "true") &&
+      formData?.cpt?.details
+    ) {
       if (typeOfOwner === "INSTITUTIONAL") {
         setValue("instituionName", owner?.instituionName);
         setValue("subOwnerShipCategory", owner?.subOwnerShipCategory);
@@ -138,28 +126,32 @@ const OwnerForm = _props => {
   useEffect(() => {
     if (!_.isEqual(formValue, part)) {
       setPart({
-        ...formValue
+        ...formValue,
       });
-      Object.keys(formValue)?.map(data => {
+      Object.keys(formValue)?.map((data) => {
         if (data != "key" && formValue[data] != undefined && formValue[data] != "" && formValue[data] != null && !isErrors) {
           setIsErrors(true);
         }
       });
-      setOwners(prev => prev?.map(o => {
-        return o.key && o.key === owner.key ? {
-          ...o,
-          ...formValue
-        } : {
-          ...o
-        };
-      }));
+      setOwners((prev) =>
+        prev?.map((o) => {
+          return o.key && o.key === owner.key
+            ? {
+                ...o,
+                ...formValue,
+              }
+            : {
+                ...o,
+              };
+        }),
+      );
       trigger();
     }
   }, [formValue]);
   useEffect(() => {
     if (Object.keys(errors).length && !_.isEqual(formState.errors[config.key]?.type || {}, errors)) {
       setError(config.key, {
-        type: errors
+        type: errors,
       });
     } else if (!Object.keys(errors).length && formState.errors[config.key]) {
       clearErrors(config.key);
@@ -169,158 +161,210 @@ const OwnerForm = _props => {
     width: "70%",
     marginLeft: "30%",
     fontSize: "12px",
-    marginTop: "-21px"
+    marginTop: "-21px",
   };
   let isMulitpleOwners = false;
   if (formData?.ownershipCategory?.code === "INDIVIDUAL.MULTIPLEOWNERS") isMulitpleOwners = true;
-  return <React.Fragment>
+  return (
+    <React.Fragment>
       {/* <FormStep config={config} onSelect={goNext} onSkip={onSkip} t={t} isDisabled={false} forcedError={t(errors)}> */}
-        <div className="tl-owner-details-employee-item">
-          <div style={typeOfOwner === "MULTIOWNER" ? {
-        border: "1px solid #D6D5D4",
-        padding: "16px",
-        marginTop: "8px",
-        borderRadius: "4px",
-        background: "#FAFAFA"
-      } : {}}>
-            {allOwners?.length > 1 ? <div className="tl-owner-details-employee-flex">
-                <div onClick={() => removeOwner(owner)} className="tl-owner-details-employee-btn-right-text-action">
-                  <span>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="tl-owner-details-employee-icon-relative">
-                      <path d="M1 16C1 17.1 1.9 18 3 18H11C12.1 18 13 17.1 13 16V4H1V16ZM14 1H10.5L9.5 0H4.5L3.5 1H0V3H14V1Z" fill="#494848" />
-                    </svg>
-                  </span>
+      <div className="tl-owner-details-employee-item">
+        <div
+          style={
+            typeOfOwner === "MULTIOWNER"
+              ? {
+                  border: "1px solid #D6D5D4",
+                  padding: "16px",
+                  marginTop: "8px",
+                  borderRadius: "4px",
+                  background: "#FAFAFA",
+                }
+              : {}
+          }
+        >
+          {allOwners?.length > 1 ? (
+            <div className="tl-owner-details-employee-flex">
+              <div onClick={() => removeOwner(owner)} className="tl-owner-details-employee-btn-right-text-action">
+                <span>
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="tl-owner-details-employee-icon-relative"
+                  >
+                    <path d="M1 16C1 17.1 1.9 18 3 18H11C12.1 18 13 17.1 13 16V4H1V16ZM14 1H10.5L9.5 0H4.5L3.5 1H0V3H14V1Z" fill="#494848" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+          ) : null}
+          {typeOfOwner === "INSTITUTIONAL" && (
+            <React.Fragment>
+              <LabelFieldPair>
+                <CardLabel>
+                  {`${t("TL_INSTITUTION_NAME_LABEL")}`}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    name="instituionName"
+                    defaultValue={owner?.instituionName}
+                    rules={{
+                      required: t("REQUIRED_FIELD"),
+                      validate: { pattern: (val) => (/^[a-zA-Z_@./()#&+-\s]*$/.test(val) ? true : t("TL_NAME_ERROR_MESSAGE")) },
+                    }}
+                    render={({ field }) => (
+                      <TextInput
+                        t={t}
+                        type={"text"}
+                        isMandatory={false}
+                        value={field.value}
+                        disable={isSameAsPropertyOwner}
+                        autoFocus={focusIndex.index === owner?.key && focusIndex.type === "instituionName"}
+                        errorStyle={localFormState.touchedFields?.instituionName && errors?.instituionName?.message ? true : false}
+                        onChange={(e) => {
+                          if (e != owner?.instituionName && isRenewal)
+                            setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
+                          field.onChange(e);
+                          setFocusIndex({ index: owner.key, type: "instituionName" });
+                        }}
+                        onBlur={field.onBlur}
+                      />
+                    )}
+                  ></Controller>
                 </div>
-              </div> : null}
-            {typeOfOwner === "INSTITUTIONAL" && <React.Fragment>
-                <LabelFieldPair>
-                  <CardLabel>{`${t("TL_INSTITUTION_NAME_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <div className="field">
-                    <Controller
-                      control={control}
-                      name="instituionName"
-                      defaultValue={owner?.instituionName}
-                      rules={{ required: t("REQUIRED_FIELD"), validate: { pattern: (val) => (/^[a-zA-Z_@./()#&+-\s]*$/.test(val) ? true : t("TL_NAME_ERROR_MESSAGE")) } }}
-                      render={({ field })=>(
-                        <TextInput
-                          t={t}
-                          type={"text"}
-                          isMandatory={false}
-                          value={field.value}
-                          disable={isSameAsPropertyOwner}
-                          autoFocus={focusIndex.index === owner?.key && focusIndex.type === "instituionName"}
-                          errorStyle={localFormState.touchedFields?.instituionName && errors?.instituionName?.message ? true : false}
-                          onChange={(e)=>{
-                            if (e != owner?.instituionName && isRenewal) setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
-                            field.onChange(e);
-                            setFocusIndex({ index: owner.key, type: "instituionName" });
-                          }}
-                          onBlur={field.onBlur} 
-                        />
-                      )}
-                    ></Controller>
-                  </div>
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}> {localFormState.touchedFields?.instituionName ? errors?.instituionName?.message : ""}</CardLabelError>
-                <LabelFieldPair>
-                  <CardLabel>{`${t("TL_INSTITUTION_TYPE_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <div className="field">
-                    <Controller
-                      control={control}
-                      name={"subOwnerShipCategory"}
-                      defaultValue={window.location.href.includes("tl/edit-application-details") || window.location.href.includes("tl/renew-application-details/") ? owner?.subOwnerShipCategory:""}
-                      render={({ field })=>(
-                        <Dropdown
-                          t={t}
-                          option={institutionOwnershipTypeOptions}
-                          errorStyle={localFormState.touchedFields?.subOwnerShipCategory && errors?.subOwnerShipCategory?.message ? true : false}
-                          autoFocus={focusIndex.index === owner?.key && focusIndex.type === "subOwnerShipCategory"}
-                          selected={field.value}
-                          disable={isSameAsPropertyOwner}
-                          select={(e) => {
-                            if (e?.code != owner?.subOwnerShipCategory?.code && isRenewal)
-                              setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
-                            field.onChange(e);
-                            setFocusIndex({ index: owner.key, type: "subOwnerShipCategory" });
-                          }}
-                          onBlur={field.onBlur}
-                          optionKey="i18nKey"
-                        />
-                      )}
-                    ></Controller>
-                  </div>
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>{localFormState.touchedFields?.subOwnerShipCategory ? errors?.subOwnerShipCategory?.message : ""}</CardLabelError>
-                <CardSectionHeader>{t("TL_AUTHORIZED_PERSON_DETAILS")}</CardSectionHeader>
-                <LabelFieldPair>
-                  <CardLabel>{`${t("TL_NEW_OWNER_DETAILS_NAME_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <div className="field">
-                    <Controller
-                      control={control}
-                      defaultValue={owner?.name}
-                      name={"name"}
-                      rules={{ required: t("REQUIRED_FIELD"), validate: { pattern: (val) => (/^[a-zA-Z ]+$/.test(val) ? true : t("TL_NAME_ERROR_MESSAGE")) } }}
-                      render={({ field })=>(
-                        <TextInput
-                          t={t}
-                          type={"text"}
-                          isMandatory={false}
-                          name="name"
-                          value={field.value}
-                          disable={isSameAsPropertyOwner}
-                          errorStyle={localFormState.touchedFields?.name && errors?.name?.message ? true : false}
-                          autoFocus={focusIndex.index === owner?.key && focusIndex.type === "name"}
-                          onChange={(e)=>{
-                            if (e != owner?.name && isRenewal) setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
-                            field.onChange(e);
-                            setFocusIndex({ index: owner.key, type: "name" });
-                          }}
-                          onBlur={field.onBlur}
-                        />
-                      )}
-                    ></Controller>
-                  </div>
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>{localFormState.touchedFields?.name ? errors?.name?.message : ""}</CardLabelError>
-                <LabelFieldPair>
-                  <CardLabel>{`${t("TL_NEW_OWNER_DESIG_LABEL")}`}</CardLabel>
-                  <div className="field">
-                    <Controller
-                      control={control}
-                      name={"designation"}
-                      defaultValue={owner?.designation}
-                      rules={{ /* required: t("REQUIRED_FIELD"), */ validate: { pattern: (val) => (/^[a-zA-Z ]*$/.test(val) ? true : t("TL_NAME_ERROR_MESSAGE")) } }}
-                      render={({ field })=>(
-                        <TextInput
-                          t={t}
-                          type={"text"}
-                          isMandatory={false}
-                          name="designation"
-                          value={field.value}
-                          disable={isSameAsPropertyOwner}
-                          errorStyle={localFormState.touchedFields?.designation && errors?.designation?.message ? true : false}
-                          autoFocus={focusIndex.index === owner?.key && focusIndex.type === "designation"}
-                          onChange={(e)=>{
-                            if (e != owner?.designation && isRenewal) setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
-                            field.onChange(e);
-                            setFocusIndex({ index: owner.key, type: "designation" });
-                          }}
-                          onBlur={field.onBlur}
-                        />
-                      )}
-                    ></Controller>
-                  </div>
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>{localFormState.touchedFields?.designation ? errors?.designation?.message : ""}</CardLabelError>
-                <LabelFieldPair>
-                  <CardLabel>{`${t("TL_MOBILE_NUMBER_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <div className="field">
-                    <Controller
-                     control={control}
-                     name={"mobileNumber"}
-                     defaultValue={owner?.mobileNumber}
-                     rules={{ required: t("REQUIRED_FIELD"), validate: { pattern: (val) => (/^([6-9]{1}[0-9]{9})$/.test(val) ? true : t("CORE_COMMON_APPLICANT_MOBILE_NUMBER_INVALID")) } }}
-                     render={({ field })=>(
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>
+                {" "}
+                {localFormState.touchedFields?.instituionName ? errors?.instituionName?.message : ""}
+              </CardLabelError>
+              <LabelFieldPair>
+                <CardLabel>
+                  {`${t("TL_INSTITUTION_TYPE_LABEL")}`}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    name={"subOwnerShipCategory"}
+                    defaultValue={
+                      window.location.href.includes("tl/edit-application-details") || window.location.href.includes("tl/renew-application-details/")
+                        ? owner?.subOwnerShipCategory
+                        : ""
+                    }
+                    render={({ field }) => (
+                      <Dropdown
+                        t={t}
+                        option={institutionOwnershipTypeOptions}
+                        errorStyle={localFormState.touchedFields?.subOwnerShipCategory && errors?.subOwnerShipCategory?.message ? true : false}
+                        autoFocus={focusIndex.index === owner?.key && focusIndex.type === "subOwnerShipCategory"}
+                        selected={field.value}
+                        disable={isSameAsPropertyOwner}
+                        select={(e) => {
+                          if (e?.code != owner?.subOwnerShipCategory?.code && isRenewal)
+                            setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
+                          field.onChange(e);
+                          setFocusIndex({ index: owner.key, type: "subOwnerShipCategory" });
+                        }}
+                        onBlur={field.onBlur}
+                        optionKey="i18nKey"
+                      />
+                    )}
+                  ></Controller>
+                </div>
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>
+                {localFormState.touchedFields?.subOwnerShipCategory ? errors?.subOwnerShipCategory?.message : ""}
+              </CardLabelError>
+              <CardSectionHeader>{t("TL_AUTHORIZED_PERSON_DETAILS")}</CardSectionHeader>
+              <LabelFieldPair>
+                <CardLabel>
+                  {`${t("TL_NEW_OWNER_DETAILS_NAME_LABEL")}`}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    defaultValue={owner?.name}
+                    name={"name"}
+                    rules={{
+                      required: t("REQUIRED_FIELD"),
+                      validate: { pattern: (val) => (/^[a-zA-Z ]+$/.test(val) ? true : t("TL_NAME_ERROR_MESSAGE")) },
+                    }}
+                    render={({ field }) => (
+                      <TextInput
+                        t={t}
+                        type={"text"}
+                        isMandatory={false}
+                        name="name"
+                        value={field.value}
+                        disable={isSameAsPropertyOwner}
+                        errorStyle={localFormState.touchedFields?.name && errors?.name?.message ? true : false}
+                        autoFocus={focusIndex.index === owner?.key && focusIndex.type === "name"}
+                        onChange={(e) => {
+                          if (e != owner?.name && isRenewal) setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
+                          field.onChange(e);
+                          setFocusIndex({ index: owner.key, type: "name" });
+                        }}
+                        onBlur={field.onBlur}
+                      />
+                    )}
+                  ></Controller>
+                </div>
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>{localFormState.touchedFields?.name ? errors?.name?.message : ""}</CardLabelError>
+              <LabelFieldPair>
+                <CardLabel>{`${t("TL_NEW_OWNER_DESIG_LABEL")}`}</CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    name={"designation"}
+                    defaultValue={owner?.designation}
+                    rules={{
+                      /* required: t("REQUIRED_FIELD"), */ validate: {
+                        pattern: (val) => (/^[a-zA-Z ]*$/.test(val) ? true : t("TL_NAME_ERROR_MESSAGE")),
+                      },
+                    }}
+                    render={({ field }) => (
+                      <TextInput
+                        t={t}
+                        type={"text"}
+                        isMandatory={false}
+                        name="designation"
+                        value={field.value}
+                        disable={isSameAsPropertyOwner}
+                        errorStyle={localFormState.touchedFields?.designation && errors?.designation?.message ? true : false}
+                        autoFocus={focusIndex.index === owner?.key && focusIndex.type === "designation"}
+                        onChange={(e) => {
+                          if (e != owner?.designation && isRenewal) setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
+                          field.onChange(e);
+                          setFocusIndex({ index: owner.key, type: "designation" });
+                        }}
+                        onBlur={field.onBlur}
+                      />
+                    )}
+                  ></Controller>
+                </div>
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>{localFormState.touchedFields?.designation ? errors?.designation?.message : ""}</CardLabelError>
+              <LabelFieldPair>
+                <CardLabel>
+                  {`${t("TL_MOBILE_NUMBER_LABEL")}`}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    name={"mobileNumber"}
+                    defaultValue={owner?.mobileNumber}
+                    rules={{
+                      required: t("REQUIRED_FIELD"),
+                      validate: { pattern: (val) => (/^([6-9]{1}[0-9]{9})$/.test(val) ? true : t("CORE_COMMON_APPLICANT_MOBILE_NUMBER_INVALID")) },
+                    }}
+                    render={({ field }) => (
                       <MobileNumber
                         type={""}
                         t={t}
@@ -330,27 +374,27 @@ const OwnerForm = _props => {
                         disable={isSameAsPropertyOwner}
                         errorStyle={localFormState.touchedFields?.mobileNumber && errors?.mobileNumber?.message ? true : false}
                         autoFocus={focusIndex.index === owner?.key && focusIndex.type === "mobileNumber"}
-                        onChange={(e)=>{
+                        onChange={(e) => {
                           if (e != owner?.mobileNumber && isRenewal) setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
                           field.onChange(e);
                           setFocusIndex({ index: owner.key, type: "mobileNumber" });
                         }}
                         onBlur={field.onBlur}
                       />
-                     )}
-                    ></Controller>
-                  </div>
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>{localFormState.touchedFields?.mobileNumber ? errors?.mobileNumber?.message : ""}</CardLabelError>
-                <LabelFieldPair>
-                  <CardLabel>{`${t("TL_TELEPHONE_NUMBER_LABEL")}`}</CardLabel>
-                  <div className="field">
-                    <Controller
-                     control={control}
-                     name={"altContactNumber"}
-                     defaultValue={owner?.altContactNumber}
-                     //rules={{ /* required: t("REQUIRED_FIELD"), */ validate: { pattern: (val) => (/^$|^[0][1-9][0-9]{9}$|^[1-9][0-9]{9}$/.test(val) ? false : t("CORE_COMMON_APPLICANT_MOBILE_NUMBER_INVALID")) } }}
-                     render={({ field })=>(
+                    )}
+                  ></Controller>
+                </div>
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>{localFormState.touchedFields?.mobileNumber ? errors?.mobileNumber?.message : ""}</CardLabelError>
+              <LabelFieldPair>
+                <CardLabel>{`${t("TL_TELEPHONE_NUMBER_LABEL")}`}</CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    name={"altContactNumber"}
+                    defaultValue={owner?.altContactNumber}
+                    //rules={{ /* required: t("REQUIRED_FIELD"), */ validate: { pattern: (val) => (/^$|^[0][1-9][0-9]{9}$|^[1-9][0-9]{9}$/.test(val) ? false : t("CORE_COMMON_APPLICANT_MOBILE_NUMBER_INVALID")) } }}
+                    render={({ field }) => (
                       <MobileNumber
                         type={"text"}
                         t={t}
@@ -361,26 +405,39 @@ const OwnerForm = _props => {
                         disable={isSameAsPropertyOwner}
                         errorStyle={localFormState.touchedFields?.altContactNumber && errors?.altContactNumber?.message ? true : false}
                         autoFocus={focusIndex.index === owner?.key && focusIndex.type === "altContactNumber"}
-                        onChange={(e)=>{
-                          if (e != owner?.altContactNumber && isRenewal) setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
+                        onChange={(e) => {
+                          if (e != owner?.altContactNumber && isRenewal)
+                            setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
                           field.onChange(e);
                           setFocusIndex({ index: owner.key, type: "altContactNumber" });
                         }}
                         onBlur={field.onBlur}
                       />
-                     )}></Controller>
-                  </div>
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>{localFormState.touchedFields?.altContactNumber ? errors?.altContactNumber?.message : ""}</CardLabelError>
-                <LabelFieldPair>
-                  <CardLabel>{`${t("NOC_APPLICANT_EMAIL_LABEL")}`}</CardLabel>
-                  <div className="field">
-                    <Controller
-                     control={control}
-                     defaultValue={owner?.emailId}
-                     name={"emailId"}
-                     rules={{ /* required: t("REQUIRED_FIELD"),*/ validate: { pattern: (val) => (/^$|^(?=^.{1,64}$)((([^<>()\[\]\\.,;:\s$*@'"]+(\.[^<>()\[\]\\.,;:\s@'"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,})))$/.test(val) ? true : t("TL_EMAIL_ERROR_MESSAGE")) }  }}
-                     render={({ field })=>(
+                    )}
+                  ></Controller>
+                </div>
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>
+                {localFormState.touchedFields?.altContactNumber ? errors?.altContactNumber?.message : ""}
+              </CardLabelError>
+              <LabelFieldPair>
+                <CardLabel>{`${t("NOC_APPLICANT_EMAIL_LABEL")}`}</CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    defaultValue={owner?.emailId}
+                    name={"emailId"}
+                    rules={{
+                      /* required: t("REQUIRED_FIELD"),*/ validate: {
+                        pattern: (val) =>
+                          /^$|^(?=^.{1,64}$)((([^<>()\[\]\\.,;:\s$*@'"]+(\.[^<>()\[\]\\.,;:\s@'"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,})))$/.test(
+                            val,
+                          )
+                            ? true
+                            : t("TL_EMAIL_ERROR_MESSAGE"),
+                      },
+                    }}
+                    render={({ field }) => (
                       <TextInput
                         t={t}
                         type={"text"}
@@ -390,320 +447,348 @@ const OwnerForm = _props => {
                         disable={isSameAsPropertyOwner}
                         errorStyle={localFormState.touchedFields?.emailId && errors?.emailId?.message ? true : false}
                         autoFocus={focusIndex.index === owner?.key && focusIndex.type === "emailId"}
-                        onChange={(e)=>{
+                        onChange={(e) => {
                           if (e != owner?.emailId && isRenewal) setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
                           field.onChange(e);
                           setFocusIndex({ index: owner.key, type: "emailId" });
                         }}
                         onBlur={field.onBlur}
                       />
-                     )}
-                    ></Controller>
-                  </div>
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>{localFormState.touchedFields?.emailId ? errors?.emailId?.message : ""}</CardLabelError>
-              </React.Fragment>
-            }
-            {typeOfOwner !== "INSTITUTIONAL" && (
-              <React.Fragment>
-                <LabelFieldPair>
-                  <CardLabel className="card-label-smaller">{`${t("TL_OWNER_S_NAME_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <div className="field">
-                    <Controller
-                      control={control}
-                      name={"name"}
-                      defaultValue={owner?.name}
-                      rules={{ required: t("REQUIRED_FIELD"), validate: { pattern: (val) => (/^[A-Za-z]+( [A-Za-z]+)*$/.test(val) ? true : t("INVALID_NAME")) } }}
-                      render={({ field }) => (
-                        <TextInput
-                          value={field.value}
-                          autoFocus={focusIndex.index === owner?.key && focusIndex.type === "name"}
-                          errorStyle={localFormState.touchedFields?.name && errors?.name?.message ? true : false}
-                          onChange={(e) => {
+                    )}
+                  ></Controller>
+                </div>
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>{localFormState.touchedFields?.emailId ? errors?.emailId?.message : ""}</CardLabelError>
+            </React.Fragment>
+          )}
+          {typeOfOwner !== "INSTITUTIONAL" && (
+            <React.Fragment>
+              <LabelFieldPair>
+                <CardLabel className="card-label-smaller">
+                  {`${t("TL_OWNER_S_NAME_LABEL")}`}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    name={"name"}
+                    defaultValue={owner?.name}
+                    rules={{
+                      required: t("REQUIRED_FIELD"),
+                      validate: { pattern: (val) => (/^[A-Za-z]+( [A-Za-z]+)*$/.test(val) ? true : t("INVALID_NAME")) },
+                    }}
+                    render={({ field }) => (
+                      <TextInput
+                        value={field.value}
+                        autoFocus={focusIndex.index === owner?.key && focusIndex.type === "name"}
+                        errorStyle={localFormState.touchedFields?.name && errors?.name?.message ? true : false}
+                        onChange={(e) => {
                           const ownerNameValidation = e.target.value.replace(/[^A-Za-z ]/g, "");
                           if (ownerNameValidation !== owner?.name && isRenewal) {
-                              setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
+                            setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
                           }
-                            field.onChange(ownerNameValidation);
-                            // field.onChange(e);
-                            setFocusIndex({ index: owner.key, type: "name" });
+                          field.onChange(ownerNameValidation);
+                          // field.onChange(e);
+                          setFocusIndex({ index: owner.key, type: "name" });
                         }}
-                          onBlur={(e) => {
-                            setFocusIndex({ index: -1 });
-                            field.onBlur(e);
-                          }}
-                          disable={isSameAsPropertyOwner}
-                          style={isMulitpleOwners ? { background: "#FAFAFA" } : {}}
-                        />
-                      )}
-                    />
-                  </div>
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>{localFormState.touchedFields?.name ? errors?.name?.message : ""}</CardLabelError>
-                {/* <LabelFieldPair>
+                        onBlur={(e) => {
+                          setFocusIndex({ index: -1 });
+                          field.onBlur(e);
+                        }}
+                        disable={isSameAsPropertyOwner}
+                        style={isMulitpleOwners ? { background: "#FAFAFA" } : {}}
+                      />
+                    )}
+                  />
+                </div>
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>{localFormState.touchedFields?.name ? errors?.name?.message : ""}</CardLabelError>
+              {/* <LabelFieldPair>
                   <CardLabel>{`${t("TL_NEW_OWNER_DETAILS_NAME_LABEL")}`}</CardLabel>
                  </LabelFieldPair> */}
-                <LabelFieldPair>
-                  <CardLabel className="card-label-smaller">{`${t("TL_OWNER_S_MOBILE_NUM_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <div className="field">
-                    <Controller
-                      control={control}
-                      name={"mobileNumber"}
-                      defaultValue={owner?.mobileNumber}
-                      rules={{ required: t("REQUIRED_FIELD"), validate: (v) => (/^[6789]\d{9}$/.test(v) ? true : t("INVALID_NUMBER")) }}
-                      render={({ field }) => (
-                        <MobileNumber
-                          value={field.value}
-                          autoFocus={focusIndex.index === owner?.key && focusIndex.type === "mobileNumber"}
-                          onChange={(e) => {
-                            if (e != owner?.mobileNumber && isRenewal) setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
-                            field.onChange(e);
-                            setFocusIndex({ index: owner.key, type: "mobileNumber" });
-                          }}
-                          labelStyle={{ marginTop: "unset", border: "1px solid #464646", borderRight: "none" }}
-                          onBlur={field.onBlur}
-                          disable={isSameAsPropertyOwner}
-                          errorStyle={localFormState.touchedFields?.mobileNumber && errors?.mobileNumber?.message ? true : false}
-                          style={isMulitpleOwners ? { background: "#FAFAFA" } : {}}
-                        />
-                      )}
-                    />
-                  </div>
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>{localFormState.touchedFields?.mobileNumber ? errors?.mobileNumber?.message : ""}</CardLabelError>
-                <LabelFieldPair>
-                  <CardLabel className="card-label-smaller">{`${t("TL_GUARDIAN_S_NAME_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <div className="field">
-                    <Controller
-                      control={control}
-                      name={"fatherOrHusbandName"}
-                      defaultValue={owner?.fatherOrHusbandName}
-                      rules={{ required: "NAME_REQUIRED", validate: { pattern: (val) => (/^[A-Za-z]+( [A-Za-z]+)*$/.test(val) ? true : t("INVALID_NAME")) } }}
-                      render={({ field }) => (
-                        <TextInput
-                          value={field.value}
-                          autoFocus={focusIndex.index === owner?.key && focusIndex.type === "fatherOrHusbandName"}
-                          errorStyle={localFormState.touchedFields?.fatherOrHusbandName && errors?.fatherOrHusbandName?.message ? true : false}
-                          onChange={(e) => {
+              <LabelFieldPair>
+                <CardLabel className="card-label-smaller">
+                  {`${t("TL_OWNER_S_MOBILE_NUM_LABEL")}`}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    name={"mobileNumber"}
+                    defaultValue={owner?.mobileNumber}
+                    rules={{ required: t("REQUIRED_FIELD"), validate: (v) => (/^[6789]\d{9}$/.test(v) ? true : t("INVALID_NUMBER")) }}
+                    render={({ field }) => (
+                      <MobileNumber
+                        value={field.value}
+                        autoFocus={focusIndex.index === owner?.key && focusIndex.type === "mobileNumber"}
+                        onChange={(e) => {
+                          if (e != owner?.mobileNumber && isRenewal) setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
+                          field.onChange(e);
+                          setFocusIndex({ index: owner.key, type: "mobileNumber" });
+                        }}
+                        labelStyle={{ marginTop: "unset", border: "1px solid #464646", borderRight: "none" }}
+                        onBlur={field.onBlur}
+                        disable={isSameAsPropertyOwner}
+                        errorStyle={localFormState.touchedFields?.mobileNumber && errors?.mobileNumber?.message ? true : false}
+                        style={isMulitpleOwners ? { background: "#FAFAFA" } : {}}
+                      />
+                    )}
+                  />
+                </div>
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>{localFormState.touchedFields?.mobileNumber ? errors?.mobileNumber?.message : ""}</CardLabelError>
+              <LabelFieldPair>
+                <CardLabel className="card-label-smaller">
+                  {`${t("TL_GUARDIAN_S_NAME_LABEL")}`}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    name={"fatherOrHusbandName"}
+                    defaultValue={owner?.fatherOrHusbandName}
+                    rules={{
+                      required: "NAME_REQUIRED",
+                      validate: { pattern: (val) => (/^[A-Za-z]+( [A-Za-z]+)*$/.test(val) ? true : t("INVALID_NAME")) },
+                    }}
+                    render={({ field }) => (
+                      <TextInput
+                        value={field.value}
+                        autoFocus={focusIndex.index === owner?.key && focusIndex.type === "fatherOrHusbandName"}
+                        errorStyle={localFormState.touchedFields?.fatherOrHusbandName && errors?.fatherOrHusbandName?.message ? true : false}
+                        onChange={(e) => {
                           const guardianNameValidation = e.target.value.replace(/[^A-Za-z ]/g, "");
                           if (guardianNameValidation !== owner?.fatherOrHusbandName && isRenewal) {
-                              setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
+                            setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
                           }
-                            field.onChange(guardianNameValidation);
-                            // field.onChange(e);
-                            setFocusIndex({ index: owner.key, type: "fatherOrHusbandName" });
-                          }}
-                          disable={isSameAsPropertyOwner}
-                          onBlur={field.onBlur}
-                        />
-                      )}
-                    />
-                  </div>
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>
-                  {localFormState.touchedFields?.fatherOrHusbandName ? errors?.fatherOrHusbandName?.message : ""}{" "}
-                </CardLabelError>
-                <LabelFieldPair>
-                  <CardLabel className="card-label-smaller">{`${t("TL_RELATIONSHIP_WITH_GUARDIAN_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <Controller
-                    control={control}
-                    name={"relationship"}
-                    defaultValue={owner?.relationship}
-                    rules={{ required: "RelationShip Required" }}
-                    render={({ field }) => (
-                      <Dropdown
-                        className="form-field"
-                        selected={field.value}
-                        errorStyle={localFormState.touchedFields?.relationship && errors?.relationship?.message ? true : false}
-                        select={(e) => {
-                          if (e?.code != owner?.relationship?.code && isRenewal)
-                            setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
-                          field.onChange(e);
+                          field.onChange(guardianNameValidation);
+                          // field.onChange(e);
+                          setFocusIndex({ index: owner.key, type: "fatherOrHusbandName" });
                         }}
-                        onBlur={field.onBlur}
                         disable={isSameAsPropertyOwner}
-                        option={[
-                          { i18nKey: "COMMON_RELATION_FATHER", code: "FATHER" },
-                          { i18nKey: "COMMON_RELATION_HUSBAND", code: "HUSBAND" },
-                        ]}
-                        optionKey="i18nKey"
-                        t={t}
+                        onBlur={field.onBlur}
                       />
                     )}
                   />
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>{localFormState.touchedFields?.relationship ? errors?.relationship?.message : ""}</CardLabelError>
-                <LabelFieldPair>
-                  <CardLabel className="card-label-smaller">{`${t("TL_NEW_OWNER_DETAILS_GENDER_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-                  <Controller
-                    control={control}
-                    name={"gender"}
-                    defaultValue={owner?.gender}
-                    rules={{ required: t("REQUIRED_FIELD") }}
-                    render={({ field }) => (
-                      <Dropdown
-                        className="form-field"
-                        selected={field.value}
-                        disable={isSameAsPropertyOwner}
-                        errorStyle={localFormState.touchedFields?.gender && errors?.gender?.message ? true : false}
-                        select={(e) => {
-                          if (e?.code != owner?.gender?.code && isRenewal) setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
-                          field.onChange(e);
-                        }}
-                        onBlur={field.onBlur}
-                        option={genderTypeMenu}
-                        optionKey="i18nKey"
-                        t={t}
-                      />
-                    )}
-                  />
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>{localFormState.touchedFields?.gender ? errors?.gender?.message : ""}</CardLabelError>
-                <LabelFieldPair>
-                  <CardLabel className="card-label-smaller">{`${t("TL_NEW_OWNER_DETAILS_EMAIL_LABEL")} `}</CardLabel>
-                  <div className="field">
-                    <Controller
-                      control={control}
-                      name={"emailId"}
-                      defaultValue={owner?.emailId}
-                      rules={{ validate: (e) => {
-                        if(!e) return true;
-                        /^[a-zA-Z0-9._%+-]+@[a-z.-]+\.(com|org|in)$/.test(e)|| t("CORE_INVALID_EMAIL_ID_PATTERN")
-                      }
+                </div>
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>
+                {localFormState.touchedFields?.fatherOrHusbandName ? errors?.fatherOrHusbandName?.message : ""}{" "}
+              </CardLabelError>
+              <LabelFieldPair>
+                <CardLabel className="card-label-smaller">
+                  {`${t("TL_RELATIONSHIP_WITH_GUARDIAN_LABEL")}`}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
+                <Controller
+                  control={control}
+                  name={"relationship"}
+                  defaultValue={owner?.relationship}
+                  rules={{ required: "RelationShip Required" }}
+                  render={({ field }) => (
+                    <Dropdown
+                      className="form-field"
+                      selected={field.value}
+                      errorStyle={localFormState.touchedFields?.relationship && errors?.relationship?.message ? true : false}
+                      select={(e) => {
+                        if (e?.code != owner?.relationship?.code && isRenewal)
+                          setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
+                        field.onChange(e);
                       }}
-                      render={({ field }) => (
-                        <TextInput
-                          value={field.value}
-                          autoFocus={focusIndex.index === owner?.key && focusIndex.type === "emailId"}
-                          errorStyle={localFormState.touchedFields?.emailId && errors?.emailId?.message ? true : false}
-                          onChange={(e) => {
-                            if (e.target.value != owner?.emailId && isRenewal)
-                              setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
-                            field.onChange(e.target.value);
-                            setFocusIndex({ index: owner.key, type: "emailId" });
-                          }}
-                          labelStyle={{ marginTop: "unset" }}
-                          onBlur={field.onBlur}
-                          disable={isSameAsPropertyOwner}
-                          style={isMulitpleOwners ? { background: "#FAFAFA" } : {}}
-                        />
-                      )}
+                      onBlur={field.onBlur}
+                      disable={isSameAsPropertyOwner}
+                      option={[
+                        { i18nKey: "COMMON_RELATION_FATHER", code: "FATHER" },
+                        { i18nKey: "COMMON_RELATION_HUSBAND", code: "HUSBAND" },
+                      ]}
+                      optionKey="i18nKey"
+                      t={t}
                     />
-                  </div>
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>{localFormState.touchedFields?.emailId ? errors?.emailId?.message : ""}</CardLabelError>
-                <LabelFieldPair>
-                  <CardLabel className="card-label-smaller">{`${t("TL_OWNER_SPECIAL_CATEGORY")} `}</CardLabel>
+                  )}
+                />
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>{localFormState.touchedFields?.relationship ? errors?.relationship?.message : ""}</CardLabelError>
+              <LabelFieldPair>
+                <CardLabel className="card-label-smaller">
+                  {`${t("TL_NEW_OWNER_DETAILS_GENDER_LABEL")}`}
+                  <span className="check-page-link-button"> *</span>
+                </CardLabel>
+                <Controller
+                  control={control}
+                  name={"gender"}
+                  defaultValue={owner?.gender}
+                  rules={{ required: t("REQUIRED_FIELD") }}
+                  render={({ field }) => (
+                    <Dropdown
+                      className="form-field"
+                      selected={field.value}
+                      disable={isSameAsPropertyOwner}
+                      errorStyle={localFormState.touchedFields?.gender && errors?.gender?.message ? true : false}
+                      select={(e) => {
+                        if (e?.code != owner?.gender?.code && isRenewal)
+                          setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
+                        field.onChange(e);
+                      }}
+                      onBlur={field.onBlur}
+                      option={genderTypeMenu}
+                      optionKey="i18nKey"
+                      t={t}
+                    />
+                  )}
+                />
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>{localFormState.touchedFields?.gender ? errors?.gender?.message : ""}</CardLabelError>
+              <LabelFieldPair>
+                <CardLabel className="card-label-smaller">{`${t("TL_NEW_OWNER_DETAILS_EMAIL_LABEL")} `}</CardLabel>
+                <div className="field">
                   <Controller
                     control={control}
-                    name={"ownerType"}
-                    defaultValue={owner?.ownerType}
-                    // rules={}
+                    name={"emailId"}
+                    defaultValue={owner?.emailId}
+                    rules={{
+                      validate: (e) => {
+                        if (!e) return true;
+                        /^[a-zA-Z0-9._%+-]+@[a-z.-]+\.(com|org|in)$/.test(e) || t("CORE_INVALID_EMAIL_ID_PATTERN");
+                      },
+                    }}
                     render={({ field }) => (
-                      <Dropdown
-                        className="form-field"
-                        selected={field.value}
-                        errorStyle={localFormState.touchedFields?.ownerType && errors?.ownerType?.message ? true : false}
-                        select={(e) => {
-                          if (e?.code != owner?.ownerType?.code && isRenewal)
+                      <TextInput
+                        value={field.value}
+                        autoFocus={focusIndex.index === owner?.key && focusIndex.type === "emailId"}
+                        errorStyle={localFormState.touchedFields?.emailId && errors?.emailId?.message ? true : false}
+                        onChange={(e) => {
+                          if (e.target.value != owner?.emailId && isRenewal)
                             setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
-                          field.onChange(e);
+                          field.onChange(e.target.value);
+                          setFocusIndex({ index: owner.key, type: "emailId" });
                         }}
+                        labelStyle={{ marginTop: "unset" }}
                         onBlur={field.onBlur}
                         disable={isSameAsPropertyOwner}
-                        option={ownerTypesMenu ? ownerTypesMenu.sort((a, b) => (a.name || '').localeCompare(b.name || '')) : []}
-
-                        optionKey="i18nKey"
-                        t={t}
+                        style={isMulitpleOwners ? { background: "#FAFAFA" } : {}}
                       />
                     )}
                   />
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>{localFormState.touchedFields?.ownerType ? errors?.ownerType?.message : ""}</CardLabelError>
-                <LabelFieldPair>
-                  <CardLabel className="card-label-smaller">{`${t("TL_NEW_OWNER_DETAILS_ADDR_LABEL")} `}</CardLabel>
-                  <div className="field">
-                    <Controller
-                      control={control}
-                      name={"permanentAddress"}
-                      defaultValue={owner?.permanentAddress}
-                      render={({ field }) => (
-                        <TextInput
-                          value={field.value}
-                          autoFocus={focusIndex.index === owner?.key && focusIndex.type === "permanentAddress"}
-                          errorStyle={localFormState.touchedFields?.permanentAddress && errors?.permanentAddress?.message ? true : false}
-                          onChange={(e) => {
-                            if (e.target.value != owner?.permanentAddress && isRenewal)
-                              setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
-                            field.onChange(e.target.value);
-                            setFocusIndex({ index: owner.key, type: "permanentAddress" });
-                          }}
-                          onBlur={field.onBlur}
-                          disable={isSameAsPropertyOwner}
-                          style={isMulitpleOwners ? { background: "#FAFAFA" } : {}}
-                        />
-                      )}
+                </div>
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>{localFormState.touchedFields?.emailId ? errors?.emailId?.message : ""}</CardLabelError>
+              <LabelFieldPair>
+                <CardLabel className="card-label-smaller">{`${t("TL_OWNER_SPECIAL_CATEGORY")} `}</CardLabel>
+                <Controller
+                  control={control}
+                  name={"ownerType"}
+                  defaultValue={owner?.ownerType}
+                  // rules={}
+                  render={({ field }) => (
+                    <Dropdown
+                      className="form-field"
+                      selected={field.value}
+                      errorStyle={localFormState.touchedFields?.ownerType && errors?.ownerType?.message ? true : false}
+                      select={(e) => {
+                        if (e?.code != owner?.ownerType?.code && isRenewal)
+                          setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
+                        field.onChange(e);
+                      }}
+                      onBlur={field.onBlur}
+                      disable={isSameAsPropertyOwner}
+                      option={ownerTypesMenu ? ownerTypesMenu.sort((a, b) => (a.name || "").localeCompare(b.name || "")) : []}
+                      optionKey="i18nKey"
+                      t={t}
                     />
-                  </div>
-                </LabelFieldPair>
-                <CardLabelError style={errorStyle}>{localFormState.touchedFields?.permanentAddress ? errors?.permanentAddress?.message : ""}</CardLabelError>
-              </React.Fragment>
-            )}
-            </div>
+                  )}
+                />
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>{localFormState.touchedFields?.ownerType ? errors?.ownerType?.message : ""}</CardLabelError>
+              <LabelFieldPair>
+                <CardLabel className="card-label-smaller">{`${t("TL_NEW_OWNER_DETAILS_ADDR_LABEL")} `}</CardLabel>
+                <div className="field">
+                  <Controller
+                    control={control}
+                    name={"permanentAddress"}
+                    defaultValue={owner?.permanentAddress}
+                    render={({ field }) => (
+                      <TextInput
+                        value={field.value}
+                        autoFocus={focusIndex.index === owner?.key && focusIndex.type === "permanentAddress"}
+                        errorStyle={localFormState.touchedFields?.permanentAddress && errors?.permanentAddress?.message ? true : false}
+                        onChange={(e) => {
+                          if (e.target.value != owner?.permanentAddress && isRenewal)
+                            setPreviousLicenseDetails({ ...previousLicenseDetails, checkForRenewal: true });
+                          field.onChange(e.target.value);
+                          setFocusIndex({ index: owner.key, type: "permanentAddress" });
+                        }}
+                        onBlur={field.onBlur}
+                        disable={isSameAsPropertyOwner}
+                        style={isMulitpleOwners ? { background: "#FAFAFA" } : {}}
+                      />
+                    )}
+                  />
+                </div>
+              </LabelFieldPair>
+              <CardLabelError style={errorStyle}>
+                {localFormState.touchedFields?.permanentAddress ? errors?.permanentAddress?.message : ""}
+              </CardLabelError>
+            </React.Fragment>
+          )}
         </div>
+      </div>
       {/* </FormStep> */}
-    </React.Fragment>;
+    </React.Fragment>
+  );
 };
-const TLOwnerDetailsEmployee = ({
-  config,
-  onSelect,
-  userType,
-  formData,
-  setError,
-  formState,
-  clearErrors
-}) => {
-  const {
-    t
-  } = useTranslation();
-  const {
-    pathname
-  } = useLocation();
+const TLOwnerDetailsEmployee = ({ config, onSelect, userType, formData, setError, formState, clearErrors }) => {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
   const isEditScreen = pathname.includes("/modify-application/");
   let isSameAsPropertyOwner = formData?.ownershipCategory?.isSameAsPropertyOwner;
   const [owners, setOwners] = useState(formData?.owners || [createOwnerDetails()]);
   const [focusIndex, setFocusIndex] = useState({
     index: -1,
-    type: ""
+    type: "",
   });
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
   const [isErrors, setIsErrors] = useState(false);
   const [previousLicenseDetails, setPreviousLicenseDetails] = useState(formData?.tradedetils1 || []);
-  const {
-    data: mdmsData,
-    isLoading
-  } = Digit.Hooks.pt.usePropertyMDMS(stateId, "PropertyTax", ["UsageCategory", "OccupancyType", "Floor", "OwnerType", "OwnerShipCategory", "Documents", "SubOwnerShipCategory", "OwnerShipCategory"]);
-  const {
-    data: genderTypeData
-  } = Digit.Hooks.tl.useTradeLicenseMDMS(stateId, "common-masters", ["GenderType"]);
+  const { data: mdmsData, isLoading } = Digit.Hooks.pt.usePropertyMDMS(stateId, "PropertyTax", [
+    "UsageCategory",
+    "OccupancyType",
+    "Floor",
+    "OwnerType",
+    "OwnerShipCategory",
+    "Documents",
+    "SubOwnerShipCategory",
+    "OwnerShipCategory",
+  ]);
+  const { data: genderTypeData } = Digit.Hooks.tl.useTradeLicenseMDMS(stateId, "common-masters", ["GenderType"]);
   const addNewOwner = () => {
     const newOwner = createOwnerDetails();
-    setOwners(prev => [...prev, newOwner]);
+    setOwners((prev) => [...prev, newOwner]);
   };
-  const removeOwner = owner => {
-    setOwners(prev => prev.filter(o => o.key != owner.key));
+  const removeOwner = (owner) => {
+    setOwners((prev) => prev.filter((o) => o.key != owner.key));
   };
   useEffect(() => {
-    if (formData?.ownershipCategory?.code?.includes("INSTITUTIONAL") && owners.length == 1 && formData?.tradedetils1 && !owners?.[0]?.subOwnerShipCategory) {
-      setOwners([{
-        ...owners[0],
-        subOwnerShipCategory: formData?.ownershipCategory
-      }]);
+    if (
+      formData?.ownershipCategory?.code?.includes("INSTITUTIONAL") &&
+      owners.length == 1 &&
+      formData?.tradedetils1 &&
+      !owners?.[0]?.subOwnerShipCategory
+    ) {
+      setOwners([
+        {
+          ...owners[0],
+          subOwnerShipCategory: formData?.ownershipCategory,
+        },
+      ]);
     }
   }, [owners]);
   useEffect(() => {
-    if ((formData?.ownershipCategory?.isSameAsPropertyOwner == true || formData?.ownershipCategory?.isSameAsPropertyOwner === "true") && JSON.parse(sessionStorage.getItem("ownersFromProperty")) && !_.isEqual(owners, JSON.parse(sessionStorage.getItem("ownersFromProperty")))) {
+    if (
+      (formData?.ownershipCategory?.isSameAsPropertyOwner == true || formData?.ownershipCategory?.isSameAsPropertyOwner === "true") &&
+      JSON.parse(sessionStorage.getItem("ownersFromProperty")) &&
+      !_.isEqual(owners, JSON.parse(sessionStorage.getItem("ownersFromProperty")))
+    ) {
       setOwners([...JSON.parse(sessionStorage.getItem("ownersFromProperty"))]);
     }
   }, [formData, formData?.cpt?.details?.propertyId]);
@@ -716,7 +801,7 @@ const TLOwnerDetailsEmployee = ({
         // Only one owner, set the error
         setError("mulipleOwnerError", {
           type: "owner_missing",
-          message: `TL_ERROR_MULTIPLE_OWNER`
+          message: `TL_ERROR_MULTIPLE_OWNER`,
         });
       }
     } else {
@@ -725,7 +810,7 @@ const TLOwnerDetailsEmployee = ({
     }
 
     // Map the owners data and trigger onSelect
-    const data = owners?.map(e => {
+    const data = owners?.map((e) => {
       return e;
     });
     onSelect(config?.key, data);
@@ -740,7 +825,7 @@ const TLOwnerDetailsEmployee = ({
       if (formData?.ownershipCategory?.code == "INDIVIDUAL.MULTIPLEOWNERS" && owners.length < 2) {
         setError("mulipleOwnerError", {
           type: "owner_missing",
-          message: `TL_ERROR_MULTIPLE_OWNER`
+          message: `TL_ERROR_MULTIPLE_OWNER`,
         });
       }
     }
@@ -750,14 +835,15 @@ const TLOwnerDetailsEmployee = ({
   useEffect(() => {
     if (formData?.tradeUnits?.length > 0 && !isRenewal) {
       let flag = true;
-      owners?.map(data => {
-        Object.keys(data)?.map(dta => {
+      owners?.map((data) => {
+        Object.keys(data)?.map((dta) => {
           if (dta != "key" && data[dta]) flag = false;
         });
       });
-      formData?.tradeUnits?.map(data => {
-        Object.keys(data)?.map(dta => {
-          if (dta != "key" && data[dta] != undefined && data[data] != "" && data[data] != null) {} else {
+      formData?.tradeUnits?.map((data) => {
+        Object.keys(data)?.map((dta) => {
+          if (dta != "key" && data[dta] != undefined && data[data] != "" && data[data] != null) {
+          } else {
             if (flag) setOwners([createOwnerDetails()]);
             flag = false;
           }
@@ -784,19 +870,25 @@ const TLOwnerDetailsEmployee = ({
     isSameAsPropertyOwner,
     previousLicenseDetails,
     setPreviousLicenseDetails,
-    genderTypeData
+    genderTypeData,
   };
   if (isEditScreen) {
     return <React.Fragment />;
   }
-  return <React.Fragment>
-      {owners?.map((owner, index) => <OwnerForm key={owner.key} index={index} owner={owner} {...commonProps} />)}
-      {formData?.ownershipCategory?.code === "INDIVIDUAL.MULTIPLEOWNERS" ? <div>
+  return (
+    <React.Fragment>
+      {owners?.map((owner, index) => (
+        <OwnerForm key={owner.key} index={index} owner={owner} {...commonProps} />
+      ))}
+      {formData?.ownershipCategory?.code === "INDIVIDUAL.MULTIPLEOWNERS" ? (
+        <div>
           <LinkButton label={t("TL_NEW_OWNER_DETAILS_ADD_OWN")} onClick={addNewOwner} className="tl-owner-details-employee-btn-red" />
           <CardLabelError className="tl-owner-details-employee-btn-text-sm-mt-neg">
             {t(formState.errors?.mulipleOwnerError?.message || "")}
           </CardLabelError>
-        </div> : null}
-    </React.Fragment>;
+        </div>
+      ) : null}
+    </React.Fragment>
+  );
 };
 export default TLOwnerDetailsEmployee;

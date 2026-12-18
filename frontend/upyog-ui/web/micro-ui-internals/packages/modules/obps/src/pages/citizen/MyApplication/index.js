@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Card, KeyNote, Loader, SubmitBar, Header } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, KeyNote, Loader, SubmitBar, Header } from "@djb25/digit-ui-react-components";
 import { Fragment } from "react";
-import { Link,  } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { getBPAFormData } from "../../../utils/index";
 
 const getServiceType = () => {
@@ -23,14 +23,21 @@ const MyApplication = () => {
   const userInfo = userInfoData?.value;
   const requestor = userInfo?.info?.mobileNumber;
 
-
-  const { data, isLoading, revalidate } = Digit.Hooks.obps.useBPAREGSearch(tenantId, {}, {mobileNumber: requestor}, {cacheTime : 0});
-  const { data: bpaData, isLoading: isBpaSearchLoading, revalidate: bpaRevalidate } = Digit.Hooks.obps.useBPASearch(tenantId, {
-    requestor,
-    mobileNumber: requestor,
-    limit: 50 - (data?.Licenses?.length ? Number(data?.Licenses?.length) : 0),
-    offset: 0,
-  }, {enabled: !isLoading ? true : false});
+  const { data, isLoading, revalidate } = Digit.Hooks.obps.useBPAREGSearch(tenantId, {}, { mobileNumber: requestor }, { cacheTime: 0 });
+  const {
+    data: bpaData,
+    isLoading: isBpaSearchLoading,
+    revalidate: bpaRevalidate,
+  } = Digit.Hooks.obps.useBPASearch(
+    tenantId,
+    {
+      requestor,
+      mobileNumber: requestor,
+      limit: 50 - (data?.Licenses?.length ? Number(data?.Licenses?.length) : 0),
+      offset: 0,
+    },
+    { enabled: !isLoading ? true : false },
+  );
   const { isMdmsLoading, data: mdmsData } = Digit.Hooks.obps.useMDMS(Digit.ULBService.getStateId(), "BPA", ["RiskTypeComputation"]);
 
   const getBPAREGFormData = (data) => {
@@ -41,7 +48,7 @@ const MyApplication = () => {
         `${license?.tradeLicenseDetail?.address?.doorNo ? `${license?.tradeLicenseDetail?.address?.doorNo}, ` : ""} ${
           license?.tradeLicenseDetail?.address?.street ? `${license?.tradeLicenseDetail?.address?.street}, ` : ""
         }${license?.tradeLicenseDetail?.address?.landmark ? `${license?.tradeLicenseDetail?.address?.landmark}, ` : ""}${t(
-          license?.tradeLicenseDetail?.address?.locality.code
+          license?.tradeLicenseDetail?.address?.locality.code,
         )}, ${t(license?.tradeLicenseDetail?.address?.city ? license?.tradeLicenseDetail?.address?.city.code : "")},${
           t(license?.tradeLicenseDetail?.address?.pincode) ? `${license.tradeLicenseDetail?.address?.pincode}` : " "
         }`,
@@ -176,9 +183,7 @@ const MyApplication = () => {
                       <span className="obps-card-id-label">{t("BPA_APPLICATION_NUMBER_LABEL")}</span>
                       <span className="obps-card-id-value">{application?.applicationNumber}</span>
                     </div>
-                    <span className={`obps-status-badge ${getStatusClass(status)}`}>
-                      {t(`WF_ARCHITECT_${status}`) || t(status)}
-                    </span>
+                    <span className={`obps-status-badge ${getStatusClass(status)}`}>{t(`WF_ARCHITECT_${status}`) || t(status)}</span>
                   </div>
 
                   <div className="obps-card-body">
@@ -191,17 +196,13 @@ const MyApplication = () => {
 
                     <div className="obps-card-field">
                       <span className="obps-field-label">{t("BPA_APPLICANT_NAME_LABEL")}</span>
-                      <span className="obps-field-value">
-                        {application?.tradeLicenseDetail?.owners?.[0]?.name || t("CS_NA")}
-                      </span>
+                      <span className="obps-field-value">{application?.tradeLicenseDetail?.owners?.[0]?.name || t("CS_NA")}</span>
                     </div>
 
                     {application?.tradeLicenseDetail?.tradeUnits?.[0]?.tradeType?.includes("ARCHITECT") && (
                       <div className="obps-card-field full-width">
                         <span className="obps-field-label">{t("BPA_COUNCIL_OF_ARCH_NO_LABEL")}</span>
-                        <span className="obps-field-value">
-                          {application?.tradeLicenseDetail?.additionalDetail?.counsilForArchNo || t("CS_NA")}
-                        </span>
+                        <span className="obps-field-value">{application?.tradeLicenseDetail?.additionalDetail?.counsilForArchNo || t("CS_NA")}</span>
                       </div>
                     )}
                   </div>
@@ -234,12 +235,9 @@ const MyApplication = () => {
               const isPreApproved = application?.additionalDetails?.isPreApproved
                 ? application?.additionalDetails?.isPreApproved
                 : application?.businessService === "BPA-PAP"
-                ? true
-                : false;
-              const slaValue =
-                typeof application?.sla === "string" && application?.sla?.includes("NA")
-                  ? t("CS_NA")
-                  : application?.sla;
+                  ? true
+                  : false;
+              const slaValue = typeof application?.sla === "string" && application?.sla?.includes("NA") ? t("CS_NA") : application?.sla;
 
               return (
                 <div key={index} className="obps-citizen-card">
@@ -249,18 +247,14 @@ const MyApplication = () => {
                       <span className="obps-card-id-label">{t("BPA_APPLICATION_NUMBER_LABEL")}</span>
                       <span className="obps-card-id-value">{application?.applicationNo}</span>
                     </div>
-                    <span className={`obps-status-badge ${getStatusClass(status)}`}>
-                      {t(`WF_BPA_${status}`) || t(status)}
-                    </span>
+                    <span className={`obps-status-badge ${getStatusClass(status)}`}>{t(`WF_BPA_${status}`) || t(status)}</span>
                   </div>
 
                   <div className="obps-card-body">
                     <div className="obps-card-field">
                       <span className="obps-field-label">{t("BPA_BASIC_DETAILS_APPLICATION_TYPE_LABEL")}</span>
                       <span className="obps-field-value">
-                        {application?.businessService !== "BPA_OC"
-                          ? t("WF_BPA_BUILDING_PLAN_SCRUTINY")
-                          : t("WF_BPA_BUILDING_OC_PLAN_SCRUTINY")}
+                        {application?.businessService !== "BPA_OC" ? t("WF_BPA_BUILDING_PLAN_SCRUTINY") : t("WF_BPA_BUILDING_OC_PLAN_SCRUTINY")}
                       </span>
                     </div>
 
@@ -298,11 +292,7 @@ const MyApplication = () => {
                             </button>
                           </Link>
                         ) : (
-                          <button
-                            type="button"
-                            className="obps-btn-complete"
-                            onClick={() => getBPAFormData(application, mdmsData, navigate, t)}
-                          >
+                          <button type="button" className="obps-btn-complete" onClick={() => getBPAFormData(application, mdmsData, navigate, t)}>
                             {t("BPA_COMP_WORKFLOW")}
                           </button>
                         )}
@@ -310,7 +300,11 @@ const MyApplication = () => {
                     )}
 
                     {application.status === "PENDINGPAYMENT" && (
-                      <Link to={{ pathname: `/upyog-ui/citizen/payment/collect/${application?.businessService}/${application?.applicationNumber || application?.applicationNo}` }}>
+                      <Link
+                        to={{
+                          pathname: `/upyog-ui/citizen/payment/collect/${application?.businessService}/${application?.applicationNumber || application?.applicationNo}`,
+                        }}
+                      >
                         <button type="button" className="obps-btn-pay-now">
                           {t("COMMON_MAKE_PAYMENT")}
                         </button>
@@ -333,7 +327,9 @@ const MyApplication = () => {
             </svg>
           </div>
           <h3 className="obps-empty-title">{t("BPA_NO_APPLICATION_PRESENT") || t("CS_NO_APPLICATIONS") || "No Applications Found"}</h3>
-          <p className="obps-empty-subtitle">{t("BPA_NO_APPLICATION_SUBTITLE") || "You haven't submitted any building permit or stakeholder applications yet."}</p>
+          <p className="obps-empty-subtitle">
+            {t("BPA_NO_APPLICATION_SUBTITLE") || "You haven't submitted any building permit or stakeholder applications yet."}
+          </p>
         </div>
       )}
 
@@ -350,7 +346,16 @@ const MyApplication = () => {
         </div>
         <Link to="/upyog-ui/citizen/obps/search/obps-application" className="obps-search-action-link">
           {t("BPA_CLICK_HERE_TO_SEARCH_LINK")}
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <polyline points="9 18 15 12 9 6" />
           </svg>
         </Link>

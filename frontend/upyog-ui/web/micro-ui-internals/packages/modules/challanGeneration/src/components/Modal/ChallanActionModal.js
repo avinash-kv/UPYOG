@@ -1,6 +1,5 @@
-import { Loader, Modal, FormComposer } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Modal, FormComposer } from "@djb25/digit-ui-react-components";
 import { useState, useEffect } from "react";
-
 
 /**
  * ActionModal component:
@@ -55,7 +54,7 @@ const ActionModal = ({ t, action, tenantId, closeModal, submitAction, applicatio
           configMCollectRejectApplication({
             t,
             action,
-          })
+          }),
         );
       default:
         break;

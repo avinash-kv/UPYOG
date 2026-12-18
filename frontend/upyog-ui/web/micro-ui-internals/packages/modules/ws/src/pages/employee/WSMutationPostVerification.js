@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Card, Header, TextInput, SubmitBar, Toast, Loader, PDFSvg } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Header, TextInput, SubmitBar, Toast, Loader, PDFSvg } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import WSFeeEstimation from "../../../../templates/ApplicationDetails/components/WSFeeEstimation";
 import ViewBreakup from "../../../../templates/ApplicationDetails/components/ViewBreakup";

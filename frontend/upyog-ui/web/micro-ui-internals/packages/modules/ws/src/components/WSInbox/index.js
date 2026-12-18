@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useReducer } from "react";
-import { InboxComposer, DropIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { InboxComposer, DropIcon } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import SearchFormFieldsComponents from "./SearchFormFieldsComponent";
 import FilterFormFieldsComponent from "./FilterFormFieldsComponent";

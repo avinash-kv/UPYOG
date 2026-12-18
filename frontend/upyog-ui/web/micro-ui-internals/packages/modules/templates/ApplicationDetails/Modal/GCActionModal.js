@@ -1,4 +1,4 @@
-import { Loader, Modal, FormComposer } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Modal, FormComposer } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { configGCApproverApplication } from "../config";
 
@@ -55,16 +55,14 @@ const GCActionModal = ({ t, action, tenantId, closeModal, submitAction, applicat
 
   useEffect(() => {
     if (action) {
-      setConfig(
-        configGCApproverApplication({ t, action, selectFile, uploadedFile, setUploadedFile, isUploading })
-      );
+      setConfig(configGCApproverApplication({ t, action, selectFile, uploadedFile, setUploadedFile, isUploading }));
     }
   }, [action, uploadedFile, isUploading]);
 
   function submit(data) {
-    const workflowAction=action?.action;
-    const workflowComment=data?.comments;
-    const isOnlyWorkflowCall=true;
+    const workflowAction = action?.action;
+    const workflowComment = data?.comments;
+    const isOnlyWorkflowCall = true;
     const workflow = {
       action: action?.action,
       comment: data?.comments,
@@ -107,15 +105,7 @@ const GCActionModal = ({ t, action, tenantId, closeModal, submitAction, applicat
       formId="modal-action"
     >
       {error && <p className="tmpl-gcaction-modal-required-asterisk">{error}</p>}
-      <FormComposer
-        config={config.form}
-        noBoxShadow
-        inline
-        childrenAtTheBottom
-        onSubmit={submit}
-        defaultValues={{}}
-        formId="modal-action"
-      />
+      <FormComposer config={config.form} noBoxShadow inline childrenAtTheBottom onSubmit={submit} defaultValues={{}} formId="modal-action" />
     </Modal>
   ) : (
     <Loader />

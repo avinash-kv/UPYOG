@@ -1,20 +1,12 @@
-import { CardLabel, CardLabelDesc, Dropdown, FormStep, UploadFile } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, CardLabelDesc, Dropdown, FormStep, UploadFile } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import Timeline from "../../components/TLTimeline";
 import { stringReplaceAll } from "../../utils";
 
-const TransferProof = ({
-  t,
-  config,
-  onSelect,
-  userType,
-  formData
-}) => {
+const TransferProof = ({ t, config, onSelect, userType, formData }) => {
   //let index = window.location.href.charAt(window.location.href.length - 1);
-  const {
-    pathname: url
-  } = useLocation();
+  const { pathname: url } = useLocation();
   const isMutation = url.includes("property-mutation");
   let index = window.location.href.split("/").pop();
   const [uploadedFile, setUploadedFile] = useState(formData?.[config.key]?.fileStoreId || null);
@@ -25,14 +17,12 @@ const TransferProof = ({
   let dropdownData = [];
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
-  const {
-    data: Documentsob
-  } = Digit.Hooks.pt.useMDMS(stateId, "PropertyTax", "MutationDocuments");
+  const { data: Documentsob } = Digit.Hooks.pt.useMDMS(stateId, "PropertyTax", "MutationDocuments");
   const docs = Documentsob?.PropertyTax?.MutationDocuments;
-  const transferReason = Array.isArray(docs) && docs.filter(doc => doc.code.includes("OWNER.TRANSFERREASONDOCUMENT"));
+  const transferReason = Array.isArray(docs) && docs.filter((doc) => doc.code.includes("OWNER.TRANSFERREASONDOCUMENT"));
   if (transferReason.length > 0) {
-    dropdownData = transferReason[0]?.dropdownData.filter(e => e.code.includes(formData?.additionalDetails?.reasonForTransfer?.code));
-    dropdownData.forEach(data => {
+    dropdownData = transferReason[0]?.dropdownData.filter((e) => e.code.includes(formData?.additionalDetails?.reasonForTransfer?.code));
+    dropdownData.forEach((data) => {
       data.i18nKey = stringReplaceAll(data.code, ".", "_");
     });
   }
@@ -43,7 +33,7 @@ const TransferProof = ({
     let fileStoreId = uploadedFile;
     let fileDetails = {
       fileStoreId,
-      documentType: dropdownValue
+      documentType: dropdownValue,
     };
     onSelect(config.key, fileDetails, "", index);
   };
@@ -65,24 +55,42 @@ const TransferProof = ({
             } else {
               setError(t("PT_FILE_UPLOAD_ERROR"));
             }
-          } catch (err) { }
+          } catch (err) {}
         }
       }
     })();
   }, [file]);
-  return <React.Fragment>
-    <Timeline currentStep={3} flow="PT_MUTATE" />
-    <FormStep config={config} onSelect={handleSubmit} onSkip={onSkip} t={t} isDisabled={!uploadedFile || !dropdownValue || error}>
-      <CardLabelDesc>{t(`PT_UPLOAD_RESTRICTIONS_TYPES`)}</CardLabelDesc>
-      <CardLabelDesc>{t(`PT_UPLOAD_RESTRICTIONS_SIZE`)}</CardLabelDesc>
-      <CardLabel>{`${t("PT_CATEGORY_DOCUMENT_TYPE")}`}</CardLabel>
-      <Dropdown t={t} isMandatory={false} option={dropdownData} selected={dropdownValue} optionKey="i18nKey" select={setTypeOfDropdownValue} placeholder={t(`PT_MUTATION_SELECT_DOC_LABEL`)} />
-      <UploadFile id={"ptm-doc"} extraStyleName={"propertyCreate"} accept=".jpg,.png,.pdf" onUpload={selectfile} onDelete={() => {
-        setUploadedFile(null);
-      }} message={uploadedFile ? `1 ${t(`PT_ACTION_FILEUPLOADED`)}` : t(`PT_ACTION_NO_FILEUPLOADED`)} error={error} />
-      {error ? <div className="pt-transfer-reason-document-full-width-title-md">{error}</div> : ""}
-      <div className="pt-transfer-reason-document-full-width"></div>
-    </FormStep>
-  </React.Fragment>;
+  return (
+    <React.Fragment>
+      <Timeline currentStep={3} flow="PT_MUTATE" />
+      <FormStep config={config} onSelect={handleSubmit} onSkip={onSkip} t={t} isDisabled={!uploadedFile || !dropdownValue || error}>
+        <CardLabelDesc>{t(`PT_UPLOAD_RESTRICTIONS_TYPES`)}</CardLabelDesc>
+        <CardLabelDesc>{t(`PT_UPLOAD_RESTRICTIONS_SIZE`)}</CardLabelDesc>
+        <CardLabel>{`${t("PT_CATEGORY_DOCUMENT_TYPE")}`}</CardLabel>
+        <Dropdown
+          t={t}
+          isMandatory={false}
+          option={dropdownData}
+          selected={dropdownValue}
+          optionKey="i18nKey"
+          select={setTypeOfDropdownValue}
+          placeholder={t(`PT_MUTATION_SELECT_DOC_LABEL`)}
+        />
+        <UploadFile
+          id={"ptm-doc"}
+          extraStyleName={"propertyCreate"}
+          accept=".jpg,.png,.pdf"
+          onUpload={selectfile}
+          onDelete={() => {
+            setUploadedFile(null);
+          }}
+          message={uploadedFile ? `1 ${t(`PT_ACTION_FILEUPLOADED`)}` : t(`PT_ACTION_NO_FILEUPLOADED`)}
+          error={error}
+        />
+        {error ? <div className="pt-transfer-reason-document-full-width-title-md">{error}</div> : ""}
+        <div className="pt-transfer-reason-document-full-width"></div>
+      </FormStep>
+    </React.Fragment>
+  );
 };
 export default TransferProof;

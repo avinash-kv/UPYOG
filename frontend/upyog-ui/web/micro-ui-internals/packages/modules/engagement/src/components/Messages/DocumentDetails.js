@@ -1,12 +1,11 @@
-import { Header, ActionBar, SubmitBar, PDFSvg, Menu, GenericFileIcon, Loader } from "@nudmcdgnpm/digit-ui-react-components";
-import React, { useState } from 'react'
-import { useTranslation } from 'react-i18next';
+import { Header, ActionBar, SubmitBar, PDFSvg, Menu, GenericFileIcon, Loader } from "@djb25/digit-ui-react-components";
+import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import Confirmation from '../Modal/Confirmation';
+import Confirmation from "../Modal/Confirmation";
 import { format } from "date-fns";
-import { openUploadedDocument } from '../../utils';
-
+import { openUploadedDocument } from "../../utils";
 
 const renderMultipleDocuments = (documents) => {
   let isMobile = window.Digit.Utils.browser.isMobile();
@@ -20,18 +19,17 @@ const renderMultipleDocuments = (documents) => {
             <span className="cell-text">{fileName?.split(10)}</span>
           </div>
         </div>
-      ))
-      }
+      ))}
     </div>
-  )
-}
+  );
+};
 
-const Actions = ['EDIT', 'DELETE']
+const Actions = ["EDIT", "DELETE"];
 const getUlbName = (tenantId) => {
-  let ulbName = tenantId?.split('.')[1];
+  let ulbName = tenantId?.split(".")[1];
   ulbName = `${ulbName?.[0]?.toUpperCase()}${ulbName?.slice(1)} `;
   return ulbName;
-}
+};
 const DocumentDetails = () => {
   let isMobile = window.Digit.Utils.browser.isMobile();
   const { id } = useParams();
@@ -47,7 +45,7 @@ const DocumentDetails = () => {
   function onActionSelect(action) {
     // setSelectedAction(action);
     if (action === "EDIT") {
-      navigate(`/upyog-ui/employee/engagement/messages/inbox/edit/${id}`)
+      navigate(`/upyog-ui/employee/engagement/messages/inbox/edit/${id}`);
     }
     if (action === "DELETE") {
       setShowModal(true);
@@ -56,7 +54,7 @@ const DocumentDetails = () => {
   }
 
   const handleDelete = () => {
-    const finalData = (({ uploadedFilesData, ...ogData }) => ogData)(data?.applicationData)
+    const finalData = (({ uploadedFilesData, ...ogData }) => ogData)(data?.applicationData);
     const details = {
       events: [
         {
@@ -72,59 +70,72 @@ const DocumentDetails = () => {
       },
       onError: (error) => {
         navigate("/upyog-ui/employee/engagement/messages/response?delete=true", { state: { isSuccess: false, error } });
-      }
+      },
     });
   };
 
   function onModalCancel() {
-    setShowModal(false)
+    setShowModal(false);
   }
 
   if (isLoading || updateEventMutation.isPending) {
-    return <Loader />
+    return <Loader />;
   }
 
   return (
     <div>
-      {showModal ? <Confirmation
-        t={t}
-        heading={'CONFIRM_DELETE_PUB_BRCST'}
-        docName={data?.applicationData?.name}
-        closeModal={() => setShowModal(!showModal)}
-        actionCancelLabel={'CS_COMMON_CANCEL'}
-        actionCancelOnSubmit={onModalCancel}
-        actionSaveLabel={'ES_COMMON_Y_DEL'}
-        actionSaveOnSubmit={handleDelete}
-      />
-
-        : null}
+      {showModal ? (
+        <Confirmation
+          t={t}
+          heading={"CONFIRM_DELETE_PUB_BRCST"}
+          docName={data?.applicationData?.name}
+          closeModal={() => setShowModal(!showModal)}
+          actionCancelLabel={"CS_COMMON_CANCEL"}
+          actionCancelOnSubmit={onModalCancel}
+          actionSaveLabel={"ES_COMMON_Y_DEL"}
+          actionSaveOnSubmit={handleDelete}
+        />
+      ) : null}
       <Header>{t(`CS_HEADER_PUBLIC_BRDCST`)}</Header>
 
       <div className="notice_and_circular_main gap-ten">
         <div className="documentDetails_wrapper">
-          <div className="documentDetails_row_items"><p className="documentDetails_title">{`${t("EVENTS_ULB_LABEL")}:`}</p> <p>{getUlbName(data?.tenantId)}</p> </div>
-          <div className="documentDetails_row_items"><p className="documentDetails_title">{`${t("PUBLIC_BRDCST_TITLE_LABEL")}:`}</p> <p>{data?.applicationData?.name}</p> </div>
-          <div className="documentDetails_row_items"><p className="documentDetails_title">{`${t("EVENTS_COMMENTS_LABEL")}:`}</p> <p className="documentDetails__description">{data?.applicationData?.description?.length ? data?.applicationData?.description : 'NA'}</p> </div>
-          <div className="documentDetails_row_items"><p className="documentDetails_title">{`${t("EVENTS_FROM_DATE_LABEL")}:`}</p> <p>{data?.applicationData?.eventDetails?.fromDate ? format(new Date(data?.applicationData?.eventDetails?.fromDate), 'dd/MM/yyyy') : null}</p> </div>
-          <div className="documentDetails_row_items"><p className="documentDetails_title">{`${t("EVENTS_TO_DATE_LABEL")}:`}</p> <p>{data?.applicationData?.eventDetails?.toDate ? format(new Date(data?.applicationData?.eventDetails?.toDate), 'dd/MM/yyyy') : null}</p> </div>
-          <span className="documentDetails_subheader">{`${t('CS_COMMON_DOCUMENTS')}`}</span>
+          <div className="documentDetails_row_items">
+            <p className="documentDetails_title">{`${t("EVENTS_ULB_LABEL")}:`}</p> <p>{getUlbName(data?.tenantId)}</p>{" "}
+          </div>
+          <div className="documentDetails_row_items">
+            <p className="documentDetails_title">{`${t("PUBLIC_BRDCST_TITLE_LABEL")}:`}</p> <p>{data?.applicationData?.name}</p>{" "}
+          </div>
+          <div className="documentDetails_row_items">
+            <p className="documentDetails_title">{`${t("EVENTS_COMMENTS_LABEL")}:`}</p>{" "}
+            <p className="documentDetails__description">
+              {data?.applicationData?.description?.length ? data?.applicationData?.description : "NA"}
+            </p>{" "}
+          </div>
+          <div className="documentDetails_row_items">
+            <p className="documentDetails_title">{`${t("EVENTS_FROM_DATE_LABEL")}:`}</p>{" "}
+            <p>
+              {data?.applicationData?.eventDetails?.fromDate ? format(new Date(data?.applicationData?.eventDetails?.fromDate), "dd/MM/yyyy") : null}
+            </p>{" "}
+          </div>
+          <div className="documentDetails_row_items">
+            <p className="documentDetails_title">{`${t("EVENTS_TO_DATE_LABEL")}:`}</p>{" "}
+            <p>
+              {data?.applicationData?.eventDetails?.toDate ? format(new Date(data?.applicationData?.eventDetails?.toDate), "dd/MM/yyyy") : null}
+            </p>{" "}
+          </div>
+          <span className="documentDetails_subheader">{`${t("CS_COMMON_DOCUMENTS")}`}</span>
           {data?.applicationData?.eventDetails?.documents?.length ? renderMultipleDocuments(data?.applicationData?.eventDetails?.documents) : "NA"}
         </div>
       </div>
       <ActionBar>
         {displayMenu ? (
-          <Menu
-            className={isMobile ? "width-full" : "width-240"}
-            localeKeyPrefix={"ES_CE"}
-            options={Actions}
-            t={t}
-            onSelect={onActionSelect}
-          />
+          <Menu className={isMobile ? "width-full" : "width-240"} localeKeyPrefix={"ES_CE"} options={Actions} t={t} onSelect={onActionSelect} />
         ) : null}
         <SubmitBar label={t("ES_COMMON_TAKE_ACTION")} onSubmit={() => setDisplayMenu(!displayMenu)} />
       </ActionBar>
     </div>
-  )
-}
+  );
+};
 
 export default DocumentDetails;

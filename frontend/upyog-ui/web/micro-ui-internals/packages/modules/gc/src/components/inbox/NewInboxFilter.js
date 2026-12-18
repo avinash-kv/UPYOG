@@ -1,15 +1,15 @@
 import React, { useState } from "react";
-import { RemoveableTag, CloseSvg, Localities, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { RemoveableTag, CloseSvg, Localities, SubmitBar } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import Status from "./Status";
 
 /**
  * Filter Component (NewInboxFilter)
- * 
+ *
  * Renders a filter sidebar for the GC inbox with locality selection and status checkboxes.
  * Allows users to filter applications by locality (boundary-based) and application status.
  * Supports both desktop and mobile view modes with apply/clear actions.
- * 
+ *
  * Props:
  * - `searchParams`: Current search/filter parameters
  * - `onFilterChange`: Callback invoked when filters are applied

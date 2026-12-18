@@ -2,7 +2,7 @@
  * Fetches required document definitions from MDMS (FireNoc.Documents) and displays
  * the mandatory documents and acceptable file formats (PDF, JPG, PNG) to the applicant.
  */
-import { Card, CardHeader, CardSubHeader, CardText, SubmitBar, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, CardHeader, CardSubHeader, CardText, SubmitBar, Loader } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { stringReplaceAll } from "../utils";
 
@@ -18,16 +18,11 @@ const NOCServiceDoc = ({ t, config, onSelect, userType, formData }) => {
     Digit.SessionStorage.del("NOC_SUCCESSFUL_APPLICATION");
   }, []);
 
-  const { isLoading, data: docs } = Digit.Hooks.useCustomMDMS(
-    stateId,
-    "FireNoc",
-    [{ name: "Documents" }],
-    {
-      select: (data) => {
-        return data?.FireNoc?.Documents || [];
-      },
-    }
-  );
+  const { isLoading, data: docs } = Digit.Hooks.useCustomMDMS(stateId, "FireNoc", [{ name: "Documents" }], {
+    select: (data) => {
+      return data?.FireNoc?.Documents || [];
+    },
+  });
 
   return (
     <React.Fragment>
@@ -43,19 +38,19 @@ const NOCServiceDoc = ({ t, config, onSelect, userType, formData }) => {
                   <CardSubHeader>
                     {index + 1}. {t(stringReplaceAll(code, ".", "_"))}
                   </CardSubHeader>
-                  <CardText className="primaryColor">
-                    {t(description || "NOC_DOC_REQ_SUBTEXT")}
-                  </CardText>
-                  {dropdownData && dropdownData.map((dropdownItem, dropdownIndex) => (
-                    <CardText className="primaryColor" key={dropdownIndex}>
-                      {`${dropdownIndex + 1}`}. {t(stringReplaceAll(dropdownItem?.code, ".", "_"))}
-                    </CardText>
-                  ))}
-                  {options && options.map((option, optionIndex) => (
-                    <CardText className="primaryColor" key={optionIndex}>
-                      {`${optionIndex + 1}`}. {t(stringReplaceAll(option?.code, ".", "_"))}
-                    </CardText>
-                  ))}
+                  <CardText className="primaryColor">{t(description || "NOC_DOC_REQ_SUBTEXT")}</CardText>
+                  {dropdownData &&
+                    dropdownData.map((dropdownItem, dropdownIndex) => (
+                      <CardText className="primaryColor" key={dropdownIndex}>
+                        {`${dropdownIndex + 1}`}. {t(stringReplaceAll(dropdownItem?.code, ".", "_"))}
+                      </CardText>
+                    ))}
+                  {options &&
+                    options.map((option, optionIndex) => (
+                      <CardText className="primaryColor" key={optionIndex}>
+                        {`${optionIndex + 1}`}. {t(stringReplaceAll(option?.code, ".", "_"))}
+                      </CardText>
+                    ))}
                 </div>
               ))
             : null}

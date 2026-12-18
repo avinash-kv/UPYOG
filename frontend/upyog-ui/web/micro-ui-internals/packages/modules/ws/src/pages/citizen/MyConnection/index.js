@@ -1,4 +1,4 @@
-import { Header, Loader, Table, SearchForm, SearchField, TextInput, Dropdown, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, Loader, Table, SearchForm, SearchField, TextInput, Dropdown, SubmitBar } from "@djb25/digit-ui-react-components";
 import React, { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";

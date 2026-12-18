@@ -1,4 +1,4 @@
-import { Banner, Card, LinkButton, Loader, Row, StatusTable } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, LinkButton, Loader, Row, StatusTable } from "@djb25/digit-ui-react-components";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";

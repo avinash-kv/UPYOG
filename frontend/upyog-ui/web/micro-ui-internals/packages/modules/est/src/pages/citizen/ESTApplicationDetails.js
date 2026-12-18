@@ -1,28 +1,15 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useParams } from "react-router-dom";
-import {
-  DynamicCheckPage,
-  Header,
-  Loader,
-  MultiLink,
-  formatCheckPageDate,
-  mergeRouteConfig,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { DynamicCheckPage, Header, Loader, MultiLink, formatCheckPageDate, mergeRouteConfig } from "@djb25/digit-ui-react-components";
 import estateAllotmentFormOverrides from "../../config/Create/estateAllotmentFormOverrides";
 import { EST_CHECK_FLOWS } from "../../config/estCheckPageConfig";
 import { checkForNA, ESTDocumnetPreview, downloadESTAcknowledgement, downloadESTReceipt } from "../../utils";
 import { buildAllotmentAckFormValues } from "../../utils/acknowledgementUtils";
-import {
-  buildAllotmentAssetDisplay,
-  resolveAllotmentAsset,
-} from "../../utils/estMdmsUtils";
+import { buildAllotmentAssetDisplay, resolveAllotmentAsset } from "../../utils/estMdmsUtils";
 import styles from "../../styles/ESTApplicationDetails.module.scss";
 
-const getAllotmentNo = (item = {}) =>
-  String(
-    item?.allotmentNo ?? item?.additionalDetails?.allotmentNo ?? ""
-  ).trim();
+const getAllotmentNo = (item = {}) => String(item?.allotmentNo ?? item?.additionalDetails?.allotmentNo ?? "").trim();
 
 const ALLOTMENT_NUMBER_FIELD = {
   order: -1,
@@ -52,11 +39,7 @@ const ESTApplicationDetails = () => {
   const { assetNo, tenantId: tenantIdParam } = useParams();
   const decodedId = decodeURIComponent(assetNo || "");
 
-  const passedAllotment =
-    location?.state?.allotmentData ||
-    (location?.state?.applicationData?.allotmentNo
-      ? location.state.applicationData
-      : null);
+  const passedAllotment = location?.state?.allotmentData || (location?.state?.applicationData?.allotmentNo ? location.state.applicationData : null);
   const passedAsset = location?.state?.applicationData || null;
 
   const tenantId =
@@ -76,7 +59,7 @@ const ESTApplicationDetails = () => {
     [{ name: "AssignAssetConfig" }],
     {
       select: (data) => data?.Estate?.AssignAssetConfig,
-    }
+    },
   );
 
   useEffect(() => {
@@ -89,11 +72,7 @@ const ESTApplicationDetails = () => {
         let nextAsset = null;
         const isAllotmentNo = /^EST-AL-/i.test(decodedId);
         const passedMatches =
-          passedAllotment &&
-          (getAllotmentNo(passedAllotment) === decodedId ||
-            !getAllotmentNo(passedAllotment))
-            ? passedAllotment
-            : null;
+          passedAllotment && (getAllotmentNo(passedAllotment) === decodedId || !getAllotmentNo(passedAllotment)) ? passedAllotment : null;
 
         // Citizen View Summary: always search by allotmentNo
         // POST /estate-management/estate/allotment/v1/_search
@@ -113,11 +92,8 @@ const ESTApplicationDetails = () => {
               (passedMatches
                 ? list.find(
                     (item) =>
-                      (item?.allotmentId &&
-                        item.allotmentId === passedMatches.allotmentId) ||
-                      (item?.assetNo &&
-                        item.assetNo ===
-                          (passedMatches.assetNo || passedMatches.estateNo))
+                      (item?.allotmentId && item.allotmentId === passedMatches.allotmentId) ||
+                      (item?.assetNo && item.assetNo === (passedMatches.assetNo || passedMatches.estateNo)),
                   )
                 : null) ||
               (list.length === 1 ? list[0] : null);
@@ -127,18 +103,10 @@ const ESTApplicationDetails = () => {
               nextAllotment = {
                 ...(passedMatches || {}),
                 ...fromApi,
-                allotmentNo:
-                  getAllotmentNo(fromApi) ||
-                  getAllotmentNo(passedMatches) ||
-                  decodedId,
+                allotmentNo: getAllotmentNo(fromApi) || getAllotmentNo(passedMatches) || decodedId,
               };
               // Allotment _search embeds asset — never call asset/_search here.
-              nextAsset =
-                fromApi.asset ||
-                fromApi.Asset ||
-                passedMatches?.asset ||
-                passedMatches?.Asset ||
-                null;
+              nextAsset = fromApi.asset || fromApi.Asset || passedMatches?.asset || passedMatches?.Asset || null;
             }
           } catch (err) {
             console.warn("EST application details: allotment search failed", err);
@@ -149,16 +117,11 @@ const ESTApplicationDetails = () => {
               ...passedMatches,
               allotmentNo: getAllotmentNo(passedMatches) || decodedId,
             };
-            nextAsset =
-              passedMatches.asset || passedMatches.Asset || null;
+            nextAsset = passedMatches.asset || passedMatches.Asset || null;
           }
         } else if (decodedId) {
           // Legacy employee flow: URL id is estateNo / assetNo.
-          const estateNo =
-            passedAsset?.estateNo ||
-            passedAsset?.assetNo ||
-            decodedId ||
-            "";
+          const estateNo = passedAsset?.estateNo || passedAsset?.assetNo || decodedId || "";
 
           if (estateNo) {
             try {
@@ -195,11 +158,7 @@ const ESTApplicationDetails = () => {
           // Prefer asset/_search; fall back to navigation state. Keep refAssetNo.
           if (!nextAsset && passedAsset) {
             nextAsset = passedAsset;
-          } else if (
-            nextAsset &&
-            !nextAsset.refAssetNo &&
-            (passedAsset?.refAssetNo || passedAsset?.assetRef)
-          ) {
+          } else if (nextAsset && !nextAsset.refAssetNo && (passedAsset?.refAssetNo || passedAsset?.assetRef)) {
             nextAsset = {
               ...nextAsset,
               refAssetNo: passedAsset.refAssetNo || passedAsset.assetRef,
@@ -213,11 +172,7 @@ const ESTApplicationDetails = () => {
 
         // Allotment _search embeds asset on the row — use it (no asset/_search).
         if (!nextAsset && nextAllotment) {
-          nextAsset =
-            nextAllotment.asset ||
-            nextAllotment.Asset ||
-            passedMatches?.asset ||
-            null;
+          nextAsset = nextAllotment.asset || nextAllotment.Asset || passedMatches?.asset || null;
         }
 
         if (mounted) {
@@ -244,13 +199,10 @@ const ESTApplicationDetails = () => {
   const routeConfig = useMemo(() => {
     const steps = Array.isArray(assignAssetMdms) ? assignAssetMdms : [];
     const body = steps[0]?.body || [];
-    const mdmsStep =
-      body.find((s) => s.key === "Allotments" || s.route === "assign-assets") || {};
+    const mdmsStep = body.find((s) => s.key === "Allotments" || s.route === "assign-assets") || {};
     const merged = mergeRouteConfig(mdmsStep, estateAllotmentFormOverrides);
     const form = Array.isArray(merged.form) ? [...merged.form] : [];
-    const hasAllotmentNo = form.some(
-      (f) => f.key === "EST_ALLOTMENT_NUMBER" || f.field?.name === "allotmentNo"
-    );
+    const hasAllotmentNo = form.some((f) => f.key === "EST_ALLOTMENT_NUMBER" || f.field?.name === "allotmentNo");
     if (!hasAllotmentNo) {
       form.unshift(ALLOTMENT_NUMBER_FIELD);
     }
@@ -261,11 +213,7 @@ const ESTApplicationDetails = () => {
 
   const sessionValue = useMemo(() => {
     const resolvedAsset = resolveAllotmentAsset(asset, allotment || {});
-    const formValues = buildAllotmentAckFormValues(
-      allotment || {},
-      resolvedAsset,
-      routeConfig
-    );
+    const formValues = buildAllotmentAckFormValues(allotment || {}, resolvedAsset, routeConfig);
     if (!formValues.allotmentNo && /^EST-AL-/i.test(decodedId)) {
       formValues.allotmentNo = decodedId;
     }
@@ -302,7 +250,7 @@ const ESTApplicationDetails = () => {
       consumerCodes: allotmentNo,
       isEmployee,
     },
-    { enabled: !!allotmentNo }
+    { enabled: !!allotmentNo },
   );
 
   // Populates download actions for the multi-link button (Acknowledgement & Fee Receipt)
@@ -320,7 +268,7 @@ const ESTApplicationDetails = () => {
               routeConfigs: { Allotments: routeConfig },
             },
             tenants,
-            t
+            t,
           ),
       });
     }
@@ -352,49 +300,33 @@ const ESTApplicationDetails = () => {
             : `cardHeaderWithOptions ${styles["estAppDetails__header-citizen"]}`
         }
       >
-        <Header className={styles["estAppDetails__title"]}>
-          {t("EST_APPLICATION_DETAILS")}
-        </Header>
-        <div
-          className={
-            isEmployee
-              ? styles["estAppDetails__multilink-employee"]
-              : styles["estAppDetails__multilink-citizen"]
-          }
-        >
+        <Header className={styles["estAppDetails__title"]}>{t("EST_APPLICATION_DETAILS")}</Header>
+        <div className={isEmployee ? styles["estAppDetails__multilink-employee"] : styles["estAppDetails__multilink-citizen"]}>
           {downloadOptions && downloadOptions.length > 0 && (
             <MultiLink
-              className={
-                isEmployee
-                  ? "multilinkWrapper employee-mulitlink-main-div"
-                  : "multilinkWrapper"
-              }
+              className={isEmployee ? "multilinkWrapper employee-mulitlink-main-div" : "multilinkWrapper"}
               onHeadClick={() => setShowOptions(!showOptions)}
               displayOptions={showOptions}
               options={downloadOptions}
-              downloadBtnClassName={
-                isEmployee ? "employee-download-btn-className" : undefined
-              }
-              optionsClassName={
-                isEmployee ? "employee-options-btn-className" : undefined
-              }
+              downloadBtnClassName={isEmployee ? "employee-download-btn-className" : undefined}
+              optionsClassName={isEmployee ? "employee-options-btn-className" : undefined}
             />
           )}
         </div>
       </div>
-    <DynamicCheckPage
-      routeConfig={routeConfig}
-      config={{ key: flow.stepKey }}
-      value={sessionValue}
-      extraData={extraData}
-      summaryHeaderCode="EST_APPLICATION_DETAILS"
-      defaultSectionHeaderCode={flow.defaultSectionHeaderCode || "EST_ASSET_DETAILS"}
-      t={t}
-      formatDate={formatCheckPageDate}
-      checkNA={checkForNA}
-      DocumentPreview={ESTDocumnetPreview}
-      viewOnly
-    />
+      <DynamicCheckPage
+        routeConfig={routeConfig}
+        config={{ key: flow.stepKey }}
+        value={sessionValue}
+        extraData={extraData}
+        summaryHeaderCode="EST_APPLICATION_DETAILS"
+        defaultSectionHeaderCode={flow.defaultSectionHeaderCode || "EST_ASSET_DETAILS"}
+        t={t}
+        formatDate={formatCheckPageDate}
+        checkNA={checkForNA}
+        DocumentPreview={ESTDocumnetPreview}
+        viewOnly
+      />
     </div>
   );
 };

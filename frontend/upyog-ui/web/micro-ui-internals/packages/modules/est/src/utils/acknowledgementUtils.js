@@ -8,15 +8,11 @@ import {
   rehydrateBillingCycleOption,
   resolveFieldLabelKey,
   resolveSummaryFieldValue,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import estateAllotmentFormOverrides from "../config/Create/estateAllotmentFormOverrides";
 import { normalizeAllotmentFlatData } from "./allotmentFormUtils";
 import { filterEmpty, formatDate, formatDurationWithMonths, checkForNA } from "./index";
-import {
-  buildAllotmentAssetDisplay,
-  getFileReferenceNumber,
-  resolveAllotmentAsset,
-} from "./estMdmsUtils";
+import { buildAllotmentAssetDisplay, getFileReferenceNumber, resolveAllotmentAsset } from "./estMdmsUtils";
 
 const isEmptyAckValue = (value, t) => {
   if (value === undefined || value === null || value === "") return true;
@@ -26,13 +22,7 @@ const isEmptyAckValue = (value, t) => {
 
 /** Pull asset + allotment rows from acknowledgement payload shapes. */
 export const resolveAllotmentAckContext = (application = {}) => {
-  const {
-    Assets = [],
-    Allotments = [],
-    assetData,
-    Assetdata,
-    AssignAssetsData,
-  } = application;
+  const { Assets = [], Allotments = [], assetData, Assetdata, AssignAssetsData } = application;
 
   // Prefer session assetData (registered asset), then Assets[0] from ack merge.
   const asset =
@@ -44,23 +34,15 @@ export const resolveAllotmentAckContext = (application = {}) => {
     application?.asset ||
     {};
 
-  const allotment =
-    Allotments[0] ||
-    AssignAssetsData?.AllotmentData ||
-    application?.allotment ||
-    {};
+  const allotment = Allotments[0] || AssignAssetsData?.AllotmentData || application?.allotment || {};
 
-  const routeConfig = mergeRouteConfig(
-    application?.routeConfigs?.Allotments || {},
-    estateAllotmentFormOverrides
-  );
+  const routeConfig = mergeRouteConfig(application?.routeConfigs?.Allotments || {}, estateAllotmentFormOverrides);
 
   return { asset, allotment, routeConfig };
 };
 
 /** extraData mirror for asset prefill fields (same idea as ESTDynamicCheckPage). */
-export const buildAllotmentAckExtraData = (asset = {}, allotment = {}, t = (k) => k) =>
-  buildAllotmentAssetDisplay(asset, allotment, t);
+export const buildAllotmentAckExtraData = (asset = {}, allotment = {}, t = (k) => k) => buildAllotmentAssetDisplay(asset, allotment, t);
 
 /** Normalize API/session allotment into form field names used by routeConfig. */
 export const buildAllotmentAckFormValues = (allotment = {}, asset = {}, routeConfig = {}) => {
@@ -73,9 +55,7 @@ export const buildAllotmentAckFormValues = (allotment = {}, asset = {}, routeCon
 
   const display = buildAllotmentAssetDisplay(asset, allotment);
   const resolvedAsset = resolveAllotmentAsset(asset, allotment);
-  const displayFields = Object.fromEntries(
-    Object.entries(display).filter(([, v]) => v !== undefined && v !== null && v !== "")
-  );
+  const displayFields = Object.fromEntries(Object.entries(display).filter(([, v]) => v !== undefined && v !== null && v !== ""));
 
   const base = {
     ...allotment,
@@ -86,27 +66,17 @@ export const buildAllotmentAckFormValues = (allotment = {}, asset = {}, routeCon
     emailId: allotment.emailId ?? allotment.email,
     rentRate: allotment.rentRate ?? allotment.rate,
     // Flatten nested Allotments[].asset into form field names used by MDMS.
-    buildingName:
-      display.buildingName ||
-      resolvedAsset.buildingName ||
-      resolvedAsset.assetName ||
-      "",
-    locality:
-      display.locality ||
-      display.localityDisplay ||
-      "",
+    buildingName: display.buildingName || resolvedAsset.buildingName || resolvedAsset.assetName || "",
+    locality: display.locality || display.localityDisplay || "",
     localityDisplay: display.localityDisplay || display.locality || "",
-    totalFloorArea:
-      display.totalFloorArea ?? resolvedAsset.totalFloorArea ?? "",
+    totalFloorArea: display.totalFloorArea ?? resolvedAsset.totalFloorArea ?? "",
     buildingFloor: display.buildingFloor ?? display.floor ?? "",
     floor: display.floor ?? display.buildingFloor ?? "",
     assetRate: display.assetRate ?? allotment.rentRate ?? resolvedAsset.rate ?? "",
     assetRefNumber: display.assetRefNumber || "",
     // fileReferenceNumber lives in additionalDetails — expose as form field only.
     fileReferenceNumber: getFileReferenceNumber(allotment, resolvedAsset),
-    citizenLetter: toFileValue(
-      allotment.citizenLetter ?? allotment.citizenRequestLetter
-    ),
+    citizenLetter: toFileValue(allotment.citizenLetter ?? allotment.citizenRequestLetter),
     allotmentLetter: toFileValue(allotment.allotmentLetter),
     signedDeed: toFileValue(allotment.signedDeed),
   };
@@ -120,10 +90,7 @@ export const buildAllotmentAckFormValues = (allotment = {}, asset = {}, routeCon
   return normalized;
 };
 
-const resolveAckFieldValue = (
-  fieldConfig,
-  { formValues, extraData, t, formatDateFn }
-) => {
+const resolveAckFieldValue = (fieldConfig, { formValues, extraData, t, formatDateFn }) => {
   const { field } = fieldConfig;
   if (!field) return "";
 
@@ -161,8 +128,7 @@ export const buildAckDetailsFromRouteConfig = ({
 
   const fromConfig = sections
     .map((section, index) => {
-      const headerCode =
-        section.headerCode || (index === 0 ? defaultAssetSectionCode : null);
+      const headerCode = section.headerCode || (index === 0 ? defaultAssetSectionCode : null);
 
       const values = filterEmpty(
         section.fields
@@ -179,7 +145,7 @@ export const buildAckDetailsFromRouteConfig = ({
               value,
             };
           })
-          .filter(Boolean)
+          .filter(Boolean),
       );
 
       if (!values.length || !headerCode) return null;
@@ -230,10 +196,8 @@ export const buildAckDetailsFromRouteConfig = ({
         if (!value || isEmptyAckValue(value, t)) return null;
         return { title: t(titleKey), value: String(value) };
       })
-      .filter(Boolean)
+      .filter(Boolean),
   );
 
-  return values.length
-    ? [{ title: t(defaultAssetSectionCode), asSectionHeader: true, values }]
-    : [];
+  return values.length ? [{ title: t(defaultAssetSectionCode), asSectionHeader: true, values }] : [];
 };

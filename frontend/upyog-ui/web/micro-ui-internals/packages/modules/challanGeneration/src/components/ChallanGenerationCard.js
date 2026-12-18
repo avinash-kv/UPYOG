@@ -1,4 +1,4 @@
-import { EmployeeModuleCard, PTIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { EmployeeModuleCard, PTIcon } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 
@@ -35,23 +35,21 @@ const ChallanGenerationCard = () => {
     kpis: [
       {
         count: isLoading ? "-" : data?.totalCount,
-        label: t("TOTAL_CHALLANS")
+        label: t("TOTAL_CHALLANS"),
       },
     ],
     links: [
       {
         label: t("UC_SEARCH_CHALLAN_LABEL"),
-        link: `/upyog-ui/employee/challangeneration/inbox`
+        link: `/upyog-ui/employee/challangeneration/inbox`,
       },
       {
         label: t("UC_GENERATE_NEW_CHALLAN"),
-        link: `/upyog-ui/employee/challangeneration/generate-challan`
+        link: `/upyog-ui/employee/challangeneration/generate-challan`,
       },
-    ]
-
-  }
-  return <EmployeeModuleCard {...propsForModuleCard} />
+    ],
+  };
+  return <EmployeeModuleCard {...propsForModuleCard} />;
 };
 
 export default ChallanGenerationCard;
-

@@ -11,21 +11,13 @@ import {
   MobileNumber,
   Dropdown,
   Localities,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 
 import { useTranslation } from "react-i18next";
 
 const fieldComponents = {
   mobileNumber: MobileNumber,
-  Dropdown: (props) => (
-    <Dropdown
-      selected={props.value}
-      select={props.onChange}
-      option={props.options}
-      optionKey="i18nKey"
-      t={props.t}
-    />
-  ),
+  Dropdown: (props) => <Dropdown selected={props.value} select={props.onChange} option={props.options} optionKey="i18nKey" t={props.t} />,
 };
 
 /*
@@ -42,19 +34,24 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
   });
   const tenantId = Digit.ULBService.getCitizenCurrentTenant(true) || Digit.ULBService.getCurrentTenantId();
 
-  const { data: venueLists } = Digit.Hooks.useEnabledMDMS(tenantId, "CHB", [{ name: "Venues" }],
-    {
-      select: (data) => {
-        const formattedData = data?.["CHB"]?.["Venues"]
-        return formattedData;
-      },
-    });
-
-  let venues = [];
-  venueLists && venueLists.map((venue) => {
-    venues.push({ i18nKey: `${venue.code}`, code: `${venue.code}`, value: `${venue.name}`, timeSlots: venue.timeSlot, parentMasterType: venue.parentMasterType });
+  const { data: venueLists } = Digit.Hooks.useEnabledMDMS(tenantId, "CHB", [{ name: "Venues" }], {
+    select: (data) => {
+      const formattedData = data?.["CHB"]?.["Venues"];
+      return formattedData;
+    },
   });
 
+  let venues = [];
+  venueLists &&
+    venueLists.map((venue) => {
+      venues.push({
+        i18nKey: `${venue.code}`,
+        code: `${venue.code}`,
+        value: `${venue.name}`,
+        timeSlots: venue.timeSlot,
+        parentMasterType: venue.parentMasterType,
+      });
+    });
 
   const form = watch();
 
@@ -69,7 +66,6 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
   };
 
   const mobileView = innerWidth <= 640;
-
 
   const onSubmitInput = (data) => {
     if (!data.mobileNumber) {
@@ -155,11 +151,7 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
                       )}
                     </span>
                     {formState?.dirtyFields?.[input.name] ? (
-                      <span
-                        className="inbox-search-form-error chb-search-top-spacing"
-                      >
-                        {formState?.errors?.[input.name]?.message}
-                      </span>
+                      <span className="inbox-search-form-error chb-search-top-spacing">{formState?.errors?.[input.name]?.message}</span>
                     ) : null}
                   </div>
                 ))}
@@ -187,10 +179,13 @@ const SearchApplication = ({ onSearch, type, onClose, searchFields, searchParams
         </div>
         {(type === "mobile" || mobileView) && (
           <ActionBar className="clear-search-container">
-            <button className="clear-search chb-chbdesktop-inbox-wrapper">
-              {clearAll(mobileView)}
-            </button>
-            <SubmitBar disabled={!!Object.keys(formState.errors).length} label={t("ES_COMMON_SEARCH")} className="chb-chbdesktop-inbox-wrapper" submit={true} />
+            <button className="clear-search chb-chbdesktop-inbox-wrapper">{clearAll(mobileView)}</button>
+            <SubmitBar
+              disabled={!!Object.keys(formState.errors).length}
+              label={t("ES_COMMON_SEARCH")}
+              className="chb-chbdesktop-inbox-wrapper"
+              submit={true}
+            />
           </ActionBar>
         )}
       </React.Fragment>

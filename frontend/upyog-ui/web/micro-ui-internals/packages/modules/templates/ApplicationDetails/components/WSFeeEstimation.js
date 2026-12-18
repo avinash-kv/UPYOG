@@ -12,7 +12,7 @@ import {
   TextInput,
   Toast,
   BreakLine,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import cloneDeep from "lodash/cloneDeep";
 import _ from "lodash";
 

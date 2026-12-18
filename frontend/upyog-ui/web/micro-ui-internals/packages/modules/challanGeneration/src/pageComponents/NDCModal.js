@@ -1,4 +1,4 @@
-import { Modal, FormComposer, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Modal, FormComposer, Toast } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { Loader } from "../components/Loader";
 
@@ -68,7 +68,7 @@ const NDCModal = ({ t, action, closeModal, submitAction, showErrorToast, errorOn
           selectFile,
           uploadedFile,
           setUploadedFile,
-        })
+        }),
       );
     }
   }, [action, uploadedFile]);
@@ -105,7 +105,7 @@ const NDCModal = ({ t, action, closeModal, submitAction, showErrorToast, errorOn
 
   return (
     <Modal
-       className="BPAemployeeCard bpa-workflow-modal-form"
+      className="BPAemployeeCard bpa-workflow-modal-form"
       headerBarMain={<Heading label={t(config.label.heading)} />}
       headerBarEnd={<CloseBtn onClick={closeModal} />}
       actionCancelLabel={t(config.label.cancel)}

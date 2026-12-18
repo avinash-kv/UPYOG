@@ -1,20 +1,20 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
-import React ,{Fragment}from "react";
+import { Loader } from "@djb25/digit-ui-react-components";
+import React, { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Route, useLocation,  Routes, Navigate } from "react-router-dom";
+import { Route, useLocation, Routes, Navigate } from "react-router-dom";
 import { citizenConfig } from "../../../config/Create/citizenconfig";
 import { data } from "jquery";
 import { CHBDataConvert } from "../../../utils";
 /**
  * CHBCreate Component
- * 
+ *
  * This component is responsible for rendering the citizen-facing "Create Application" workflow for the CHB module.
  * It manages the navigation between different steps of the application process and handles session storage for form data.
- * 
+ *
  * Props:
  * - `parentRoute`: The base route for the application workflow.
- * 
+ *
  * Hooks:
  * - `useQueryClient`: Provides access to the React Query client for managing cached data.
  * - `useRouteMatch`: Provides information about the current route.
@@ -22,7 +22,7 @@ import { CHBDataConvert } from "../../../utils";
  * - `useLocation`: Provides access to the current location object, including the `pathname`.
  * - `useHistory`: Provides navigation functionality within the application.
  * - `Digit.Hooks.useSessionStorage`: Custom hook to manage session storage for the application data.
- * 
+ *
  * Variables:
  * - `queryClient`: Instance of the React Query client for managing cached data.
  * - `match`: Object containing information about the current route.
@@ -36,23 +36,22 @@ import { CHBDataConvert } from "../../../utils";
  * - `clearParams`: Function to clear the session data.
  * - `commonFields`: Fetched MDMS configuration for common fields in the property tax module.
  * - `isLoading`: Boolean indicating whether the MDMS data is being loaded.
- * 
+ *
  * Functions:
  * - `goNext`: Handles navigation to the next step in the application workflow.
  *    - Determines the current step based on the `pathname`.
  *    - Handles special cases for multiple entries (e.g., "-1" or "-2").
  *    - Updates the route to the next step in the workflow.
- * 
+ *
  * Logic:
  * - Fetches MDMS configurations for common fields using the `useMDMS` hook.
  * - Manages session storage for the application data using the `useSessionStorage` hook.
  * - Dynamically determines the next step in the workflow based on the current route and application state.
- * 
+ *
  * Returns:
  * - A component that renders the "Create Application" workflow for citizens, with navigation between steps and session data management.
  */
 const CHBCreate = ({ parentRoute }) => {
-
   const queryClient = useQueryClient();
   const match = Digit.Hooks.useModuleBasePath();
   const { t } = useTranslation();
@@ -64,9 +63,6 @@ const CHBCreate = ({ parentRoute }) => {
   const tenantId = Digit.ULBService.getCitizenCurrentTenant(true) || Digit.ULBService.getCurrentTenantId();
   const mutation = Digit.Hooks.chb.useChbCreateAPI(tenantId);
   const goNext = (skipStep, index, isAddMultiple, key) => {
-
-    
-    
     let currentPath = pathname.split("/").pop(),
       lastchar = currentPath.charAt(currentPath.length - 1),
       isMultiple = false,
@@ -88,10 +84,8 @@ const CHBCreate = ({ parentRoute }) => {
       isMultiple = true;
     }
     // let { nextStep = {} } = config.find((routeObj) => routeObj.route === currentPath);
-    let { nextStep = {} } = config.find((routeObj) => routeObj.route === (currentPath || '0'));
+    let { nextStep = {} } = config.find((routeObj) => routeObj.route === (currentPath || "0"));
 
-
-    
     let redirectWithHistory = (to, state) => navigate(to, state != null ? { state } : undefined);
     if (skipStep) {
       redirectWithHistory = (to, state) => navigate(to, state != null ? { replace: true, state } : { replace: true });
@@ -104,24 +98,25 @@ const CHBCreate = ({ parentRoute }) => {
     }
     if (!isNaN(nextStep.split("/").pop())) {
       nextPage = `${nextStep}`;
-    }
-     else {
+    } else {
       nextPage = isMultiple && nextStep !== "map" ? `${nextStep}/${index}` : `${nextStep}`;
     }
 
     redirectWithHistory(nextPage);
   };
 
+  if (
+    params &&
+    Object.keys(params).length > 0 &&
+    window.location.href.includes("/searchvenue") &&
+    sessionStorage.getItem("docReqScreenByBack") !== "true"
+  ) {
+    clearParams();
+    queryClient.invalidateQueries("CHB_CREATE");
+  }
 
-  if(params && Object.keys(params).length>0 && window.location.href.includes("/searchvenue") && sessionStorage.getItem("docReqScreenByBack") !== "true")
-    {
-      clearParams();
-      queryClient.invalidateQueries("CHB_CREATE");
-    }
-
-    const handleSubmit = () => {
-
-    let formdata = CHBDataConvert(params);; 
+  const handleSubmit = () => {
+    let formdata = CHBDataConvert(params);
     formdata.venueBookingApplication.tenantId = tenantId;
     mutation.mutate(formdata, {
       onSuccess: () => {
@@ -161,14 +156,12 @@ const CHBCreate = ({ parentRoute }) => {
   commonFields.forEach((obj) => {
     config = config.concat(obj.body.filter((a) => !a.hideInCitizen));
   });
-  
+
   config.indexRoute = "searchvenue";
 
   const CheckPage = Digit?.ComponentRegistryService?.getComponent("CHBCheckPage");
   const CHBAcknowledgement = Digit?.ComponentRegistryService?.getComponent("CHBAcknowledgement");
 
-  
-  
   return (
     <Routes>
       {config.map((routeObj, index) => {

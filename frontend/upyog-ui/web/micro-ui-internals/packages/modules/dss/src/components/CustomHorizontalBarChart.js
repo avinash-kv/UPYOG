@@ -1,4 +1,4 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import React, { Fragment, useContext, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -112,11 +112,11 @@ const CustomHorizontalBarChart = ({
 
   const getVerticalWidth = (layout) => {
     if (window?.location.href.includes("dss/dashboard/pgr")) {
-      return layout === "vertical" ? 150 : 60 
+      return layout === "vertical" ? 150 : 60;
     } else {
-      return layout === "vertical" ? 120 : 60
+      return layout === "vertical" ? 120 : 60;
     }
-  }
+  };
 
   const bars = response?.responseData?.data?.map((bar) => bar?.headerName);
   return (
@@ -163,7 +163,7 @@ const CustomHorizontalBarChart = ({
               }}
               tickCount={10}
               tickFormatter={tickFormatter}
-              unit={id === "fssmCapacityUtilization"  || id === "fsmCapacityUtilization"? "%" : ""}
+              unit={id === "fssmCapacityUtilization" || id === "fsmCapacityUtilization" ? "%" : ""}
               width={getVerticalWidth(layout)}
             />
             <XAxis dataKey={xDataKey} type={xAxisType} tick={{ fontSize: "14px", fill: "#505A5F" }} tickCount={10} tickFormatter={tickFormatter} />

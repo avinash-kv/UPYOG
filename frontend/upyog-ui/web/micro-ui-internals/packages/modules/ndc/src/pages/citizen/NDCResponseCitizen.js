@@ -1,5 +1,5 @@
 import "../../../css/ndc.css";
-import { Banner, Card, LinkButton, Loader, Row, StatusTable, SubmitBar, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, LinkButton, Loader, Row, StatusTable, SubmitBar, Toast } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
@@ -13,13 +13,9 @@ const GetActionMessage = (props) => {
       ? t("ES_NDC_RESPONSE_CREATE_ACTION")
       : "NDC Application Submitted Successfully";
   } else if (props?.isLoading) {
-    return t("CS_NDC_APPLICATION_PENDING") !== "CS_NDC_APPLICATION_PENDING"
-      ? t("CS_NDC_APPLICATION_PENDING")
-      : "NDC Application Pending";
+    return t("CS_NDC_APPLICATION_PENDING") !== "CS_NDC_APPLICATION_PENDING" ? t("CS_NDC_APPLICATION_PENDING") : "NDC Application Pending";
   }
-  return t("CS_NDC_APPLICATION_FAILED") !== "CS_NDC_APPLICATION_FAILED"
-    ? t("CS_NDC_APPLICATION_FAILED")
-    : "NDC Application Failed";
+  return t("CS_NDC_APPLICATION_FAILED") !== "CS_NDC_APPLICATION_FAILED" ? t("CS_NDC_APPLICATION_FAILED") : "NDC Application Failed";
 };
 
 const rowContainerStyle = {
@@ -28,10 +24,7 @@ const rowContainerStyle = {
 };
 
 const BannerPicker = (props) => {
-  const applicationNo =
-    props?.data?.Applications?.[0]?.applicationNo ||
-    props?.data?.applicationNo ||
-    props?.applicationNo;
+  const applicationNo = props?.data?.Applications?.[0]?.applicationNo || props?.data?.applicationNo || props?.applicationNo;
 
   return (
     <Banner
@@ -46,7 +39,7 @@ const BannerPicker = (props) => {
 
 /**
  * NDCResponseCitizen Component
- * 
+ *
  * Displays the acknowledgment screen after an NDC application is submitted.
  * Provides a success banner with application number and download buttons
  * for the application acknowledgement PDF and payment fee receipt.
@@ -63,11 +56,9 @@ const NDCResponseCitizen = () => {
 
   const ndcCode = location.pathname.split("/").pop();
 
-  const { data: fetchedData, isLoading: isSearchLoading } = Digit.Hooks.ndc.useSearchEmployeeApplication(
-    { applicationNo: ndcCode },
-    tenantId,
-    { enabled: !state?.data && !!ndcCode }
-  );
+  const { data: fetchedData, isLoading: isSearchLoading } = Digit.Hooks.ndc.useSearchEmployeeApplication({ applicationNo: ndcCode }, tenantId, {
+    enabled: !state?.data && !!ndcCode,
+  });
 
   const { data: reciept_data } = Digit.Hooks.useRecieptSearch(
     {
@@ -76,11 +67,11 @@ const NDCResponseCitizen = () => {
       consumerCodes: ndcCode,
       isEmployee: false,
     },
-    { enabled: !!ndcCode }
+    { enabled: !!ndcCode },
   );
 
   const applicationData = state?.data || fetchedData;
-  const isSuccess = state?.isSuccess !== undefined ? state?.isSuccess : (applicationData?.Applications?.length > 0 || !!applicationData);
+  const isSuccess = state?.isSuccess !== undefined ? state?.isSuccess : applicationData?.Applications?.length > 0 || !!applicationData;
   const isLoading = !state?.data && isSearchLoading;
 
   useEffect(() => {
@@ -134,9 +125,7 @@ const NDCResponseCitizen = () => {
   return (
     <Card>
       <BannerPicker t={t} data={applicationData} applicationNo={ndcCode} isSuccess={isSuccess} isLoading={isLoading} />
-      <StatusTable>
-        {isSuccess && <Row rowContainerStyle={rowContainerStyle} last textStyle={{ whiteSpace: "pre", width: "60%" }} />}
-      </StatusTable>
+      <StatusTable>{isSuccess && <Row rowContainerStyle={rowContainerStyle} last textStyle={{ whiteSpace: "pre", width: "60%" }} />}</StatusTable>
 
       {isSuccess && <SubmitBar label={t("CS_COMMON_DOWNLOAD_ACKNOWLEDGEMENT")} onSubmit={handleDownloadPdf} />}
 
@@ -154,9 +143,7 @@ const NDCResponseCitizen = () => {
         <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} />
       </Link>
 
-      {showToast && (
-        <Toast error={showToast.error} warning={showToast.warning} label={t(showToast.label)} onClose={() => setShowToast(null)} />
-      )}
+      {showToast && <Toast error={showToast.error} warning={showToast.warning} label={t(showToast.label)} onClose={() => setShowToast(null)} />}
     </Card>
   );
 };

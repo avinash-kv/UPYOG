@@ -1,10 +1,4 @@
-import {
-  Banner,
-  Card,
-  LinkButton,
-  Row,
-  StatusTable,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, LinkButton, Row, StatusTable } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
@@ -35,11 +29,7 @@ const BannerPicker = ({ t, isSuccess, applicationNumber }) => {
   if (isSuccess) {
     return (
       <Banner
-        message={
-          window?.location?.href?.includes("edit")
-            ? t("EST_UPDATE_SUCCESSFULL")
-            : t("EST_SUBMIT_SUCCESSFULL")
-        }
+        message={window?.location?.href?.includes("edit") ? t("EST_UPDATE_SUCCESSFULL") : t("EST_SUBMIT_SUCCESSFULL")}
         applicationNumber={applicationNumber || ""}
         info={applicationNumber ? t("EST_APPLICATION_NO") : ""}
         successful={true}
@@ -48,13 +38,7 @@ const BannerPicker = ({ t, isSuccess, applicationNumber }) => {
     );
   }
 
-  return (
-    <Banner
-      message={t("EST_APPLICATION_FAILED")}
-      successful={false}
-      className={styles["festAcknowledgement__full-width"]}
-    />
-  );
+  return <Banner message={t("EST_APPLICATION_FAILED")} successful={false} className={styles["festAcknowledgement__full-width"]} />;
 };
 
 // ─── Extract estateNo from API response ───────────────────────────────────────
@@ -63,10 +47,7 @@ const BannerPicker = ({ t, isSuccess, applicationNumber }) => {
 const extractEstateNo = (response) => {
   if (!response) return "";
   try {
-    const assets =
-      response?.Assets ||
-      response?.data?.Assets ||
-      (Array.isArray(response) ? response : []);
+    const assets = response?.Assets || response?.data?.Assets || (Array.isArray(response) ? response : []);
     const asset0 = Array.isArray(assets) && assets.length ? assets[0] : {};
     return (asset0?.estateNo || response?.estateNo || "").trim();
   } catch {
@@ -110,19 +91,10 @@ const ESTAcknowledgement = ({ onSuccess }) => {
   return (
     <React.Fragment>
       <Card>
-        <BannerPicker
-          t={t}
-          isSuccess={isSuccess}
-          applicationNumber={applicationNumber}
-        />
+        <BannerPicker t={t} isSuccess={isSuccess} applicationNumber={applicationNumber} />
 
         <StatusTable className={styles["estAcknowledgement__status-table"]}>
-          <Row
-            rowContainerStyle={undefined}
-            className={styles["estAcknowledgement__row"]}
-            last
-            textStyle={undefined}
-          />
+          <Row rowContainerStyle={undefined} className={styles["estAcknowledgement__row"]} last textStyle={undefined} />
         </StatusTable>
 
         <div className={styles["estAcknowledgement__action-row"]}>
@@ -130,7 +102,6 @@ const ESTAcknowledgement = ({ onSuccess }) => {
             <LinkButton label={t("CORE_COMMON_GO_TO_HOME")} />
           </Link>
         </div>
-
       </Card>
     </React.Fragment>
   );

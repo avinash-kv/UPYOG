@@ -2,7 +2,7 @@ import React from "react";
 import { MCollectLinks } from "../../Module";
 import Inbox from "./Inbox";
 import { useLocation, Link, Routes, Route } from "react-router-dom";
-import { PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { PrivateRoute } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 // import EmployeeChallan from "../../EmployeeChallan";
 // import CreateChallen from "../employee/CreateChallan";
@@ -47,10 +47,10 @@ const EmployeeApp = ({ path, url, userType }) => {
 
   const searchMW = [{ combineTaxDueInSearchData }];
 
-  const EmployeeChallan = Digit?.ComponentRegistryService?.getComponent('MCollectEmployeeChallan');
-  const MCollectAcknowledgement = Digit?.ComponentRegistryService?.getComponent('MCollectAcknowledgement');
-  const EditChallan = Digit?.ComponentRegistryService?.getComponent('MCollectEditChallan');
-  const NewChallan = Digit?.ComponentRegistryService?.getComponent('MCollectNewChallan');
+  const EmployeeChallan = Digit?.ComponentRegistryService?.getComponent("MCollectEmployeeChallan");
+  const MCollectAcknowledgement = Digit?.ComponentRegistryService?.getComponent("MCollectAcknowledgement");
+  const EditChallan = Digit?.ComponentRegistryService?.getComponent("MCollectEditChallan");
+  const NewChallan = Digit?.ComponentRegistryService?.getComponent("MCollectNewChallan");
 
   return (
     <React.Fragment>
@@ -62,7 +62,14 @@ const EmployeeApp = ({ path, url, userType }) => {
           / <span>{location.pathname === "/upyog-ui/employee/mcollect/inbox" ? t("UC_SEARCH_HEADER") : t("UC_COMMON_HEADER_SEARCH")}</span>
         </p>
         <Routes>
-          <Route path={`/`} element={<PrivateRoute><MCollectLinks matchPath={path} userType={userType} /></PrivateRoute>} />
+          <Route
+            path={`/`}
+            element={
+              <PrivateRoute>
+                <MCollectLinks matchPath={path} userType={userType} />
+              </PrivateRoute>
+            }
+          />
           <Route
             path={`/inbox`}
             element={
@@ -78,7 +85,14 @@ const EmployeeApp = ({ path, url, userType }) => {
             }
           />
           {/* <Route path={`new-application`} element={<PrivateRoute><CreateChallen /></PrivateRoute>} /> */}
-          <Route path={`new-application`} element={<PrivateRoute><NewChallan parentUrl={url} /></PrivateRoute>} />
+          <Route
+            path={`new-application`}
+            element={
+              <PrivateRoute>
+                <NewChallan parentUrl={url} />
+              </PrivateRoute>
+            }
+          />
           <Route
             path={`/search`}
             element={
@@ -87,9 +101,30 @@ const EmployeeApp = ({ path, url, userType }) => {
               </PrivateRoute>
             }
           />
-          <Route path={`acknowledgement`} element={<PrivateRoute><MCollectAcknowledgement /></PrivateRoute>} />
-          <Route path={`challansearch/:challanno`} element={<PrivateRoute><EmployeeChallan /></PrivateRoute>} />
-          <Route path={`modify-challan/:challanNo`} element={<PrivateRoute><EditChallan /></PrivateRoute>} />
+          <Route
+            path={`acknowledgement`}
+            element={
+              <PrivateRoute>
+                <MCollectAcknowledgement />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`challansearch/:challanno`}
+            element={
+              <PrivateRoute>
+                <EmployeeChallan />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`modify-challan/:challanNo`}
+            element={
+              <PrivateRoute>
+                <EditChallan />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </div>
     </React.Fragment>

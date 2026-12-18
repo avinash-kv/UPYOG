@@ -1,19 +1,18 @@
 import React from "react";
-import { Card, KeyNote, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, KeyNote, SubmitBar } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-
 
 // Garbage Collection Application Component
 // This component displays the details of an application and provides options to view the summary or make a payment.
 
 /**
  * GCApplication Component
- * 
+ *
  * Displays a summary card for a single GC application in the citizen's "My Applications" list.
  * Shows application number, applicant name, and status. Provides buttons to view details
  * and optionally make a payment if the application status is PENDING_FOR_PAYMENT.
- * 
+ *
  * Props:
  * - `application`: The application object containing applicant details, status, etc.
  * - `tenantId`: Current tenant ID for payment navigation
@@ -56,12 +55,8 @@ const GCApplication = ({ application, tenantId }) => {
         <Link to={`/upyog-ui/citizen/gc/application-details/${encodeURIComponent(appNo)}`}>
           <SubmitBar label={t("CS_VIEW_DETAILS")} />
         </Link>
-        {appStatus === "PENDING_FOR_PAYMENT" && (
-          <SubmitBar label={t("CS_APPLICATION_DETAILS_MAKE_PAYMENT")} onSubmit={handleMakePayment} />
-        )}
-        {appStatus === "EDIT_APPLICATION" && (
-          <SubmitBar label={t("GC_EDIT_APPLICATION")} onSubmit={handleEditApplication} />
-        )}
+        {appStatus === "PENDING_FOR_PAYMENT" && <SubmitBar label={t("CS_APPLICATION_DETAILS_MAKE_PAYMENT")} onSubmit={handleMakePayment} />}
+        {appStatus === "EDIT_APPLICATION" && <SubmitBar label={t("GC_EDIT_APPLICATION")} onSubmit={handleEditApplication} />}
       </div>
     </Card>
   );

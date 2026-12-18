@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { EditPencilIcon, LogoutIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { EditPencilIcon, LogoutIcon } from "@djb25/digit-ui-react-components";
 import TopBar from "./TopBar";
 import { useNavigate } from "react-router-dom";
 import SideBar from "./SideBar";

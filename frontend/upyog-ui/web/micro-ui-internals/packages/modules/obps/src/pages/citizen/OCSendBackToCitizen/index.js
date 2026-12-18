@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Navigate, Route, Routes, useLocation, useParams,  } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { newConfig as newConfigOCBPA } from "../../../config/ocbuildingPermitConfig";
 import { getBPAEditDetails, getPath } from "../../../utils";
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 
 const OCSendBackToCitizen = ({ parentRoute }) => {
   sessionStorage.setItem("BPA_SUBMIT_APP", JSON.stringify("BPA_SUBMIT_APP"));
@@ -16,12 +16,10 @@ const OCSendBackToCitizen = ({ parentRoute }) => {
   const routeParams = useParams();
   const { applicationNo: applicationNo, tenantId } = routeParams;
   const { path: modulePath } = Digit.Hooks.useModuleBasePath();
-  const basePath = useMemo(
-    () => getPath(`${modulePath}/sendbacktocitizen/ocbpa/:tenantId/:applicationNo`, routeParams),
-    [modulePath, routeParams]
-  );
+  const basePath = useMemo(() => getPath(`${modulePath}/sendbacktocitizen/ocbpa/:tenantId/:applicationNo`, routeParams), [modulePath, routeParams]);
 
-  let config = [], application = {};
+  let config = [],
+    application = {};
 
   const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage("BUILDING_PERMIT_EDITFLOW", {});
 
@@ -32,10 +30,15 @@ const OCSendBackToCitizen = ({ parentRoute }) => {
 
   const { data: bpaData, isLoading: isBpaSearchLoading } = Digit.Hooks.obps.useBPASearch(tenantId, { applicationNo: applicationNo });
 
-  let scrutinyNumber = { edcrNumber: bpaData?.[0]?.edcrNumber }, sourceRefId = applicationNo;
+  let scrutinyNumber = { edcrNumber: bpaData?.[0]?.edcrNumber },
+    sourceRefId = applicationNo;
 
-  const { data: edcrDetails, isLoading, refetch } = Digit.Hooks.obps.useScrutinyDetails(stateCode, scrutinyNumber, {
-    enabled: bpaData?.[0]?.edcrNumber ? true : false
+  const {
+    data: edcrDetails,
+    isLoading,
+    refetch,
+  } = Digit.Hooks.obps.useScrutinyDetails(stateCode, scrutinyNumber, {
+    enabled: bpaData?.[0]?.edcrNumber ? true : false,
   });
 
   const { data: nocdata, isLoading: isNocLoading, refetch: nocRefetch } = Digit.Hooks.obps.useNocDetails(tenantId, { sourceRefId: sourceRefId });
@@ -57,14 +60,12 @@ const OCSendBackToCitizen = ({ parentRoute }) => {
           let bpaEditDetails = await getBPAEditDetails(application, edcrDetails, mdmsData, nocdata, t);
           setParams({ ...params, ...bpaEditDetails });
         }
+      } else {
+        setParams({ ...params, ...bpaData?.[0] });
       }
-      else {
-          setParams({ ...params, ...bpaData?.[0] });
-        }
     }
     load();
   }, [bpaData, edcrDetails, mdmsData, nocdata]);
-
 
   const goNext = (skipStep) => {
     const currentPath = pathname.split("/").pop();
@@ -74,8 +75,7 @@ const OCSendBackToCitizen = ({ parentRoute }) => {
       return redirectWithHistory(`${basePath}/check`);
     }
     redirectWithHistory(`${basePath}/${nextStep}`);
-
-  }
+  };
 
   const onSuccess = () => {
     queryClient.invalidateQueries({ queryKey: ["PT_CREATE_PROPERTY"] });
@@ -90,7 +90,7 @@ const OCSendBackToCitizen = ({ parentRoute }) => {
     else setParams({ ...params, ...{ [key]: { ...params[key], ...data } } });
     goNext(skipStep);
   };
-  const handleSkip = () => { };
+  const handleSkip = () => {};
 
   newConfig = newConfig?.OCBuildingPermitConfig ? newConfig?.OCBuildingPermitConfig : newConfigOCBPA;
   newConfig.forEach((obj) => {
@@ -105,13 +105,13 @@ const OCSendBackToCitizen = ({ parentRoute }) => {
     }
   }, []);
 
-  const CheckPage = Digit?.ComponentRegistryService?.getComponent('OCBPASendBackCheckPage') ;
-  const Acknowledgement = Digit?.ComponentRegistryService?.getComponent('OCSendBackAcknowledgement');
+  const CheckPage = Digit?.ComponentRegistryService?.getComponent("OCBPASendBackCheckPage");
+  const Acknowledgement = Digit?.ComponentRegistryService?.getComponent("OCSendBackAcknowledgement");
 
   if (isNocLoading || isBpaSearchLoading || isLoading) {
-    return <Loader />
+    return <Loader />;
   }
-  
+
   return (
     <Routes>
       {config.map((routeObj, index) => {

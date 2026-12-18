@@ -1,5 +1,5 @@
-import React, { useState, useEffect, } from "react";
-import { CardLabel, LabelFieldPair, Dropdown, TextInput, DatePicker, CardSectionHeader,TextArea } from "@nudmcdgnpm/digit-ui-react-components";
+import React, { useState, useEffect } from "react";
+import { CardLabel, LabelFieldPair, Dropdown, TextInput, DatePicker, CardSectionHeader, TextArea } from "@djb25/digit-ui-react-components";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { sortDropdownNames } from "../pages/employee/Utils/Sortbyname";
 import { useTranslation } from "react-i18next";
@@ -14,7 +14,7 @@ import { stringReplaceAll } from "../utils";
  */
 
 const createConsumerDetails = (getCities) => ({
-   city: getCities()[0] ? getCities()[0] : "",
+  city: getCities()[0] ? getCities()[0] : "",
   category: "",
   categoryType: "",
   fromDate: "",
@@ -22,9 +22,8 @@ const createConsumerDetails = (getCities) => ({
 });
 
 const ServiceDetails = ({ config, onSelect, userType, formData, setError, formState, clearErrors }) => {
-  if(window.location.href.includes("modify-challan") && sessionStorage.getItem("mcollectEditObject"))
-  {
-    formData = JSON.parse(sessionStorage.getItem("mcollectEditObject"))
+  if (window.location.href.includes("modify-challan") && sessionStorage.getItem("mcollectEditObject")) {
+    formData = JSON.parse(sessionStorage.getItem("mcollectEditObject"));
   }
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -38,7 +37,12 @@ const ServiceDetails = ({ config, onSelect, userType, formData, setError, formSt
   const [isErrors, setIsErrors] = useState(false);
   const stateCode = window?.globalConfigs?.getConfig("STATE_LEVEL_TENANT_ID");
   const data = Digit.Hooks.mcollect.useCommonMDMS(stateCode, "common-masters", ["HierarchyType"]);
-  const type = data &&  data.data &&  data.data[`common-masters`] && data.data[`common-masters`]["HierarchyType"] && data.data[`common-masters`]["HierarchyType"][0];
+  const type =
+    data &&
+    data.data &&
+    data.data[`common-masters`] &&
+    data.data[`common-masters`]["HierarchyType"] &&
+    data.data[`common-masters`]["HierarchyType"][0];
   const [pincode, setPincode] = useState("");
   const [selectedLocality, setSelectedLocality] = useState("");
   const [TaxHeadMaster, setAPITaxHeadMaster] = useState([]);
@@ -47,14 +51,13 @@ const ServiceDetails = ({ config, onSelect, userType, formData, setError, formSt
   const categoires = queryResult?.data?.Categories;
   const categoriesandTypes = queryResult?.data?.data;
 
-
   const { data: fetchedLocalities } = Digit.Hooks.useBoundaryLocalities(
     getCities()[0]?.code,
     type && type.code.toLowerCase(),
     {
       enabled: !!getCities()[0],
     },
-    t
+    t,
   );
 
   const [localities, setLocalities] = useState(fetchedLocalities);
@@ -75,7 +78,6 @@ const ServiceDetails = ({ config, onSelect, userType, formData, setError, formSt
     });
     onSelect(config?.key, data);
   }, [consumerDetails]);
-
 
   const commonProps = {
     focusIndex,
@@ -151,55 +153,62 @@ const OwnerForm1 = (_props) => {
     fetchedLocalities,
   } = _props;
 
-  const { control, formState: localFormState, watch, setError: setLocalError, clearErrors: clearLocalErrors, setValue, trigger, getValues } = useForm();
+  const {
+    control,
+    formState: localFormState,
+    watch,
+    setError: setLocalError,
+    clearErrors: clearLocalErrors,
+    setValue,
+    trigger,
+    getValues,
+  } = useForm();
   const formValue = watch();
   // Destructure touchedFields and touched from formState to register and track field-level interactions
   // safely, guarding against undefined formState proxy properties.
   const { errors, touchedFields, touched } = localFormState;
   const isMobile = window.Digit.Utils.browser.isMobile();
 
-  
-  const selectedCategory = useWatch({control: control, name: "category", defaultValue:""});
-  const categoiresType = Digit.Hooks.mcollect.useMCollectCategoryTypes(selectedCategory,categoriesandTypes);
-  const selectedCategoryType = useWatch({control: control, name: "categoryType", defaultValue:""});
-  const TaxHeadMasterFields = Digit.Hooks.mcollect.useMCollectTaxHeads(selectedCategoryType,categoriesandTypes);
-  const selectedPincode = useWatch({control: control, name: "pincode", defaultValue:""});
+  const selectedCategory = useWatch({ control: control, name: "category", defaultValue: "" });
+  const categoiresType = Digit.Hooks.mcollect.useMCollectCategoryTypes(selectedCategory, categoriesandTypes);
+  const selectedCategoryType = useWatch({ control: control, name: "categoryType", defaultValue: "" });
+  const TaxHeadMasterFields = Digit.Hooks.mcollect.useMCollectTaxHeads(selectedCategoryType, categoriesandTypes);
+  const selectedPincode = useWatch({ control: control, name: "pincode", defaultValue: "" });
 
   // Watch the primitive category code instead of the category object to avoid triggering
   // updates on reference changes. Only update categoryType if it is not already empty,
   // preventing infinite render loops and the Maximum Update Depth Exceeded error.
   useEffect(() => {
-    if (!isEdit && getValues("categoryType") !== "")
-      setValue("categoryType", "");
-  }, [selectedCategory?.code])
+    if (!isEdit && getValues("categoryType") !== "") setValue("categoryType", "");
+  }, [selectedCategory?.code]);
 
   useEffect(() => {
-    if(!isEdit){
-    setValue("mohalla","");
+    if (!isEdit) {
+      setValue("mohalla", "");
     }
-  },[selectedPincode])
+  }, [selectedPincode]);
 
   useEffect(() => {
-    if(isEdit)
-    setValue("city",selectedCity);
-  },[selectedCity]);
+    if (isEdit) setValue("city", selectedCity);
+  }, [selectedCity]);
 
   useEffect(() => {
-    if(isEdit && TaxHeadMasterFields && !(formValue[`${formValue?.categoryType?.code?.split(".")[0]}`]))
-    {
+    if (isEdit && TaxHeadMasterFields && !formValue[`${formValue?.categoryType?.code?.split(".")[0]}`]) {
       let cdTax = JSON.parse(sessionStorage.getItem("InitialTaxFeilds"));
-      TaxHeadMasterFields && TaxHeadMasterFields.length>0 && TaxHeadMasterFields?.map((ob) => {
-        setValue(ob.code,cdTax[`${ob.code.split(".")[1]}`]);
-      })
+      TaxHeadMasterFields &&
+        TaxHeadMasterFields.length > 0 &&
+        TaxHeadMasterFields?.map((ob) => {
+          setValue(ob.code, cdTax[`${ob.code.split(".")[1]}`]);
+        });
     }
-  },[TaxHeadMasterFields])
+  }, [TaxHeadMasterFields]);
 
   useEffect(() => {
     const city = cities ? cities.find((obj) => obj.pincode?.find((item) => item == pincode)) : [];
     if (city?.code) {
       setPincodeNotValid(false);
       setSelectedCity(city);
-      consumerdetail["city"]=city;
+      consumerdetail["city"] = city;
       setSelectedLocality("");
       const __localityList = fetchedLocalities;
       const __filteredLocalities = __localityList.filter((city) => city["pincode"] == pincode);
@@ -217,42 +226,40 @@ const OwnerForm1 = (_props) => {
   }, []);
 
   useEffect(() => {
-    if(Object.entries(formValue).length>0){
-    const keys = Object.keys(formValue);
-    const part = {};
-    keys.forEach((key) => (part[key] = consumerdetail[key]));
-    if (!_.isEqual(formValue, part)) {
-      Object.keys(formValue).map(data => {
-        if (data != "key" && formValue[data] != undefined && formValue[data] != "" && formValue[data] != null && !isErrors) {
-          setIsErrors(true);
-        }
-      });
-      let ob =[{...formValue}];
-      let mcollectFormValue = JSON.parse(sessionStorage.getItem("mcollectFormData"));
-      mcollectFormValue = {...mcollectFormValue,...ob[0]}
-      sessionStorage.setItem("mcollectFormData",JSON.stringify(mcollectFormValue));
-      setconsumerDetails(ob);
-      trigger();
-    }
+    if (Object.entries(formValue).length > 0) {
+      const keys = Object.keys(formValue);
+      const part = {};
+      keys.forEach((key) => (part[key] = consumerdetail[key]));
+      if (!_.isEqual(formValue, part)) {
+        Object.keys(formValue).map((data) => {
+          if (data != "key" && formValue[data] != undefined && formValue[data] != "" && formValue[data] != null && !isErrors) {
+            setIsErrors(true);
+          }
+        });
+        let ob = [{ ...formValue }];
+        let mcollectFormValue = JSON.parse(sessionStorage.getItem("mcollectFormData"));
+        mcollectFormValue = { ...mcollectFormValue, ...ob[0] };
+        sessionStorage.setItem("mcollectFormData", JSON.stringify(mcollectFormValue));
+        setconsumerDetails(ob);
+        trigger();
+      }
     }
   }, [formValue]);
 
   useEffect(() => {
     if (Object.keys(errors).length && !_.isEqual(formState.errors[config.key]?.type || {}, errors)) {
       setError(config.key, { type: errors });
-    }
-    else if (!Object.keys(errors).length && formState.errors[config.key] && isErrors) {
+    } else if (!Object.keys(errors).length && formState.errors[config.key] && isErrors) {
       clearErrors(config.key);
     }
   }, [errors]);
 
- 
   return (
-    <div className={isMobile?"":"cg-margin-top-neg50"}>
+    <div className={isMobile ? "" : "cg-margin-top-neg50"}>
       <div>
         <div>
-        <CardSectionHeader>{t("SERVICEDETAILS")}</CardSectionHeader>
-      <LabelFieldPair>
+          <CardSectionHeader>{t("SERVICEDETAILS")}</CardSectionHeader>
+          <LabelFieldPair>
             <CardLabel className="card-label-smaller">{`${t("UC_CITY_LABEL")} * `}</CardLabel>
             <Controller
               name="city"
@@ -274,9 +281,9 @@ const OwnerForm1 = (_props) => {
                 />
               )}
             />
-        </LabelFieldPair>
-        <LabelFieldPair>
-            <CardLabel className={isMobile?"card-label-APK":"card-label-smaller"}>{`${t("UC_SERVICE_CATEGORY_LABEL")} * `}</CardLabel>
+          </LabelFieldPair>
+          <LabelFieldPair>
+            <CardLabel className={isMobile ? "card-label-APK" : "card-label-smaller"}>{`${t("UC_SERVICE_CATEGORY_LABEL")} * `}</CardLabel>
             <Controller
               name="category"
               rules={{ required: t("REQUIRED_FIELD") }}
@@ -287,7 +294,7 @@ const OwnerForm1 = (_props) => {
                   isMandatory
                   className="form-field"
                   selected={props.value}
-                  optionCardStyles={{maxHeight:"960%"}}
+                  optionCardStyles={{ maxHeight: "960%" }}
                   id="businessService"
                   option={sortDropdownNames(categoires, "code", t)}
                   //option={categoires}
@@ -333,13 +340,7 @@ const OwnerForm1 = (_props) => {
                 isMandatory={true}
                 defaultValue={consumerdetail?.fromDate}
                 control={control}
-                render={({ field: props }) => (
-                  <DatePicker
-                    date={props.value}
-                    name="fromDate"
-                    onChange={props.onChange}
-                  />
-                )}
+                render={({ field: props }) => <DatePicker date={props.value} name="fromDate" onChange={props.onChange} />}
               />
             </div>
           </LabelFieldPair>
@@ -352,53 +353,53 @@ const OwnerForm1 = (_props) => {
                 isMandatory={true}
                 defaultValue={consumerdetail?.toDate}
                 control={control}
-                render={({ field: props }) => (
-                  <DatePicker
-                    date={props.value}
-                    name="toDate"
-                    onChange={props.onChange}
-                  />
-                )}
+                render={({ field: props }) => <DatePicker date={props.value} name="toDate" onChange={props.onChange} />}
               />
             </div>
-          </LabelFieldPair> 
-          {TaxHeadMasterFields && TaxHeadMasterFields.length>0 && TaxHeadMasterFields.map((tax) => 
-          <div>
-          <LabelFieldPair>
-            <CardLabel className={isMobile?"card-label-APK":"card-label-smaller"}>{`${t(stringReplaceAll(tax?.name,".","_"))}`}{tax.isRequired?'*':''}</CardLabel>
-            <div className="field">
-              <Controller
-                control={control}
-                name={tax?.code}
-                defaultValue={consumerdetail[tax?.code]}
-                isMandatory={tax.isRequired}
-                componentInFront={<div className="employee-card-input employee-card-input--front">₹</div>}
-                rules={tax.isRequired?{ required: t("REQUIRED_FIELD")}:"" }
-                render={({ field: props }) => (
-                  <div className="cg-display-flex">
-                    <div className="employee-card-input employee-card-input--front">₹</div>
-                    <TextInput
-                      value={props.value}
+          </LabelFieldPair>
+          {TaxHeadMasterFields &&
+            TaxHeadMasterFields.length > 0 &&
+            TaxHeadMasterFields.map((tax) => (
+              <div>
+                <LabelFieldPair>
+                  <CardLabel className={isMobile ? "card-label-APK" : "card-label-smaller"}>
+                    {`${t(stringReplaceAll(tax?.name, ".", "_"))}`}
+                    {tax.isRequired ? "*" : ""}
+                  </CardLabel>
+                  <div className="field">
+                    <Controller
+                      control={control}
+                      name={tax?.code}
+                      defaultValue={consumerdetail[tax?.code]}
+                      isMandatory={tax.isRequired}
                       componentInFront={<div className="employee-card-input employee-card-input--front">₹</div>}
-                      autoFocus={focusIndex.index === consumerdetail?.key && focusIndex.type === "name"}
-                      onChange={(e) => {
-                        props.onChange(e.target.value);
-                        setFocusIndex({ index: consumerdetail.key, type: tax?.code });
-                      }}
-                      onBlur={(e) => {
-                        setFocusIndex({ index: -1 });
-                        props.onBlur(e);
-                      }}
+                      rules={tax.isRequired ? { required: t("REQUIRED_FIELD") } : ""}
+                      render={({ field: props }) => (
+                        <div className="cg-display-flex">
+                          <div className="employee-card-input employee-card-input--front">₹</div>
+                          <TextInput
+                            value={props.value}
+                            componentInFront={<div className="employee-card-input employee-card-input--front">₹</div>}
+                            autoFocus={focusIndex.index === consumerdetail?.key && focusIndex.type === "name"}
+                            onChange={(e) => {
+                              props.onChange(e.target.value);
+                              setFocusIndex({ index: consumerdetail.key, type: tax?.code });
+                            }}
+                            onBlur={(e) => {
+                              setFocusIndex({ index: -1 });
+                              props.onBlur(e);
+                            }}
+                          />
+                        </div>
+                      )}
                     />
                   </div>
-                )}
-              />
-            </div>
-          </LabelFieldPair> 
-          </div>)}
-         
+                </LabelFieldPair>
+              </div>
+            ))}
+
           <LabelFieldPair>
-            <CardLabel className={isMobile?"card-label-APK":"card-label-smaller"}>{`${t("UC_COMMENT_LABEL")}`}</CardLabel>
+            <CardLabel className={isMobile ? "card-label-APK" : "card-label-smaller"}>{`${t("UC_COMMENT_LABEL")}`}</CardLabel>
             <div className="field">
               <Controller
                 control={control}
@@ -408,7 +409,7 @@ const OwnerForm1 = (_props) => {
                   <TextArea
                     value={props.value}
                     autoFocus={focusIndex.index === consumerdetail?.key && focusIndex.type === "name"}
-                    errorStyle={((touchedFields?.Comment || touched?.Comment) && errors?.Comment?.message) ? true : false}
+                    errorStyle={(touchedFields?.Comment || touched?.Comment) && errors?.Comment?.message ? true : false}
                     onChange={(e) => {
                       props.onChange(e.target.value);
                     }}
@@ -423,7 +424,7 @@ const OwnerForm1 = (_props) => {
             </div>
           </LabelFieldPair>
         </div>
-    </div>
+      </div>
     </div>
   );
 };

@@ -8,7 +8,7 @@ import {
   PMBIconSolid,
   SurveyIconSolid,
   PropertyHouse,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 
 const EngagementCard = () => {
   const userRoles = Digit.SessionStorage.get("User")?.info?.roles;
@@ -46,13 +46,13 @@ const EngagementCard = () => {
   //   }
   // );
 
-  const ServiceDefinitionCriteria =  {
-    "tenantId": tenantId,
-    "code": [],
-    "module": ["engagement"],
-  }
+  const ServiceDefinitionCriteria = {
+    tenantId: tenantId,
+    code: [],
+    module: ["engagement"],
+  };
 
-  const { data: surveysCount, isLoading: isLoadingSurveys } = Digit.Hooks.survey.useCfdefinitionsearch({ServiceDefinitionCriteria});
+  const { data: surveysCount, isLoading: isLoadingSurveys } = Digit.Hooks.survey.useCfdefinitionsearch({ ServiceDefinitionCriteria });
 
   // const totalDocsCount = useMemo(() => (isLoadingDocs ? "-" : documentsCount), [isLoadingDocs, documentsCount]);
   // const totalEventsCount = useMemo(() => (isLoadingEvents ? "-" : totalEvents), [isLoadingEvents, totalEvents]);

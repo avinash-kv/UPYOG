@@ -1,9 +1,9 @@
-/** 
+/**
  * Allows users to choose between a "New Application" or a "Renewal / Provisional NOC" type.
  * Offers real-time search capabilities via provisional number integration to pull existing application data.
  */
 import React, { useState, useEffect } from "react";
-import { FormStep, RadioButtons, TextInput, CardLabel, CardLabelError, Toast, SearchIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormStep, RadioButtons, TextInput, CardLabel, CardLabelError, Toast, SearchIcon } from "@djb25/digit-ui-react-components";
 
 const getCategoryCode = (docType) => {
   if (docType.startsWith("OWNER")) {
@@ -23,9 +23,7 @@ const NocTypeSelection = ({ t, config, onSelect, userType, formData }) => {
     return { i18nKey: "NOC_TYPE_NEW_RADIOBUTTON", code: "NEW" };
   });
 
-  const [provisionalNocNumber, setProvisionalNocNumber] = useState(
-    formData?.nocType?.provisionalNocNumber || ""
-  );
+  const [provisionalNocNumber, setProvisionalNocNumber] = useState(formData?.nocType?.provisionalNocNumber || "");
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState(null);
   const [toast, setToast] = useState(null);
@@ -56,8 +54,8 @@ const NocTypeSelection = ({ t, config, onSelect, userType, formData }) => {
   const convertEpochToDateString = (epoch) => {
     if (!epoch) return "";
     const d = new Date(epoch);
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
     const year = d.getFullYear();
     return `${year}-${month}-${day}`;
   };
@@ -88,12 +86,12 @@ const NocTypeSelection = ({ t, config, onSelect, userType, formData }) => {
           const ownerShipType = firenoc.fireNOCDetails.applicantDetails.ownerShipType;
           mappedData.ownershipCategory = {
             code: ownerShipType,
-            i18nKey: `COMMON_MASTERS_OWNERSHIPCATEGORY_${ownerShipType.replaceAll(".", "_")}`
+            i18nKey: `COMMON_MASTERS_OWNERSHIPCATEGORY_${ownerShipType.replaceAll(".", "_")}`,
           };
         }
 
         if (firenoc.fireNOCDetails?.applicantDetails?.owners) {
-          const ownersList = firenoc.fireNOCDetails.applicantDetails.owners.map(o => ({
+          const ownersList = firenoc.fireNOCDetails.applicantDetails.owners.map((o) => ({
             name: o.name || "",
             gender: o.gender ? { code: o.gender, i18nKey: `NOC_GENDER_${o.gender}` } : null,
             mobileNumber: o.mobileNumber || "",
@@ -112,29 +110,35 @@ const NocTypeSelection = ({ t, config, onSelect, userType, formData }) => {
         }
 
         if (firenoc.fireNOCDetails?.buildings) {
-          const buildingsList = firenoc.fireNOCDetails.buildings.map(b => {
+          const buildingsList = firenoc.fireNOCDetails.buildings.map((b) => {
             const usageTypeMajor = b.usageType ? b.usageType.split(".")[0] : "";
             const uomsMap = {};
-            (b.uoms || []).forEach(u => {
+            (b.uoms || []).forEach((u) => {
               uomsMap[u.code] = String(u.value);
             });
             return {
               name: b.name || "",
               buildingUsageType: usageTypeMajor ? { code: usageTypeMajor, i18nKey: `FIRENOC_BUILDINGTYPE_${usageTypeMajor}` } : null,
-              buildingSubUsageType: b.usageType ? { code: b.usageType, i18nKey: `FIRENOC_BUILDINGTYPE_${b.usageType.replaceAll(".", "_")}`, uom: b.uoms?.filter(u => u.isActiveUom).map(u => u.code) || [] } : null,
+              buildingSubUsageType: b.usageType
+                ? {
+                    code: b.usageType,
+                    i18nKey: `FIRENOC_BUILDINGTYPE_${b.usageType.replaceAll(".", "_")}`,
+                    uom: b.uoms?.filter((u) => u.isActiveUom).map((u) => u.code) || [],
+                  }
+                : null,
               uomsMap: {
                 NO_OF_FLOORS: uomsMap.NO_OF_FLOORS || "",
                 NO_OF_BASEMENTS: uomsMap.NO_OF_BASEMENTS || "",
                 PLOT_SIZE: uomsMap.PLOT_SIZE || "",
                 BUILTUP_AREA: uomsMap.BUILTUP_AREA || "",
                 HEIGHT_OF_BUILDING: uomsMap.HEIGHT_OF_BUILDING || "",
-                ...uomsMap
-              }
+                ...uomsMap,
+              },
             };
           });
           mappedData.property = {
             noOfBuildings: firenoc.fireNOCDetails.noOfBuildings || "SINGLE",
-            buildings: buildingsList
+            buildings: buildingsList,
           };
         }
 
@@ -143,32 +147,40 @@ const NocTypeSelection = ({ t, config, onSelect, userType, formData }) => {
           mappedData.location = {
             propertyId: firenoc.fireNOCDetails.propertyDetails.propertyId || "",
             city: address.city ? { code: address.city } : null,
-            locality: address.locality ? { code: address.locality.code, name: address.locality.name, i18nkey: `${address.city?.toUpperCase().replace(/[.]/g, "_")}_REVENUE_${address.locality.code?.toUpperCase().replace(/[._:-\s\/]/g, "_")}` } : null,
+            locality: address.locality
+              ? {
+                  code: address.locality.code,
+                  name: address.locality.name,
+                  i18nkey: `${address.city?.toUpperCase().replace(/[.]/g, "_")}_REVENUE_${address.locality.code?.toUpperCase().replace(/[._:-\s\/]/g, "_")}`,
+                }
+              : null,
             plotNo: address.doorNo || "",
             buildingName: address.buildingName || "",
             streetName: address.street || "",
             pincode: address.pincode || "",
             latitude: address.latitude || "",
             longitude: address.longitude || "",
-            fireStation: firenoc.fireNOCDetails.firestationId ? { code: firenoc.fireNOCDetails.firestationId, i18nKey: `FIRENOC_FIRESTATIONS_${firenoc.fireNOCDetails.firestationId.toUpperCase()}` } : null,
+            fireStation: firenoc.fireNOCDetails.firestationId
+              ? { code: firenoc.fireNOCDetails.firestationId, i18nKey: `FIRENOC_FIRESTATIONS_${firenoc.fireNOCDetails.firestationId.toUpperCase()}` }
+              : null,
           };
         }
 
         const docsList = [];
-        (firenoc.fireNOCDetails?.applicantDetails?.additionalDetail?.documents || []).forEach(d => {
+        (firenoc.fireNOCDetails?.applicantDetails?.additionalDetail?.documents || []).forEach((d) => {
           docsList.push({
             documentType: d.documentType,
             fileStoreId: d.fileStoreId,
-            categoryCode: getCategoryCode(d.documentType)
+            categoryCode: getCategoryCode(d.documentType),
           });
         });
-        (firenoc.fireNOCDetails?.buildings || []).forEach(b => {
-          (b.applicationDocuments || []).forEach(d => {
+        (firenoc.fireNOCDetails?.buildings || []).forEach((b) => {
+          (b.applicationDocuments || []).forEach((d) => {
             docsList.push({
               documentType: d.documentType,
               fileStoreId: d.fileStoreId,
               categoryCode: getCategoryCode(d.documentType),
-              buildingName: b.name
+              buildingName: b.name,
             });
           });
         });
@@ -176,10 +188,10 @@ const NocTypeSelection = ({ t, config, onSelect, userType, formData }) => {
 
         onSelect("formData", {
           ...formData,
-          ...mappedData
+          ...mappedData,
         });
         setNocType({ i18nKey: "NOC_TYPE_NEW_RADIOBUTTON", code: "NEW" });
-        setToast({ error: false, label: t("NOC_APPLICATION_FOUND")});
+        setToast({ error: false, label: t("NOC_APPLICATION_FOUND") });
       } else {
         setError(t("ERR_FIRENOC_NUMBER_INCORRECT"));
       }
@@ -205,14 +217,7 @@ const NocTypeSelection = ({ t, config, onSelect, userType, formData }) => {
   return (
     <React.Fragment>
       <FormStep t={t} config={config} onSelect={goNext} onSkip={onSkip} isDisabled={!nocType} forcedError={error}>
-        <RadioButtons
-          t={t}
-          optionsKey="i18nKey"
-          isMandatory={config.isMandatory}
-          options={menu}
-          selectedOption={nocType}
-          onSelect={selectNocType}
-        />
+        <RadioButtons t={t} optionsKey="i18nKey" isMandatory={config.isMandatory} options={menu} selectedOption={nocType} onSelect={selectNocType} />
 
         {nocType?.code === "NEW" && (
           <div className="noc-fire-noc-desktop-inbox-card">
@@ -230,7 +235,10 @@ const NocTypeSelection = ({ t, config, onSelect, userType, formData }) => {
                 placeholder={t("NOC_PROVISIONAL_FIRE_NOC_NO_PLACEHOLDER")}
                 className="noc-fire-noc-desktop-inbox-wrapper"
               />
-              <div className="noc-noc-type-selection-clickable" onClick={handleSearchProvisional}> <SearchIcon /> </div>
+              <div className="noc-noc-type-selection-clickable" onClick={handleSearchProvisional}>
+                {" "}
+                <SearchIcon />{" "}
+              </div>
             </div>
           </div>
         )}
@@ -242,4 +250,3 @@ const NocTypeSelection = ({ t, config, onSelect, userType, formData }) => {
 };
 
 export default NocTypeSelection;
-

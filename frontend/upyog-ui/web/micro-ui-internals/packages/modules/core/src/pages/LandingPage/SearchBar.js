@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { SearchIcon, TextInput, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { SearchIcon, TextInput, SubmitBar } from "@djb25/digit-ui-react-components";
 
 const SearchBar = () => {
   const { t } = useTranslation();

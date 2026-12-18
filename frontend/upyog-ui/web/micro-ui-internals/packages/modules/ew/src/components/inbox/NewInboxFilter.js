@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { RemoveableTag, CloseSvg, CheckBox, Localities, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { RemoveableTag, CloseSvg, CheckBox, Localities, SubmitBar } from "@djb25/digit-ui-react-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import Status from "./Status";
@@ -140,9 +140,7 @@ const Filter = ({ searchParams, onFilterChange, defaultSearchParams, statusMap, 
           <div>
             {/* Locality filter */}
             <div>
-              <div className="filter-label ew-new-inbox-filter-text-style">
-                {t("ES_INBOX_LOCALITY")}:
-              </div>
+              <div className="filter-label ew-new-inbox-filter-text-style">{t("ES_INBOX_LOCALITY")}:</div>
               <Localities selectLocality={selectLocality} tenantId={tenantId} boundaryType="revenue" /> {/* Locality dropdown */}
               <div className="tag-container">
                 {_searchParams?.locality?.map((locality, index) => {

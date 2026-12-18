@@ -10,7 +10,7 @@ import {
   GenericFileIcon,
   Modal,
   ActionBar,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { checkForNA } from "../../../utils";

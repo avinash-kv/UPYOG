@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { CardLabel, Dropdown, FormStep, LabelFieldPair, Loader, RadioOrSelect } from "@nudmcdgnpm/digit-ui-react-components";
+import { CardLabel, Dropdown, FormStep, LabelFieldPair, Loader, RadioOrSelect } from "@djb25/digit-ui-react-components";
 import Timeline from "../components/TLTimelineInFSM";
 
 const SelectGender = ({ config, onSelect, t, userType, formData }) => {

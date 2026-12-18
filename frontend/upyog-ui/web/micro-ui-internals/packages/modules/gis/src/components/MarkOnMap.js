@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useMemo } from "react";
-import { Modal, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { Modal, Toast } from "@djb25/digit-ui-react-components";
 import * as turf from "@turf/turf";
 import L from "leaflet";
 
@@ -10,12 +10,12 @@ import "../css/gis-inline.css";
 
 /**
  * @author - Shivank - NUDM
- * 
+ *
  * Interactive map component for property boundary marking in UPYOG asset management system.
- * Developed to enable field officers to digitally mark immovable asset boundaries by drawing 
+ * Developed to enable field officers to digitally mark immovable asset boundaries by drawing
  * shapes (polygons, rectangles, markers) on OpenStreetMap and automatically calculate area in square meters.
- * 
- * Usage: Pass location coordinates, onGeometrySave callback for GeoJSON data, and onAreaSave callback 
+ *
+ * Usage: Pass location coordinates, onGeometrySave callback for GeoJSON data, and onAreaSave callback
  * for calculated area. Component renders in modal with drawing tools on map's top-right corner.
  */
 
@@ -32,14 +32,7 @@ const CloseBtn = ({ onClick }) => (
   </div>
 );
 
-const MarkOnMap = ({
-  closeModal,
-  location,
-  onGeometrySave,
-  onAreaSave,
-  savedGeometry,
-  savedArea,
-}) => {
+const MarkOnMap = ({ closeModal, location, onGeometrySave, onAreaSave, savedGeometry, savedArea }) => {
   const mapRef = useRef(null);
   const mapInstanceRef = useRef(null);
 
@@ -48,9 +41,7 @@ const MarkOnMap = ({
   const [showToast, setShowToast] = useState(null);
 
   const center = useMemo(() => {
-    return location
-      ? [location.lat, location.lng]
-      : [20.5937, 78.9629];
+    return location ? [location.lat, location.lng] : [20.5937, 78.9629];
   }, [location]);
 
   useEffect(() => {
@@ -130,18 +121,12 @@ const MarkOnMap = ({
   }, [geometry, area]);
 
   return (
-    <Modal
-      headerBarEnd={<CloseBtn onClick={closeModal} />}
-      hideSubmit
-      popupStyles={{ width: "90vw", height: "85vh" }}
-    >
+    <Modal headerBarEnd={<CloseBtn onClick={closeModal} />} hideSubmit popupStyles={{ width: "90vw", height: "85vh" }}>
       <div className="gis-markmap-wrapper">
         <div ref={mapRef} className="gis-markmap-map" />
       </div>
 
-      {showToast && (
-        <Toast label={showToast.label} onClose={() => setShowToast(null)} />
-      )}
+      {showToast && <Toast label={showToast.label} onClose={() => setShowToast(null)} />}
     </Modal>
   );
 };

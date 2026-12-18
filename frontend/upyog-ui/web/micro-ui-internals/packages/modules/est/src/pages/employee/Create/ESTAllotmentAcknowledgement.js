@@ -4,16 +4,7 @@
  */
 
 import React, { useEffect, useState } from "react";
-import {
-  Banner,
-  Card,
-  CardSubHeader,
-  LinkButton,
-  Loader,
-  Row,
-  StatusTable,
-  SubmitBar,
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, CardSubHeader, LinkButton, Loader, Row, StatusTable, SubmitBar } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import { downloadESTAcknowledgement } from "../../../utils";
@@ -32,20 +23,12 @@ const rowContainerStyle = {
 const BannerPicker = ({ t, isSuccess, data }) => {
   const allotment = data?.Allotments?.[0];
   // Display allotmentNo from create API (never allotmentId UUID).
-  const applicationNumber =
-    allotment?.allotmentNo ||
-    allotment?.additionalDetails?.allotmentNo ||
-    allotment?.assetNo ||
-    "";
+  const applicationNumber = allotment?.allotmentNo || allotment?.additionalDetails?.allotmentNo || allotment?.assetNo || "";
   return (
     <Banner
       message={isSuccess ? t("EST_ALLOTED_SUCCESSFULL") : t("EST_APPLICATION_FAILED")}
       applicationNumber={applicationNumber}
-      info={
-        isSuccess
-          ? t(applicationNumber ? "EST_ALLOTMENT_NUMBER" : "EST_APPLICATION_NO")
-          : ""
-      }
+      info={isSuccess ? t(applicationNumber ? "EST_ALLOTMENT_NUMBER" : "EST_APPLICATION_NO") : ""}
       successful={isSuccess}
       className="est-estcard-fullwidth"
     />
@@ -96,20 +79,11 @@ const ESTAllotmentAcknowledgement = ({ onSuccess }) => {
     }
   };
 
-  const homePath =
-    user?.type === "CITIZEN"
-      ? getCitizenHomeFromModulePath(modulePath)
-      : getEmployeeHomeFromModulePath(modulePath);
+  const homePath = user?.type === "CITIZEN" ? getCitizenHomeFromModulePath(modulePath) : getEmployeeHomeFromModulePath(modulePath);
 
-  const allotmentNo =
-    ackData?.Allotments?.[0]?.allotmentNo ||
-    "";
+  const allotmentNo = ackData?.Allotments?.[0]?.allotmentNo || "";
 
-  const paymentPath = allotmentNo
-    ? user?.type === "CITIZEN"
-      ? getCitizenPaymentPath(allotmentNo)
-      : getEmployeePaymentCollectPath(allotmentNo)
-    : "";
+  const paymentPath = allotmentNo ? (user?.type === "CITIZEN" ? getCitizenPaymentPath(allotmentNo) : getEmployeePaymentCollectPath(allotmentNo)) : "";
 
   return (
     <Card>
@@ -119,12 +93,10 @@ const ESTAllotmentAcknowledgement = ({ onSuccess }) => {
         <Row rowContainerStyle={rowContainerStyle} last />
       </StatusTable>
 
-      {isSuccess && (
-        <SubmitBar label={t("EST_ALLOTMENT_ACKNOWLEDGEMENT")} onSubmit={handleDownloadPdf} />
-      )}
+      {isSuccess && <SubmitBar label={t("EST_ALLOTMENT_ACKNOWLEDGEMENT")} onSubmit={handleDownloadPdf} />}
 
       {isSuccess && paymentPath && (
-        <Link className="est-estallotment-acknowledgement-spacing"  to={paymentPath}>
+        <Link className="est-estallotment-acknowledgement-spacing" to={paymentPath}>
           <SubmitBar label={t("CS_APPLICATION_DETAILS_MAKE_PAYMENT")} />
         </Link>
       )}

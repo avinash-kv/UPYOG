@@ -1,4 +1,4 @@
-import { Card, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, Loader } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import ApplicationTable from "./inbox/ApplicationTable";
@@ -100,9 +100,7 @@ const ASTDesktopInbox = ({ tableConfig, filterComponent, ...props }) => {
           searchParams={props.searchParams}
           clearSearch={() => setClearSearchCalled(true)}
         />
-        <div className={`result pt-desktop-inbox-result ${!props?.isSearch ? "pt-desktop-inbox-result-inbox" : ""}`}>
-          {result}
-        </div>
+        <div className={`result pt-desktop-inbox-result ${!props?.isSearch ? "pt-desktop-inbox-result-inbox" : ""}`}>{result}</div>
       </div>
     </div>
   );

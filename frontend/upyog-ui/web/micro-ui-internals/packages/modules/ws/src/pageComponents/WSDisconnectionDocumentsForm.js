@@ -12,7 +12,7 @@ import {
   SubmitBar,
   LabelFieldPair,
   TextInput,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { useNavigate, useLocation } from "react-router-dom";
 
 function WSDisconnectionDocumentsForm({ t, config, onSelect, userType, formData }) {

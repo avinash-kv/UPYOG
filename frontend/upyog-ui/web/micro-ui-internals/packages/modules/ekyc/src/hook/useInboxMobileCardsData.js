@@ -1,5 +1,5 @@
 import React from "react";
-import { RadioButtons, SearchField } from "@nudmcdgnpm/digit-ui-react-components";
+import { RadioButtons, SearchField } from "@djb25/digit-ui-react-components";
 import { Controller, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";

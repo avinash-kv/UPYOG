@@ -2,8 +2,8 @@
  * Renders search input fields for employee NOC Inbox.
  * Captures NOC Application Number and Source Reference (BPA) ID for inbox filtering.
  */
-import React, {Fragment} from "react"
-import { CardLabelError, SearchField, TextInput } from "@nudmcdgnpm/digit-ui-react-components";
+import React, { Fragment } from "react";
+import { CardLabelError, SearchField, TextInput } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
 const SearchFormFieldsComponents = ({ registerRef, searchFieldComponents }) => {
@@ -19,13 +19,9 @@ const SearchFormFieldsComponents = ({ registerRef, searchFieldComponents }) => {
         <label>{t("NOC_BPA_APPLICATION_NUMBER_LABEL")}</label>
         <TextInput name="sourceRefId" inputRef={registerRef("sourceRefId").ref} {...registerRef("sourceRefId")} />
       </SearchField>
-      {searchFieldComponents ? (
-        <div className="search-action-wrapper SubmitAndClearAllContainer">
-          {searchFieldComponents}
-        </div>
-      ) : null}
+      {searchFieldComponents ? <div className="search-action-wrapper SubmitAndClearAllContainer">{searchFieldComponents}</div> : null}
     </>
   );
 };
 
-export default SearchFormFieldsComponents
+export default SearchFormFieldsComponents;

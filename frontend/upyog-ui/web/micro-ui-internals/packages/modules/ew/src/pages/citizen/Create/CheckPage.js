@@ -9,7 +9,7 @@ import {
   Row,
   StatusTable,
   SubmitBar,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -19,7 +19,7 @@ import ApplicationTable from "../../../components/inbox/ApplicationTable";
 
 /**
  * Navigation button component for editing form sections
- * 
+ *
  * @param {Object} props Component properties
  * @param {string} props.jumpTo Target route path
  * @returns {JSX.Element} Link button for navigation
@@ -68,10 +68,8 @@ const CheckPage = ({ onSubmit, value = {} }) => {
       name: product.code,
       quantity: ewdet?.prlistQuantity[index].code,
       unit_price: product.price,
-      total_price: parseFloat(
-        (ewdet?.prlistQuantity[index].code * product.price).toFixed(2)
-      ),
-      })) || [];
+      total_price: parseFloat((ewdet?.prlistQuantity[index].code * product.price).toFixed(2)),
+    })) || [];
 
   const [agree, setAgree] = useState(false);
   const setdeclarationhandler = () => {

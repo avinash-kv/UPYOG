@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Header, Loader, Localities, Toast, Card, CardText } from "@nudmcdgnpm/digit-ui-react-components";
+import { Header, Loader, Localities, Toast, Card, CardText } from "@djb25/digit-ui-react-components";
 import { useLocation } from "react-router-dom";
 
 const PTSearchFields = {
@@ -138,7 +138,7 @@ const Search = ({ path }) => {
       setPayload(
         Object.keys(_data)
           .filter((k) => _data[k])
-          .reduce((acc, key) => ({ ...acc, [key]: typeof _data[key] === "object" ? _data[key].code : _data[key] }), {})
+          .reduce((acc, key) => ({ ...acc, [key]: typeof _data[key] === "object" ? _data[key].code : _data[key] }), {}),
       );
       setShowToast(null);
     } else {

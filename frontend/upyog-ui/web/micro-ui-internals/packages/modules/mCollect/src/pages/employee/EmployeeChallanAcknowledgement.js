@@ -1,4 +1,4 @@
-import { Banner, Card, CardText, LinkButton, ActionBar, Row, StatusTable, SubmitBar } from "@nudmcdgnpm/digit-ui-react-components";
+import { Banner, Card, CardText, LinkButton, ActionBar, Row, StatusTable, SubmitBar } from "@djb25/digit-ui-react-components";
 import React, { useState, useEffect } from "react";
 import { useLocation, Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -11,7 +11,6 @@ const MCollectAcknowledgement = () => {
   const { isEdit } = Digit.Hooks.useQueryParams();
   useEffect(() => {
     setParams(func.getQueryStringParams(location.search)); // result: '?query=abc'
-
   }, [location]);
   const { t } = useTranslation();
 
@@ -70,14 +69,14 @@ const MCollectAcknowledgement = () => {
             </Link>
 
             {params?.challanNumber && params?.serviceCategory && params?.tenantId && (
-            <Link
-              to={{
-                pathname: `/upyog-ui/employee/payment/collect/${params?.serviceCategory}/${params?.challanNumber}/${params?.tenantId}`,
-                search: `?workflow=mcollect`,
-              }}
-            >
-              <SubmitBar label={t("UC_BUTTON_PAY")} />
-            </Link>
+              <Link
+                to={{
+                  pathname: `/upyog-ui/employee/payment/collect/${params?.serviceCategory}/${params?.challanNumber}/${params?.tenantId}`,
+                  search: `?workflow=mcollect`,
+                }}
+              >
+                <SubmitBar label={t("UC_BUTTON_PAY")} />
+              </Link>
             )}
           </ActionBar>
         </Card>

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 
 /**
  * EGFFinance – embeds the upyog Finance (ERP/EGF) application inside
@@ -31,9 +31,7 @@ const EGFFinance = () => {
   // Extract the service path from the route dynamically stripping any upyog-ui or employee prefixes
   const isUpyog = location.pathname.includes("/upyog-ui");
   const prefix = isUpyog ? "/upyog-ui/employee" : "/employee";
-  let menuUrl = location.pathname.startsWith(prefix)
-    ? location.pathname.substring(prefix.length)
-    : location.pathname;
+  let menuUrl = location.pathname.startsWith(prefix) ? location.pathname.substring(prefix.length) : location.pathname;
   if (menuUrl.startsWith("/finance")) {
     menuUrl = menuUrl.substring("/finance".length);
   }
@@ -46,18 +44,14 @@ const EGFFinance = () => {
 
   const loc = window.location;
   const hostname = loc.hostname;
-  
+
   let erp_url;
   if (hostname === "localhost" || hostname === "127.0.0.1") {
     erp_url = loc.protocol + "//" + loc.host + menuUrl;
   } else {
     const domainurl = hostname.substring(hostname.indexOf(".") + 1);
-    const globalConfigExists =
-      typeof window.globalConfigs !== "undefined" &&
-      typeof window.globalConfigs.getConfig === "function";
-    const finEnv = globalConfigExists
-      ? window.globalConfigs.getConfig("FIN_ENV")
-      : "qa";
+    const globalConfigExists = typeof window.globalConfigs !== "undefined" && typeof window.globalConfigs.getConfig === "function";
+    const finEnv = globalConfigExists ? window.globalConfigs.getConfig("FIN_ENV") : "qa";
     const subdomainurl = finEnv ? finEnv + "." + domainurl : domainurl;
     erp_url = loc.protocol + "//" + subdomainurl + menuUrl;
   }
@@ -71,8 +65,7 @@ const EGFFinance = () => {
 
   const setLocaleCookie = () => {
     const isSecure = window.location.protocol === "https:";
-    let localeCookie =
-      "locale=" + locale + ";path=/;domain=." + getSubdomain();
+    let localeCookie = "locale=" + locale + ";path=/;domain=." + getSubdomain();
     if (isSecure) {
       localeCookie += ";secure";
     }
@@ -153,13 +146,7 @@ const EGFFinance = () => {
         Hidden POST form — submits credentials into the iframe so the finance
         application can establish an authenticated session without a separate login.
       */}
-      <form
-        ref={formRef}
-        action={erp_url}
-        id="erp_form"
-        method="post"
-        target="erp_iframe"
-      >
+      <form ref={formRef} action={erp_url} id="erp_form" method="post" target="erp_iframe">
         <input readOnly hidden name="auth_token" value={auth_token} />
         <input readOnly hidden name="tenantId" value={tenantId} />
         <input readOnly hidden name="locale" value={locale} />

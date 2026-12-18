@@ -1,4 +1,4 @@
-import { PrivateRoute,BreadCrumb } from "@nudmcdgnpm/digit-ui-react-components";
+import { PrivateRoute, BreadCrumb } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, Routes, Route } from "react-router-dom";
@@ -34,14 +34,14 @@ const EmployeeApp = ({ path }) => {
 
   /**
    * Renders navigation breadcrumbs based on current route
-   * 
+   *
    * @param {Object} props Component properties
    * @param {Object} props.location Current route location
    * @returns {JSX.Element} Breadcrumb navigation component
    */
   const EWBreadCrumbs = ({ location }) => {
     const { t } = useTranslation();
-    
+
     const crumbs = [
       {
         path: "/upyog-ui/employee",
@@ -60,13 +60,7 @@ const EmployeeApp = ({ path }) => {
       },
     ];
 
-    return (
-      <BreadCrumb
-        style={isMobile ? { display: "flex" } : {}}
-        spanStyle={{ maxWidth: "min-content" }}
-        crumbs={crumbs}
-      />
-    );
+    return <BreadCrumb style={isMobile ? { display: "flex" } : {}} spanStyle={{ maxWidth: "min-content" }} crumbs={crumbs} />;
   };
 
   const ApplicationDetails = Digit?.ComponentRegistryService?.getComponent("EWApplicationDetails");
@@ -94,9 +88,30 @@ const EmployeeApp = ({ path }) => {
               </PrivateRoute>
             }
           />
-          <Route path="application-details/:id" element={<PrivateRoute><ApplicationDetails parentRoute={path} /></PrivateRoute>} />
-          <Route path="my-applications/applicationsearch/application-details/:id" element={<PrivateRoute><ApplicationDetails parentRoute={path} /></PrivateRoute>} />
-          <Route path="search" element={<PrivateRoute><SearchApp path={`/search`} /></PrivateRoute>} />
+          <Route
+            path="application-details/:id"
+            element={
+              <PrivateRoute>
+                <ApplicationDetails parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="my-applications/applicationsearch/application-details/:id"
+            element={
+              <PrivateRoute>
+                <ApplicationDetails parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="search"
+            element={
+              <PrivateRoute>
+                <SearchApp path={`/search`} />
+              </PrivateRoute>
+            }
+          />
           <Route
             path="searchold"
             element={
@@ -111,9 +126,30 @@ const EmployeeApp = ({ path }) => {
               </PrivateRoute>
             }
           />
-          <Route path="my-applications" element={<PrivateRoute><SearchApp path={`/my-applications`} /></PrivateRoute>} />
-          <Route path="DemandCollectionBalancedRegister" element={<PrivateRoute><EnhancedReport parentRoute={path} moduleName="rainmaker-ws" reportName="DemandCollectionBalancedRegister" /></PrivateRoute>} />
-          <Route path="eWasteRegisterReport/*" element={<PrivateRoute><EnhancedReport parentRoute={path} moduleName="rainmaker-ew" reportName="eWasteRegisterReport" /></PrivateRoute>} />
+          <Route
+            path="my-applications"
+            element={
+              <PrivateRoute>
+                <SearchApp path={`/my-applications`} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="DemandCollectionBalancedRegister"
+            element={
+              <PrivateRoute>
+                <EnhancedReport parentRoute={path} moduleName="rainmaker-ws" reportName="DemandCollectionBalancedRegister" />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="eWasteRegisterReport/*"
+            element={
+              <PrivateRoute>
+                <EnhancedReport parentRoute={path} moduleName="rainmaker-ew" reportName="eWasteRegisterReport" />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </div>
     </React.Fragment>

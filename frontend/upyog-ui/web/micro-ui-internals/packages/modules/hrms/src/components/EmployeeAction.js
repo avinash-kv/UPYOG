@@ -1,4 +1,4 @@
-import { FormComposer, Loader, Modal } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Loader, Modal } from "@djb25/digit-ui-react-components";
 import set from "lodash/set";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -28,7 +28,7 @@ const EmployeeAction = ({ t, action, tenantId, closeModal, submitAction, applica
             selectedReason,
             Reasons,
             selectReason,
-          })
+          }),
         );
       case "ACTIVATE_EMPLOYEE_HEAD":
         return setConfig(
@@ -41,8 +41,8 @@ const EmployeeAction = ({ t, action, tenantId, closeModal, submitAction, applica
             selectedReason,
             Reasons,
             selectReason,
-            employees: applicationData?.Employees[0] || {}
-          })
+            employees: applicationData?.Employees[0] || {},
+          }),
         );
       default:
         break;
@@ -79,7 +79,7 @@ const EmployeeAction = ({ t, action, tenantId, closeModal, submitAction, applica
       data?.["egov-hrms"]?.DeactivationReason.map((ele) => {
         ele["i18key"] = "EGOV_HRMS_DEACTIVATIONREASON_" + ele.code;
         return ele;
-      })
+      }),
     );
   }, [data]);
 
@@ -121,10 +121,10 @@ const EmployeeAction = ({ t, action, tenantId, closeModal, submitAction, applica
         applicationData.Employees[0]["documents"].push(documents);
       }
 
-      set(Employees[0], 'deactivationDetails[0].effectiveFrom', new Date()?.getTime());
-      set(Employees[0], 'deactivationDetails[0].orderNo', data?.orderNo);
-      set(Employees[0], 'deactivationDetails[0].reasonForDeactivation', data?.reasonForDeactivation);
-      set(Employees[0], 'deactivationDetails[0].remarks', data?.remarks);
+      set(Employees[0], "deactivationDetails[0].effectiveFrom", new Date()?.getTime());
+      set(Employees[0], "deactivationDetails[0].orderNo", data?.orderNo);
+      set(Employees[0], "deactivationDetails[0].reasonForDeactivation", data?.reasonForDeactivation);
+      set(Employees[0], "deactivationDetails[0].remarks", data?.remarks);
 
       Employees[0].isActive = false;
       navigate("/digit-ui/employee/hrms/response", { replace: true, state: { Employees, key: "UPDATE", action: "DEACTIVATION" } });
@@ -138,10 +138,10 @@ const EmployeeAction = ({ t, action, tenantId, closeModal, submitAction, applica
         applicationData.Employees[0]["documents"].push(documents);
       }
 
-      set(Employees[0], 'reactivationDetails[0].effectiveFrom', new Date()?.getTime());
-      set(Employees[0], 'reactivationDetails[0].orderNo', data?.orderNo);
-      set(Employees[0], 'reactivationDetails[0].reasonForDeactivation', data?.reasonForDeactivation);
-      set(Employees[0], 'reactivationDetails[0].remarks', data?.remarks);
+      set(Employees[0], "reactivationDetails[0].effectiveFrom", new Date()?.getTime());
+      set(Employees[0], "reactivationDetails[0].orderNo", data?.orderNo);
+      set(Employees[0], "reactivationDetails[0].reasonForDeactivation", data?.reasonForDeactivation);
+      set(Employees[0], "reactivationDetails[0].remarks", data?.remarks);
       Employees[0].isActive = true;
 
       navigate("/digit-ui/employee/hrms/response", { replace: true, state: { Employees, key: "UPDATE", action: "ACTIVATION" } });
@@ -154,7 +154,7 @@ const EmployeeAction = ({ t, action, tenantId, closeModal, submitAction, applica
       headerBarEnd={<CloseBtn onClick={closeModal} />}
       actionCancelOnSubmit={closeModal}
       actionSaveLabel={t(config?.label?.submit)}
-      actionSaveOnSubmit={() => { }}
+      actionSaveOnSubmit={() => {}}
       formId="modal-action"
       isDisabled={!selectedReason}
     >

@@ -12,12 +12,12 @@ import {
   Toast,
   SubmitBar,
   CardHeader,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 
-import { useParams, Link,  } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import CHBWFApplicationTimeline from "../../pageComponents/CHBWFApplicationTimeline";
 import CHBDocument from "../../pageComponents/CHBDocument";
 import ApplicationTable from "../../components/inbox/ApplicationTable";
@@ -25,7 +25,6 @@ import { pdfDownloadLink, downloadCHBAcknowledgement } from "../../utils";
 
 import get from "lodash/get";
 import { size } from "lodash";
-
 
 /**
 
@@ -97,14 +96,18 @@ const CHBApplicationDetails = () => {
     fetchBillData();
   }, [tenantId, acknowledgementIds]);
 
-  const { isLoading: auditDataLoading, isError: isAuditError, data: auditResponse } = Digit.Hooks.chb.useChbSearch(
+  const {
+    isLoading: auditDataLoading,
+    isError: isAuditError,
+    data: auditResponse,
+  } = Digit.Hooks.chb.useChbSearch(
     {
       tenantId,
       filters: { bookingNo: chbId, audit: true },
     },
     {
       enabled: true,
-    }
+    },
   );
 
   const { data: reciept_data, isLoading: recieptDataLoading } = Digit.Hooks.useRecieptSearch(
@@ -114,7 +117,7 @@ const CHBApplicationDetails = () => {
       consumerCodes: acknowledgementIds,
       isEmployee: false,
     },
-    { enabled: acknowledgementIds ? true : false }
+    { enabled: acknowledgementIds ? true : false },
   );
 
   const isCancelled = chb_details?.bookingStatus === "CANCELLED";
@@ -134,22 +137,22 @@ const CHBApplicationDetails = () => {
     {},
     {
       enabled: !!(isCancelled && isOnline && originalTxnId),
-    }
+    },
   );
 
   const refund = refundData?.Refund?.[0] || refundData?.Refunds?.[0] || refundData?.[0];
   // Show the exact refund pipeline status from the API (INITIATED, SUCCESS, etc.)
   const refundStatus = refund?.status || refund?.refundStatus;
 
-  const isRefundSuccess = refundStatus?.toUpperCase() === "REFUNDED" ||
+  const isRefundSuccess =
+    refundStatus?.toUpperCase() === "REFUNDED" ||
     refundStatus?.toUpperCase() === "SUCCESS" ||
     refundStatus?.toUpperCase() === "SUCCESSFUL" ||
     refundStatus?.toUpperCase() === "COMPLETED";
-  const isRefundInProgress = !isRefundSuccess && refundStatus && (
-    refundStatus.toUpperCase() === "IN_PROGRESS" ||
-    refundStatus.toUpperCase() === "INPROGRESS" ||
-    refundStatus.toUpperCase() === "INITIATED"
-  );
+  const isRefundInProgress =
+    !isRefundSuccess &&
+    refundStatus &&
+    (refundStatus.toUpperCase() === "IN_PROGRESS" || refundStatus.toUpperCase() === "INPROGRESS" || refundStatus.toUpperCase() === "INITIATED");
   const refundBannerStyle = isRefundSuccess
     ? { backgroundColor: "#D4EDDA", border: "1px solid #C3E6CB", color: "#155724" }
     : isRefundInProgress
@@ -194,10 +197,10 @@ const CHBApplicationDetails = () => {
       response = await Digit.PaymentService.generatePdf(tenantId, { Payments: [{ ...payments }] }, "chbservice-receipt");
       const updatedApplication = {
         ...application,
-        paymentReceiptFilestoreId: response?.filestoreIds[0]
+        paymentReceiptFilestoreId: response?.filestoreIds[0],
       };
       await mutation.mutateAsync({
-        venueBookingApplication: updatedApplication
+        venueBookingApplication: updatedApplication,
       });
       fileStoreId = response?.filestoreIds[0];
       refetch();
@@ -209,17 +212,13 @@ const CHBApplicationDetails = () => {
     let application = data?.hallsBookingApplication?.[0];
     let fileStoreId = application?.permissionLetterFilestoreId;
     if (!fileStoreId) {
-      const response = await Digit.PaymentService.generatePdf(
-        tenantId,
-        { hallsBookingApplication: [application] },
-        "chbpermissionletter"
-      );
+      const response = await Digit.PaymentService.generatePdf(tenantId, { hallsBookingApplication: [application] }, "chbpermissionletter");
       const updatedApplication = {
         ...application,
-        permissionLetterFilestoreId: response?.filestoreIds[0]
+        permissionLetterFilestoreId: response?.filestoreIds[0],
       };
       await mutation.mutateAsync({
-        venueBookingApplication: updatedApplication
+        venueBookingApplication: updatedApplication,
       });
       fileStoreId = response?.filestoreIds[0];
       refetch();
@@ -295,18 +294,18 @@ const CHBApplicationDetails = () => {
     { Header: t("CHB_HALL_CODE_LABEL"), accessor: "unitCode" },
     { Header: t("CHB_BOOKING_DATE"), accessor: "bookingDate" },
     { Header: t("CHB_BOOKING_TIME"), accessor: "bookingTime" },
-    { Header: t("PT_COMMON_TABLE_COL_STATUS_LABEL"), accessor: "bookingStatus" }
+    { Header: t("PT_COMMON_TABLE_COL_STATUS_LABEL"), accessor: "bookingStatus" },
   ];
 
-  const slotlistRows = chb_details?.bookingSlotDetails?.map((slot) => (
-    {
+  const slotlistRows =
+    chb_details?.bookingSlotDetails?.map((slot) => ({
       venueCode: `${t(chb_details?.venueCode)}`,
       unitCode: slot.unitCode,
       bookingDate: slot.bookingDate,
-      bookingTime: slot.bookingFromTime && slot.bookingToTime ? `${slot.bookingFromTime} - ${slot.bookingToTime}` : (slot.bookingFromTime || t("CS_NA")),
-      bookingStatus: `${t(slot.status)}`
-    }
-  )) || [];
+      bookingTime:
+        slot.bookingFromTime && slot.bookingToTime ? `${slot.bookingFromTime} - ${slot.bookingToTime}` : slot.bookingFromTime || t("CS_NA"),
+      bookingStatus: `${t(slot.status)}`,
+    })) || [];
   return (
     <React.Fragment>
       <div>
@@ -335,7 +334,11 @@ const CHBApplicationDetails = () => {
           <StatusTable>
             <Row className="border-none" label={t("CHB_APPLICANT_NAME")} text={chb_details?.applicantDetail?.applicantName || t("CS_NA")} />
             <Row className="border-none" label={t("CHB_MOBILE_NUMBER")} text={chb_details?.applicantDetail?.applicantMobileNo || t("CS_NA")} />
-            <Row className="border-none" label={t("CHB_ALT_MOBILE_NUMBER")} text={chb_details?.applicantDetail?.applicantAlternateMobileNo || t("CS_NA")} />
+            <Row
+              className="border-none"
+              label={t("CHB_ALT_MOBILE_NUMBER")}
+              text={chb_details?.applicantDetail?.applicantAlternateMobileNo || t("CS_NA")}
+            />
             <Row className="border-none" label={t("CHB_EMAIL_ID")} text={chb_details?.applicantDetail?.applicantEmailId || t("CS_NA")} />
           </StatusTable>
 
@@ -386,7 +389,7 @@ const CHBApplicationDetails = () => {
               {docs.map((doc, index) => (
                 <div key={`doc-${index}`} className="chb-doc-item">
                   <div>
-                    <CardSectionHeader>{t("CHB_" + (doc?.documentType?.split('.').slice(0, 2).join('_')))}</CardSectionHeader>
+                    <CardSectionHeader>{t("CHB_" + doc?.documentType?.split(".").slice(0, 2).join("_"))}</CardSectionHeader>
                     <CHBDocument value={docs} Code={doc?.documentType} index={index} />
                   </div>
                 </div>

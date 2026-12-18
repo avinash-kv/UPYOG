@@ -1,7 +1,7 @@
 import React from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { TextInput, Label, SubmitBar, LinkLabel, ActionBar, CloseSvg } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, Label, SubmitBar, LinkLabel, ActionBar, CloseSvg } from "@djb25/digit-ui-react-components";
 
 const SearchComplaint = ({ onSearch, type, onClose, searchParams }) => {
   const {
@@ -78,7 +78,7 @@ const SearchComplaint = ({ onSearch, type, onClose, searchParams }) => {
                   render={({ field }) => (
                     <TextInput
                       value={field.value}
-                      onChange={(e) => field.onChange(e.target.value)}  // ✅ fixed
+                      onChange={(e) => field.onChange(e.target.value)} // ✅ fixed
                       className="pgrai-search-bottom-spacing"
                     />
                   )}
@@ -110,18 +110,15 @@ const SearchComplaint = ({ onSearch, type, onClose, searchParams }) => {
                         value={field.value}
                         onChange={(e) => {
                           const value = e.target.value.replace(/\D/g, ""); // strip non-digits
-                          if (value.length <= 10) {                        // block beyond 10
+                          if (value.length <= 10) {
+                            // block beyond 10
                             field.onChange(value);
                           }
                         }}
-                        maxLength={10}                           // fallback for native input
+                        maxLength={10} // fallback for native input
                         isInvalid={!!errors.mobileNumber}
                       />
-                      {errors.mobileNumber && (
-                        <span className="pgrai-search-required-asterisk">
-                          {errors.mobileNumber.message}
-                        </span>
-                      )}
+                      {errors.mobileNumber && <span className="pgrai-search-required-asterisk">{errors.mobileNumber.message}</span>}
                     </>
                   )}
                 />
@@ -137,9 +134,7 @@ const SearchComplaint = ({ onSearch, type, onClose, searchParams }) => {
               )}
             </div>
 
-            {type === "desktop" && (
-              <span className="clear-search">{clearAll()}</span>
-            )}
+            {type === "desktop" && <span className="clear-search">{clearAll()}</span>}
           </div>
         </div>
 

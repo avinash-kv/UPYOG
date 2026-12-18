@@ -3,7 +3,7 @@ import { ReopenComplaint } from "./ReopenComplaint/index";
 import SelectRating from "./Rating/SelectRating";
 import { PgrRoutes, getRoute } from "../../constants/Routes";
 import { useLocation, Route, Routes } from "react-router-dom";
-import { AppContainer, BackButton, PrivateRoute } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, BackButton, PrivateRoute } from "@djb25/digit-ui-react-components";
 
 import { CreateComplaint } from "./Create";
 import { ComplaintsList } from "./ComplaintsList";
@@ -27,9 +27,30 @@ const App = () => {
       <div className="pgr-citizen-wrapper">
         {!location.pathname.includes("/response") && <BackButton>{t("CS_COMMON_BACK")}</BackButton>}
         <Routes>
-          <Route path={`create-complaint/*`} element={<PrivateRoute><CreateComplaint /></PrivateRoute>} />
-          <Route path="complaints/:id" element={<PrivateRoute><ComplaintDetailsPage /></PrivateRoute>} />
-          <Route path="complaints/*" element={<PrivateRoute><ComplaintsList /></PrivateRoute>} />
+          <Route
+            path={`create-complaint/*`}
+            element={
+              <PrivateRoute>
+                <CreateComplaint />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="complaints/:id"
+            element={
+              <PrivateRoute>
+                <ComplaintDetailsPage />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="complaints/*"
+            element={
+              <PrivateRoute>
+                <ComplaintsList />
+              </PrivateRoute>
+            }
+          />
           <Route
             path={`/reopen/*`}
             element={
@@ -38,8 +59,22 @@ const App = () => {
               </PrivateRoute>
             }
           />
-          <Route path={`/rate/:id/*`} element={<PrivateRoute><SelectRating parentRoute={path} /></PrivateRoute>} />
-          <Route path={`response`} element={<PrivateRoute><Response match={{ ...match, url, path }} /></PrivateRoute>} />
+          <Route
+            path={`/rate/:id/*`}
+            element={
+              <PrivateRoute>
+                <SelectRating parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`response`}
+            element={
+              <PrivateRoute>
+                <Response match={{ ...match, url, path }} />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </div>
     </React.Fragment>

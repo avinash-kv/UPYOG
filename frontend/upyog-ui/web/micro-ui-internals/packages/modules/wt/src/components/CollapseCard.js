@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowDown } from "@nudmcdgnpm/digit-ui-react-components";
+import { ArrowDown } from "@djb25/digit-ui-react-components";
 
 const CollapsibleCardPage = ({ number, title, children, defaultOpen = false, tabs = null, defaultTab = "", onTabChange = () => {} }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);

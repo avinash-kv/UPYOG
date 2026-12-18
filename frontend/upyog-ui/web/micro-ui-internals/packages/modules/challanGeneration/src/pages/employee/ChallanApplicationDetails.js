@@ -13,7 +13,7 @@ import {
   Menu,
   SubmitBar,
   Toast,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { Loader } from "../../components/Loader";
@@ -159,7 +159,7 @@ const ChallanApplicationDetails = () => {
       consumerCodes: acknowledgementIds,
       isEmployee: false,
     },
-    { enabled: acknowledgementIds ? true : false }
+    { enabled: acknowledgementIds ? true : false },
   );
   const dowloadOptions = [];
 
@@ -170,7 +170,7 @@ const ChallanApplicationDetails = () => {
       const applicationDetails = await Digit.ChallanGenerationService.search({ tenantId, filters: { challanNo: acknowledgementIds } });
       const location = await getLocationName(
         applicationDetails?.challans?.[0]?.additionalDetail?.latitude,
-        applicationDetails?.challans?.[0]?.additionalDetail?.longitude
+        applicationDetails?.challans?.[0]?.additionalDetail?.longitude,
       );
       const challan = {
         ...applicationDetails,
@@ -204,7 +204,7 @@ const ChallanApplicationDetails = () => {
         let response = await Digit.PaymentService.generatePdf(
           tenantId,
           { Payments: [{ ...payments, challan: application }] },
-          "challangeneration-receipt"
+          "challangeneration-receipt",
         );
         fileStoreId = response?.filestoreIds[0];
       }
@@ -272,7 +272,6 @@ const ChallanApplicationDetails = () => {
         navigate("/upyog-ui/employee/challangeneration/inbox");
         window.location.reload();
       }, 2000);
-
     } catch (error) {
       console.error("PAY_LATER failed:", error);
       setLoader(false);
@@ -290,7 +289,6 @@ const ChallanApplicationDetails = () => {
         setShowErrorToastt(true);
         setError(`Amount must be less than or equal to ${finalAmount}`);
       } else {
-
         setLoader(true);
 
         const payload = {

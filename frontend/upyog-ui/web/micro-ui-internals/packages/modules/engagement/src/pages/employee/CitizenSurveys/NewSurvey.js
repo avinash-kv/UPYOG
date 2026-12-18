@@ -1,4 +1,4 @@
-import { CloseSvg, FormComposer, Header, Toast, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { CloseSvg, FormComposer, Header, Toast, Loader } from "@djb25/digit-ui-react-components";
 import React, { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,38 +14,54 @@ export const answerTypeEnum = {
   Time: "TIME_ANSWER_TYPE",
 };
 
-
 /**TODO NRJ-egov handle this by setting correct state inside the surveyFormMaker */
-export const mapQuestions = (questions =[],initialData) =>{
-  //Added this condition to avoid a bug in which the question type is set as undefined when question type dropdown is not touched and create survey form is submitted. 
-  questions = questions.map(ques=>{
-    if(!ques?.formConfig?.type){
+export const mapQuestions = (questions = [], initialData) => {
+  //Added this condition to avoid a bug in which the question type is set as undefined when question type dropdown is not touched and create survey form is submitted.
+  questions = questions.map((ques) => {
+    if (!ques?.formConfig?.type) {
       return {
         ...ques,
-        formConfig: { ...ques?.formConfig, type:"Short Answer"}
-      }
+        formConfig: { ...ques?.formConfig, type: "Short Answer" },
+      };
     }
-    return ques
-  })
-  if(!questions.length) return;
+    return ques;
+  });
+  if (!questions.length) return;
   let newmappedQues = [];
-  newmappedQues =  questions.map(({formConfig},index)=>{
-      const {options:choices, questionStatement,required, type:stringType, uuid, qorder} = formConfig;
-      const finalQuestion = {questionStatement,uuid : uuid ? uuid : null, qorder, status : "ACTIVE", required, type: typeof stringType === "object" && stringType !== null ? stringType.value : (stringType.title ?  answerTypeEnum[stringType.title] : answerTypeEnum[stringType])};
-      if((stringType?.title === "Multiple Choice" || stringType?.value === "MULTIPLE_ANSWER_TYPE") || (stringType?.title ==="Check Boxes" || stringType?.value === "CHECKBOX_ANSWER_TYPE")) {
-        finalQuestion["options"] = choices;
-      }
-      return finalQuestion;
-    })
-  
-  initialData && initialData?.questions?.map((ques) => {
-    let found = newmappedQues.length > 0 ? newmappedQues.some(el => el.uuid === ques?.uuid) : false;
-    if(!found) newmappedQues.push({...ques,status:"INACTIVE"});
-  })
+  newmappedQues = questions.map(({ formConfig }, index) => {
+    const { options: choices, questionStatement, required, type: stringType, uuid, qorder } = formConfig;
+    const finalQuestion = {
+      questionStatement,
+      uuid: uuid ? uuid : null,
+      qorder,
+      status: "ACTIVE",
+      required,
+      type:
+        typeof stringType === "object" && stringType !== null
+          ? stringType.value
+          : stringType.title
+            ? answerTypeEnum[stringType.title]
+            : answerTypeEnum[stringType],
+    };
+    if (
+      stringType?.title === "Multiple Choice" ||
+      stringType?.value === "MULTIPLE_ANSWER_TYPE" ||
+      stringType?.title === "Check Boxes" ||
+      stringType?.value === "CHECKBOX_ANSWER_TYPE"
+    ) {
+      finalQuestion["options"] = choices;
+    }
+    return finalQuestion;
+  });
+
+  initialData &&
+    initialData?.questions?.map((ques) => {
+      let found = newmappedQues.length > 0 ? newmappedQues.some((el) => el.uuid === ques?.uuid) : false;
+      if (!found) newmappedQues.push({ ...ques, status: "INACTIVE" });
+    });
 
   return newmappedQues;
- 
-}
+};
 
 const NewSurveys = () => {
   const { t } = useTranslation();
@@ -60,29 +76,31 @@ const NewSurveys = () => {
   setTimeout(() => {
     closeToast();
   }, 10000);
-  
+
   const onSubmit = (data) => {
     const { collectCitizenInfo, title, description, tenantIds, fromDate, toDate, fromTime, toTime, questions } = data;
     const mappedQuestions = mapQuestions(questions);
     let serveyMappedQuestions = [];
     let userToken = window.localStorage.getItem("token");
     let userInfo = JSON.parse(window.localStorage.getItem("user-info"));
-    questions && questions.length && questions.map((element,index)=>{
-      serveyMappedQuestions.push({
-        "tenantId": tenantIds?.[0]?.code,
-        "code": element.formConfig.questionStatement,
-        "dataType": "String",
-        "values": null,
-        "required": element.formConfig.required,
-        "isActive": true,
-        "reGex": null,
-        "order": index++,
-        "additionalDetails": {
-          type: element.formConfig.type.i18Key,
-          options: element.formConfig.options || ["NA"]
-        }
-      })
-    })
+    questions &&
+      questions.length &&
+      questions.map((element, index) => {
+        serveyMappedQuestions.push({
+          tenantId: tenantIds?.[0]?.code,
+          code: element.formConfig.questionStatement,
+          dataType: "String",
+          values: null,
+          required: element.formConfig.required,
+          isActive: true,
+          reGex: null,
+          order: index++,
+          additionalDetails: {
+            type: element.formConfig.type.i18Key,
+            options: element.formConfig.options || ["NA"],
+          },
+        });
+      });
     const details = {
       // SurveyEntity: {
       //   tenantIds: tenantIds.map(({code})=>(code)),
@@ -94,41 +112,36 @@ const NewSurveys = () => {
       // },
 
       ServiceDefinition: {
-        tenantId:tenantIds?.[0]?.code,
-        module:"engagement",
+        tenantId: tenantIds?.[0]?.code,
+        module: "engagement",
         code: title,
         isActive: true,
-        additionalDetails:{
+        additionalDetails: {
           title: title,
           description: description,
-          startDate:  new Date(`${fromDate} ${fromTime}`).getTime(),
+          startDate: new Date(`${fromDate} ${fromTime}`).getTime(),
           endDate: new Date(`${toDate} ${toTime}`).getTime(),
           postedBy: userInfo.name,
         },
-        clientId:userInfo.uuid,
-        attributes:serveyMappedQuestions
+        clientId: userInfo.uuid,
+        attributes: serveyMappedQuestions,
       },
-
     };
 
-    try{
+    try {
       // let filters = {tenantIds : tenantIds?.[0]?.code, title : title}
       let searchDetails = {
-        ServiceDefinitionCriteria:{
-          "tenantId": tenantId,
-          "code": [title],
-          "module": ["engagement"]
-        }
-        
-      }
+        ServiceDefinitionCriteria: {
+          tenantId: tenantId,
+          code: [title],
+          module: ["engagement"],
+        },
+      };
 
       Digit.Surveys.cfdefinitionsearch(searchDetails).then((ob) => {
-        if(ob?.ServiceDefinition?.length>0)
-        {
+        if (ob?.ServiceDefinition?.length > 0) {
           setShowToast({ key: true, label: "SURVEY_SAME_NAME_SURVEY_ALREADY_PRESENT" });
-        }
-        else
-        {
+        } else {
           mutation.mutate(details, {
             onSuccess: (responseData) => {
               queryClient.clear();
@@ -136,22 +149,18 @@ const NewSurveys = () => {
             },
             onError: (error) => {
               navigate("/upyog-ui/employee/engagement/surveys/create-response", { state: { isSuccess: false, error } });
-            }
+            },
           });
         }
-      })
-    }
-    catch(error)
-    {}
+      });
+    } catch (error) {}
   };
 
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const ulbs = Digit.SessionStorage.get("ENGAGEMENT_TENANTS");
   const userInfo = Digit.UserService.getUser().info;
-  const userUlbs = ulbs
-    .filter((ulb) => userInfo?.roles?.some((role) => role?.tenantId === ulb?.code))
-    
- 
+  const userUlbs = ulbs.filter((ulb) => userInfo?.roles?.some((role) => role?.tenantId === ulb?.code));
+
   const defaultValues = {
     fromDate: "",
     fromTime: "",
@@ -159,13 +168,13 @@ const NewSurveys = () => {
     toTime: "",
     questions: {},
     // tenantIds:[]
-    tenantIds:userUlbs,
+    tenantIds: userUlbs,
   };
 
   const stylesForForm = {
-    marginLeft:'-20px',
-  }
-  
+    marginLeft: "-20px",
+  };
+
   if (mutation.isPending) {
     return <Loader />;
   }

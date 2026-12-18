@@ -1,4 +1,4 @@
-import { PrivateRoute,BreadCrumb } from "@nudmcdgnpm/digit-ui-react-components";
+import { PrivateRoute, BreadCrumb } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, Routes, Route } from "react-router-dom";
@@ -16,7 +16,7 @@ const BILLSBreadCrumbs = ({ location }) => {
   const { t } = useTranslation();
 
   const search = useLocation().search;
-  
+
   const fromScreen = new URLSearchParams(search).get("from") || null;
 
   const crumbs = [
@@ -50,13 +50,11 @@ const BILLSBreadCrumbs = ({ location }) => {
       path: "/upyog-ui/employee/bills/download-bill-pdf",
       content: t("ABG_VIEW_DOWNLOADS_HEADER"),
       show: location.pathname.includes("/download-bill-pdf") ? true : false,
-    }
-    
+    },
   ];
 
   return <BreadCrumb crumbs={crumbs} spanStyle={{ maxWidth: "min-content" }} />;
 };
-
 
 const EmployeeApp = ({ path, url, userType }) => {
   const { t } = useTranslation();
@@ -138,8 +136,22 @@ const EmployeeApp = ({ path, url, userType }) => {
               </PrivateRoute>
             }
           />
-          <Route path={`/response-cancelBill`} element={<PrivateRoute><ResponseCancelBill parentRoute={path} /></PrivateRoute>} />
-          <Route path={`/bill-details`} element={<PrivateRoute><BillDetailsv1 parentRoute={path} /></PrivateRoute>} />
+          <Route
+            path={`/response-cancelBill`}
+            element={
+              <PrivateRoute>
+                <ResponseCancelBill parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path={`/bill-details`}
+            element={
+              <PrivateRoute>
+                <BillDetailsv1 parentRoute={path} />
+              </PrivateRoute>
+            }
+          />
         </Routes>
       </div>
     </React.Fragment>

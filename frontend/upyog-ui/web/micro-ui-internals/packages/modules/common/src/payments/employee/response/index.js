@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Banner, Card, CardText, SubmitBar, ActionBar, DownloadPrefixIcon, Loader, Menu, LinkLabel } from "@nudmcdgnpm/digit-ui-react-components";
-import { useParams, Link, } from "react-router-dom";
+import { Banner, Card, CardText, SubmitBar, ActionBar, DownloadPrefixIcon, Loader, Menu, LinkLabel } from "@djb25/digit-ui-react-components";
+import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { BUSINESS_SERVICES, RECEIPT_KEYS, CUSTOM_BUSINESS_SERVICES } from "../../constants";
@@ -32,20 +32,25 @@ export const SuccessfulPayment = (props) => {
   const combineResponseFSM = isFSMResponse ? `${t("PAYMENT_COLLECT_LABEL")} / ${t("PAYMENT_COLLECT")}` : t("PAYMENT_LOCALIZATION_RESPONSE");
   const mutation = Digit.Hooks.chb.useChbCreateAPI(tenantId, false);
   const AdvertisementCreateApi = Digit.Hooks.ads.useADSCreateAPI(tenantId, false);
-  const waterTankerCreateApi = Digit.Hooks.wt.useTankerCreateAPI(tenantId,false); 
-  const mobileToiletCreateApi = Digit.Hooks.wt.useMobileToiletCreateAPI(tenantId,false);
-  const treePruningCreateApi =Digit.Hooks.wt.useTreePruningCreateAPI(tenantId,false);
+  const waterTankerCreateApi = Digit.Hooks.wt.useTankerCreateAPI(tenantId, false);
+  const mobileToiletCreateApi = Digit.Hooks.wt.useMobileToiletCreateAPI(tenantId, false);
+  const treePruningCreateApi = Digit.Hooks.wt.useTreePruningCreateAPI(tenantId, false);
   props.setLink(combineResponseFSM);
   let { consumerCode, receiptNumber, businessService } = useParams();
 
   receiptNumber = receiptNumber.replace(/%2F/g, "/");
-  const { data = {}, isLoading: isBpaSearchLoading, isSuccess: isBpaSuccess, error: bpaerror } = Digit.Hooks.obps.useOBPSSearch(
+  const {
+    data = {},
+    isLoading: isBpaSearchLoading,
+    isSuccess: isBpaSuccess,
+    error: bpaerror,
+  } = Digit.Hooks.obps.useOBPSSearch(
     "",
     {},
     tenantId,
     { applicationNo: consumerCode },
     {},
-    { enabled: businessService?.includes("BPA") ? true : false }
+    { enabled: businessService?.includes("BPA") ? true : false },
   );
   const FSM_EDITOR = Digit.UserService.hasAccess("FSM_EDITOR_EMP") || false;
 
@@ -122,7 +127,6 @@ export const SuccessfulPayment = (props) => {
     }
   };
 
-
   const convertDateToEpoch = (dateString, dayStartOrEnd = "dayend") => {
     //example input format : "2018-10-02"
     try {
@@ -180,7 +184,7 @@ export const SuccessfulPayment = (props) => {
       edcrData = edcrResponse?.edcrDetail?.[0];
     let currentDate = new Date();
     bpaData.additionalDetails.runDate = convertDateToEpoch(
-      currentDate.getFullYear() + "-" + (currentDate.getMonth() + 1) + "-" + currentDate.getDate()
+      currentDate.getFullYear() + "-" + (currentDate.getMonth() + 1) + "-" + currentDate.getDate(),
     );
     let reqData = { ...bpaData, edcrDetail: [{ ...edcrData }] };
     let response = await Digit.PaymentService.generatePdf(bpaData?.tenantId, { Bpa: [reqData] }, order);
@@ -203,18 +207,21 @@ export const SuccessfulPayment = (props) => {
     let response = { filestoreIds: [payments.Payments[0]?.fileStoreId] };
 
     if (!payments.Payments[0]?.fileStoreId) {
-      let assessmentYear = "", assessmentYearForReceipt = "";
+      let assessmentYear = "",
+        assessmentYearForReceipt = "";
       let businessServ = payments.Payments[0].paymentDetails[0].businessService;
       let count = 0;
       let toDate, fromDate;
       if (payments.Payments[0].paymentDetails[0].businessService == "PT" || payments.Payments[0].paymentDetails[0].businessService == "PT.MUTATION") {
-
-        payments.Payments[0].paymentDetails[0].bill.billDetails.map(element => {
+        payments.Payments[0].paymentDetails[0].bill.billDetails.map((element) => {
           if (element.amount > 0 || element.amountPaid > 0) {
             count = count + 1;
             toDate = convertEpochToDate(element.toPeriod).split("/")[2];
             fromDate = convertEpochToDate(element.fromPeriod).split("/")[2];
-            assessmentYear = assessmentYear == "" ? fromDate + "-" + toDate + "(Rs." + element.amountPaid + ")" : assessmentYear + "," + fromDate + "-" + toDate + "(Rs." + element.amountPaid + ")";
+            assessmentYear =
+              assessmentYear == ""
+                ? fromDate + "-" + toDate + "(Rs." + element.amountPaid + ")"
+                : assessmentYear + "," + fromDate + "-" + toDate + "(Rs." + element.amountPaid + ")";
             assessmentYearForReceipt = fromDate + "-" + toDate;
           }
         });
@@ -227,17 +234,16 @@ export const SuccessfulPayment = (props) => {
         }
 
         const details = {
-          "assessmentYears": assessmentYear
-        }
+          assessmentYears: assessmentYear,
+        };
         payments.Payments[0].paymentDetails[0].additionalDetails = details;
-        printRecieptNew(payments)
-      }
-      else if (businessServ.includes("BPA")) {
+        printRecieptNew(payments);
+      } else if (businessServ.includes("BPA")) {
         let queryObj = { applicationNo: payments.Payments[0].paymentDetails[0]?.bill?.consumerCode };
         const paymentData = payments.Payments[0];
         let bpaResponse = await Digit.OBPSService.BPASearch(payments.Payments[0].tenantId, queryObj);
-        const formattedStakeholderType = bpaResponse?.BPA[0]?.additionalDetails?.typeOfArchitect
-        const stakeholderType = formattedStakeholderType.charAt(0).toUpperCase() + formattedStakeholderType.slice(1).toLowerCase()
+        const formattedStakeholderType = bpaResponse?.BPA[0]?.additionalDetails?.typeOfArchitect;
+        const stakeholderType = formattedStakeholderType.charAt(0).toUpperCase() + formattedStakeholderType.slice(1).toLowerCase();
         const updatedpayments = {
           ...paymentData,
 
@@ -246,23 +252,19 @@ export const SuccessfulPayment = (props) => {
               ...paymentData.paymentDetails?.[0],
               additionalDetails: {
                 ...paymentData.paymentDetails[0].additionalDetails,
-                "propertyID": bpaResponse?.BPA[0]?.additionalDetails?.propertyID,
-                "stakeholderType": formattedStakeholderType.charAt(0).toUpperCase() + formattedStakeholderType.slice(1).toLowerCase(),
-                "contact": bpaResponse?.BPA[0]?.businessService === "BPA-PAP" ? t("APPLICANT_CONTACT") : `${stakeholderType} Contact`,
-                "idType": bpaResponse?.BPA[0]?.businessService === "BPA-PAP" ? t("APPLICATION_NUMBER") : `${stakeholderType} ID`,
-                "name": bpaResponse?.BPA[0]?.businessService === "BPA-PAP" ? t("APPLICANT_NAME") : `${stakeholderType} Name`,
+                propertyID: bpaResponse?.BPA[0]?.additionalDetails?.propertyID,
+                stakeholderType: formattedStakeholderType.charAt(0).toUpperCase() + formattedStakeholderType.slice(1).toLowerCase(),
+                contact: bpaResponse?.BPA[0]?.businessService === "BPA-PAP" ? t("APPLICANT_CONTACT") : `${stakeholderType} Contact`,
+                idType: bpaResponse?.BPA[0]?.businessService === "BPA-PAP" ? t("APPLICATION_NUMBER") : `${stakeholderType} ID`,
+                name: bpaResponse?.BPA[0]?.businessService === "BPA-PAP" ? t("APPLICANT_NAME") : `${stakeholderType} Name`,
               },
             },
           ],
-
-        }
+        };
         response = await Digit.PaymentService.generatePdf(state, { Payments: [{ ...updatedpayments }] }, generatePdfKey);
-      }
-      else {
-
+      } else {
         response = await Digit.PaymentService.generatePdf(state, { Payments: payments.Payments }, generatePdfKey);
       }
-
     }
     const fileStore = await Digit.PaymentService.printReciept(state, { fileStoreIds: response.filestoreIds[0] });
     window.open(fileStore[response.filestoreIds[0]], "_blank");
@@ -272,86 +274,101 @@ export const SuccessfulPayment = (props) => {
     let tenantid = tenantId ? tenantId : Digit.ULBService.getCurrentTenantId();
     let consumercode = window.location.href.substring(window.location.href.lastIndexOf(consumerCode), window.location.href.lastIndexOf("?"));
     await Digit.Utils.downloadReceipt(consumercode, businessService, "consolidatedreceipt", tenantid);
-  }
+  };
   const printRecieptNew = async (payment) => {
-
     const tenantId = Digit.ULBService.getCurrentTenantId();
     const state = Digit.ULBService.getStateId();
     let paymentArray = [];
-    let payments
+    let payments;
     if (payment.Payments[0].paymentDetails[0].businessService == "PT.MUTATION") {
-      payments = await Digit.PaymentService.getReciept(tenantId, "PT.MUTATION", { receiptNumbers: payment.Payments[0].paymentDetails[0].receiptNumber });
-    }
-    else {
+      payments = await Digit.PaymentService.getReciept(tenantId, "PT.MUTATION", {
+        receiptNumbers: payment.Payments[0].paymentDetails[0].receiptNumber,
+      });
+    } else {
       payments = await Digit.PaymentService.getReciept(tenantId, "PT", { receiptNumbers: payment.Payments[0].paymentDetails[0].receiptNumber });
     }
     // const payments = await Digit.PaymentService.getReciept(tenantId, "PT", { receiptNumbers: payment.Payments[0].paymentDetails[0].receiptNumber });
     let response = { filestoreIds: [payments.Payments[0]?.fileStoreId] };
 
     if (true) {
-      let assessmentYear = "", assessmentYearForReceipt = "";
+      let assessmentYear = "",
+        assessmentYearForReceipt = "";
       let count = 0;
       let toDate, fromDate;
       if (payments.Payments[0].paymentDetails[0].businessService == "PT" || payments.Payments[0].paymentDetails[0].businessService == "PT.MUTATION") {
-        let arrearRow = {}; let arrearArray = [];
-        let taxRow = {}; let taxArray = [];
+        let arrearRow = {};
+        let arrearArray = [];
+        let taxRow = {};
+        let taxArray = [];
 
+        let roundoff = 0,
+          tax = 0,
+          firecess = 0,
+          cancercess = 0,
+          penalty = 0,
+          rebate = 0,
+          interest = 0,
+          usage_exemption = 0,
+          special_category_exemption = 0,
+          adhoc_penalty = 0,
+          adhoc_rebate = 0,
+          total = 0;
+        let roundoffT = 0,
+          taxT = 0,
+          firecessT = 0,
+          cancercessT = 0,
+          penaltyT = 0,
+          rebateT = 0,
+          interestT = 0,
+          usage_exemptionT = 0,
+          special_category_exemptionT = 0,
+          adhoc_penaltyT = 0,
+          adhoc_rebateT = 0,
+          totalT = 0;
 
-        let roundoff = 0, tax = 0, firecess = 0, cancercess = 0, penalty = 0, rebate = 0, interest = 0, usage_exemption = 0, special_category_exemption = 0, adhoc_penalty = 0, adhoc_rebate = 0, total = 0;
-        let roundoffT = 0, taxT = 0, firecessT = 0, cancercessT = 0, penaltyT = 0, rebateT = 0, interestT = 0, usage_exemptionT = 0, special_category_exemptionT = 0, adhoc_penaltyT = 0, adhoc_rebateT = 0, totalT = 0;
-
-
-        payments.Payments[0].paymentDetails[0].bill.billDetails.map(element => {
-
+        payments.Payments[0].paymentDetails[0].bill.billDetails.map((element) => {
           if (element.amount > 0 || element.amountPaid > 0) {
             count = count + 1;
             toDate = convertEpochToDate(element.toPeriod).split("/")[2];
             fromDate = convertEpochToDate(element.fromPeriod).split("/")[2];
-            assessmentYear = assessmentYear == "" ? fromDate + "-" + toDate + "(Rs." + element.amountPaid + ")" : assessmentYear + "," + fromDate + "-" + toDate + "(Rs." + element.amountPaid + ")";
+            assessmentYear =
+              assessmentYear == ""
+                ? fromDate + "-" + toDate + "(Rs." + element.amountPaid + ")"
+                : assessmentYear + "," + fromDate + "-" + toDate + "(Rs." + element.amountPaid + ")";
             assessmentYearForReceipt = fromDate + "-" + toDate;
 
-            element.billAccountDetails.map(ele => {
+            element.billAccountDetails.map((ele) => {
               if (ele.taxHeadCode == "PT_TAX") {
                 tax = ele.adjustedAmount;
-                taxT = ele.amount
-              }
-              else if (ele.taxHeadCode == "PT_TIME_REBATE") {
+                taxT = ele.amount;
+              } else if (ele.taxHeadCode == "PT_TIME_REBATE") {
                 rebate = ele.adjustedAmount;
                 rebateT = ele.amount;
-              }
-              else if (ele.taxHeadCode == "PT_CANCER_CESS") {
+              } else if (ele.taxHeadCode == "PT_CANCER_CESS") {
                 cancercess = ele.adjustedAmount;
                 cancercessT = ele.amount;
-              }
-              else if (ele.taxHeadCode == "PT_FIRE_CESS") {
+              } else if (ele.taxHeadCode == "PT_FIRE_CESS") {
                 firecess = ele.adjustedAmount;
                 firecessT = ele.amount;
-              }
-              else if (ele.taxHeadCode == "PT_TIME_INTEREST") {
+              } else if (ele.taxHeadCode == "PT_TIME_INTEREST") {
                 interest = ele.adjustedAmount;
                 interestT = ele.amount;
-              }
-              else if (ele.taxHeadCode == "PT_TIME_PENALTY") {
+              } else if (ele.taxHeadCode == "PT_TIME_PENALTY") {
                 penalty = ele.adjustedAmount;
                 penaltyT = ele.amount;
-              }
-              else if (ele.taxHeadCode == "PT_OWNER_EXEMPTION") {
+              } else if (ele.taxHeadCode == "PT_OWNER_EXEMPTION") {
                 special_category_exemption = ele.adjustedAmount;
                 special_category_exemptionT = ele.amount;
-              }
-              else if (ele.taxHeadCode == "PT_ROUNDOFF") {
+              } else if (ele.taxHeadCode == "PT_ROUNDOFF") {
                 roundoff = ele.adjustedAmount;
                 roundoffT = ele.amount;
-              }
-              else if (ele.taxHeadCode == "PT_UNIT_USAGE_EXEMPTION") {
+              } else if (ele.taxHeadCode == "PT_UNIT_USAGE_EXEMPTION") {
                 usage_exemption = ele.adjustedAmount;
                 usage_exemptionT = ele.amount;
-              }
-              else if (ele.taxHeadCode == "PT_ADHOC_PENALTY") {
+              } else if (ele.taxHeadCode == "PT_ADHOC_PENALTY") {
                 adhoc_penalty = ele.adjustedAmount;
                 adhoc_penaltyT = ele.amount;
-              }
-              else if (ele.taxHeadCode == "PT_ADHOC_REBATE") {
+              } else if (ele.taxHeadCode == "PT_ADHOC_REBATE") {
                 adhoc_rebate = ele.adjustedAmount;
                 adhoc_rebateT = ele.amount;
               }
@@ -359,40 +376,38 @@ export const SuccessfulPayment = (props) => {
               totalT = totalT + ele.amount;
             });
             arrearRow = {
-              "year": assessmentYearForReceipt,
-              "tax": tax,
-              "firecess": firecess,
-              "cancercess": cancercess,
-              "penalty": penalty,
-              "rebate": rebate,
-              "interest": interest,
-              "usage_exemption": usage_exemption,
-              "special_category_exemption": special_category_exemption,
-              "adhoc_penalty": adhoc_penalty,
-              "adhoc_rebate": adhoc_rebate,
-              "roundoff": roundoff,
-              "total": element.amountPaid
+              year: assessmentYearForReceipt,
+              tax: tax,
+              firecess: firecess,
+              cancercess: cancercess,
+              penalty: penalty,
+              rebate: rebate,
+              interest: interest,
+              usage_exemption: usage_exemption,
+              special_category_exemption: special_category_exemption,
+              adhoc_penalty: adhoc_penalty,
+              adhoc_rebate: adhoc_rebate,
+              roundoff: roundoff,
+              total: element.amountPaid,
             };
             taxRow = {
-              "year": assessmentYearForReceipt,
-              "tax": taxT,
-              "firecess": firecessT,
-              "cancercess": cancercessT,
-              "penalty": penaltyT,
-              "rebate": rebateT,
-              "interest": interestT,
-              "usage_exemption": usage_exemptionT,
-              "special_category_exemption": special_category_exemptionT,
-              "adhoc_penalty": adhoc_penaltyT,
-              "adhoc_rebate": adhoc_rebateT,
-              "roundoff": roundoffT,
-              "total": element.amount
+              year: assessmentYearForReceipt,
+              tax: taxT,
+              firecess: firecessT,
+              cancercess: cancercessT,
+              penalty: penaltyT,
+              rebate: rebateT,
+              interest: interestT,
+              usage_exemption: usage_exemptionT,
+              special_category_exemption: special_category_exemptionT,
+              adhoc_penalty: adhoc_penaltyT,
+              adhoc_rebate: adhoc_rebateT,
+              roundoff: roundoffT,
+              total: element.amount,
             };
             arrearArray.push(arrearRow);
             taxArray.push(taxRow);
           }
-
-
         });
 
         if (count == 0) {
@@ -401,119 +416,98 @@ export const SuccessfulPayment = (props) => {
           assessmentYear = assessmentYear == "" ? fromDate + "-" + toDate : assessmentYear + "," + fromDate + "-" + toDate;
           assessmentYearForReceipt = fromDate + "-" + toDate;
 
-
-          payments.Payments[0].paymentDetails[0].bill.billDetails[0].billAccountDetails.map(ele => {
-
+          payments.Payments[0].paymentDetails[0].bill.billDetails[0].billAccountDetails.map((ele) => {
             if (ele.taxHeadCode == "PT_TAX") {
               tax = ele.adjustedAmount;
-              taxT = ele.amount
-            }
-            else if (ele.taxHeadCode == "PT_TIME_REBATE") {
+              taxT = ele.amount;
+            } else if (ele.taxHeadCode == "PT_TIME_REBATE") {
               rebate = ele.adjustedAmount;
               rebateT = ele.amount;
-            }
-            else if (ele.taxHeadCode == "PT_CANCER_CESS") {
+            } else if (ele.taxHeadCode == "PT_CANCER_CESS") {
               cancercess = ele.adjustedAmount;
               cancercessT = ele.amount;
-            }
-            else if (ele.taxHeadCode == "PT_FIRE_CESS") {
+            } else if (ele.taxHeadCode == "PT_FIRE_CESS") {
               firecess = ele.adjustedAmount;
               firecessT = ele.amount;
-            }
-            else if (ele.taxHeadCode == "PT_TIME_INTEREST") {
+            } else if (ele.taxHeadCode == "PT_TIME_INTEREST") {
               interest = ele.adjustedAmount;
               interestT = ele.amount;
-            }
-            else if (ele.taxHeadCode == "PT_TIME_PENALTY") {
+            } else if (ele.taxHeadCode == "PT_TIME_PENALTY") {
               penalty = ele.adjustedAmount;
               penaltyT = ele.amount;
-            }
-            else if (ele.taxHeadCode == "PT_OWNER_EXEMPTION") {
+            } else if (ele.taxHeadCode == "PT_OWNER_EXEMPTION") {
               special_category_exemption = ele.adjustedAmount;
               special_category_exemptionT = ele.amount;
-            }
-            else if (ele.taxHeadCode == "PT_ROUNDOFF") {
+            } else if (ele.taxHeadCode == "PT_ROUNDOFF") {
               roundoff = ele.adjustedAmount;
               roundoffT = ele.amount;
-            }
-            else if (ele.taxHeadCode == "PT_UNIT_USAGE_EXEMPTION") {
+            } else if (ele.taxHeadCode == "PT_UNIT_USAGE_EXEMPTION") {
               usage_exemption = ele.adjustedAmount;
               usage_exemptionT = ele.amount;
-            }
-            else if (ele.taxHeadCode == "PT_ADHOC_PENALTY") {
+            } else if (ele.taxHeadCode == "PT_ADHOC_PENALTY") {
               adhoc_penalty = ele.adjustedAmount;
               adhoc_penaltyT = ele.amount;
-            }
-            else if (ele.taxHeadCode == "PT_ADHOC_REBATE") {
+            } else if (ele.taxHeadCode == "PT_ADHOC_REBATE") {
               adhoc_rebate = ele.adjustedAmount;
               adhoc_rebateT = ele.amount;
             }
 
             total = total + ele.adjustedAmount;
             totalT = totalT + ele.amount;
-
           });
           arrearRow = {
-            "year": assessmentYearForReceipt,
-            "tax": tax,
-            "firecess": firecess,
-            "cancercess": cancercess,
-            "penalty": penalty,
-            "interest": interest,
-            "usage_exemption": usage_exemption,
-            "special_category_exemption": special_category_exemption,
-            "adhoc_penalty": adhoc_penalty,
-            "adhoc_rebate": adhoc_rebate,
-            "roundoff": roundoff,
-            "total": payments.Payments[0].paymentDetails[0].bill.billDetails[0].amountPaid
-
+            year: assessmentYearForReceipt,
+            tax: tax,
+            firecess: firecess,
+            cancercess: cancercess,
+            penalty: penalty,
+            interest: interest,
+            usage_exemption: usage_exemption,
+            special_category_exemption: special_category_exemption,
+            adhoc_penalty: adhoc_penalty,
+            adhoc_rebate: adhoc_rebate,
+            roundoff: roundoff,
+            total: payments.Payments[0].paymentDetails[0].bill.billDetails[0].amountPaid,
           };
           taxRow = {
-            "year": assessmentYearForReceipt,
-            "tax": taxT,
-            "firecess": firecessT,
-            "cancercess": cancercessT,
-            "penalty": penaltyT,
-            "rebate": rebateT,
-            "interest": interestT,
-            "usage_exemption": usage_exemptionT,
-            "special_category_exemption": special_category_exemptionT,
-            "adhoc_penalty": adhoc_penaltyT,
-            "adhoc_rebate": adhoc_rebateT,
-            "roundoff": roundoffT,
-            "total": payments.Payments[0].paymentDetails[0].bill.billDetails[0].amount
+            year: assessmentYearForReceipt,
+            tax: taxT,
+            firecess: firecessT,
+            cancercess: cancercessT,
+            penalty: penaltyT,
+            rebate: rebateT,
+            interest: interestT,
+            usage_exemption: usage_exemptionT,
+            special_category_exemption: special_category_exemptionT,
+            adhoc_penalty: adhoc_penaltyT,
+            adhoc_rebate: adhoc_rebateT,
+            roundoff: roundoffT,
+            total: payments.Payments[0].paymentDetails[0].bill.billDetails[0].amount,
           };
           arrearArray.push(arrearRow);
           taxArray.push(taxRow);
-
         }
 
         const details = {
-          "assessmentYears": assessmentYear,
-          "arrearArray": arrearArray,
-          "taxArray": taxArray
-        }
+          assessmentYears: assessmentYear,
+          arrearArray: arrearArray,
+          taxArray: taxArray,
+        };
         payments.Payments[0].paymentDetails[0].additionalDetails = details;
-
-
       }
 
-      paymentArray[0] = payments.Payments[0]
+      paymentArray[0] = payments.Payments[0];
 
       if (payment.Payments[0].paymentDetails[0].businessService == "PT.MUTATION") {
         response = await Digit.PaymentService.generatePdf(state, { Payments: paymentArray }, "pt-receipt");
-      }
-      else {
+      } else {
         response = await Digit.PaymentService.generatePdf(state, { Payments: paymentArray }, generatePdfKey);
       }
-
     }
     const fileStore = await Digit.PaymentService.printReciept(state, { fileStoreIds: response.filestoreIds[0] });
     window.open(fileStore[response.filestoreIds[0]], "_blank");
   };
   if (businessService?.includes("BPA") && isBpaSearchLoading) return <Loader />;
-
-
 
   const svCertificate = async () => {
     //const tenantId = Digit.ULBService.getCurrentTenantId();
@@ -544,18 +538,22 @@ export const SuccessfulPayment = (props) => {
   const printPermissionLetter = async () => {
     const applicationDetails = await Digit.CHBServices.search({
       tenantId,
-      filters: { bookingNo: consumerCode }
+      filters: { bookingNo: consumerCode },
     });
     let fileStoreId = applicationDetails?.hallsBookingApplication?.[0]?.permissionLetterFilestoreId;
     const generatePdfKeyForTL = "chbpermissionletter";
     if (!fileStoreId) {
-      const response = await Digit.PaymentService.generatePdf(tenantId, { hallsBookingApplication: [applicationDetails?.hallsBookingApplication[0]] }, generatePdfKeyForTL);
+      const response = await Digit.PaymentService.generatePdf(
+        tenantId,
+        { hallsBookingApplication: [applicationDetails?.hallsBookingApplication[0]] },
+        generatePdfKeyForTL,
+      );
       const updatedApplication = {
         ...applicationDetails?.hallsBookingApplication[0],
-        permissionLetterFilestoreId: response?.filestoreIds[0]
+        permissionLetterFilestoreId: response?.filestoreIds[0],
       };
       await mutation.mutateAsync({
-        venueBookingApplication: updatedApplication
+        venueBookingApplication: updatedApplication,
       });
       fileStoreId = response?.filestoreIds[0];
     }
@@ -565,18 +563,22 @@ export const SuccessfulPayment = (props) => {
   const printADSPermissionLetter = async () => {
     const applicationDetails = await Digit.ADSServices.search({
       tenantId,
-      filters: { bookingNo: consumerCode }
+      filters: { bookingNo: consumerCode },
     });
     let fileStoreId = applicationDetails?.bookingApplication?.[0]?.permissionLetterFilestoreId;
     const generatePdfKeyForTL = "advpermissionletter";
     if (!fileStoreId) {
-      const response = await Digit.PaymentService.generatePdf(tenantId, { bookingApplication: [applicationDetails?.bookingApplication[0]] }, generatePdfKeyForTL);
+      const response = await Digit.PaymentService.generatePdf(
+        tenantId,
+        { bookingApplication: [applicationDetails?.bookingApplication[0]] },
+        generatePdfKeyForTL,
+      );
       const updatedApplication = {
         ...applicationDetails?.bookingApplication[0],
-        permissionLetterFilestoreId: response?.filestoreIds[0]
+        permissionLetterFilestoreId: response?.filestoreIds[0],
       };
       await AdvertisementCreateApi.mutateAsync({
-        bookingApplication: updatedApplication
+        bookingApplication: updatedApplication,
       });
       fileStoreId = response?.filestoreIds[0];
     }
@@ -593,16 +595,16 @@ export const SuccessfulPayment = (props) => {
       response = await Digit.PaymentService.generatePdf(tenantId, { Payments: payments.Payments }, "request-service.water_tanker-receipt");
       const updatedApplication = {
         ...applicationDetails?.waterTankerBookingDetail[0],
-        paymentReceiptFilestoreId: response?.filestoreIds[0]
+        paymentReceiptFilestoreId: response?.filestoreIds[0],
       };
       await waterTankerCreateApi.mutateAsync({
-        waterTankerBookingDetail: updatedApplication
+        waterTankerBookingDetail: updatedApplication,
       });
       fileStoreId = response?.filestoreIds[0];
     }
     const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: fileStoreId });
     window.open(fileStore[fileStoreId], "_blank");
-  }
+  };
 
   const printMTReceipt = async () => {
     const applicationDetails = await Digit.MTService.search({ tenantId, filters: { bookingNo: consumerCode } });
@@ -613,16 +615,16 @@ export const SuccessfulPayment = (props) => {
       response = await Digit.PaymentService.generatePdf(tenantId, { Payments: payments.Payments }, "request-service.mobile_toilet-receipt");
       const updatedApplication = {
         ...applicationDetails?.mobileToiletBookingDetails[0],
-        paymentReceiptFilestoreId: response?.filestoreIds[0]
+        paymentReceiptFilestoreId: response?.filestoreIds[0],
       };
       await mobileToiletCreateApi.mutateAsync({
-        mobileToiletBookingDetail: updatedApplication
+        mobileToiletBookingDetail: updatedApplication,
       });
       fileStoreId = response?.filestoreIds[0];
     }
     const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: fileStoreId });
     window.open(fileStore[fileStoreId], "_blank");
-  }
+  };
 
   const printTPReceipt = async () => {
     const applicationDetails = await Digit.TPService.search({ tenantId, filters: { bookingNo: consumerCode } });
@@ -633,16 +635,16 @@ export const SuccessfulPayment = (props) => {
       response = await Digit.PaymentService.generatePdf(tenantId, { Payments: payments.Payments }, "request-service.tree_pruning-receipt");
       const updatedApplication = {
         ...applicationDetails?.treePruningBookingDetails[0],
-        paymentReceiptFilestoreId: response?.filestoreIds[0]
+        paymentReceiptFilestoreId: response?.filestoreIds[0],
       };
       await treePruningCreateApi.mutateAsync({
-        treePruningBookingDetail: updatedApplication
+        treePruningBookingDetail: updatedApplication,
       });
       fileStoreId = response?.filestoreIds[0];
     }
     const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: fileStoreId });
     window.open(fileStore[fileStoreId], "_blank");
-  }
+  };
 
   const printNDCReceipt = async () => {
     let ndcApp = {};
@@ -666,7 +668,7 @@ export const SuccessfulPayment = (props) => {
             },
           ],
         },
-        "ndc-receipt"
+        "ndc-receipt",
       );
       fileStoreId = response?.filestoreIds?.[0];
     }
@@ -676,7 +678,6 @@ export const SuccessfulPayment = (props) => {
     }
   };
 
-
   const petCertificate = async () => {
     //const tenantId = Digit.ULBService.getCurrentTenantId();
     const state = tenantId;
@@ -684,7 +685,11 @@ export const SuccessfulPayment = (props) => {
     const generatePdfKeyForTL = "petservicecertificate";
 
     if (applicationDetails) {
-      let response = await Digit.PaymentService.generatePdf(state, { PetRegistrationApplications: [applicationDetails?.PetRegistrationApplications?.[0]] }, generatePdfKeyForTL);
+      let response = await Digit.PaymentService.generatePdf(
+        state,
+        { PetRegistrationApplications: [applicationDetails?.PetRegistrationApplications?.[0]] },
+        generatePdfKeyForTL,
+      );
       const fileStore = await Digit.PaymentService.printReciept(state, { fileStoreIds: response.filestoreIds[0] });
       window.open(fileStore[response.filestoreIds[0]], "_blank");
     }
@@ -699,16 +704,16 @@ export const SuccessfulPayment = (props) => {
       response = await Digit.PaymentService.generatePdf(tenantId, { Payments: payments.Payments }, "advservice-receipt");
       const updatedApplication = {
         ...applicationDetails?.bookingApplication[0],
-        paymentReceiptFilestoreId: response?.filestoreIds[0]
+        paymentReceiptFilestoreId: response?.filestoreIds[0],
       };
       await AdvertisementCreateApi.mutateAsync({
-        bookingApplication: updatedApplication
+        bookingApplication: updatedApplication,
       });
       fileStoreId = response?.filestoreIds[0];
     }
     const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: fileStoreId });
     window.open(fileStore[fileStoreId], "_blank");
-  }
+  };
 
   const printCHBReceipt = async () => {
     const applicationDetails = await Digit.CHBServices.search({ tenantId, filters: { bookingNo: consumerCode } });
@@ -719,16 +724,16 @@ export const SuccessfulPayment = (props) => {
       response = await Digit.PaymentService.generatePdf(tenantId, { Payments: payments.Payments }, "chbservice-receipt");
       const updatedApplication = {
         ...applicationDetails?.hallsBookingApplication[0],
-        paymentReceiptFilestoreId: response?.filestoreIds[0]
+        paymentReceiptFilestoreId: response?.filestoreIds[0],
       };
       await mutation.mutateAsync({
-        venueBookingApplication: updatedApplication
+        venueBookingApplication: updatedApplication,
       });
       fileStoreId = response?.filestoreIds[0];
     }
     const fileStore = await Digit.PaymentService.printReciept(tenantId, { fileStoreIds: fileStoreId });
     window.open(fileStore[fileStoreId], "_blank");
-  }
+  };
 
   /**
    * Generates and downloads the Estate Management (EST) fee receipt PDF on demand.
@@ -752,13 +757,17 @@ export const SuccessfulPayment = (props) => {
         {generatePdfKey ? (
           <div className="cmn-index-flex-container">
             {!CUSTOM_BUSINESS_SERVICES.includes(businessService) && (
-              <div className="primary-label-btn d-grid cmn-index-spacing" onClick={IsDisconnectionFlow === "true" ? printDisconnectionRecipet : printReciept}>
+              <div
+                className="primary-label-btn d-grid cmn-index-spacing"
+                onClick={IsDisconnectionFlow === "true" ? printDisconnectionRecipet : printReciept}
+              >
                 <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24">
                   <path d="M0 0h24v24H0z" fill="none" />
                   <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z" />
                 </svg>
                 {t("CS_COMMON_PRINT_RECEIPT")}
-              </div>)}
+              </div>
+            )}
             {businessService == "TL" ? (
               <div className="primary-label-btn d-grid cmn-index-spacing-2" onClick={printCertificate}>
                 <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24">
@@ -769,10 +778,7 @@ export const SuccessfulPayment = (props) => {
               </div>
             ) : null}
             {data?.[0]?.businessService === "BPA_OC" && (data?.[0]?.status === "APPROVED" || data?.[0]?.status === "PENDING_SANC_FEE_PAYMENT") ? (
-              <div
-                className="primary-label-btn d-grid cmn-index-spacing-2"
-                onClick={(e) => getPermitOccupancyOrderSearch("occupancy-certificate")}
-              >
+              <div className="primary-label-btn d-grid cmn-index-spacing-2" onClick={(e) => getPermitOccupancyOrderSearch("occupancy-certificate")}>
                 <DownloadPrefixIcon />
                 {t("BPA_OC_CERTIFICATE")}
               </div>
@@ -896,32 +902,23 @@ export const SuccessfulPayment = (props) => {
             ) : null}
             {/* Estate Management Fee Receipt Action */}
             {businessService === BUSINESS_SERVICES.EST ? (
-              <div
-                className="primary-label-btn d-grid cmn-index-top-spacing-2"
-                onClick={printESTReceipt}
-              >
+              <div className="primary-label-btn d-grid cmn-index-top-spacing-2" onClick={printESTReceipt}>
                 <DownloadPrefixIcon />
                 {t("EST_FEE_RECEIPT")}
               </div>
             ) : null}
 
             {data?.[0]?.businessService === "BPA_LOW" ? (
-              <div
-                className="primary-label-btn d-grid cmn-index-spacing-2"
-                onClick={(r) => getPermitOccupancyOrderSearch("buildingpermit-low")}
-              >
+              <div className="primary-label-btn d-grid cmn-index-spacing-2" onClick={(r) => getPermitOccupancyOrderSearch("buildingpermit-low")}>
                 <DownloadPrefixIcon />
                 {t("BPA_PERMIT_ORDER")}
               </div>
             ) : null}
             {(data?.[0]?.businessService === "BPA" || data?.[0]?.businessService === "BPA-PAP") &&
-              data?.[0]?.businessService !== "BPA_LOW" &&
-              data?.[0]?.businessService !== "BPA_OC" &&
-              (data?.[0]?.status === "PENDING_SANC_FEE_PAYMENT" || data?.[0]?.status === "APPROVED") ? (
-              <div
-                className="primary-label-btn d-grid cmn-index-spacing-2"
-                onClick={(r) => getPermitOccupancyOrderSearch("buildingpermit")}
-              >
+            data?.[0]?.businessService !== "BPA_LOW" &&
+            data?.[0]?.businessService !== "BPA_OC" &&
+            (data?.[0]?.status === "PENDING_SANC_FEE_PAYMENT" || data?.[0]?.status === "APPROVED") ? (
+              <div className="primary-label-btn d-grid cmn-index-spacing-2" onClick={(r) => getPermitOccupancyOrderSearch("buildingpermit")}>
                 <DownloadPrefixIcon />
                 {t("BPA_PERMIT_ORDER")}
               </div>

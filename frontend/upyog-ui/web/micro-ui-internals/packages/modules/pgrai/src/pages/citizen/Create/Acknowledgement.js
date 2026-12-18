@@ -1,15 +1,15 @@
-import { Banner, Card, Loader, Row, StatusTable, SubmitBar,Toast } from "@nudmcdgnpm/digit-ui-react-components";
-import React, {useState, useEffect } from "react";
+import { Banner, Card, Loader, Row, StatusTable, SubmitBar, Toast } from "@djb25/digit-ui-react-components";
+import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Link,  } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { DataConvert } from "../../../utils";
 
 const GetActionMessage = (props) => {
   const { t } = useTranslation();
   if (props.isSuccess) {
-    return  t("PGR_AI_REQUEST_CREATED");
+    return t("PGR_AI_REQUEST_CREATED");
   } else if (props.isLoading) {
-    return  t("CS_ PGR_AI_PENDING");
+    return t("CS_ PGR_AI_PENDING");
   } else if (!props.isSuccess) {
     return t("CS_ PGR_AI_FAILED");
   }
@@ -32,9 +32,9 @@ const BannerPicker = (props) => {
   );
 };
 /**
- * PGR_AIAcknowledgement component displays the acknowledgment of an advertisement 
- * booking request. It shows the status of the booking operation, including 
- * success or failure messages.The component handles the mutation of 
+ * PGR_AIAcknowledgement component displays the acknowledgment of an advertisement
+ * booking request. It shows the status of the booking operation, including
+ * success or failure messages.The component handles the mutation of
  * booking data and manages loading states effectively.
  */
 const Acknowledgement = ({ data, onSuccess }) => {
@@ -52,15 +52,14 @@ const Acknowledgement = ({ data, onSuccess }) => {
   useEffect(() => {
     try {
       data.tenantId = tenantId;
-      let formdata = DataConvert(data,user);
+      let formdata = DataConvert(data, user);
       mutation.mutate(formdata, {
         onSuccess,
       });
     } catch (err) {}
   }, []);
 
-  
-useEffect(() => {
+  useEffect(() => {
     if (showToast) {
       const timer = setTimeout(() => {
         setShowToast(null);
@@ -77,34 +76,38 @@ useEffect(() => {
         {mutation.isSuccess && <Row rowContainerStyle={rowContainerStyle} last textStyle={{ whiteSpace: "pre", width: "60%" }} />}
       </StatusTable>
       {mutation.isSuccess && (
-      <div className="pgrai-acknowledgement-flex-container">
-        {user.type==="EMPLOYEE" &&(<Link to={`/upyog-ui/employee`}>
-        <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
-         </Link>)}
-         {user.type==="CITIZEN" &&(<Link to={`/upyog-ui/citizen`}>
-        <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
-         </Link>)}
-      </div>
-    )}
-    {!mutation.isSuccess && user.type==="CITIZEN" &&(
-      <Link to={`/upyog-ui/citizen`}>
-      <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
-       </Link>
-     )}
-     {!mutation.isSuccess && user.type==="EMPLOYEE" &&(
-      <Link to={`/upyog-ui/employee`}>
-      <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
-       </Link>
-     )}
-     {showToast && (
-             <Toast
-               error={showToast.error}
-               warning={showToast.warning}
-               label={t(showToast.label)}
-               onClose={() => {
-                 setShowToast(null);
-               }}
-             />
+        <div className="pgrai-acknowledgement-flex-container">
+          {user.type === "EMPLOYEE" && (
+            <Link to={`/upyog-ui/employee`}>
+              <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
+            </Link>
+          )}
+          {user.type === "CITIZEN" && (
+            <Link to={`/upyog-ui/citizen`}>
+              <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
+            </Link>
+          )}
+        </div>
+      )}
+      {!mutation.isSuccess && user.type === "CITIZEN" && (
+        <Link to={`/upyog-ui/citizen`}>
+          <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
+        </Link>
+      )}
+      {!mutation.isSuccess && user.type === "EMPLOYEE" && (
+        <Link to={`/upyog-ui/employee`}>
+          <SubmitBar label={t("CORE_COMMON_GO_TO_HOME")} />
+        </Link>
+      )}
+      {showToast && (
+        <Toast
+          error={showToast.error}
+          warning={showToast.warning}
+          label={t(showToast.label)}
+          onClose={() => {
+            setShowToast(null);
+          }}
+        />
       )}
     </Card>
   );

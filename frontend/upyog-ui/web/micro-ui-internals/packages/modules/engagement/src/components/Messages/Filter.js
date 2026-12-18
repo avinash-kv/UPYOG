@@ -1,5 +1,16 @@
 import React, { useCallback, useState } from "react";
-import { ActionBar, RemoveableTag, CloseSvg, Loader, DateRange, Localities, ApplyFilterBar, SubmitBar, Dropdown, RefreshIcon } from "@nudmcdgnpm/digit-ui-react-components";
+import {
+  ActionBar,
+  RemoveableTag,
+  CloseSvg,
+  Loader,
+  DateRange,
+  Localities,
+  ApplyFilterBar,
+  SubmitBar,
+  Dropdown,
+  RefreshIcon,
+} from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import Status from "./Status";
 
@@ -7,11 +18,11 @@ const Filter = ({ type = "desktop", onClose, onSearch, onFilterChange, searchPar
   const { t } = useTranslation();
   const [localSearchParams, setLocalSearchParams] = useState(() => ({ ...searchParams }));
   const tenantId = Digit.ULBService.getCurrentTenantId();
-  const state = tenantId?.split('.')[0];
+  const state = tenantId?.split(".")[0];
   const { isLoading, data } = Digit.Hooks.useCommonMDMS(state, "mseva", ["EventCategories"]);
 
   const clearAll = () => {
-    setLocalSearchParams({ eventCategory: null, eventStatus: [], range: { startDate: null, endDate: new Date(""), title: "" } })
+    setLocalSearchParams({ eventCategory: null, eventStatus: [], range: { startDate: null, endDate: new Date(""), title: "" } });
     onFilterChange({ eventCategory: null, eventStatus: [], range: { startDate: null, endDate: new Date(""), title: "" } });
     onClose?.();
   };
@@ -22,17 +33,15 @@ const Filter = ({ type = "desktop", onClose, onSearch, onFilterChange, searchPar
   };
   const handleChange = useCallback((data) => {
     setLocalSearchParams((prevLocalSearchParams) => ({ ...prevLocalSearchParams, ...data }));
-  },[])
+  }, []);
 
   const onStatusChange = (e, type) => {
-    if (e.target.checked) handleChange({ eventStatus: [...(localSearchParams?.eventStatus || []), type] })
-    else handleChange({ eventStatus: localSearchParams?.eventStatus?.filter(status => status !== type) })
-  }
+    if (e.target.checked) handleChange({ eventStatus: [...(localSearchParams?.eventStatus || []), type] });
+    else handleChange({ eventStatus: localSearchParams?.eventStatus?.filter((status) => status !== type) });
+  };
 
   if (isLoading) {
-    return (
-      <Loader />
-    );
+    return <Loader />;
   }
   return (
     <div className="filter">
@@ -64,7 +73,7 @@ const Filter = ({ type = "desktop", onClose, onSearch, onFilterChange, searchPar
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
 export default Filter;

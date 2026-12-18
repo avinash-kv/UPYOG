@@ -1,4 +1,4 @@
-import { Dropdown, FilterFormField, Loader, RadioButtons } from "@nudmcdgnpm/digit-ui-react-components";
+import { Dropdown, FilterFormField, Loader, RadioButtons } from "@djb25/digit-ui-react-components";
 import React, { Fragment } from "react";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -22,9 +22,7 @@ const FilterFormFieldsComponent = ({ controlFilterForm }) => {
           render={({ field }) => {
             return (
               <>
-                <div className="filter-label sub-filter-label obps-status-text-style">
-                  {t("BPA_COMMON_TABLE_COL_APP_STATUS_LABEL")}
-                </div>
+                <div className="filter-label sub-filter-label obps-status-text-style">{t("BPA_COMMON_TABLE_COL_APP_STATUS_LABEL")}</div>
                 <RadioButtons
                   onSelect={(e) => {
                     field.onChange(e.code);
@@ -49,9 +47,7 @@ const FilterFormFieldsComponent = ({ controlFilterForm }) => {
               <Loader />
             ) : (
               <>
-                <div className="filter-label sub-filter-label obps-status-text-style">
-                  {t("BPA_BASIC_DETAILS_SERVICE_TYPE_LABEL")}
-                </div>
+                <div className="filter-label sub-filter-label obps-status-text-style">{t("BPA_BASIC_DETAILS_SERVICE_TYPE_LABEL")}</div>
                 <Dropdown
                   t={t}
                   option={applicationTypesOfBPA}

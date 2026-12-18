@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { TextInput, Dropdown, DatePicker } from "@nudmcdgnpm/digit-ui-react-components";
+import { TextInput, Dropdown, DatePicker } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
 const InspectionInformation = ({ applicationData }) => {

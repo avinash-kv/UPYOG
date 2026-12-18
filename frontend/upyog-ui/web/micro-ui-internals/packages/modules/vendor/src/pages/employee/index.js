@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Routes, useLocation, Route } from "react-router-dom";
-import { AppContainer, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper, NotFound } from "@nudmcdgnpm/digit-ui-react-components";
+import { AppContainer, ModuleHeader, ArrowLeft, HomeIcon, LayoutWrapper, NotFound } from "@djb25/digit-ui-react-components";
 import SearchVendor from "../../components/SearchVendor/Index";
 import SupervisorDetails from "../../components/RegisterSupervisor/SupervisorDetails";
 import SurveyorDetails from "../../components/RegisterSurveyor/SurveyorDetails";
@@ -85,22 +85,13 @@ const EmployeeApp = ({ path, url, userType }) => {
       crumbs.push({ label: t("SEARCH_VENDOR") });
     } else if (pathname.includes("/registry/new-driver")) {
       crumbs.push({ label: t("ES_FSM_REGISTRY_TITLE_NEW_DRIVER") });
-    } else if (
-      pathname.includes("/registry/vendor-details") ||
-      pathname.includes("/registry/modify-vendor/")
-    ) {
+    } else if (pathname.includes("/registry/vendor-details") || pathname.includes("/registry/modify-vendor/")) {
       crumbs.push({ label: t("VENDOR_VENDOR_DETAILS") });
-    } else if (
-      pathname.includes("/registry/vehicle-details") ||
-      pathname.includes("/registry/modify-vehicle/")
-    ) {
+    } else if (pathname.includes("/registry/vehicle-details") || pathname.includes("/registry/modify-vehicle/")) {
       crumbs.push({ label: t("VENDOR_VEHICLE_DETAILS") });
     } else if (pathname.includes("/registry/new-vehicle")) {
       crumbs.push({ label: t("ES_FSM_REGISTRY_TITLE_NEW_VEHICLE") });
-    } else if (
-      pathname.includes("/registry/driver-details") ||
-      pathname.includes("/registry/modify-driver/")
-    ) {
+    } else if (pathname.includes("/registry/driver-details") || pathname.includes("/registry/modify-driver/")) {
       crumbs.push({ label: t("VENDOR_DRIVER_DETAILS") });
     } else if (pathname.includes("/registry/additionaldetails")) {
       crumbs.push({ label: t("VENDOR_ADDITIONAL_DETAILS") });
@@ -113,10 +104,7 @@ const EmployeeApp = ({ path, url, userType }) => {
       //   crumbs.push({ label: t("VENDOR_SUPERVISOR_DETAILS") });
     } else if (pathname.includes("/registry/new-surveyor")) {
       crumbs.push({ label: t("ES_FSM_REGISTRY_TITLE_NEW_SURVEYOR") });
-    } else if (
-      pathname.includes("/registry/surveyor-details") ||
-      pathname.includes("/registry/modify-surveyor/")
-    ) {
+    } else if (pathname.includes("/registry/surveyor-details") || pathname.includes("/registry/modify-surveyor/")) {
       crumbs.push({ label: t("VENDOR_SURVEYOR_DETAILS") });
     }
 
@@ -197,11 +185,7 @@ const EmployeeApp = ({ path, url, userType }) => {
             <Route
               path="registry/additionaldetails/*"
               element={
-                <LayoutWrapper
-                  layoutClass={
-                    location.pathname.includes("/info") ? "action" : "normal"
-                  }
-                >
+                <LayoutWrapper layoutClass={location.pathname.includes("/info") ? "action" : "normal"}>
                   <VENDORCreate parentRoute={path} />
                 </LayoutWrapper>
               }

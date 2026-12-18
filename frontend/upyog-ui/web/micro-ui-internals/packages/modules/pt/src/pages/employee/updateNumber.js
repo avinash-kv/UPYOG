@@ -1,7 +1,4 @@
-import {
-  FormComposer, Row, StatusTable, Toast,
-  UploadFile
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Row, StatusTable, Toast, UploadFile } from "@djb25/digit-ui-react-components";
 import React, { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -14,47 +11,61 @@ const defaultState = {
   message: "",
   mobileNumber: "",
   previousAction: null,
-  disable: false
+  disable: false,
 };
 const getConfig = (t, selectFile, setUploadedFile, uploadedFile, UpdateNumberConfig) => {
-  const doc = UpdateNumberConfig?.documents?.map(document => {
-    return {
-      label: t(document.code),
-      populators: <div className="pt-update-number-item">
-        <UploadFile id={document.documentType} {...document.inputProps} onUpload={selectFile} onDelete={() => {
-          setUploadedFile(pre => ({
-            ...pre,
-            [document?.documentType]: null
-          }));
-        }} message={uploadedFile?.[document?.documentType] ? `1 ${t(`HR_ACTION_FILEUPLOADED`)}` : t(`HR_ACTION_NO_FILEUPLOADED`)} />
-        <span>{t("PT_ATTACH_RESTRICTIONS_SIZE")}</span>
-      </div>
-    };
-  }) || [];
-  return [{
-    body: [{
-      label: t("PTUPNO_CURR_NO"),
-      type: "mobileNumber",
-      populators: {
-        name: "mobileNumber",
-        validation: {
-          required: "MANDATORY_MOBILE",
-          minLength: {
-            value: 10,
-            message: "CORE_COMMON_MOBILE_ERROR"
+  const doc =
+    UpdateNumberConfig?.documents?.map((document) => {
+      return {
+        label: t(document.code),
+        populators: (
+          <div className="pt-update-number-item">
+            <UploadFile
+              id={document.documentType}
+              {...document.inputProps}
+              onUpload={selectFile}
+              onDelete={() => {
+                setUploadedFile((pre) => ({
+                  ...pre,
+                  [document?.documentType]: null,
+                }));
+              }}
+              message={uploadedFile?.[document?.documentType] ? `1 ${t(`HR_ACTION_FILEUPLOADED`)}` : t(`HR_ACTION_NO_FILEUPLOADED`)}
+            />
+            <span>{t("PT_ATTACH_RESTRICTIONS_SIZE")}</span>
+          </div>
+        ),
+      };
+    }) || [];
+  return [
+    {
+      body: [
+        {
+          label: t("PTUPNO_CURR_NO"),
+          type: "mobileNumber",
+          populators: {
+            name: "mobileNumber",
+            validation: {
+              required: "MANDATORY_MOBILE",
+              minLength: {
+                value: 10,
+                message: "CORE_COMMON_MOBILE_ERROR",
+              },
+              maxLength: {
+                value: 10,
+                message: "CORE_COMMON_MOBILE_ERROR",
+              },
+              pattern: {
+                value: /[6789][0-9]{9}/,
+                message: "CORE_COMMON_MOBILE_ERROR",
+              },
+            },
           },
-          maxLength: {
-            value: 10,
-            message: "CORE_COMMON_MOBILE_ERROR"
-          },
-          pattern: {
-            value: /[6789][0-9]{9}/,
-            message: "CORE_COMMON_MOBILE_ERROR"
-          }
-        }
-      }
-    }, ...doc]
-  }];
+        },
+        ...doc,
+      ],
+    },
+  ];
 };
 const compStateReducer = (state, action) => {
   switch (action.type) {
@@ -67,7 +78,7 @@ const compStateReducer = (state, action) => {
         showToast: false,
         error: true,
         warning: false,
-        invalid: true
+        invalid: true,
       };
     case "verifyotp":
       return {
@@ -78,7 +89,7 @@ const compStateReducer = (state, action) => {
         showToast: false,
         error: true,
         warning: false,
-        invalid: false
+        invalid: false,
       };
     case "otpsent":
       return {
@@ -87,7 +98,7 @@ const compStateReducer = (state, action) => {
         message: "PT_SEC_OTP_SENT_SUCEESS",
         showToast: true,
         error: false,
-        warning: false
+        warning: false,
       };
     case "resettoast":
       return {
@@ -96,7 +107,7 @@ const compStateReducer = (state, action) => {
         message: "",
         showToast: false,
         error: false,
-        warning: false
+        warning: false,
       };
     case "success":
       return {
@@ -105,7 +116,7 @@ const compStateReducer = (state, action) => {
         message: action.value,
         showToast: true,
         warning: false,
-        error: false
+        error: false,
       };
     case "warning":
       return {
@@ -114,7 +125,7 @@ const compStateReducer = (state, action) => {
         message: action.value,
         showToast: true,
         warning: true,
-        error: false
+        error: false,
       };
     case "error":
       return {
@@ -122,39 +133,35 @@ const compStateReducer = (state, action) => {
         previousAction: action.type,
         message: action.value,
         showToast: true,
-        error: true
+        error: true,
       };
     case "reset":
       return {
-        ...defaultState
+        ...defaultState,
       };
     default:
       return {
-        ...defaultState
+        ...defaultState,
       };
   }
 };
 
 // TODO make this component to reuse for multiple module
-const UpdateNumber = ({
-  t,
-  onValidation,
-  mobileNumber,
-  name,
-  UpdateNumberConfig
-}) => {
+const UpdateNumber = ({ t, onValidation, mobileNumber, name, UpdateNumberConfig }) => {
   const [compState, compStateDispatch] = useReducer(compStateReducer, {
     ...defaultState,
     name: name,
-    mobileNumber: mobileNumber
+    mobileNumber: mobileNumber,
   });
   const [file, setFile] = useState(null);
   const [uploadedFile, setUploadedFile] = useState(null);
   const [error, setError] = useState(null);
   function selectFile(e) {
-    e?.target?.files?.[0] ? setFile({
-      [e.target.id]: e.target.files[0]
-    }) : setFile(null);
+    e?.target?.files?.[0]
+      ? setFile({
+          [e.target.id]: e.target.files[0],
+        })
+      : setFile(null);
   }
   useEffect(() => {
     (async () => {
@@ -167,9 +174,9 @@ const UpdateNumber = ({
           try {
             const response = await Digit.UploadServices.Filestorage("PT", file[key], Digit.ULBService.getStateId());
             if (response?.data?.files?.length > 0) {
-              setUploadedFile(prev => ({
+              setUploadedFile((prev) => ({
                 ...prev,
-                [key]: response?.data?.files[0]?.fileStoreId
+                [key]: response?.data?.files[0]?.fileStoreId,
               }));
             } else {
               setError(t("CS_FILE_UPLOAD_ERROR"));
@@ -181,59 +188,79 @@ const UpdateNumber = ({
       }
     })();
   }, [file]);
-  const onSubmit = useCallback(async _data => {
-    compStateDispatch({
-      type: "resettoast"
-    });
-    let invalidNo = UpdateNumberConfig?.invalidNumber === _data?.mobileNumber && "PTUPNO_INVALIDNO_HEADER" || false;
-    invalidNo = _data?.mobileNumber === compState.mobileNumber ? "PT_SEC_SAME_NUMBER" : invalidNo;
-    if (invalidNo) {
+  const onSubmit = useCallback(
+    async (_data) => {
       compStateDispatch({
-        type: "warning",
-        value: invalidNo
+        type: "resettoast",
       });
-      return;
-    } else {
-      onValidation && onValidation(_data, d => {
+      let invalidNo = (UpdateNumberConfig?.invalidNumber === _data?.mobileNumber && "PTUPNO_INVALIDNO_HEADER") || false;
+      invalidNo = _data?.mobileNumber === compState.mobileNumber ? "PT_SEC_SAME_NUMBER" : invalidNo;
+      if (invalidNo) {
         compStateDispatch({
-          type: "success",
-          value: "PT_MOBILE_NUM_UPDATED_SUCCESS"
+          type: "warning",
+          value: invalidNo,
         });
-      });
-    }
-  }, [compState]);
-  const {
-    register,
-    control,
-    handleSubmit,
-    getValues,
-    reset,
-    formState
-  } = useForm({
+        return;
+      } else {
+        onValidation &&
+          onValidation(_data, (d) => {
+            compStateDispatch({
+              type: "success",
+              value: "PT_MOBILE_NUM_UPDATED_SUCCESS",
+            });
+          });
+      }
+    },
+    [compState],
+  );
+  const { register, control, handleSubmit, getValues, reset, formState } = useForm({
     defaultValues: {
-      mobileNumber: ""
-    }
+      mobileNumber: "",
+    },
   });
-  const config = useMemo(() => getConfig(t, selectFile, setUploadedFile, uploadedFile, UpdateNumberConfig), [t, setUploadedFile, uploadedFile, UpdateNumberConfig]);
-  return <div className="popup-module updateNumberEmployee">
-    <FormComposer config={config} noBoxShadow inline submitInForm={true} onSubmit={_data => onSubmit({
-      ..._data,
-      ...uploadedFile
-    })} label={"ES_COMMON_UPDATE"} defaultValues={{
-      mobileNumber: ""
-    }} formId="modal-action">
-      <div>
-        <StatusTable>
-          <Row label={t("PTUPNO_OWNER_NAME")} text={`${compState?.name || t("CS_NA")}`} />
-          <Row label={t("PTUPNO_CURR_NO")} text={`${compState?.mobileNumber || t("CS_NA")}`} />
-        </StatusTable>
-      </div>
-    </FormComposer>
-    {compState.showToast && <Toast error={compState.error} warning={compState.warning} label={t(compState.message)} onClose={() => {
-      compStateDispatch({
-        type: "resettoast"
-      });
-    }} />}
-  </div>;
+  const config = useMemo(
+    () => getConfig(t, selectFile, setUploadedFile, uploadedFile, UpdateNumberConfig),
+    [t, setUploadedFile, uploadedFile, UpdateNumberConfig],
+  );
+  return (
+    <div className="popup-module updateNumberEmployee">
+      <FormComposer
+        config={config}
+        noBoxShadow
+        inline
+        submitInForm={true}
+        onSubmit={(_data) =>
+          onSubmit({
+            ..._data,
+            ...uploadedFile,
+          })
+        }
+        label={"ES_COMMON_UPDATE"}
+        defaultValues={{
+          mobileNumber: "",
+        }}
+        formId="modal-action"
+      >
+        <div>
+          <StatusTable>
+            <Row label={t("PTUPNO_OWNER_NAME")} text={`${compState?.name || t("CS_NA")}`} />
+            <Row label={t("PTUPNO_CURR_NO")} text={`${compState?.mobileNumber || t("CS_NA")}`} />
+          </StatusTable>
+        </div>
+      </FormComposer>
+      {compState.showToast && (
+        <Toast
+          error={compState.error}
+          warning={compState.warning}
+          label={t(compState.message)}
+          onClose={() => {
+            compStateDispatch({
+              type: "resettoast",
+            });
+          }}
+        />
+      )}
+    </div>
+  );
 };
 export default UpdateNumber;

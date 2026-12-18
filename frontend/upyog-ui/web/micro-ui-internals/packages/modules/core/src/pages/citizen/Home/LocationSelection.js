@@ -1,4 +1,4 @@
-import { BackButton, CardHeader, CardLabelError, PageBasedInput, SearchOnRadioButtons } from "@nudmcdgnpm/digit-ui-react-components";
+import { BackButton, CardHeader, CardLabelError, PageBasedInput, SearchOnRadioButtons } from "@djb25/digit-ui-react-components";
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -17,7 +17,7 @@ const LocationSelection = () => {
       header: t("CS_COMMON_CHOOSE_LOCATION"),
       submitBarLabel: t("CORE_COMMON_CONTINUE"),
     }),
-    [t]
+    [t],
   );
 
   function selectCity(city) {

@@ -1,5 +1,5 @@
 import React from "react";
-import { LabelFieldPair, CardLabel, TextInput, CollapsibleCardPage } from "@nudmcdgnpm/digit-ui-react-components";
+import { LabelFieldPair, CardLabel, TextInput, CollapsibleCardPage } from "@djb25/digit-ui-react-components";
 
 const AddFillingPointMetaData = ({
   t,

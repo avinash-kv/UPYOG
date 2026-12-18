@@ -1,11 +1,10 @@
 {
-  "name": "@upyog/digit-ui-module-common",
-  "version": "3.10.0",
+  "name": "@djb25/digit-ui-module-common",
+  "version": "1.0.16",
   "license": "MIT",
   "description": "Digit Common Payment Module",
   "main": "src/Module.js",
   "source": "src/Module.js",
-
   "peerDependencies": {
     "react": "19.2.0",
     "react-dom": "19.2.0",
@@ -13,10 +12,9 @@
     "react-i18next": "14.0.0",
     "react-router-dom": "^6.23.0"
   },
-
   "dependencies": {
-    "@upyog/digit-ui-libraries": "3.10.0",
-    "@nudmcdgnpm/digit-ui-react-components": "4.0.5",
+    "@djb25/digit-ui-libraries": "3.10.0",
+    "@djb25/digit-ui-react-components": "4.0.5",
     "react-hook-form": "^7.51.0",
     "react-table": "7.7.0",
     "redux": "4.1.2",

@@ -1,4 +1,4 @@
-import { DatePicker, Dropdown } from "@nudmcdgnpm/digit-ui-react-components";
+import { DatePicker, Dropdown } from "@djb25/digit-ui-react-components";
 import React, { useState } from "react";
 
 const SelectName = ({ t, profileData, setProfileData, handleComplete, stateCode }) => {
@@ -13,7 +13,7 @@ const SelectName = ({ t, profileData, setProfileData, handleComplete, stateCode 
         const formattedData = data?.["common-masters"]?.["GenderType"];
         return formattedData;
       },
-    }
+    },
   );
 
   let genderOptions = [];

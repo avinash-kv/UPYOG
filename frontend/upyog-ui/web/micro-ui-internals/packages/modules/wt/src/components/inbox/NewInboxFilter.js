@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { RemoveableTag, CloseSvg, SubmitBar, Dropdown, DatePicker } from "@nudmcdgnpm/digit-ui-react-components";
+import { RemoveableTag, CloseSvg, SubmitBar, Dropdown, DatePicker } from "@djb25/digit-ui-react-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import _ from "lodash";

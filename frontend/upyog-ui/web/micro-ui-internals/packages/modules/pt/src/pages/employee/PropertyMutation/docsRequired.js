@@ -1,7 +1,4 @@
-import {
-  ActionBar, Card, CardLabel, CardSectionHeader, CardText, Header, Loader,
-  SubmitBar
-} from "@nudmcdgnpm/digit-ui-react-components";
+import { ActionBar, Card, CardLabel, CardSectionHeader, CardText, Header, Loader, SubmitBar } from "@djb25/digit-ui-react-components";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -13,10 +10,7 @@ const RequiredDoc = () => {
   const navigate = Digit.Hooks.useCustomNavigate();
   const { id } = useParams();
   const [docs, setDocs] = useState([]);
-  const {
-    isLoading,
-    data: Documentsob
-  } = Digit.Hooks.pt.usePropertyMDMS(stateId, "PropertyTax", ["MutationDocuments"]);
+  const { isLoading, data: Documentsob } = Digit.Hooks.pt.usePropertyMDMS(stateId, "PropertyTax", ["MutationDocuments"]);
   const OnSubmit = () => {
     navigate(`/upyog-ui/employee/pt/property-mutate/${id}`);
   };
@@ -26,26 +20,32 @@ const RequiredDoc = () => {
   if (isLoading) {
     return <Loader />;
   }
-  return <React.Fragment>
+  return (
+    <React.Fragment>
       <Header>{t("PT_REQIURED_DOC_TRANSFER_OWNERSHIP")}</Header>
       <Card>
         {docs.map((doc, index) => {
-        const splitValues = doc.code.split(".");
-        const dd = doc.dropdownData;
-        return <React.Fragment key={index}>
+          const splitValues = doc.code.split(".");
+          const dd = doc.dropdownData;
+          return (
+            <React.Fragment key={index}>
               <CardSectionHeader className="pt-docs-required-card">{t(`${splitValues[0]}.${splitValues[1]}`)}</CardSectionHeader>
               {dd.map((e, ind) => {
-            return <React.Fragment key={ind}>
+                return (
+                  <React.Fragment key={ind}>
                     <CardLabel className="pt-docs-required-card-bold">{ind + 1 + ". " + t(e.code)}</CardLabel>
-                  </React.Fragment>;
-          })}
+                  </React.Fragment>
+                );
+              })}
               <CardText className="docsDescription">{t(`${splitValues[0]}.${splitValues[1]}.${splitValues[1]}_DESCRIPTION`)}</CardText>
-            </React.Fragment>;
-      })}
+            </React.Fragment>
+          );
+        })}
       </Card>
       <ActionBar>
         <SubmitBar label={t("PT_TRANSFER_OWNERSHIP")} onSubmit={OnSubmit} className="pt-docs-required-btn-block" />
       </ActionBar>
-    </React.Fragment>;
+    </React.Fragment>
+  );
 };
 export default RequiredDoc;

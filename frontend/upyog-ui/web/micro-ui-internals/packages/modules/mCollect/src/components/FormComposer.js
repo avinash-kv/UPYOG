@@ -13,15 +13,19 @@ import {
   ActionBar,
   SubmitBar,
   LabelFieldPair,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 
 import { useTranslation } from "react-i18next";
 
 export const FormComposer = forwardRef((props, ref) => {
-
   //TODO: @naveen @vamshi please migrate to HOC/FormComposer
   let setFormData = props.setFormData;
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm();
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm();
   const { t } = useTranslation();
   // const [isDisabled, setIsDisabled] = useState(false);
 
@@ -73,7 +77,14 @@ export const FormComposer = forwardRef((props, ref) => {
           </div>
         );
       case "textarea":
-        return <TextArea className="field desktop-w-full" name={populators.name || ""} {...populators} {...register(populators.name || "", populators.validation)} />;
+        return (
+          <TextArea
+            className="field desktop-w-full"
+            name={populators.name || ""}
+            {...populators}
+            {...register(populators.name || "", populators.validation)}
+          />
+        );
       case "custom":
         return <TaxForm register={register} {...populators} errors={errors} />;
       default:
@@ -104,7 +115,7 @@ export const FormComposer = forwardRef((props, ref) => {
                   ) : (
                     <div className="field">{fieldSelector(field.type, field.populators)}</div>
                   )}
-                   {props.errors[field.populators.name] && (field.populators?.validate ? errors[field.populators.validate] : true) && (
+                  {props.errors[field.populators.name] && (field.populators?.validate ? errors[field.populators.validate] : true) && (
                     <CardLabelError className="mc-form-composer-card">{field.populators.error}</CardLabelError>
                   )}
                 </React.Fragment>
@@ -114,7 +125,7 @@ export const FormComposer = forwardRef((props, ref) => {
           </React.Fragment>
         );
       }),
-    [props.config, errors]
+    [props.config, errors],
   );
 
   const isDisabled = props.isDisabled || false;

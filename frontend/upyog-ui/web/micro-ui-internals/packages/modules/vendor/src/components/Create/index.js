@@ -1,4 +1,4 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -15,10 +15,7 @@ const VENDORCreate = ({ parentRoute }) => {
 
   let config = [];
 
-  const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage(
-    "VENDOR_Test",
-    {}
-  );
+  const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage("VENDOR_Test", {});
 
   React.useEffect(() => {
     const searchParams = new URLSearchParams(search || window.location.search);
@@ -50,11 +47,7 @@ const VENDORCreate = ({ parentRoute }) => {
     let isMultiple = false;
     let nextPage;
 
-    if (
-      Number.parseInt(currentPath) ||
-      currentPath === "0" ||
-      currentPath === "-1"
-    ) {
+    if (Number.parseInt(currentPath) || currentPath === "0" || currentPath === "-1") {
       if (currentPath === "-1" || currentPath === "-2") {
         currentPath = pathname.slice(0, -3);
         currentPath = currentPath.split("/").pop();
@@ -70,10 +63,7 @@ const VENDORCreate = ({ parentRoute }) => {
       isMultiple = true;
     }
 
-    let { nextStep = {} } =
-      config.find(
-        (routeObj) => routeObj.route === (currentPath || "0")
-      ) || {};
+    let { nextStep = {} } = config.find((routeObj) => routeObj.route === (currentPath || "0")) || {};
 
     if (isAddMultiple) {
       nextStep = key;
@@ -89,10 +79,7 @@ const VENDORCreate = ({ parentRoute }) => {
     if (!isNaN(nextStep.split("/").pop())) {
       nextPage = `${basePath}/${nextStep}`;
     } else {
-      nextPage =
-        isMultiple && nextStep !== "map"
-          ? `${basePath}/${nextStep}/${index}`
-          : `${basePath}/${nextStep}`;
+      nextPage = isMultiple && nextStep !== "map" ? `${basePath}/${nextStep}/${index}` : `${basePath}/${nextStep}`;
     }
 
     navigate(nextPage, {
@@ -158,56 +145,33 @@ const VENDORCreate = ({ parentRoute }) => {
 
   config.indexRoute = "info";
 
-  const CheckPage =
-    Digit?.ComponentRegistryService?.getComponent("VENDORCheckPage");
+  const CheckPage = Digit?.ComponentRegistryService?.getComponent("VENDORCheckPage");
 
-  const NewResponse =
-    Digit?.ComponentRegistryService?.getComponent("NewResponse");
+  const NewResponse = Digit?.ComponentRegistryService?.getComponent("NewResponse");
 
   return (
     <Routes>
       {config.map((routeObj, index) => {
         const { component, texts, inputs, key } = routeObj;
 
-        const Component =
-          typeof component === "string"
-            ? Digit.ComponentRegistryService.getComponent(component)
-            : component;
+        const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
 
         return (
           <Route
             key={index}
             path={routeObj.route}
             element={
-              <Component
-                config={{ texts, inputs, key }}
-                onSelect={handleSelect}
-                onSkip={handleSkip}
-                t={t}
-                formData={params}
-                onAdd={handleMultiple}
-              />
+              <Component config={{ texts, inputs, key }} onSelect={handleSelect} onSkip={handleSkip} t={t} formData={params} onAdd={handleMultiple} />
             }
           />
         );
       })}
 
-      <Route
-        path="check"
-        element={<CheckPage onSubmit={vendorcreate} value={params} />}
-      />
+      <Route path="check" element={<CheckPage onSubmit={vendorcreate} value={params} />} />
 
-      <Route
-        path="acknowledgement"
-        element={<NewResponse data={params} onSuccess={onSuccess} />}
-      />
+      <Route path="acknowledgement" element={<NewResponse data={params} onSuccess={onSuccess} />} />
 
-      <Route
-        path="*"
-        element={
-          <Navigate to={`${basePath}/${config.indexRoute}`} replace />
-        }
-      />
+      <Route path="*" element={<Navigate to={`${basePath}/${config.indexRoute}`} replace />} />
     </Routes>
   );
 };

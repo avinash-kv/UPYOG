@@ -1,4 +1,4 @@
-import { Loader, Modal, Card, CardHeader, StatusTable, Row } from "@nudmcdgnpm/digit-ui-react-components";
+import { Loader, Modal, Card, CardHeader, StatusTable, Row } from "@djb25/digit-ui-react-components";
 import React, { Fragment, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -20,8 +20,15 @@ const CreateProperty = ({ parentRoute }) => {
   const [ackError, setAckError, clearAckError] = Digit.Hooks.useSessionStorage("PT_CREATE_PROPERTY_RESPONSE_ERROR", null);
   const tenantId = params?.address?.city?.code || Digit.ULBService.getCurrentTenantId();
   const mutation = Digit.Hooks.pt.usePropertyAPI(tenantId, true);
-  let { data: commonFields, isLoading } = Digit.Hooks.pt.useMDMS(stateId, "PropertyTax", "CommonFieldsConfig"); const [searchData, setSearchData] = useState({});
-  const { data: propertyData, isLoading: propertyDataLoading, error, isSuccess, billData } = Digit.Hooks.pt.usePropertySearchWithDue({
+  let { data: commonFields, isLoading } = Digit.Hooks.pt.useMDMS(stateId, "PropertyTax", "CommonFieldsConfig");
+  const [searchData, setSearchData] = useState({});
+  const {
+    data: propertyData,
+    isLoading: propertyDataLoading,
+    error,
+    isSuccess,
+    billData,
+  } = Digit.Hooks.pt.usePropertySearchWithDue({
     tenantId: searchData?.city,
     filters: searchData?.filters,
     auth: true /*  to enable open search set false  */,
@@ -153,26 +160,25 @@ const CreateProperty = ({ parentRoute }) => {
         setAckData(null);
         setAckError(err);
         navigate(`acknowledgement`);
-      }
+      },
     });
   };
 
   const createProperty = async () => {
     let tempObject = {
-      "mobileNumber": params.owners[0].mobileNumber,
-      "name": params.owners[0].name,
-      "doorNo": params.address.doorNo,
-      "locality": params.address.locality.code,
-      "isRequestForDuplicatePropertyValidation": true
-    }
+      mobileNumber: params.owners[0].mobileNumber,
+      name: params.owners[0].name,
+      doorNo: params.address.doorNo,
+      locality: params.address.locality.code,
+      isRequestForDuplicatePropertyValidation: true,
+    };
     setSearchData({ city: params.address.city.code, filters: tempObject });
     //navigate(`acknowledgement`);
   };
   useEffect(() => {
     if (!propertyDataLoading && propertyData?.Properties?.length > 0) {
       setShowToast(true);
-    }
-    else if (!propertyDataLoading && propertyData?.Properties?.length === 0) {
+    } else if (!propertyDataLoading && propertyData?.Properties?.length === 0) {
       setShowToast(false);
       console.log("propertyDatapropertyData", propertyData);
       onSubmitProperty();
@@ -190,15 +196,12 @@ const CreateProperty = ({ parentRoute }) => {
       units = data;
 
       setParams({ ...params, units });
-    }
-    else if (key === "propertyStructureDetails") {
-
+    } else if (key === "propertyStructureDetails") {
       let propertyStructureDetail = params.propertyStructureDetails || {};
       // if(index){units[index] = data;}else{
       propertyStructureDetail = data;
-      let propertyStructureDetails = { "propertyStructureDetails": propertyStructureDetail }
+      let propertyStructureDetails = { propertyStructureDetails: propertyStructureDetail };
       setParams({ ...params, ...propertyStructureDetails });
-
     } else {
       setParams({ ...params, ...{ [key]: { ...params[key], ...data } } });
     }
@@ -223,8 +226,8 @@ const CreateProperty = ({ parentRoute }) => {
     );
   };
 
-  const handleSkip = () => { };
-  const handleMultiple = () => { };
+  const handleSkip = () => {};
+  const handleMultiple = () => {};
 
   const onSuccess = () => {
     clearParams();
@@ -237,12 +240,12 @@ const CreateProperty = ({ parentRoute }) => {
   }
 
   const closeModal = () => {
-    setShowToast(false)
-  }
+    setShowToast(false);
+  };
   const setModal = () => {
-    setShowToast(false)
+    setShowToast(false);
     onSubmitProperty();
-  }
+  };
   // commonFields=newConfig;
   /* use newConfig instead of commonFields for local development in case needed */
   commonFields = newConfig;
@@ -251,7 +254,7 @@ const CreateProperty = ({ parentRoute }) => {
   });
 
   config.indexRoute = "info";
-  console.log("configconfigconfig", config)
+  console.log("configconfigconfig", config);
   const CheckPage = Digit?.ComponentRegistryService?.getComponent("PTCheckPage");
   const PTAcknowledgement = Digit?.ComponentRegistryService?.getComponent("PTAcknowledgement");
   //  console.log("configconfigconfig",config)
@@ -267,38 +270,61 @@ const CreateProperty = ({ parentRoute }) => {
                 path={`${routeObj.route}/*`}
                 key={index}
                 element={
-                  <Component config={{ texts, inputs, key, isMandatory }} onSelect={handleSelect} onSkip={handleSkip} t={t} formData={params} onAdd={handleMultiple} />
+                  <Component
+                    config={{ texts, inputs, key, isMandatory }}
+                    onSelect={handleSelect}
+                    onSkip={handleSkip}
+                    t={t}
+                    formData={params}
+                    onAdd={handleMultiple}
+                  />
                 }
               />
             );
           })}
           <Route path={`check/*`} element={<CheckPage onSubmit={createProperty} value={params} />} />
-          <Route path={`acknowledgement/*`} element={<PTAcknowledgement ackData={ackData} isPending={mutation.isPending} error={ackError} onSuccess={onSuccess} />} />
+          <Route
+            path={`acknowledgement/*`}
+            element={<PTAcknowledgement ackData={ackData} isPending={mutation.isPending} error={ackError} onSuccess={onSuccess} />}
+          />
           <Route path="*" element={<Navigate to={`${config.indexRoute}`} replace />} />
         </Routes>
       </div>
       <div>
-        {showToast && <Modal
-          headerBarMain={<Heading label={t("CR_PROPERTY_DUPLICATE")} />}
-          headerBarEnd={<CloseBtn onClick={closeModal} />}
-          actionCancelLabel={"Cancel"}
-          actionCancelOnSubmit={closeModal}
-          actionSaveLabel={"Proceed"}
-          actionSaveOnSubmit={setModal}
-          formId="modal-action"
-        >  <div className="pt-index-full-width">
-            <Card>
-              <CardHeader>Property Details</CardHeader>
+        {showToast && (
+          <Modal
+            headerBarMain={<Heading label={t("CR_PROPERTY_DUPLICATE")} />}
+            headerBarEnd={<CloseBtn onClick={closeModal} />}
+            actionCancelLabel={"Cancel"}
+            actionCancelOnSubmit={closeModal}
+            actionSaveLabel={"Proceed"}
+            actionSaveOnSubmit={setModal}
+            formId="modal-action"
+          >
+            {" "}
+            <div className="pt-index-full-width">
+              <Card>
+                <CardHeader>Property Details</CardHeader>
 
-              <StatusTable>
-                <Row label={t("CR_PROPERTY_NUMBER")} text={propertyData?.Properties?.[0]?.propertyId || "NA"} textStyle={{ whiteSpace: "pre" }} />
-                <Row label={t("CR_OWNER_NAME")} text={propertyData?.Properties?.[0]?.owners?.[0].name || "NA"} />
-                <Row label={t("CR_MOBILE_NUMBER")} text={propertyData?.Properties?.[0]?.owners?.[0].mobileNumber || "NA"} />
-                <Row label={t("CR_ADDRESS")} text={(propertyData?.Properties?.[0]?.address?.doorNo + ", " + propertyData?.Properties?.[0]?.address?.locality?.name + ", " + propertyData?.Properties?.[0]?.address?.city) || "NA"} />
-              </StatusTable>
-            </Card>
-          </div>
-        </Modal>}
+                <StatusTable>
+                  <Row label={t("CR_PROPERTY_NUMBER")} text={propertyData?.Properties?.[0]?.propertyId || "NA"} textStyle={{ whiteSpace: "pre" }} />
+                  <Row label={t("CR_OWNER_NAME")} text={propertyData?.Properties?.[0]?.owners?.[0].name || "NA"} />
+                  <Row label={t("CR_MOBILE_NUMBER")} text={propertyData?.Properties?.[0]?.owners?.[0].mobileNumber || "NA"} />
+                  <Row
+                    label={t("CR_ADDRESS")}
+                    text={
+                      propertyData?.Properties?.[0]?.address?.doorNo +
+                        ", " +
+                        propertyData?.Properties?.[0]?.address?.locality?.name +
+                        ", " +
+                        propertyData?.Properties?.[0]?.address?.city || "NA"
+                    }
+                  />
+                </StatusTable>
+              </Card>
+            </div>
+          </Modal>
+        )}
       </div>
     </div>
   );

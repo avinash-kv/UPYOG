@@ -16,7 +16,7 @@ import {
   CollectionsBookmarIcons,
   FinanceChartIcon,
   CollectionIcon,
-} from "@nudmcdgnpm/digit-ui-react-components";
+} from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 
 const resolveLinkPath = (childTo, parentTo) => `${parentTo}/${childTo}`;
@@ -47,7 +47,7 @@ const NavItemHeader = (props) => {
   let leftIcon = IconsObject[leftIconArray] || IconsObject.collections;
   const iconArr = item?.icon?.leftIcon?.split?.(":") || item?.leftIcon?.split?.(":");
   if (iconArr?.[0] === "dynamic") {
-    var IconComp = require("@nudmcdgnpm/digit-ui-react-components")?.[iconArr?.[1]];
+    var IconComp = require("@djb25/digit-ui-react-components")?.[iconArr?.[1]];
     leftIcon = IconComp ? <IconComp /> : leftIcon;
   }
   const getModuleName = label?.replace(/[ -]/g, "_").toUpperCase();

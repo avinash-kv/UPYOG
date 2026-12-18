@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Dropdown, CloseSvg, SubmitBar, Loader, RemoveableTag, Localities } from "@nudmcdgnpm/digit-ui-react-components";
+import { Dropdown, CloseSvg, SubmitBar, Loader, RemoveableTag, Localities } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import _ from "lodash";
 
@@ -116,9 +116,7 @@ const GroupFilter = ({ searchParams, onFilterChange, controlSearchForm, defaultS
             </div>
 
             <div>
-              <div className="filter-label bills-group-filter-text-style">
-                {t("ES_INBOX_LOCALITY")}:
-              </div>
+              <div className="filter-label bills-group-filter-text-style">{t("ES_INBOX_LOCALITY")}:</div>
               <Localities selectLocality={selectLocality} tenantId={tenantId} boundaryType="revenue" />
               <div className="tag-container">
                 {_searchParams?.locality?.map((locality, index) => {

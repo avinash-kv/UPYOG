@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import React, { useState, useEffect } from "react";
+import { Toast } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { getSlotSearchCriteria, calculateRemainingTime } from "../utils";
 
-export const TimerValues = ({timerValues, SlotSearchData,draftId=""}) => {
+export const TimerValues = ({ timerValues, SlotSearchData, draftId = "" }) => {
   const { t } = useTranslation();
   /* Fetch session storage parameters to retrieve the timer start timestamp */
   const [params] = Digit.Hooks.useSessionStorage("ADS_CREATE", {});
@@ -26,9 +26,8 @@ export const TimerValues = ({timerValues, SlotSearchData,draftId=""}) => {
   const slotSearchData = Digit.Hooks.ads.useADSSlotSearch();
 
   const formdata = {
-    advertisementSlotSearchCriteria: getSlotSearchCriteria(SlotSearchData, tenantId, {}, draftId)
+    advertisementSlotSearchCriteria: getSlotSearchCriteria(SlotSearchData, tenantId, {}, draftId),
   };
-
 
   useEffect(() => {
     const fetchSlotData = async () => {
@@ -53,7 +52,6 @@ export const TimerValues = ({timerValues, SlotSearchData,draftId=""}) => {
       fetchSlotData();
       setHasFetched(true); /* Mark that the data has been fetched once */
     }
-
   }, [t, timeRemaining, hasFetched]);
 
   /* Timer decrement logic (every second) */
@@ -89,7 +87,7 @@ export const TimerValues = ({timerValues, SlotSearchData,draftId=""}) => {
   const formatTime = (seconds) => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
+    return `${minutes}:${remainingSeconds < 10 ? "0" : ""}${remainingSeconds}`;
   };
 
   return (

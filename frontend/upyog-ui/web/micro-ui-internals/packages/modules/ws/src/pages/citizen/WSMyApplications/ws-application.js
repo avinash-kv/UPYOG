@@ -1,4 +1,4 @@
-import { Card, KeyNote, SubmitBar, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { Card, KeyNote, SubmitBar, Loader } from "@djb25/digit-ui-react-components";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -128,7 +128,13 @@ const WSApplication = ({ application, onScheduleDisconnection }) => {
             label={t("Verify through OTP")}
             onSubmit={() => {
               const serviceParam = application?.applicationNo?.includes("SW") || application?.serviceType === "SEWERAGE" ? "SEWERAGE" : "WATER";
-              navigate({ pathname: `/digit-ui/citizen/ws/mutation-application/verification`, search: `?applicationNumber=${encodeURIComponent(application?.applicationNo)}&tenantId=${application?.tenantId || "dl.djb"}&service=${serviceParam}` }, { state: { applicationData: application } });
+              navigate(
+                {
+                  pathname: `/digit-ui/citizen/ws/mutation-application/verification`,
+                  search: `?applicationNumber=${encodeURIComponent(application?.applicationNo)}&tenantId=${application?.tenantId || "dl.djb"}&service=${serviceParam}`,
+                },
+                { state: { applicationData: application } },
+              );
             }}
           />
         </div>
@@ -161,7 +167,13 @@ const WSApplication = ({ application, onScheduleDisconnection }) => {
           <SubmitBar
             label={t("MAKE_PAYMENT")}
             onSubmit={() => {
-              navigate({ pathname: `/digit-ui/citizen/payment/my-bills/${businessService}/${stringReplaceAll(application?.applicationNo, "/", "+") || stringReplaceAll(application?.applicationNo, "/", "+")}`, search: `?workflow=WNS&tenantId=${application?.tenantId}&ConsumerName=${application?.connectionHolders?.map((owner) => owner.name).join(",") || application?.connectionHolders?.map((owner) => owner.name).join(",") || PTData?.Properties?.[0]?.owners?.map((owner) => owner.name).join(",")}&isDisoconnectFlow=${application?.applicationNo?.includes("DC") ? true : false}&consumerCode=${application?.applicationNo}` }, { state: {} });
+              navigate(
+                {
+                  pathname: `/digit-ui/citizen/payment/my-bills/${businessService}/${stringReplaceAll(application?.applicationNo, "/", "+") || stringReplaceAll(application?.applicationNo, "/", "+")}`,
+                  search: `?workflow=WNS&tenantId=${application?.tenantId}&ConsumerName=${application?.connectionHolders?.map((owner) => owner.name).join(",") || application?.connectionHolders?.map((owner) => owner.name).join(",") || PTData?.Properties?.[0]?.owners?.map((owner) => owner.name).join(",")}&isDisoconnectFlow=${application?.applicationNo?.includes("DC") ? true : false}&consumerCode=${application?.applicationNo}`,
+                },
+                { state: {} },
+              );
             }}
           />
         </div>

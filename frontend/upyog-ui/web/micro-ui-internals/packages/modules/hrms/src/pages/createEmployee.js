@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { FormComposer, Toast, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposer, Toast, Loader } from "@djb25/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { newConfig } from "../components/config/config";
@@ -263,7 +263,7 @@ const CreateEmployee = () => {
             acc[sum.tenantId] = acc[sum.tenantId] ? acc[sum.tenantId] + 1 : 1;
           }
           return acc;
-        }, {})
+        }, {}),
       ).every((s) => s == 1)
     ) {
       setShowToast({ key: true, label: "ERR_INVALID_JURISDICTION" });
