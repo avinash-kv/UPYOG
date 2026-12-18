@@ -1,34 +1,15 @@
 import React from "react";
 
-import {
-  initPGRComponents,
-  PGRReducers,
-} from "@upyog/digit-ui-module-pgr";
+import { initPGRComponents, PGRReducers } from "@upyog/digit-ui-module-pgr";
 import { initFSMComponents } from "@upyog/digit-ui-module-fsm";
-import {
-  PTModule,
-  PTLinks,
-  PTComponents,
-  initPTComponents,
-} from "@upyog/digit-ui-module-pt";
+import { PTModule, PTLinks, PTComponents, initPTComponents } from "@upyog/digit-ui-module-pt";
 import { MCollectModule, MCollectLinks, initMCollectComponents } from "@upyog/digit-ui-module-mcollect";
 import { initDSSComponents } from "@upyog/digit-ui-module-dss";
-import {
-  PaymentModule,
-  PaymentLinks,
-  paymentConfigs,
-} from "@upyog/digit-ui-module-common";
+import { PaymentModule, PaymentLinks, paymentConfigs } from "@upyog/digit-ui-module-common";
 import { DigitUI } from "@upyog/digit-ui-module-core";
 import { initLibraries } from "@upyog/digit-ui-libraries";
-import {
-  HRMSModule,
-  initHRMSComponents,
-} from "@upyog/digit-ui-module-hrms";
-import {
-  TLModule,
-  TLLinks,
-  initTLComponents,
-} from "@upyog/digit-ui-module-tl";
+import { HRMSModule, initHRMSComponents } from "@upyog/digit-ui-module-hrms";
+import { TLModule, TLLinks, initTLComponents } from "@upyog/digit-ui-module-tl";
 import {
   ChallanGenerationModule,
   initChallanGenerationComponents,
@@ -42,22 +23,13 @@ import { initWSComponents } from "@upyog/digit-ui-module-ws";
 // import { initCustomisationComponents } from "./Customisations";
 import { initCommonPTComponents } from "@upyog/digit-ui-module-commonpt";
 import { initBillsComponents } from "@upyog/digit-ui-module-bills";
-import {
-  PTRModule,
-  PTRLinks,
-  PTRComponents,
-} from "@upyog/upyog-ui-module-ptr";
+import { PTRModule, PTRLinks, PTRComponents } from "@upyog/upyog-ui-module-ptr";
 import { ASSETComponents, ASSETLinks, ASSETModule } from "@upyog/upyog-ui-module-asset";
 
-import { 
-  EWModule, 
-  EWLinks, 
-  EWComponents }
-  from "@upyog/upyog-ui-module-ew";
+import { EWModule, EWLinks, EWComponents } from "@upyog/upyog-ui-module-ew";
 
-
-import {CHBModule,CHBLinks,CHBComponents} from "@upyog/upyog-ui-module-chb";
-import {ADSModule,ADSLinks,ADSComponents} from "@nudmcdgnpm/upyog-ui-module-ads";
+import { CHBModule, CHBLinks, CHBComponents } from "@upyog/upyog-ui-module-chb";
+import { ADSModule, ADSLinks, ADSComponents } from "@nudmcdgnpm/upyog-ui-module-ads";
 import { WTModule, WTLinks, WTComponents } from "@upyog/upyog-ui-module-wt";
 import { VENDORComponents, VENDORLinks, VENDORModule } from "@upyog/upyog-ui-module-vendor";
 import { PGRAIComponents, PGRAILinks, PGRAIModule } from "@upyog/upyog-ui-module-pgrai";
@@ -68,7 +40,7 @@ import { initNDCComponents, NDCReducers } from "@nudmcdgnpm/upyog-ui-module-ndc"
 import { GCModule, GCComponents } from "@nudmcdgnpm/upyog-ui-module-gc";
 import { FinanceModule, FinanceComponents } from "@nudmcdgnpm/upyog-ui-module-finance";
 import { initReportsComponents } from "@nudmcdgnpm/digit-ui-module-reports";
-
+import { initEkycComponents, EkycModule } from "@upyog/digit-ui-module-ekyc";
 
 // import "leaflet/dist/leaflet.css";
 // import "leaflet-draw/dist/leaflet.draw.css";
@@ -86,6 +58,7 @@ const enabledModules = [
   "NDSS",
   "MCollect",
   "HRMS",
+  "EKYC",
   "TL",
   "Receipts",
   "OBPS",
@@ -111,11 +84,11 @@ const enabledModules = [
   "PGRAI",
   "TP",
   "ASSETV2",
-   "EST",
+  "EST",
   "GIS",
   "NDC",
   "GC",
-  "Finance"
+  "Finance",
 ];
 window.Digit.ComponentRegistryService.setupRegistry({
   ...paymentConfigs,
@@ -135,6 +108,7 @@ window.Digit.ComponentRegistryService.setupRegistry({
   PTRLinks,
   ...PTRComponents,
   ASSETModule,
+  EkycModule,
   ASSETLinks,
   ...ASSETComponents,
   ADSLinks,
@@ -155,19 +129,19 @@ window.Digit.ComponentRegistryService.setupRegistry({
   PGRAIModule,
   PGRAILinks,
   ...PGRAIComponents,
-  ...ASSETV2Components, 
-  ASSETV2Links, 
+  ...ASSETV2Components,
+  ASSETV2Links,
   ASSETV2Module,
-   GISLinks,
-    GISModule,
-    ...GISComponents,
-    ESTModule,
-    ESTLinks,
-    ...ESTComponents,
-    ...GCComponents,
-    GCModule,
-    FinanceModule,
-    ...FinanceComponents,
+  GISLinks,
+  GISModule,
+  ...GISComponents,
+  ESTModule,
+  ESTLinks,
+  ...ESTComponents,
+  ...GCComponents,
+  GCModule,
+  FinanceModule,
+  ...FinanceComponents,
 });
 
 initPGRComponents();
@@ -176,6 +150,7 @@ initDSSComponents();
 initMCollectComponents();
 initChallanGenerationComponents();
 initHRMSComponents();
+initEkycComponents();
 initTLComponents();
 initReceiptsComponents();
 initOBPSComponents();
@@ -196,18 +171,13 @@ const moduleReducers = (initData) => ({
 });
 
 function App() {
-  const stateCode = window.globalConfigs?.getConfig("STATE_LEVEL_TENANT_ID") || process.env.REACT_APP_STATE_LEVEL_TENANT_ID;
-  
+  const stateCode =
+    window.globalConfigs?.getConfig("STATE_LEVEL_TENANT_ID") || process.env.REACT_APP_STATE_LEVEL_TENANT_ID;
+
   if (!stateCode) {
     return <h1>stateCode is not defined</h1>;
   }
-  return (
-    <DigitUI
-      stateCode={stateCode}
-      enabledModules={enabledModules}
-      moduleReducers={moduleReducers}
-    />
-  );
+  return <DigitUI stateCode={stateCode} enabledModules={enabledModules} moduleReducers={moduleReducers} />;
 }
 
 export default App;

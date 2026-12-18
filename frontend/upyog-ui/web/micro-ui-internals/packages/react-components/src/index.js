@@ -125,7 +125,7 @@ import DynamicCheckPage from "./molecules/DynamicCheckPage";
 import DynamicFormStep from "./molecules/DynamicFormStep";
 import { CheckPoint, ConnectingCheckPoints } from "./atoms/ConnectingCheckPoints";
 import { EmployeeModuleCard, ModuleCardFullWidth } from "./atoms/EmployeeModuleCard";
-import DynamicForm from "./molecules/DynamicForm"
+import DynamicForm from "./molecules/DynamicForm";
 import { ImageUploadHandler } from "./atoms/ImageUploadHandler";
 import { Loader } from "./atoms/Loader";
 import PrivateRoute from "./atoms/PrivateRoute";
@@ -136,6 +136,12 @@ export { default as useDynamicCheckSubmit } from "./utilities/useDynamicCheckSub
 export { default as useIsMobile } from "./utilities/useIsMobile";
 export { default as useClientPagination } from "./utilities/useClientPagination";
 import {
+  FaUser,
+  FaCheckCircle,
+  FaUsers,
+  FaClock,
+  FaChartLine,
+  FaBuilding,
   SuccessSvg,
   AddIcon,
   AddNewIcon,
@@ -305,6 +311,12 @@ import { FilterForm, FilterFormField } from "./molecules/FilterForm";
 import { SearchField, SearchForm } from "./molecules/SearchForm";
 
 export {
+  FaBuilding,
+  FaCheckCircle,
+  FaUser,
+  FaUsers,
+  FaClock,
+  FaChartLine,
   ActionBar,
   ActionLinks,
   AddIcon,
@@ -610,7 +622,7 @@ export {
   SuccessSvg,
   DynamicCheckPage,
   DynamicFormStep,
-  DynamicForm
+  DynamicForm,
 };
 export {
   defaultCheckNA,
