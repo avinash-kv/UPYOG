@@ -7,10 +7,10 @@ function PropertyEstimates({ taxHeadEstimatesCalculation }) {
   const { t } = useTranslation();
 
   return (
-    <div className="tmpl-property-estimates-top-spacing">
+    <div style={{ marginTop: "40px" }}>
       <StatusTable>
         <Row label={t("ES_PT_TITLE_TAX_HEADS")} text={t("ES_PT_TITLE_AMOUNT")} className="border-none" textStyle={{ fontWeight: "bold" }} />
-        <BreakLine className="tmpl-property-estimates-spacing" />
+        <BreakLine style={{ margin: "16px 0", width: "40%" }} />
         {taxHeadEstimates?.map((estimate, index) => {
           return (
             <Row
@@ -24,7 +24,7 @@ function PropertyEstimates({ taxHeadEstimatesCalculation }) {
             />
           );
         })}
-        <BreakLine className="tmpl-property-estimates-spacing" />
+        <BreakLine style={{ margin: "16px 0", width: "40%" }} />
         <Row
           label={t("ES_PT_TITLE_TOTAL_DUE_AMOUNT")}
           text={`₹ ${taxHeadEstimatesCalculation?.totalAmount}` || "N/A"}

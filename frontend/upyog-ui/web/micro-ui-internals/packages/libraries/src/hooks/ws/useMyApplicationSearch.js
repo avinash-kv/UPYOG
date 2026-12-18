@@ -71,7 +71,7 @@ const useMyApplicationSearch = ({ tenantId, filters = {}, BusinessService = "WS"
     error,
     data: !getWorkflow ? data : { ...data, ...workflowData },
     isSuccess,
-    revalidate: () => client.invalidateQueries(["WS_SEARCH", tenantId, filters, BusinessService, config])
+    revalidate: () => client.invalidateQueries({ queryKey: ["WS_SEARCH", tenantId, filters, BusinessService, config] })
   };
 };
 

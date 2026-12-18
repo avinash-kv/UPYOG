@@ -9,13 +9,13 @@ const useFillPointSearch = ({ tenantId, filters, auth }, config = {}) => {
     return data;
   };
 
-  const { isLoading, error, data, isSuccess, refetch } = useQuery({ queryKey:
-    ["wtFillPointSearchList", tenantId, filters, auth, config], queryFn:
+  const { isLoading, error, data, isSuccess, refetch } = useQuery(
+    ["wtFillPointSearchList", tenantId, filters, auth, config],
     () => Digit.WTService.SearchFillPoint(args),
-
-    select: defaultSelect,
-    ...config }
-
+    {
+      select: defaultSelect,
+      ...config,
+    }
   );
 
   return {
@@ -24,7 +24,7 @@ const useFillPointSearch = ({ tenantId, filters, auth }, config = {}) => {
     data,
     isSuccess,
     refetch,
-    revalidate: () => client.invalidateQueries(["wtFillPointSearchList", tenantId, filters, auth])
+    revalidate: () => client.invalidateQueries(["wtFillPointSearchList", tenantId, filters, auth]),
   };
 };
 

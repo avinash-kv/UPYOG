@@ -19,7 +19,7 @@ const useWSZROVerification = ({ tenantId, filters, config = {} }) => {
     isFetching,
     data,
     isError,
-    revalidate: () => queryClient.invalidateQueries(queryKey)
+    revalidate: () => queryClient.invalidateQueries({ queryKey })
   };
 };
 

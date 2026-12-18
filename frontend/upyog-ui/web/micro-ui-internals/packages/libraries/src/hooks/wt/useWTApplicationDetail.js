@@ -2,24 +2,24 @@ import { WTSearch } from "../../services/molecules/WT/Search";
 import { useQuery } from "@tanstack/react-query";
 
 const useWTApplicationDetail = (t, tenantId, applicationNo, config = {}, userType, args) => {
-
-
+    
+  
   const defaultSelect = (data) => {
-    let applicationDetails = data.applicationDetails.map((obj) => {
+     let applicationDetails = data.applicationDetails.map((obj) => {
       return obj;
     });
-
+    
     return {
-      applicationData: data,
+      applicationData : data,
       applicationDetails
-    };
+    }
   };
 
-  return useQuery({ queryKey:
-    ["APPLICATION_SEARCH", "WT_SEARCH", applicationNo, userType, args], queryFn:
+  return useQuery(
+    ["APPLICATION_SEARCH", "WT_SEARCH", applicationNo, userType, args],
     () => WTSearch.applicationDetails(t, tenantId, applicationNo, userType, args),
-    select: defaultSelect, ...config }
-
+    { select: defaultSelect, ...config }
+ 
   );
 };
 

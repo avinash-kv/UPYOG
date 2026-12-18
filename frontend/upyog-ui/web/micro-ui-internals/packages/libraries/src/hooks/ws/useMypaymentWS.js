@@ -8,7 +8,7 @@ export const useMypaymentWS = ({ tenantId, filters, BusinessService = "WS", sear
     ...config }
   );
 
-  return { isLoading, error, data, isSuccess, revalidate: () => client.invalidateQueries(["WSSearchList", tenantId, filters, auth]) };
+  return { isLoading, error, data, isSuccess, revalidate: () => client.invalidateQueries({ queryKey: ["WSSearchList", tenantId, filters, auth] }) };
 
 };
 export default useMypaymentWS;

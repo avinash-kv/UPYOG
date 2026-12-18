@@ -5,12 +5,12 @@ const useDriverTripReportSearch = ({ tenantId, filters, auth }, config = {}) => 
 
   const args = tenantId ? { tenantId, filters, auth } : { filters, auth };
 
-  const { isLoading, error, data, isSuccess, refetch } = useQuery({ queryKey:
-    ["driverTripReportSearch", tenantId, filters, auth, config], queryFn:
+  const { isLoading, error, data, isSuccess, refetch } = useQuery(
+    ["driverTripReportSearch", tenantId, filters, auth, config],
     () => Digit.WTService.driverTripReportSearch(args),
-
-    ...config }
-
+    {
+      ...config,
+    }
   );
 
   return {
@@ -19,7 +19,7 @@ const useDriverTripReportSearch = ({ tenantId, filters, auth }, config = {}) => 
     data,
     isSuccess,
     refetch,
-    revalidate: () => client.invalidateQueries(["driverTripReportSearch", tenantId, filters, auth])
+    revalidate: () => client.invalidateQueries(["driverTripReportSearch", tenantId, filters, auth]),
   };
 };
 

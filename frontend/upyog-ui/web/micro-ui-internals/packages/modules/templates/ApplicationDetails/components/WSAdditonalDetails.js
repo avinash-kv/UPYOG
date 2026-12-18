@@ -1,5 +1,5 @@
-import { StatusTable, Row, CardSubHeader } from "@nudmcdgnpm/digit-ui-react-components";
 import React, { Fragment } from "react";
+import { StatusTable, Row, CardSubHeader } from "@nudmcdgnpm/digit-ui-react-components";
 import { useTranslation } from "react-i18next";
 import { getQueryStringParams } from "../../../ws/src/utils";
 
@@ -9,14 +9,18 @@ const cardSubHeaderStyles = () => {
 
 const WSAdditonalDetails = ({ wsAdditionalDetails, oldValue }) => {
   const { t } = useTranslation();
+
   let filters = getQueryStringParams(location.search);
   const isModify = filters?.mode;
 
-  var { connectionDetails, plumberDetails, roadCuttingDetails, activationDetails } = wsAdditionalDetails?.additionalDetails || { connectionDetails: [], plumberDetails: [] };
+  var { connectionDetails, plumberDetails, roadCuttingDetails, activationDetails } = wsAdditionalDetails?.additionalDetails || {
+    connectionDetails: [],
+    plumberDetails: [],
+  };
 
   return (
-    <Fragment>
-      <div className="tmpl-view-breakup-wrapper">
+    <React.Fragment>
+      <div style={{ lineHeight: "19px", minWidth: "280px" }}>
         {wsAdditionalDetails?.additionalDetails?.connectionDetails && (
           <StatusTable>
             <CardSubHeader style={cardSubHeaderStyles()}>{t("WS_COMMON_CONNECTION_DETAIL")}</CardSubHeader>
@@ -24,71 +28,14 @@ const WSAdditonalDetails = ({ wsAdditionalDetails, oldValue }) => {
               <div className="connection-details-new-value-wrapper">
                 {connectionDetails?.map((value, index) => {
                   return (
-                    <div key={`connection-detail-${value.title || index}`}>
-                      <Row className="border-none" key={`${value.title}`} label={`${t(`${value.title}`)}`} text={value?.oldValue ? value?.oldValue : value?.value ? value?.value : ""} />
+                    <div key={index}>
+                      <Row
+                        className="border-none"
+                        key={`${value.title}`}
+                        label={`${t(`${value.title}`)}`}
+                        text={value?.oldValue ? value?.oldValue : value?.value ? value?.value : ""}
+                      />
                     </div>
-                  );
-                })}
-              </div>
-            </div>
-          </StatusTable>
-        )}
-        {wsAdditionalDetails?.additionalDetails?.plumberDetails && isModify != "MODIFY" && (
-          <StatusTable>
-            <CardSubHeader style={cardSubHeaderStyles()}>{t("WS_COMMON_PLUMBER_DETAILS")}</CardSubHeader>
-            <div>
-              <div className="plumber-details-new-value-wrapper">
-
-                {plumberDetails?.map((value, index) => {
-                  return <Row className="border-none" key={`${value.title}`} label={`${t(`${value.title}`)}`} text={value?.oldValue ? value?.oldValue : value?.value ? value?.value : ""} privacy={value.privacy} />;
-                })}
-              </div>
-            </div>
-          </StatusTable>
-        )}
-        {wsAdditionalDetails?.additionalDetails?.roadCuttingDetails && isModify != "MODIFY" && (
-          <StatusTable>
-            <CardSubHeader style={cardSubHeaderStyles()}>{t("WS_ROAD_CUTTING_DETAILS")}</CardSubHeader>
-            <div>
-              <div className="plumber-details-new-value-wrapper">
-                {roadCuttingDetails?.map((value, index) => {
-                  return (
-                    <div
-                      key={`road-cutting-${value?.title || value?.values?.[0]?.value || index}`}
-                      style={roadCuttingDetails?.length > 1
-                        ? {
-                          border: "1px solid #D6D5D4",
-                          background: "#FAFAFA",
-                          borderRadius: "4px",
-                          padding: "10px 10px 0px 10px",
-                          margin: "5px 0px",
-                        }
-                        : {}
-                      }
-                    >
-                      {value?.values?.map((roadValue) => (
-                        <Row
-                          className="border-none"
-                          key={`${roadValue.title}`}
-                          label={`${t(`${roadValue.title}`)}`}
-                          text={roadValue?.oldValue ? roadValue?.oldValue : roadValue?.value ? roadValue?.value : ""}
-                        />
-                      ))}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </StatusTable>
-        )}
-        {wsAdditionalDetails?.additionalDetails?.activationDetails && (
-          <StatusTable>
-            <CardSubHeader style={cardSubHeaderStyles()}>{t("WS_ACTIVATION_DETAILS")}</CardSubHeader>
-            <div>
-              <div className="plumber-details-new-value-wrapper">
-                {activationDetails?.map((value, index) => {
-                  return (
-                    <Row className="border-none" key={`${value.title}`} label={`${t(`${value.title}`)}`} text={value?.oldValue ? value?.oldValue : value?.value ? value?.value : ""} />
                   );
                 })}
               </div>
@@ -96,7 +43,7 @@ const WSAdditonalDetails = ({ wsAdditionalDetails, oldValue }) => {
           </StatusTable>
         )}
       </div>
-    </Fragment>
+    </React.Fragment>
   );
 };
 

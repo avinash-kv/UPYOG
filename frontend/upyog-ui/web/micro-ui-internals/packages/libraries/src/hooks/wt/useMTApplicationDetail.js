@@ -6,24 +6,24 @@ import { useQuery } from "@tanstack/react-query";
   - Uses `react-query`'s `useQuery` to manage the fetching, caching, and updating of the data.
   - Transforms the response structure before returning it..*/
 const useMTApplicationDetail = (t, tenantId, applicationNo, config = {}, userType, args) => {
-
-
+    
+  
   const defaultSelect = (data) => {
-    let applicationDetails = data.applicationDetails.map((obj) => {
+     let applicationDetails = data.applicationDetails.map((obj) => {
       return obj;
     });
-
+    
     return {
-      applicationData: data,
+      applicationData : data,
       applicationDetails
-    };
+    }
   };
 
-  return useQuery({ queryKey:
-    [applicationNo, userType, args], queryFn:
+  return useQuery(
+    [ applicationNo, userType, args],
     () => MTSearch.applicationDetails(t, tenantId, applicationNo, userType, args),
-    select: defaultSelect, ...config }
-
+    { select: defaultSelect, ...config }
+ 
   );
 };
 

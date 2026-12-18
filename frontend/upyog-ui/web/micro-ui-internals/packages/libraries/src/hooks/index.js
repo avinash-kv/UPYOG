@@ -263,6 +263,7 @@ import useDisConnectionDetails from "./ws/useDisConnectionDetails";
 import useWSModifyDetailsPage from "./ws/useWSModifyDetailsPage";
 import useBulkMeterReadingCreateAPI from "./ws/useBulkMeterCreate";
 import useDueVerification from "./ws/useDueVerification";
+import useWSMeterAccountSearch from "./ws/useWSMeterAccountSearch";
 
 import useGetHowItWorksJSON from "./useHowItWorksJSON";
 import useGetFAQsJSON from "./useGetFAQsJSON";
@@ -684,6 +685,7 @@ const ws = {
   usewsTenants,
   useWaterSearch,
   useWSZROVerification,
+  useWSMeterAccountSearch,
   useSewarageSearch,
   useMyBillsWaterSearch,
   useMyBillsSewarageSearch,

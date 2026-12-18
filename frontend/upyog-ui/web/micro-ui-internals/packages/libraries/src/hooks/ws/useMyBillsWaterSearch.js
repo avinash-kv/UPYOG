@@ -184,7 +184,7 @@ const useMyBillsWaterSearch = ({ tenantId, filters = {}, BusinessService = "WS",
     error,
     data,
     isSuccess,
-    revalidate: () => client.invalidateQueries(["WS_SEARCH", cleanTenantId, filters, BusinessService])
+    revalidate: () => client.invalidateQueries({ queryKey: ["WS_SEARCH", cleanTenantId, filters, BusinessService] })
   };
 
   const properties = {
@@ -192,7 +192,7 @@ const useMyBillsWaterSearch = ({ tenantId, filters = {}, BusinessService = "WS",
     isPropertyError,
     propertyData,
     isPropertySuccess,
-    revalidate: () => client.invalidateQueries(["WSP_SEARCH", cleanTenantId, propertyfilter, BusinessService])
+    revalidate: () => client.invalidateQueries({ queryKey: ["WSP_SEARCH", cleanTenantId, propertyfilter, BusinessService] })
   };
 
   const billData = {
@@ -200,7 +200,7 @@ const useMyBillsWaterSearch = ({ tenantId, filters = {}, BusinessService = "WS",
     isBillError,
     bill,
     isBillSuccess,
-    revalidate: () => client.invalidateQueries(["BILL_SEARCH", cleanTenantId, consumercodes, BusinessService])
+    revalidate: () => client.invalidateQueries({ queryKey: ["BILL_SEARCH", cleanTenantId, consumercodes, BusinessService] })
   };
 
   if (response?.isLoading || properties?.isPropertyLoading || billData?.isBillLoading) {

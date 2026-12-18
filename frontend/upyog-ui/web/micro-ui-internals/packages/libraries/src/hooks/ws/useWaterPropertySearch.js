@@ -8,7 +8,7 @@ const useWaterPropertySearch = ({ tenantId, filters = {}, BusinessService = "WS"
   const { isLoading, error, data, isSuccess } = useQuery({ queryKey: ['WSP_SEARCH', tenantId, propertyfilter, BusinessService], queryFn: async () => await PTService.search({ tenantId, filters: propertyfilter, auth: filters?.locality ? false : true }), ...
     config });
 
-  return { isLoading, error, data, isSuccess, revalidate: () => client.invalidateQueries(["WSSearchList", tenantId, filters, auth]) };
+  return { isLoading, error, data, isSuccess, revalidate: () => client.invalidateQueries({ queryKey: ["WSSearchList", tenantId, filters, auth] }) };
 };
 
 export default useWaterPropertySearch;

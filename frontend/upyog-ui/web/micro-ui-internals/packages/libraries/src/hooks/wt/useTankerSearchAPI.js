@@ -13,18 +13,18 @@ const useTankerSearchAPI = ({ tenantId, filters, auth }, config = {}) => {
   const args = tenantId ? { tenantId, filters, auth } : { filters, auth };
 
   const defaultSelect = (data) => {
-    if (data.waterTankerBookingDetail.length > 0) data.waterTankerBookingDetail[0].bookingNo = data.waterTankerBookingDetail[0].bookingNo || [];
-
+    if(data.waterTankerBookingDetail.length > 0)  data.waterTankerBookingDetail[0].bookingNo = data.waterTankerBookingDetail[0].bookingNo || [];
+      
     return data;
   };
 
-  const { isLoading, error, data, isSuccess, refetch } = useQuery({ queryKey: ["wtSearchList", tenantId, filters, auth, config], queryFn: () => Digit.WTService.search(args),
-
+  const { isLoading, error, data, isSuccess,refetch } = useQuery(["wtSearchList", tenantId, filters, auth, config], () => Digit.WTService.search(args), {
+    
     select: defaultSelect,
-    ...config }
-  );
+    ...config,
+  });
 
-  return { isLoading, error, data, isSuccess, refetch, revalidate: () => client.invalidateQueries(["wtSearchList", tenantId, filters, auth]) };
+  return { isLoading, error, data, isSuccess,refetch, revalidate: () => client.invalidateQueries(["wtSearchList", tenantId, filters, auth]) };
 };
 
 export default useTankerSearchAPI;

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import FSMActionModal from "./FSMActionModal";
+import React from "react";
+// import FSMActionModal from "./FSMActionModal";
 import PTActionModal from "./PTActionModal";
 import TLActionModal from "./TLActionModal";
 import BPAREGActionModal from "./BPAREGActionModal";
@@ -12,13 +12,6 @@ import CHBActionModal from "./CHBActionModal";
 import EWActionModal from "./EWActionModal";
 import SVActionModal from "./SVActionModal";
 import WTActionModal from "./WTActionModal";
-import GCActionModal from "./GCActionModal";
-import FireNocActionModal from "./FireNocActionModal";
-
-
-
-
-
 
 const ActionModal = (props) => {
   if (props?.businessService.includes("PT")) {
@@ -28,7 +21,12 @@ const ActionModal = (props) => {
     return <PTRActionModal {...props} />;
   }
 
-  if (props?.businessService.includes("NewTL") || props?.businessService.includes("TL") || props?.businessService.includes("EDITRENEWAL") || props?.businessService.includes("DIRECTRENEWAL")) {
+  if (
+    props?.businessService.includes("NewTL") ||
+    props?.businessService.includes("TL") ||
+    props?.businessService.includes("EDITRENEWAL") ||
+    props?.businessService.includes("DIRECTRENEWAL")
+  ) {
     return <TLActionModal {...props} />;
   }
 
@@ -65,16 +63,7 @@ const ActionModal = (props) => {
   if (props?.businessService.includes("mobileToilet")) {
     return <WTActionModal {...props} />;
   }
-  if (props?.businessService.includes("treePruning")) {
-    return <WTActionModal {...props} />;
-  }
-  if (props?.businessService.includes("garbage-service")) {
-    return <GCActionModal {...props} />;
-  }
-  if (props?.businessService.includes("FIRENOC")) {
-    return <FireNocActionModal {...props} />;
-  }
-  
+
   // return <FSMActionModal {...props} />;
 };
 

@@ -12,9 +12,8 @@ import {
   PDFSvg,
   EditIcon,
   ViewsIcon,
-  DeleteIcon,
+  // DeleteIcon,
 } from "@nudmcdgnpm/digit-ui-react-components";
-import { values } from "lodash";
 import React, { Fragment, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
@@ -33,21 +32,15 @@ import TLTradeAccessories from "./TLTradeAccessories";
 import TLTradeUnits from "./TLTradeUnits";
 import WSAdditonalDetails from "./WSAdditonalDetails";
 import WSFeeEstimation from "./WSFeeEstimation";
+// import WSInfoLabel from "../../../ws/src/pageComponents/WSInfoLabel";
 import DocumentsPreview from "./DocumentsPreview";
 import InfoDetails from "./InfoDetails";
 import ViewBreakup from "./ViewBreakup";
 import ArrearSummary from "../../../common/src/payments/citizen/bills/routes/bill-details/arrear-summary";
-import { MarkOnMap, ViewOnMap, DiginpinMapPopup } from "@nudmcdgnpm/upyog-ui-module-gis";
-import { GeoLocationWithDigipin } from "@nudmcdgnpm/digit-ui-react-components";
-
-// Helper function to convert "lat,lng" string to {lat:..., lng:...} object
-const coordinateFormatter = (locationString) => {
-  if (locationString && typeof locationString === "string") {
-    const [lat, lng] = locationString.split(", ").map((coord) => parseFloat(coord.trim()));
-    return { lat, lng };
-  }
-  return locationString; // return as-is if already an object
-};
+import RenewPopup from "../../../asset/src/components/RenewPopup";
+import DueVerification from "./DueVerification";
+import InspectionInformation from "./InspectionInformation";
+import WSApprovalChecklist, { hasDAVerifiedInWorkflow, checkCameFromCitizenAction } from "./WSApprovalChecklist";
 
 function ApplicationDetailsContent({
   applicationDetails,
@@ -62,96 +55,65 @@ function ApplicationDetailsContent({
   paymentsList,
   oldValue,
   isInfoLabel = false,
+  approvalChecklist,
+  onApprovalChecklistChange,
+  showApprovalChecklist = false,
+  isApprovalChecklistReadOnly = false,
 }) {
   const { t } = useTranslation();
-  const tenantId = Digit.ULBService.getCurrentTenantId();
+  var base_url = window.location.origin;
+  // const location = useLocation();
+  const [showPopup, setShowPopup] = useState(false);
+  const [unmaskedDocRows, setUnmaskedDocRows] = useState({});
+  // const [selectedData, setSelectedData] = useState(null);
+  // const searchParams = new URLSearchParams(location.search);
   let { id: applicationNo } = useParams(); // Extracts PG-1013-2025-I-001019
-  const isAssetModule = window.location.href.includes("/asset/");
-  const [applicationDetailsofAsset, setApplicationDetailsofAsset] = useState(null);
-  const [copiedAppNo, setCopiedAppNo] = useState(false);
-
-  useEffect(() => {
-    if (!isAssetModule) return;
-
-    const fetchAssetDetails = async () => {
-      try {
-        const response = await Digit.AssetService.search(tenantId, { applicationNumber: applicationNo });
-        setApplicationDetailsofAsset(response);
-      } catch (err) {
-        console.error("Failed to fetch asset details", err);
-      }
-    };
-
-    fetchAssetDetails();
-  }, [tenantId, applicationNo]);
-
+  // const ownersSequences = applicationDetails?.applicationData?.owners;
   function OpenImage(imageSource, index, thumbnailsToShow) {
     window.open(thumbnailsToShow?.fullImage?.[0], "_blank");
   }
 
-  const [showMapModal, setShowMapModal] = useState(false);
-  const [selectedLocation, setSelectedLocation] = useState(null);
-
-  const [geometry, setGeometry] = useState(null);
-  const [showMap, setShowMap] = useState(false);
-  const [area, setArea] = useState(null);
-
-  // Holds the lat, lng, and digipin to pass into the popup; its presence also controls modal visibility
-  const [digipinMapData, setDigipinMapData] = useState(null);
-
-  const handleOpenMap = (geometry) => {
-    setSelectedLocation(geometry);
-    setShowMapModal(true);
-  };
-
-  const handleCloseMap = () => {
-    setShowMapModal(false);
-    setSelectedLocation(null);
-  };
-
-  // Opens the digipin map modal; parses lat/lng strings to floats for Leaflet
-  const handleOpenDigipinMap = (lat, lng, digipin) => {
-    setDigipinMapData({ digipin, lat: parseFloat(lat), lng: parseFloat(lng) });
-  };
-
-  // Closes the digipin map modal and clears its data
-  const handleCloseDigipinMap = () => {
-    setDigipinMapData(null);
-  };
-
   const [fetchBillData, updatefetchBillData] = useState({});
 
+  const setBillData = async (tenantId, propertyIds, updatefetchBillData, updateCanFetchBillData) => {
+    const assessmentData = await Digit.PTService.assessmentSearch({ tenantId, filters: { propertyIds } });
+    let billData = {};
+    if (assessmentData?.Assessments?.length > 0) {
+      billData = await Digit.PaymentService.fetchBill(tenantId, {
+        businessService: "PT",
+        consumerCode: propertyIds,
+      });
+    }
+    updatefetchBillData(billData);
+    updateCanFetchBillData({
+      loading: false,
+      loaded: true,
+      canLoad: true,
+    });
+  };
   const [billData, updateCanFetchBillData] = useState({
     loading: false,
     loaded: false,
     canLoad: false,
   });
 
-  useEffect(() => {
-    const propId = applicationData?.propertyId;
-    const resTenant = applicationData?.tenantId || tenantId;
-    if (applicationData?.status === "ACTIVE" && propId && resTenant && !billData.loading && !billData.loaded && !billData.canLoad) {
-      const fetchBill = async () => {
-        updateCanFetchBillData({ loading: true, loaded: false, canLoad: true });
-        try {
-          const assessmentData = await Digit.PTService.assessmentSearch({ tenantId: resTenant, filters: { propertyIds: propId } });
-          let bill = {};
-          if (assessmentData?.Assessments?.length > 0) {
-            bill = await Digit.PaymentService.fetchBill(resTenant, { businessService: "PT", consumerCode: propId });
-          }
-          updatefetchBillData(bill);
-          updateCanFetchBillData({ loading: false, loaded: true, canLoad: true });
-        } catch (err) {
-          console.error(err);
-          updateCanFetchBillData({ loading: false, loaded: true, canLoad: true });
-        }
-      };
-      fetchBill();
-    }
-  }, [applicationData?.status, applicationData?.propertyId, applicationData?.tenantId, tenantId, billData.loading, billData.loaded, billData.canLoad]);
-
+  if (applicationData?.status === "ACTIVE" && !billData.loading && !billData.loaded && !billData.canLoad) {
+    updateCanFetchBillData({
+      loading: false,
+      loaded: false,
+      canLoad: true,
+    });
+  }
+  if (billData?.canLoad && !billData.loading && !billData.loaded) {
+    updateCanFetchBillData({
+      loading: true,
+      loaded: false,
+      canLoad: true,
+    });
+    setBillData(applicationData?.tenantId || tenantId, applicationData?.propertyId, updatefetchBillData, updateCanFetchBillData);
+  }
   const convertEpochToDateDMY = (dateEpoch) => {
-    if (dateEpoch == null || dateEpoch == undefined || dateEpoch == "") {
+    if (dateEpoch == null || dateEpoch === undefined || dateEpoch === "") {
       return "NA";
     }
     const dateFromApi = new Date(dateEpoch);
@@ -162,9 +124,18 @@ function ApplicationDetailsContent({
     day = (day > 9 ? "" : "0") + day;
     return `${day}/${month}/${year}`;
   };
-
   const getTimelineCaptions = (checkpoint, index = 0, timeline) => {
-    if (checkpoint.state === "OPEN" || (checkpoint.status === "INITIATED" && !window.location.href.includes("/obps/"))) {
+    let actualIndex = 0;
+    let actualTimeline = [];
+    if (Array.isArray(index)) {
+      actualTimeline = index;
+      actualIndex = 0;
+    } else {
+      actualIndex = typeof index === "number" ? index : 0;
+      actualTimeline = Array.isArray(timeline) ? timeline : [];
+    }
+
+    if (checkpoint?.state === "OPEN" || (checkpoint?.status === "INITIATED" && !window.location.href.includes("/obps/"))) {
       const caption = {
         date: convertEpochToDateDMY(applicationData?.auditDetails?.createdTime),
         source: applicationData?.channel || "",
@@ -184,29 +155,29 @@ function ApplicationDetailsContent({
           isArray: false,
           d: (res) => {
             let resultstring = "";
-            resultstring = `+91 ${_.get(res, `ProcessInstances[${index}].assignes[0].mobileNumber`)}`;
+            resultstring = `+91 ${_.get(res, `ProcessInstances[${actualIndex}].assignes[0].mobileNumber`)}`;
             return resultstring;
           },
         },
       };
-      const previousCheckpoint = timeline && timeline[index - 1] && timeline?.[index - 1];
+      const previousCheckpoint = actualTimeline?.[actualIndex - 1];
       const caption = {
         date: checkpoint?.auditDetails?.lastModified,
         name: checkpoint?.assignes?.[0]?.name,
         mobileNumber:
           applicationData?.processInstance?.assignes?.[0]?.uuid === checkpoint?.assignes?.[0]?.uuid &&
-            applicationData?.processInstance?.assignes?.[0]?.mobileNumber
+          applicationData?.processInstance?.assignes?.[0]?.mobileNumber
             ? applicationData?.processInstance?.assignes?.[0]?.mobileNumber
             : checkpoint?.assignes?.[0]?.mobileNumber,
-        comment: t(checkpoint && checkpoint?.comment),
-        wfComment: previousCheckpoint ? previousCheckpoint && previousCheckpoint.wfComment : [],
+        comment: t(checkpoint?.comment),
+        wfComment: previousCheckpoint ? previousCheckpoint.wfComment : [],
         thumbnailsToShow: checkpoint?.thumbnailsToShow,
       };
 
       return <TLCaption data={caption} OpenImage={OpenImage} privacy={privacy} />;
     } else {
       const caption = {
-        date: checkpoint?.auditDetails?.lastModified || convertEpochToDateDMY(applicationData?.auditDetails?.lastModifiedTime),
+        date: convertEpochToDateDMY(applicationData?.auditDetails?.lastModifiedTime),
         name: checkpoint?.assignes?.[0]?.name,
         wfComment: checkpoint?.wfComment,
         mobileNumber: checkpoint?.assignes?.[0]?.mobileNumber,
@@ -225,25 +196,65 @@ function ApplicationDetailsContent({
     }
   };
 
-  const getTextValue = (value) => {
-    // Handle time values specially
-    if (value?.isTimeValue && value?.value) {
-      // Format time from "HH:MM" to "H:MM AM/PM"
-      const timeString = value.value;
-      const [hours, minutes] = timeString.split(":").map((part) => parseInt(part, 10));
+  const checkLocation =
+    window.location.href.includes("employee/tl") || window.location.href.includes("employee/obps") || window.location.href.includes("employee/noc");
+  const isNocLocation = window.location.href.includes("employee/noc");
+  const isBPALocation = window.location.href.includes("employee/obps");
+  // const isWS = window.location.href.includes("employee/ws");
 
-      if (!isNaN(hours) && !isNaN(minutes)) {
-        const period = hours >= 12 ? "PM" : "AM";
-        const hour12 = hours % 12 || 12; // Convert 0 to 12 for 12 AM
-        const paddedMinutes = String(minutes).padStart(2, "0"); // Ensures minutes are always two digits
-        return `${hour12}:${paddedMinutes} ${period}`;
-      }
-      return value.value; // Return original if parsing failed
+  const getRowStyles = () => {
+    if (window.location.href.includes("employee/obps") || window.location.href.includes("employee/noc")) {
+      return { justifyContent: "space-between", gap: "24px", fontSize: "16px", lineHeight: "19px", color: "#0B0C0C" };
+    } else if (checkLocation) {
+      return { justifyContent: "space-between", gap: "24px", fontSize: "16px", lineHeight: "19px", color: "#0B0C0C" };
+    } else {
+      return {};
     }
-    // Handle other values as before
-    if (value?.skip) return value.value;
-    else if (value?.isUnit) return value?.value ? `${getTranslatedValues(value?.value, value?.isNotTranslated)} ${t(value?.isUnit)}` : t("N/A");
-    else return value?.value ? getTranslatedValues(value?.value, value?.isNotTranslated) : t("N/A");
+  };
+
+  const getTableStyles = () => {
+    if (window.location.href.includes("employee/obps") || window.location.href.includes("employee/noc")) {
+      return { position: "relative", marginTop: "19px" };
+    } else if (checkLocation) {
+      return { position: "relative", marginTop: "19px" };
+    } else {
+      return {};
+    }
+  };
+
+  const getMainDivStyles = () => {
+    if (
+      window.location.href.includes("employee/obps") ||
+      window.location.href.includes("employee/noc") ||
+      window.location.href.includes("employee/ws")
+    ) {
+      return { lineHeight: "19px", maxWidth: "100%", minWidth: "280px" };
+    } else if (checkLocation) {
+      return { lineHeight: "19px", maxWidth: "100%", minWidth: "280px" };
+    } else {
+      return {};
+    }
+  };
+
+  const maskDocNumber = (val) => {
+    if (!val || val === "NA" || val === t("NA") || val === t("N/A")) return val || "";
+    const str = String(val).trim();
+    if (!str || str === "NA" || str === t("NA") || str === t("N/A")) return str;
+    if (str.length <= 4) return str;
+    return "*".repeat(str.length - 4) + str.slice(-4);
+  };
+
+  const getTextValue = (value) => {
+    let result = "";
+    if (value?.skip) result = value.value;
+    else if (value?.isUnit) result = value?.value ? `${getTranslatedValues(value?.value, value?.isNotTranslated)} ${t(value?.isUnit)}` : t("N/A");
+    else result = value?.value ? getTranslatedValues(value?.value, value?.isNotTranslated) : t("N/A");
+
+    const titleLower = String(value?.title || "").toLowerCase();
+    if (titleLower.includes("document number") || titleLower.includes("document no")) {
+      return maskDocNumber(result);
+    }
+    return result;
   };
 
   const getClickInfoDetails = () => {
@@ -265,17 +276,22 @@ function ApplicationDetailsContent({
   const toggleTimeline = () => {
     setShowAllTimeline((prev) => !prev);
   };
-
-  // File open service
+  // this is file open service
   const openFilePDF = (fileId) => {
     Digit.UploadServices.Filefetch([fileId], Digit.ULBService.getStateId())
       .then((res) => {
+        // Extract the concatenated URL string
         const concatenatedUrls = res?.data?.fileStoreIds?.[0]?.url;
+
         if (concatenatedUrls) {
+          // Split the string by commas to get individual URLs
           const urlArray = concatenatedUrls.split(",");
+
+          // Pick the first URL (or any other logic to decide which URL to open)
           const fileUrl = urlArray[0];
+
           if (fileUrl) {
-            window.open(fileUrl, "_blank");
+            window.open(fileUrl, "_blank"); // Open the file in a new tab
           } else {
             console.error("No valid URL found to open!");
           }
@@ -288,112 +304,202 @@ function ApplicationDetailsContent({
       });
   };
 
-  // Copy Application Number to Clipboard
-  const handleCopyAppNo = (textToCopy) => {
-    if (!textToCopy) return;
-    if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(textToCopy);
-    } else {
-      const textarea = document.createElement("textarea");
-      textarea.value = textToCopy;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
-    }
-    setCopiedAppNo(true);
-    setTimeout(() => setCopiedAppNo(false), 2000);
+  const downloadFilePDF = (fileId, fileName = "Document.pdf") => {
+    Digit.UploadServices.Filefetch([fileId], Digit.ULBService.getStateId())
+      .then((res) => {
+        const concatenatedUrls = res?.data?.fileStoreIds?.[0]?.url;
+        if (concatenatedUrls) {
+          const urlArray = concatenatedUrls.split(",");
+          const fileUrl = urlArray[0];
+          if (fileUrl) {
+            const anchor = document.createElement("a");
+            anchor.href = fileUrl;
+            anchor.download = fileName;
+            anchor.target = "_blank";
+            document.body.appendChild(anchor);
+            anchor.click();
+            document.body.removeChild(anchor);
+          }
+        }
+      })
+      .catch((error) => {
+        console.error("Error downloading file:", error);
+      });
   };
 
-  // Helper to determine status badge styling
-  const getStatusBadgeClass = (statusStr) => {
-    if (!statusStr) return "status-badge-neutral";
-    const upper = String(statusStr).toUpperCase();
-
-    if (
-      upper.includes("APPROV") ||
-      upper.includes("ACTIVE") ||
-      upper.includes("COMPLETE") ||
-      upper.includes("PAID") ||
-      upper.includes("VALIDAT") ||
-      upper.includes("SANCTION") ||
-      upper.includes("RESOLV") ||
-      upper.includes("ENABLE") ||
-      upper.includes("SUCCESS") ||
-      upper.includes("GRANT") ||
-      upper.includes("AUTHORIZ")
-    ) {
-      return "status-badge-success";
-    }
-
-    if (
-      upper.includes("IN_PROGRESS") ||
-      upper.includes("INPROGRESS") ||
-      upper.includes("PAYMENT") ||
-      upper.includes("VERIF") ||
-      upper.includes("INSPECT") ||
-      upper.includes("FORWARD") ||
-      upper.includes("PENDINGAPPROVAL") ||
-      upper.includes("ARCHITECT")
-    ) {
-      return "status-badge-info";
-    }
-
-    if (
-      upper.includes("INITIAT") ||
-      upper.includes("PENDING") ||
-      upper.includes("SUBMIT") ||
-      upper.includes("SENDBACK") ||
-      upper.includes("REOPEN") ||
-      upper.includes("DRAFT") ||
-      upper.includes("MODIFY")
-    ) {
-      return "status-badge-warning";
-    }
-
-    if (
-      upper.includes("REJECT") ||
-      upper.includes("CANCEL") ||
-      upper.includes("EXPIRE") ||
-      upper.includes("DISALLOW") ||
-      upper.includes("CLOSE") ||
-      upper.includes("TERMINAT") ||
-      upper.includes("DEACTIVAT") ||
-      upper.includes("INVALID")
-    ) {
-      return "status-badge-danger";
-    }
-
-    return "status-badge-neutral";
+  const handleViewClick = (data) => {
+    // setSelectedData(data);
+    setShowPopup(true);
   };
 
-  // Compute Primary Application Number & Dynamic Status
-  const primaryAppNumber =
-    applicationDetails?.applicationNo ||
-    applicationData?.applicationNumber ||
-    applicationDetails?.applicationData?.applicationNumber ||
-    applicationDetails?.applicationData?.acknowldgementNumber ||
-    id ||
-    applicationNo;
+  const documentsDetailIndex = applicationDetails?.applicationDetails?.findIndex((detail) => detail?.additionalDetails?.documents);
+  const isDisconnectionExecuted =
+    applicationData?.applicationStatus === "DISCONNECTION_EXECUTED" && applicationData?.applicationType?.includes("DISCONNECT");
 
-  const rawStatus =
-    workflowDetails?.data?.timeline?.[0]?.state ||
-    applicationData?.status ||
-    applicationDetails?.status ||
+  const [docCheckedMap, setDocCheckedMap] = useState({});
+
+  const isEmployeeSide = typeof window !== "undefined" && !window.location.href.includes("/citizen");
+
+  const currentWorkflowStatus =
+    workflowDetails?.data?.actionState?.state ||
     workflowDetails?.data?.processInstances?.[0]?.state?.state ||
-    workflowDetails?.data?.state ||
-    "";
+    workflowDetails?.data?.ProcessInstances?.[0]?.state?.state ||
+    applicationData?.applicationStatus ||
+    applicationData?.status;
 
-  const statusPrefixToUse = timelineStatusPrefix || (businessService ? `${businessService.toUpperCase()}_COMMON_STATUS_` : "");
-  const formattedStatus = rawStatus ? t(`${statusPrefixToUse}${rawStatus}`) : null;
-  const isEmployee = Digit.SessionStorage.get("user_type") === "employee";
-  const createdDate = convertEpochToDateDMY(applicationData?.auditDetails?.createdTime);
-  const applicationChannel = applicationData?.channel
-    ? t("ES_APPLICATION_DETAILS_APPLICATION_CHANNEL_" + applicationData?.channel?.toUpperCase())
-    : null;
+  const isMutation = Boolean(
+    applicationData?.applicationType?.includes("MUTATION") ||
+    applicationData?.applicationStatus?.includes("MUTATION") ||
+    applicationData?.additionalDetails?.reasonForNameChange ||
+    businessService?.toUpperCase()?.includes("MUTATION") ||
+    applicationData?.businessService?.toUpperCase()?.includes("MUTATION") ||
+    workflowDetails?.data?.processInstances?.[0]?.state?.state?.includes("MUTATION") ||
+    workflowDetails?.data?.processInstances?.[0]?.state?.applicationStatus?.includes("MUTATION") ||
+    workflowDetails?.data?.timeline?.[0]?.state?.includes("MUTATION"),
+  );
+
+  const isNewConn =
+    !isMutation &&
+    (applicationData?.applicationType?.includes("NEW_") ||
+      applicationData?.applicationType === "NEW_WATER_CONNECTION" ||
+      businessService?.toUpperCase() === "NEWWS1" ||
+      applicationData?.businessService?.toUpperCase() === "NEWWS1" ||
+      applicationData?.applicationNo?.includes("WS_AP") ||
+      applicationData?.applicationNo?.includes("SW_AP") ||
+      (typeof window !== "undefined" && window.location.href.includes("WS_AP")));
+
+  const isDAState =
+    currentWorkflowStatus === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
+    currentWorkflowStatus === "WF_PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
+    currentWorkflowStatus === "PENDING_FOR_DEALING_ASSISTANT_VERIFICATION" ||
+    currentWorkflowStatus === "WF_PENDING_FOR_DEALING_ASSISTANT_VERIFICATION" ||
+    currentWorkflowStatus === "PENDING_FOR_DA_VERIFICATION" ||
+    currentWorkflowStatus === "WF_PENDING_FOR_DA_VERIFICATION" ||
+    String(currentWorkflowStatus).toUpperCase().includes("DEALING_ASSIST") ||
+    workflowDetails?.data?.actionState?.state === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
+    workflowDetails?.data?.actionState?.state === "WF_PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
+    workflowDetails?.data?.actionState?.state === "PENDING_FOR_DEALING_ASSISTANT_VERIFICATION" ||
+    workflowDetails?.data?.actionState?.state === "WF_PENDING_FOR_DEALING_ASSISTANT_VERIFICATION" ||
+    workflowDetails?.data?.actionState?.state === "PENDING_FOR_DA_VERIFICATION" ||
+    workflowDetails?.data?.actionState?.state === "WF_PENDING_FOR_DA_VERIFICATION" ||
+    String(workflowDetails?.data?.actionState?.state).toUpperCase().includes("DEALING_ASSIST");
+
+  const isZROState =
+    currentWorkflowStatus === "PENDING_FOR_ZRO_APPROVAL" ||
+    currentWorkflowStatus === "WF_PENDING_FOR_ZRO_APPROVAL" ||
+    workflowDetails?.data?.actionState?.state === "PENDING_FOR_ZRO_APPROVAL" ||
+    workflowDetails?.data?.actionState?.state === "WF_PENDING_FOR_ZRO_APPROVAL" ||
+    String(currentWorkflowStatus).toUpperCase().includes("ZRO_APPROVAL") ||
+    String(workflowDetails?.data?.actionState?.state).toUpperCase().includes("ZRO_APPROVAL");
+
+  const hasDAVerified = hasDAVerifiedInWorkflow(applicationData, workflowDetails);
+  const cameFromCitizenAction = checkCameFromCitizenAction(applicationData, workflowDetails);
+
+  const isJEState =
+    currentWorkflowStatus === "PENDING_FOR_JE_VERIFICATION" ||
+    workflowDetails?.data?.actionState?.state === "PENDING_FOR_JE_VERIFICATION" ||
+    String(currentWorkflowStatus).toUpperCase().includes("JE_VERIF") ||
+    String(workflowDetails?.data?.actionState?.state).toUpperCase().includes("JE_VERIF");
+
+  const isEEState =
+    currentWorkflowStatus === "PENDING_FOR_EE_APPROVAL" ||
+    workflowDetails?.data?.actionState?.state === "PENDING_FOR_EE_APPROVAL" ||
+    String(currentWorkflowStatus).toUpperCase().includes("EE_APPROVAL") ||
+    String(workflowDetails?.data?.actionState?.state).toUpperCase().includes("EE_APPROVAL");
+
+  const isZROFirstTime = isNewConn && isZROState && !hasDAVerified && !cameFromCitizenAction;
+
+  const canVerifyDocuments = isEmployeeSide && !isJEState && !isEEState && !isZROFirstTime;
+
+  const isConnectionActivationState =
+    currentWorkflowStatus === "PENDING_FOR_CONNECTION_ACTIVATION" ||
+    workflowDetails?.data?.actionState?.state === "PENDING_FOR_CONNECTION_ACTIVATION" ||
+    String(currentWorkflowStatus || "")
+      .toUpperCase()
+      .includes("CONNECTION_ACTIVATION") ||
+    String(workflowDetails?.data?.actionState?.state || "")
+      .toUpperCase()
+      .includes("CONNECTION_ACTIVATION");
+
+  const isCheckboxDisabled = !isEmployeeSide || isZROState || isConnectionActivationState;
+
+  const defaultChecked = currentWorkflowStatus === "PENDING_FOR_CONNECTION_ACTIVATION" || (!cameFromCitizenAction && isZROState && hasDAVerified);
+
+  const handleDocCheck = (fileStoreId, checked) => {
+    if (!fileStoreId) return;
+    setDocCheckedMap((prev) => ({
+      ...prev,
+      [fileStoreId]: checked,
+    }));
+  };
+
+  const allRequiredDocsMap = new Map();
+  applicationDetails?.applicationDetails?.forEach((detail) => {
+    // 1. Section document rows (DJB Employee ID, RWH, STP)
+    detail?.values?.forEach((val) => {
+      if (val?.isDocumentRow && val?.fileStoreId) {
+        allRequiredDocsMap.set(val.fileStoreId, val);
+      }
+    });
+    // 2. Upload Documents from PropertyDocuments
+    detail?.additionalDetails?.documents?.forEach((element) => {
+      element?.values?.forEach((val) => {
+        const isMeter =
+          val.title === "WS_METER_PHOTO_UPLOAD_LABEL" ||
+          val?.documentType?.includes("METER_PHOTO") ||
+          val.title === "WS_METER_WARRANTY_REPORT_INVOICE_LABEL" ||
+          val?.documentType?.includes("METER_WARRANTY") ||
+          val?.documentType?.includes("METER");
+        const isSectionDoc =
+          val.title === "WS_DJB_EMPLOYEE_ID" ||
+          val?.documentType?.includes("DJB_EMPLOYEE") ||
+          val?.documentType?.includes("EMPLOYEE_ID") ||
+          val?.documentType?.includes("SEWER") ||
+          val?.documentType?.includes("STP") ||
+          val?.documentType?.includes("RAIN") ||
+          val?.documentType?.includes("HARVEST");
+        if (!val.isPhoto && !isMeter && !isSectionDoc && val?.fileStoreId) {
+          allRequiredDocsMap.set(val.fileStoreId, val);
+        }
+      });
+    });
+  });
+
+  const allRequiredDocs = Array.from(allRequiredDocsMap.values());
+
+  const isDocChecked = (doc) => {
+    if (docCheckedMap[doc.fileStoreId] !== undefined) return docCheckedMap[doc.fileStoreId];
+    return doc?.isVerified ?? doc?.originalDoc?.isVerified ?? defaultChecked;
+  };
+
+  const allDocumentsVerified = allRequiredDocs.length === 0 || allRequiredDocs.every((doc) => isDocChecked(doc) === true);
+
+  const isDocVerifState = isNewConn
+    ? isDAState || (isZROState && hasDAVerified) || (isZROState && cameFromCitizenAction)
+    : [
+        "PENDING_FOR_DOCUMENT_VERIFICATION",
+        "PENDING_APPROVAL_FOR_MUTATION",
+        "PENDING_FOR_ZRO_APPROVAL",
+        "PENDING_FOR_CITIZEN_ACTION",
+        "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION",
+        "PENDING_FOR_DEALING_ASSISTANT_VERIFICATION",
+      ].includes(currentWorkflowStatus);
+
+  const finalVerified = isDocVerifState ? allDocumentsVerified : true;
+
+  if (typeof window !== "undefined" && isEmployeeSide && isDocVerifState) {
+    window.isDocumentsVerified = finalVerified;
+  }
+
+  useEffect(() => {
+    if (isEmployeeSide && isDocVerifState) {
+      window.isDocumentsVerified = finalVerified;
+      window.dispatchEvent(new CustomEvent("DOCUMENTS_VERIFIED", { detail: finalVerified }));
+    }
+  }, [docCheckedMap, finalVerified, isEmployeeSide, isDocVerifState]);
 
   return (
-    <Card className={"employeeCard-override tmpl-application-details-content-card"}>
+    <Card className={"employeeCard-override"}>
       {/* For UM-4418 changes */}
       {isInfoLabel ? (
         <InfoDetails
@@ -406,309 +512,316 @@ function ApplicationDetailsContent({
         />
       ) : null}
 
-      {/* 1. Header Hero / Summary Card */}
-      {primaryAppNumber ? (
-        <div className="app-details-header-card">
-          <div className="app-details-header-top-bar">
-            <div className="app-details-service-tag">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-              </svg>
-              <span>{businessService ? t(`MODULE_${businessService?.toUpperCase()}`) : t("APPLICATION_DETAILS")}</span>
-            </div>
-
-            <div className="app-details-header-quick-links">
-              {showTimeLine && workflowDetails?.data?.timeline?.length > 0 && (
-                <a
-                  href="#timeline"
-                  className="app-details-quick-link-btn"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById("timeline")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                  </svg>
-                  {t("VIEW_TIMELINE") || "Timeline"}
-                </a>
-              )}
-            </div>
-          </div>
-
-          <div className="app-details-header-main">
-            <div className="app-details-header-left">
-              <span className="app-details-header-label">{t("APPLICATION_NUMBER") || "Application Number"}</span>
-              <div className="app-details-header-app-no-wrap">
-                <span className="app-details-header-app-no">{primaryAppNumber}</span>
-                <button
-                  type="button"
-                  className={`app-details-copy-btn ${copiedAppNo ? "copied" : ""}`}
-                  onClick={() => handleCopyAppNo(primaryAppNumber)}
-                  title={t("COPY_TO_CLIPBOARD") || "Copy to clipboard"}
-                >
-                  {copiedAppNo ? (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  ) : (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                    </svg>
-                  )}
-                  {copiedAppNo && <span className="app-details-copy-tooltip">{t("COPIED") || "Copied!"}</span>}
-                </button>
-              </div>
-
-              <div className="app-details-header-meta">
-                {createdDate !== "NA" && (
-                  <span>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                      <line x1="16" y1="2" x2="16" y2="6"></line>
-                      <line x1="8" y1="2" x2="8" y2="6"></line>
-                      <line x1="3" y1="10" x2="21" y2="10"></line>
-                    </svg>
-                    {t("SUBMITTED_ON") || "Submitted"}: {createdDate}
-                  </span>
-                )}
-                {applicationChannel && (
-                  <span>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                    </svg>
-                    {applicationChannel}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {formattedStatus && (
-              <div className={`app-details-status-badge ${getStatusBadgeClass(rawStatus)}`}>
-                <span className="app-details-status-dot" />
-                <span>{formattedStatus}</span>
-              </div>
-            )}
-          </div>
-        </div>
-      ) : null}
-
-      {/* 2. Structured Section Cards */}
       {applicationDetails?.applicationDetails?.map((detail, index) => (
-        <div className="app-details-section-card" key={detail?.title || index}>
-          {detail?.title ? (
-            <div className="app-details-section-header-wrap">
-              <div className="app-details-section-title-wrap">
-                <span className="app-details-section-accent-bar" />
-                <CardSectionHeader className="app-details-section-title">
+        <React.Fragment key={index}>
+          <div style={getMainDivStyles()}>
+            {detail?.title?.trim() &&
+              (index === 0 && !detail.asSectionHeader ? (
+                <CardSubHeader style={{ marginBottom: "16px", fontSize: "24px" }}>{t(detail.title)}</CardSubHeader>
+              ) : (
+                <CardSectionHeader
+                  style={
+                    index === 0 && checkLocation
+                      ? { marginBottom: "16px", fontSize: "24px" }
+                      : { marginBottom: "16px", marginTop: "16px", fontSize: "24px" }
+                  }
+                >
                   {t(detail.title)}
+                  {detail?.Component ? <detail.Component /> : null}
                 </CardSectionHeader>
-              </div>
-              {detail?.Component ? <detail.Component /> : null}
-            </div>
-          ) : detail?.Component ? (
-            <div className="app-details-section-header-wrap">
-              <detail.Component />
-            </div>
-          ) : null}
+              ))}
+            {/* TODO, Later will move to classes */}
+            {/* Here Render the table for adjustment amount details detail.isTable is true for that table*/}
 
-          {/* Render Table for adjustment amount details or tabular sections */}
-          {detail?.isTable && (
-            <div className="app-details-table-wrapper">
-              <table className="app-details-modern-table">
-                <thead>
-                  <tr>
-                    {detail?.headers?.map((header, hIdx) => (
-                      <th key={hIdx}>{t(header)}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {detail?.tableRows?.map((row, rIdx) => (
-                    <tr key={rIdx}>
-                      {row?.map((element, idx) =>
+            {detail?.isTable && (
+              <table style={{ tableLayout: "fixed", width: "100%", borderCollapse: "collapse", border: "1px solid black" }}>
+                <tr style={{ textAlign: "left" }}>
+                  {detail?.headers.map((header, index) => (
+                    <th style={{ padding: "10px", paddingLeft: "5px", border: "1px solid black" }} key={index}>
+                      {t(header)}
+                    </th>
+                  ))}
+                </tr>
+
+                {detail?.tableRows.map((row, index) => {
+                  // if (index === detail?.tableRows.length - 1) {
+                  //   return <>
+                  //     <hr style={{ width: "1200px", marginTop: "15px" }} className="underline" />
+                  //     <tr>
+                  //       {row.map(element => <td style={{ textAlign: "left" }}>{t(element)}</td>)}
+                  //     </tr>
+                  //   </>
+                  // }
+                  return (
+                    <tr key={index}>
+                      {row.map((element, idx) =>
                         Array.isArray(element) && element.length > 1 && detail.isMaintenance === true ? (
-                          <td key={idx}>
-                            <div className="tmpl-application-details-content-flex-container">
-                              {element?.map((file, fileIndex) => (
+                          <td style={{ paddingTop: "20px", textAlign: "left", border: "1px solid black", verticalAlign: "middle" }} key={idx}>
+                            <div style={{ display: "flex", flexWrap: "nowrap", gap: "5px" }}>
+                              {element.map((file, fileIndex) => (
+                                // eslint-disable-next-line jsx-a11y/anchor-is-valid
                                 <a
-                                  key={fileIndex}
+                                  key={fileIndex} // Ensure each <a> tag has a unique key
                                   onClick={() => openFilePDF(file.fileStoreId)}
                                   rel="noopener noreferrer"
-                                  className="tmpl-application-details-content-clickable"
+                                  style={{ marginRight: "5px", display: "inline-block", cursor: "pointer" }}
                                 >
-                                  <PDFSvg className="tmpl-application-details-content-icon" />
+                                  <PDFSvg style={{ width: "25px", height: "25px" }} />
                                 </a>
                               ))}
                             </div>
                           </td>
                         ) : (
-                          <td key={idx}>
+                          <td key={idx} style={{ paddingTop: "20px", textAlign: "left", border: "1px solid black", verticalAlign: "middle" }}>
                             {element && element.editButton === true ? (
-                              <span className="tmpl-application-details-content-wrapper">
+                              <span style={{ display: "inline-flex", gap: "10px", alignItems: "center" }}>
                                 <Link
                                   to={{
-                                    pathname: `/upyog-ui/employee/asset/assetservice/maintenance-edit/${applicationNo}`,
+                                    pathname: `/digit-ui/employee/asset/assetservice/maintenance-edit/${applicationNo}`,
                                     state: { data: element.data },
                                   }}
                                 >
-                                  <button type="button">
-                                    <EditIcon />
+                                  <button>
+                                    {" "}
+                                    <EditIcon />{" "}
                                   </button>
                                 </Link>
+                                {/* <div onClick={() => handleEdit("view", element.data)} style={{ cursor: "pointer" }}>
+                                  <ViewsIcon />
+                                </div> */}
+
+                                <div key={index} onClick={() => handleViewClick(element.data)} style={{ cursor: "pointer" }}>
+                                  <ViewsIcon />
+                                </div>
+
+                                {/* <Link to={`/maintenance/view/${row.id}`} style={{ marginRight: "10px" }}>
+                                  <DeleteIcon />
+                                </Link> */}
                               </span>
                             ) : (
                               t(element)
                             )}
                           </td>
-                        )
+                        ),
                       )}
                     </tr>
-                  ))}
-                </tbody>
+                  );
+                })}
               </table>
-            </div>
-          )}
-
-          {/* Render Key-Value Grid */}
-          {detail?.values && detail?.values.length > 0 && (
-            <div className="app-details-kv-grid">
-              {detail?.values?.map((value, vIdx) => {
-                if (!value) return null;
-
-                // Digipin special row
-                if (value?.showDigipin) {
-                  return (
-                    <div className="app-details-kv-cell full-width" key={t(value?.title) || vIdx}>
-                      <p className="app-details-kv-label">{t(value?.title)}</p>
-                      <div className="application-details-digipin-wrapper">
-                        <GeoLocationWithDigipin
-                          t={t}
-                          viewOnly
-                          digipin={value?.digipin}
-                          showMapLink={value?.showMapLink}
-                          inputStyle={{ marginTop: 0, width: isEmployee ? "50%" : "100%" }}
+            )}
+            <StatusTable style={getTableStyles()}>
+              {detail?.title &&
+                !detail?.title.includes("NOC") &&
+                detail?.values?.map((value, index) => {
+                  if (value?.isDocumentRow && value?.fileStoreId) {
+                    const isChecked = isDocChecked(value);
+                    return (
+                      <div key={index}>
+                        <Row
+                          key={t(value.title)}
+                          label={t(value.title)}
+                          text={
+                            <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+                              <div
+                                onClick={() => openFilePDF(value.fileStoreId)}
+                                style={{ cursor: "pointer", display: "flex", alignItems: "center" }}
+                                title={t("CS_COMMON_VIEW") || "View"}
+                              >
+                                <ViewsIcon />
+                              </div>
+                              <div
+                                onClick={() => downloadFilePDF(value.fileStoreId, `${value.title || "Document"}.pdf`)}
+                                title="Download Document"
+                                style={{ cursor: "pointer", display: "flex", alignItems: "center" }}
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  width="24"
+                                  height="24"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                >
+                                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                  <polyline points="7 10 12 15 17 10"></polyline>
+                                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                              </div>
+                              {canVerifyDocuments && (
+                                <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "14px", color: "#0B0C0C", margin: 0 }}>
+                                  <input
+                                    key={`chk-sec-${value.fileStoreId}`}
+                                    type="checkbox"
+                                    className="verify-doc-checkbox"
+                                    style={{
+                                      width: "18px",
+                                      height: "18px",
+                                      accentColor: "#1a67a3",
+                                      cursor: isCheckboxDisabled ? "not-allowed" : "pointer",
+                                    }}
+                                    disabled={isCheckboxDisabled}
+                                    checked={isChecked}
+                                    onChange={(e) => {
+                                      const checked = e.target.checked;
+                                      value.isVerified = checked;
+                                      handleDocCheck(value.fileStoreId, checked);
+                                    }}
+                                  />
+                                  {t("Check Verified")}
+                                </label>
+                              )}
+                            </div>
+                          }
+                          className="border-none"
+                          rowContainerStyle={getRowStyles()}
                         />
-                        {value?.digipinMapPopup && value?.digipinLat && value?.digipinLng && value?.digipin && (
-                          <button
-                            type="button"
-                            className="application-details-map-btn"
-                            onClick={() => handleOpenDigipinMap(value?.digipinLat, value?.digipinLng, value?.digipin)}
-                          >
-                            {t("CS_VIEW_ON_MAP")}
-                          </button>
-                        )}
                       </div>
-                    </div>
-                  );
-                }
-
-                // View On Map special row
-                if (value?.isViewOnMap) {
-                  return (
-                    <div className="app-details-kv-cell" key={t(value?.title) || vIdx}>
-                      <p className="app-details-kv-label">{t(value?.title)}</p>
-                      <div className="tmpl-application-details-content-flex-row">
-                        <span className="app-details-kv-value">{getTextValue(value)}</span>
-                        {isAssetModule && (
-                          applicationDetailsofAsset?.applicationData?.applicationData?.additionalDetails?.geometry ? (
-                            <button
-                              type="button"
-                              className="application-details-map-btn"
-                              onClick={() =>
-                                handleOpenMap(applicationDetailsofAsset?.applicationData?.applicationData?.additionalDetails?.geometry)
-                              }
-                            >
-                              {t("View on Map")}
-                            </button>
+                    );
+                  }
+                  if (value.map === true && value.value !== "N/A") {
+                    return (
+                      <Row
+                        labelStyle={{ wordBreak: "break-all" }}
+                        textStyle={{ wordBreak: "break-all" }}
+                        key={t(value.title)}
+                        label={t(value.title)}
+                        text={<img src={t(value.value)} alt="" privacy={value?.privacy} />}
+                      />
+                    );
+                  }
+                  if (value?.isLink === true) {
+                    return (
+                      <Row
+                        key={t(value.title)}
+                        label={
+                          window.location.href.includes("tl") || window.location.href.includes("ws") ? (
+                            <div style={{ width: "200%" }}>
+                              <Link to={value?.to}>
+                                <span className="link" style={{ color: "#a82227" }}>
+                                  {t(value?.title)}
+                                </span>
+                              </Link>
+                            </div>
+                          ) : isNocLocation || isBPALocation ? (
+                            `${t(value.title)}`
                           ) : (
-                            <button
-                              type="button"
-                              className="application-details-map-btn"
-                              onClick={() => setShowMap(true)}
-                            >
-                              {t("Mark on Map")}
-                            </button>
+                            t(value.title)
                           )
-                        )}
-                      </div>
-                    </div>
-                  );
-                }
-
-                // Map Image preview row
-                if (value?.map === true && value?.value !== "N/A") {
+                        }
+                        text={
+                          <div>
+                            <Link to={value?.to}>
+                              <span className="link" style={{ color: "#a82227" }}>
+                                {value?.value}
+                              </span>
+                            </Link>
+                          </div>
+                        }
+                        last={index === detail?.values?.length - 1}
+                        caption={value.caption}
+                        className="border-none"
+                        rowContainerStyle={getRowStyles()}
+                        labelStyle={{ wordBreak: "break-all" }}
+                        textStyle={{ wordBreak: "break-all" }}
+                      />
+                    );
+                  }
                   return (
-                    <div className="app-details-kv-cell" key={t(value?.title) || vIdx}>
-                      <p className="app-details-kv-label">{t(value?.title)}</p>
-                      <div className="app-details-kv-value">
-                        <img src={t(value?.value)} alt="" privacy={value?.privacy} />
-                      </div>
-                    </div>
-                  );
-                }
-
-                // Link row
-                if (value?.isLink === true) {
-                  return (
-                    <div className="app-details-kv-cell" key={t(value?.title) || vIdx}>
-                      <p className="app-details-kv-label">{t(value?.title)}</p>
-                      <div className="app-details-kv-value">
-                        <Link to={value?.to}>
-                          <span>{value?.value || t(value?.title)}</span>
-                        </Link>
-                      </div>
-                    </div>
-                  );
-                }
-
-                // Modify Application comparison flow
-                if (window.location.href.includes("modify")) {
-                  return (
-                    <div className="app-details-kv-cell" key={t(value?.title) || vIdx}>
-                      <p className="app-details-kv-label">{t(value?.title)}</p>
-                      <div className="app-details-kv-value">
+                    <div key={index}>
+                      {window.location.href.includes("modify") ? (
                         <Row
                           className="border-none"
-                          key={`${value?.title}`}
-                          label=""
+                          key={`${value.title}`}
+                          label={`${t(`${value.title}`)}`}
                           privacy={value?.privacy}
                           text={value?.oldValue ? value?.oldValue : value?.value ? value?.value : ""}
-                        />
-                      </div>
-                    </div>
-                  );
-                }
-
-                // Standard Key-Value Item
-                return (
-                  <div className="app-details-kv-cell" key={t(value?.title) || vIdx}>
-                    <p className="app-details-kv-label">{t(value?.title)}</p>
-                    <div className={`app-details-kv-value ${value?.isBold ? "bold-italic" : ""} ${getTextValue(value) === t("N/A") || getTextValue(value) === "NA" ? "muted" : ""}`}>
-                      {value?.privacy ? (
-                        <Row
-                          key={t(value?.title)}
-                          label=""
-                          text={getTextValue(value)}
-                          className="border-none"
-                          privacy={value?.privacy}
+                          labelStyle={{ wordBreak: "break-all" }}
+                          textStyle={{ wordBreak: "break-all" }}
                         />
                       ) : (
-                        getTextValue(value)
+                        <Row
+                          key={t(value.title)}
+                          label={t(value.title)}
+                          text={
+                            value?.isMaskedToggle && value?.unmaskedValue ? (
+                              <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", whiteSpace: "nowrap" }}>
+                                <span style={{ whiteSpace: "nowrap" }}>
+                                  {unmaskedDocRows[`${detail?.title}_${index}`] ? value.unmaskedValue : value.value}
+                                </span>
+                                <span
+                                  onClick={() =>
+                                    setUnmaskedDocRows((prev) => ({
+                                      ...prev,
+                                      [`${detail?.title}_${index}`]: !prev[`${detail?.title}_${index}`],
+                                    }))
+                                  }
+                                  title={unmaskedDocRows[`${detail?.title}_${index}`] ? "Hide" : "Show"}
+                                  style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", color: "#505A5F", flexShrink: 0 }}
+                                >
+                                  {unmaskedDocRows[`${detail?.title}_${index}`] ? (
+                                    <svg
+                                      width="18"
+                                      height="18"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                    >
+                                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                      <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                  ) : (
+                                    <svg
+                                      width="18"
+                                      height="18"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                    >
+                                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                                    </svg>
+                                  )}
+                                </span>
+                              </span>
+                            ) : (
+                              getTextValue(value)
+                            )
+                          }
+                          last={index === detail?.values?.length - 1}
+                          caption={value.caption}
+                          className="border-none" // privacy object set to the Row Component
+                          privacy={value?.privacy}
+                          // TODO, Later will move to classes
+                          rowContainerStyle={getRowStyles()}
+                          // labelStyle={{wordBreak: "break-all"}}
+                          // textStyle={{wordBreak: "break-all"}}
+                          labelStyle={{
+                            wordBreak: "break-all",
+                            fontWeight: value.isBold ? "bold" : "normal",
+                            fontStyle: value.isBold ? "italic" : "normal",
+                          }}
+                          textStyle={{
+                            wordBreak: "break-all",
+                            fontWeight: value.isBold ? "bold" : "normal",
+                            fontStyle: value.isBold ? "italic" : "normal",
+                          }}
+                        />
                       )}
-                      {value?.caption && <div className="app-details-kv-caption">{value?.caption}</div>}
+                      {value.title === "PT_TOTAL_DUES" ? <ArrearSummary bill={fetchBillData.Bill?.[0]} /> : ""}
                     </div>
-                    {value?.title === "PT_TOTAL_DUES" ? <ArrearSummary bill={fetchBillData.Bill?.[0]} /> : null}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Module-Specific Subcomponents Rendered Inside Section Container */}
+                  );
+                })}
+            </StatusTable>
+          </div>
           {detail?.belowComponent && <detail.belowComponent />}
           {detail?.additionalDetails?.inspectionReport && (
             <ScruntinyDetails scrutinyDetails={detail?.additionalDetails} paymentsList={paymentsList} />
@@ -716,8 +829,18 @@ function ApplicationDetailsContent({
           {applicationDetails?.applicationData?.additionalDetails?.fieldinspection_pending?.length > 0 && detail?.additionalDetails?.fiReport && (
             <InspectionReport fiReport={applicationDetails?.applicationData?.additionalDetails?.fieldinspection_pending} />
           )}
+          {/* {detail?.additionalDetails?.FIdocuments && detail?.additionalDetails?.values?.map((doc,index) => (
+            <div key={index}>
+            {doc.isNotDuplicate && <div> 
+             <StatusTable>
+             <Row label={t(doc?.documentType)}></Row>
+             <OBPSDocument value={detail?.additionalDetails?.values} Code={doc?.documentType} index={index}/> 
+             <hr style={{color:"#cccccc",backgroundColor:"#cccccc",height:"2px",marginTop:"20px",marginBottom:"20px"}}/>
+             </StatusTable>
+             </div>}
+             </div>
+          )) } */}
           {detail?.additionalDetails?.floors && <PropertyFloors floors={detail?.additionalDetails?.floors} />}
-          {detail?.additionalDetails?.owners && <PropertyOwners owners={detail?.additionalDetails?.owners} />}
           {detail?.additionalDetails?.units && <TLTradeUnits units={detail?.additionalDetails?.units} />}
           {detail?.additionalDetails?.accessories && <TLTradeAccessories units={detail?.additionalDetails?.accessories} />}
           {detail?.additionalDetails?.permissions && workflowDetails?.data?.nextActions?.length > 0 && (
@@ -747,126 +870,195 @@ function ApplicationDetailsContent({
           {detail?.additionalDetails?.subOccupancyTableDetails && (
             <SubOccupancyTable edcrDetails={detail?.additionalDetails} applicationData={applicationDetails?.applicationData} />
           )}
-          {detail?.additionalDetails?.documentsWithUrl && <DocumentsPreview documents={detail?.additionalDetails?.documentsWithUrl} />}
-          {detail?.additionalDetails?.documents && <PropertyDocuments documents={detail?.additionalDetails?.documents} />}
+          {!isDisconnectionExecuted && detail?.additionalDetails?.documentsWithUrl && (
+            <DocumentsPreview documents={detail?.additionalDetails?.documentsWithUrl} />
+          )}
+          {!isDisconnectionExecuted && detail?.additionalDetails?.documents && index === documentsDetailIndex && (
+            <PropertyDocuments
+              documents={detail?.additionalDetails?.documents}
+              applicationStatus={currentWorkflowStatus}
+              applicationData={applicationData}
+              businessService={businessService}
+              workflowDetails={workflowDetails}
+              docCheckedMap={docCheckedMap}
+              onDocCheck={handleDocCheck}
+              parentHandlesVerification={true}
+            />
+          )}
+          {!isDisconnectionExecuted &&
+            detail?.additionalDetails?.documents &&
+            !applicationData?.applicationType?.includes("MUTATION") &&
+            !businessService?.includes("MUTATION") &&
+            !(
+              (applicationData?.applicationType?.includes("NEW_") ||
+                applicationData?.applicationType === "NEW_WATER_CONNECTION" ||
+                businessService?.toUpperCase() === "NEWWS1" ||
+                applicationData?.businessService?.toUpperCase() === "NEWWS1" ||
+                applicationData?.applicationNo?.includes("WS_AP") ||
+                applicationData?.applicationNo?.includes("SW_AP") ||
+                (typeof window !== "undefined" && window.location.href.includes("WS_AP"))) &&
+              !(
+                applicationData?.applicationStatus === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
+                applicationData?.applicationStatus === "PENDING_FOR_DEALING_ASSISTANT_VERIFICATION" ||
+                applicationData?.applicationStatus === "PENDING_FOR_DA_VERIFICATION" ||
+                workflowDetails?.data?.actionState?.state === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
+                workflowDetails?.data?.actionState?.state === "PENDING_FOR_DEALING_ASSISTANT_VERIFICATION" ||
+                workflowDetails?.data?.actionState?.state === "PENDING_FOR_DA_VERIFICATION" ||
+                workflowDetails?.data?.processInstances?.[0]?.state?.state === "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION" ||
+                workflowDetails?.data?.processInstances?.[0]?.state?.state === "PENDING_FOR_DEALING_ASSISTANT_VERIFICATION" ||
+                workflowDetails?.data?.processInstances?.[0]?.state?.state === "PENDING_FOR_DA_VERIFICATION" ||
+                ((applicationData?.applicationStatus === "PENDING_FOR_ZRO_APPROVAL" ||
+                  workflowDetails?.data?.actionState?.state === "PENDING_FOR_ZRO_APPROVAL" ||
+                  workflowDetails?.data?.processInstances?.[0]?.state?.state === "PENDING_FOR_ZRO_APPROVAL") &&
+                  hasDAVerifiedInWorkflow(applicationData, workflowDetails) &&
+                  !applicationData?.additionalDetails?.isDueVerificationRemoved &&
+                  applicationData?.additionalDetails?.hasDueVerification !== false &&
+                  ((Array.isArray(applicationData?.dueVerification) && applicationData.dueVerification.length > 0) ||
+                    (Array.isArray(applicationData?.additionalDetails?.dueVerification) &&
+                      applicationData.additionalDetails.dueVerification.length > 0)))
+              )
+            ) &&
+            ([
+              "PENDING_FOR_FIELD_INSPECTION",
+              "PENDING_APPROVAL_FOR_CONNECTION",
+              "PENDING_FOR_CONNECTION_ACTIVATION",
+              "PENDING_FOR_RECONNECTION",
+              "PENDING_FOR_DUE_VERIFICATION",
+              "PENDING_FOR_BILLING_CLERK_REVIEW",
+              "PENDING_FOR_ASO_APPROVAL",
+              "PENDING_FOR_ZRO_APPROVAL",
+              "PENDING_FOR_AE_APPROVAL",
+              "PENDING_FOR_FINAL_PAYMENT",
+              "CONNECTION_ACTIVATED",
+              "PENDING_FOR_CONNECTION_ACTIVATION",
+              "PENDING_FOR_CITIZEN_ACTION",
+              "PENDING_FOR_DEALING_ASSISTENCE_VERIFICATION",
+              "PENDING_FOR_DEALING_ASSISTANT_VERIFICATION",
+              "PENDING_FOR_DA_VERIFICATION",
+              "PENDING_FOR_JE_VERIFICATION",
+            ].includes(applicationData?.applicationStatus) ||
+              (applicationData?.dueVerification && applicationData.dueVerification.length > 0) ||
+              (applicationData?.additionalDetails?.dueVerification && applicationData.additionalDetails.dueVerification.length > 0)) && (
+              <DueVerification applicationData={applicationData} workflowDetails={workflowDetails} />
+            )}
           {detail?.additionalDetails?.taxHeadEstimatesCalculation && (
             <PropertyEstimates taxHeadEstimatesCalculation={detail?.additionalDetails?.taxHeadEstimatesCalculation} />
           )}
           {detail?.isWaterConnectionDetails && <WSAdditonalDetails wsAdditionalDetails={detail} oldValue={oldValue} />}
+          {/* {detail?.isLabelShow ? <WSInfoLabel t={t} /> : null} */}
           {detail?.additionalDetails?.redirectUrl && (
-            <div className="tmpl-application-details-content-container-padding">
-              <Link to={detail?.additionalDetails?.redirectUrl?.url}>
-                <span className="link tmpl-application-details-content-wrapper-3">
-                  {detail?.additionalDetails?.redirectUrl?.title}
-                </span>
-              </Link>
-            </div>
+            <Link to={detail?.additionalDetails?.redirectUrl?.url}>
+              <span className="add-details-link hover-button">{detail?.additionalDetails?.redirectUrl?.title}</span>
+            </Link>
           )}
-          {detail?.additionalDetails?.estimationDetails && <WSFeeEstimation wsAdditionalDetails={detail} workflowDetails={workflowDetails} />}
-          {detail?.additionalDetails?.estimationDetails && <ViewBreakup wsAdditionalDetails={detail} workflowDetails={workflowDetails} />}
-        </div>
+          {detail?.additionalDetails?.estimationDetails && (
+            <WSFeeEstimation
+              wsAdditionalDetails={detail}
+              workflowDetails={workflowDetails}
+              onlyReconnectionFee={
+                detail?.additionalDetails?.onlyReconnectionFee ||
+                ((applicationData?.applicationType?.includes("RECONNECT") ||
+                  businessService?.includes("Reconnection") ||
+                  applicationData?.applicationNo?.includes("RC")) &&
+                  ["PENDING_FOR_PAYMENT", "PENDING_APPROVAL_FOR_RECONNECTION", "PENDING_FOR_RECONNECTION_EXECUTION", "CONNECTION_ACTIVATED"].includes(
+                    applicationData?.applicationStatus,
+                  ))
+              }
+            />
+          )}
+          {detail?.additionalDetails?.estimationDetails &&
+            !detail?.additionalDetails?.onlyReconnectionFee &&
+            !(
+              (applicationData?.applicationType?.includes("RECONNECT") ||
+                businessService?.includes("Reconnection") ||
+                applicationData?.applicationNo?.includes("RC")) &&
+              ["PENDING_FOR_PAYMENT", "PENDING_APPROVAL_FOR_RECONNECTION", "PENDING_FOR_RECONNECTION_EXECUTION", "CONNECTION_ACTIVATED"].includes(
+                applicationData?.applicationStatus,
+              )
+            ) && <ViewBreakup wsAdditionalDetails={detail} workflowDetails={workflowDetails} />}
+        </React.Fragment>
       ))}
-
-      {/* 3. Activity Timeline Section */}
+      {showApprovalChecklist && (
+        <WSApprovalChecklist
+          applicationData={applicationData}
+          workflowDetails={workflowDetails}
+          showApprovalChecklist={showApprovalChecklist}
+          values={approvalChecklist}
+          onChange={onApprovalChecklistChange}
+          isReadOnly={isApprovalChecklistReadOnly}
+        />
+      )}
       {showTimeLine && workflowDetails?.data?.timeline?.length > 0 && (
-        <div id="timeline" className="app-details-timeline-card">
-          <div className="app-details-timeline-header-wrap">
-            <div className="app-details-section-title-wrap">
-              <span className="app-details-section-accent-bar" />
-              <CardSectionHeader className="app-details-section-title">
-                {t("ES_APPLICATION_DETAILS_APPLICATION_TIMELINE")}
-              </CardSectionHeader>
-            </div>
-            <span className="app-details-timeline-count-badge">
-              {workflowDetails?.data?.timeline?.length} {t("EVENTS") || "Events"}
-            </span>
-          </div>
-
+        <React.Fragment>
+          <BreakLine />
           {(workflowDetails?.isLoading || isDataLoading) && <Loader />}
           {!workflowDetails?.isLoading && !isDataLoading && (
             <Fragment>
-              {workflowDetails?.data?.timeline && workflowDetails?.data?.timeline?.length === 1 ? (
-                <CheckPoint
-                  isCompleted={true}
-                  label={t(`${timelineStatusPrefix || ""}${workflowDetails?.data?.timeline[0]?.state}`)}
-                  customChild={getTimelineCaptions(workflowDetails?.data?.timeline[0], workflowDetails?.data?.timeline)}
-                />
-              ) : (
-                <ConnectingCheckPoints>
-                  {workflowDetails?.data?.timeline &&
-                    workflowDetails?.data?.timeline
-                      .slice(0, showAllTimeline ? workflowDetails?.data.timeline.length : 2)
-                      .map((checkpoint, index, arr) => {
-                        let timelineStatusPostfix = "";
-                        if (window.location.href.includes("/obps/")) {
-                          if (
-                            workflowDetails?.data?.timeline[index - 1]?.state?.includes("BACK_FROM") ||
-                            workflowDetails?.data?.timeline[index - 1]?.state?.includes("SEND_TO_CITIZEN")
-                          )
-                            timelineStatusPostfix = `_NOT_DONE`;
-                          else if (checkpoint?.performedAction === "SEND_TO_ARCHITECT") timelineStatusPostfix = `_BY_ARCHITECT_DONE`;
-                          else timelineStatusPostfix = index == 0 ? "" : `_DONE`;
-                        }
+              <div id="timeline">
+                <CardSectionHeader style={{ marginBottom: "16px", marginTop: "32px" }}>
+                  {t("ES_APPLICATION_DETAILS_APPLICATION_TIMELINE")}
+                </CardSectionHeader>
+                {workflowDetails?.data?.timeline && workflowDetails?.data?.timeline?.length === 1 ? (
+                  <CheckPoint
+                    isCompleted={true}
+                    label={t(`${timelineStatusPrefix}${workflowDetails?.data?.timeline[0]?.state}`)}
+                    customChild={getTimelineCaptions(workflowDetails?.data?.timeline[0], 0, workflowDetails?.data?.timeline)}
+                  />
+                ) : (
+                  <ConnectingCheckPoints>
+                    {workflowDetails?.data?.timeline &&
+                      workflowDetails?.data?.timeline
+                        .slice(0, showAllTimeline ? workflowDetails?.data.timeline.length : 2)
+                        .map((checkpoint, index, arr) => {
+                          let timelineStatusPostfix = "";
+                          if (window.location.href.includes("/obps/")) {
+                            if (
+                              workflowDetails?.data?.timeline[index - 1]?.state?.includes("BACK_FROM") ||
+                              workflowDetails?.data?.timeline[index - 1]?.state?.includes("SEND_TO_CITIZEN")
+                            )
+                              timelineStatusPostfix = `_NOT_DONE`;
+                            else if (checkpoint?.performedAction === "SEND_TO_ARCHITECT") timelineStatusPostfix = `_BY_ARCHITECT_DONE`;
+                            else timelineStatusPostfix = index === 0 ? "" : `_DONE`;
+                          }
 
-                        return (
-                          <React.Fragment key={checkpoint.id || checkpoint.performedAction || index}>
-                            <CheckPoint
-                              keyValue={index}
-                              isCompleted={index === 0}
-                              info={checkpoint.comment}
-                              label={t(
-                                `${timelineStatusPrefix || ""}${
-                                  checkpoint?.performedAction === "REOPEN" ? checkpoint?.performedAction : checkpoint?.[statusAttribute]
-                                }${timelineStatusPostfix}`
-                              )}
-                              customChild={getTimelineCaptions(checkpoint, index, workflowDetails?.data?.timeline)}
-                            />
-                          </React.Fragment>
-                        );
-                      })}
-                </ConnectingCheckPoints>
-              )}
-              {workflowDetails?.data?.timeline?.length > 2 && (
-                <button type="button" className="app-details-timeline-toggle-btn" onClick={toggleTimeline}>
-                  {showAllTimeline ? t("COLLAPSE") : t("VIEW_TIMELINE")}
-                </button>
-              )}
+                          return (
+                            <React.Fragment key={index}>
+                              <CheckPoint
+                                keyValue={index}
+                                isCompleted={index === 0}
+                                info={checkpoint.comment}
+                                label={t(
+                                  `${timelineStatusPrefix}${
+                                    checkpoint?.performedAction === "REOPEN" ? checkpoint?.performedAction : checkpoint?.[statusAttribute]
+                                  }${timelineStatusPostfix}`,
+                                )}
+                                customChild={getTimelineCaptions(checkpoint, index, workflowDetails?.data?.timeline)}
+                              />
+                            </React.Fragment>
+                          );
+                        })}
+                  </ConnectingCheckPoints>
+                )}
+                {workflowDetails?.data?.timeline?.length > 2 && (
+                  <LinkButton label={showAllTimeline ? t("COLLAPSE") : t("VIEW_TIMELINE")} onClick={toggleTimeline}></LinkButton>
+                )}
+              </div>
             </Fragment>
           )}
-
-          {isAssetModule && showMapModal && (
-            <ViewOnMap
-              closeModal={handleCloseMap}
-              location={selectedLocation}
-              assetDetails={applicationDetailsofAsset?.applicationData?.applicationData}
-            />
-          )}
-          {isAssetModule && showMap && (
-            <MarkOnMap
-              onGeometrySave={(geoJson) => {
-                setGeometry(geoJson);
-              }}
-              onAreaSave={(polygonArea) => {
-                setArea(polygonArea);
-              }}
-              closeModal={() => setShowMap(false)}
-              location={coordinateFormatter(applicationDetailsofAsset?.applicationData?.applicationData?.location)}
-            />
-          )}
-          {/* Render the Leaflet map modal when a digipin row's "View on Map" button is clicked */}
-          {digipinMapData && (
-            <DiginpinMapPopup
-              lat={digipinMapData.lat}
-              lng={digipinMapData.lng}
-              digipin={digipinMapData.digipin}
-              onClose={handleCloseDigipinMap}
-            />
-          )}
-        </div>
+        </React.Fragment>
       )}
+      <div>
+        {showPopup && (
+          <RenewPopup
+            t={t}
+            closeModal={() => setRnewButton(false)} // Close modal when "BACK" is clicked
+            actionCancelOnSubmit={() => setRnewButton(false)} // Close modal when "BACK" is clicked
+            application={application}
+          />
+        )}
+      </div>
     </Card>
   );
 }
 
 export default ApplicationDetailsContent;
-

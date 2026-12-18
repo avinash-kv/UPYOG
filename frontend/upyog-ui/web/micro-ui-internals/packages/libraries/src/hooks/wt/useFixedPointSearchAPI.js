@@ -9,13 +9,13 @@ const useFixedPointSearchAPI = ({ tenantId, filters, auth }, config = {}) => {
     return data;
   };
 
-  const { isLoading, error, data, isSuccess, refetch } = useQuery({ queryKey:
-    ["wtFixedPointSearchList", tenantId, filters, auth, config], queryFn:
+  const { isLoading, error, data, isSuccess, refetch } = useQuery(
+    ["wtFixedPointSearchList", tenantId, filters, auth, config],
     () => Digit.WTService.SearchFixedPoint(args),
-
-    select: defaultSelect,
-    ...config }
-
+    {
+      select: defaultSelect,
+      ...config,
+    }
   );
 
   return {
@@ -24,7 +24,7 @@ const useFixedPointSearchAPI = ({ tenantId, filters, auth }, config = {}) => {
     data,
     isSuccess,
     refetch,
-    revalidate: () => client.invalidateQueries(["wtFixedPointSearchList", tenantId, filters, auth])
+    revalidate: () => client.invalidateQueries(["wtFixedPointSearchList", tenantId, filters, auth]),
   };
 };
 

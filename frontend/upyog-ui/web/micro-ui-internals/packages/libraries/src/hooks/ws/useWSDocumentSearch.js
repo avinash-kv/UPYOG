@@ -13,7 +13,7 @@ const useWSDocumentSearch = ({ application }, config = {}, Code, index) => {
   });
   const filesArray = newDocs.map((value) => value?.fileStoreId);
   const { isLoading, error, data } = useQuery({ queryKey: [`ptDocuments-${propertyId}`, filesArray], queryFn: () => Digit.UploadServices.Filefetch(filesArray, tenant), enabled: filesArray?.length > 0 });
-  return { isLoading, error, data: { pdfFiles: data?.data }, revalidate: () => client.invalidateQueries([`ptDocuments-${propertyId}`, filesArray]) };
+  return { isLoading, error, data: { pdfFiles: data?.data }, revalidate: () => client.invalidateQueries({ queryKey: [`ptDocuments-${propertyId}`, filesArray] }) };
 };
 
 export default useWSDocumentSearch;

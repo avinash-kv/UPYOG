@@ -2,7 +2,7 @@ import { Loader, Modal, FormComposer } from "@nudmcdgnpm/digit-ui-react-componen
 import React, { useState, useEffect } from "react";
 
 import { configPTApproverApplication, configPTAssessProperty } from "../config";
-import * as predefinedConfig from "../config";
+// import * as predefinedConfig from "../config";
 
 const Heading = (props) => {
   return <h1 className="heading-m">{props.label}</h1>;
@@ -30,7 +30,7 @@ const ActionModal = ({ t, action, tenantId, state, id, closeModal, submitAction,
       roles: action?.assigneeRoles?.map?.((e) => ({ code: e })),
       isActive: true,
     },
-    { enabled: !action?.isTerminateState }
+    { enabled: !action?.isTerminateState },
   );
   const { isLoading: financialYearsLoading, data: financialYearsData } = Digit.Hooks.pt.useMDMS(
     tenantId,
@@ -42,7 +42,7 @@ const ActionModal = ({ t, action, tenantId, state, id, closeModal, submitAction,
         tenantId: Digit.ULBService.getStateId(),
         moduleDetails: [{ moduleName: "egf-master", masterDetails: [{ name: "FinancialYear", filter: "[?(@.module == 'PT')]" }] }],
       },
-    }
+    },
   );
 
   const [config, setConfig] = useState({});
@@ -93,10 +93,10 @@ const ActionModal = ({ t, action, tenantId, state, id, closeModal, submitAction,
   }, [file]);
 
   function submit(data) {
-    if (action?.action == "INACTIVE_PROPERTY"){
-
-      let workflow = { action: "OPEN", comment: data?.comments, businessService:"PT.CREATE", moduleName: "PT" };
-      applicationData.creationReason = "STATUS"
+    if (action?.action == "INACTIVE_PROPERTY") {
+      // console.log("dataaaaa123",data)
+      let workflow = { action: "OPEN", comment: data?.comments, businessService: "PT.CREATE", moduleName: "PT" };
+      applicationData.creationReason = "STATUS";
       submitAction({
         customFunctionToExecute: action?.customFunctionToExecute,
         Property: {
@@ -104,8 +104,7 @@ const ActionModal = ({ t, action, tenantId, state, id, closeModal, submitAction,
           workflow,
         },
       });
-          }
-    else if (!action?.showFinancialYearsModal) {
+    } else if (!action?.showFinancialYearsModal) {
       let workflow = { action: action?.action, comment: data?.comments, businessService, moduleName: moduleCode };
       workflow["assignes"] = action?.isTerminateState || !selectedApprover ? [] : [selectedApprover];
       if (uploadedFile)
@@ -123,8 +122,7 @@ const ActionModal = ({ t, action, tenantId, state, id, closeModal, submitAction,
           workflow,
         },
       });
-    } 
-      else {
+    } else {
       submitAction({
         customFunctionToExecute: action?.customFunctionToExecute,
         Assessment: {
@@ -149,7 +147,7 @@ const ActionModal = ({ t, action, tenantId, state, id, closeModal, submitAction,
             financialYears,
             selectedFinancialYear,
             setSelectedFinancialYear,
-          })
+          }),
         );
       } else {
         setConfig(
@@ -163,7 +161,7 @@ const ActionModal = ({ t, action, tenantId, state, id, closeModal, submitAction,
             uploadedFile,
             setUploadedFile,
             businessService,
-          })
+          }),
         );
       }
     }
