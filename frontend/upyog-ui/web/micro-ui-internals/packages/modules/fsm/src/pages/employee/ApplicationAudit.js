@@ -25,18 +25,13 @@ const ApplicationAudit = ({ parentRoute }) => {
         accessor: "what",
       },
     ],
-    []
+    [],
   );
 
   const whenList = auditResponse?.fsmAudit?.map((e) => new Date(e.when).toLocaleString());
   const uuids = auditResponse?.fsmAudit?.map((e) => e.who);
 
-  const userList = Digit.Hooks.useUserSearch(
-    null,
-    { uuid: uuids },
-    {},
-    { enabled: uuids ? true : false }
-  );
+  const userList = Digit.Hooks.useUserSearch(null, { uuid: uuids }, {}, { enabled: uuids ? true : false });
 
   const getUserFromUUID = (uuid) => {
     let fetchedUsers = userList?.data?.user;
@@ -62,8 +57,8 @@ const ApplicationAudit = ({ parentRoute }) => {
         index === 0 ? (
           <p>
             New Request{" "}
-            <Link to={`/upyog-ui/employee/fsm/application-details/${id}`}>
-              <LinkButton label={t("ES_VIEW_APPLICATION")} className="fsm-application-audit-action-btn" />
+            <Link to={`/digit-ui/employee/fsm/application-details/${id}`}>
+              <LinkButton label={t("ES_VIEW_APPLICATION")} style={{ color: "#1671ba", marginLeft: "8px" }} />
             </Link>
           </p>
         ) : (
@@ -75,7 +70,7 @@ const ApplicationAudit = ({ parentRoute }) => {
   if (isLoading || userList.isLoading) return <Loader />;
 
   return (
-    <div className="fsm-application-audit-wrapper">
+    <div style={{ overflow: "auto" }}>
       <Header>{t("ES_TITLE_APPLICATION_AUDIT")}</Header>
       <Table
         t={t}

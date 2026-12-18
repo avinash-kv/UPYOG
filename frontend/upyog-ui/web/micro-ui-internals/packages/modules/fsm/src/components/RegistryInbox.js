@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link,  } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Card, Dropdown, Loader, Menu, SubmitBar, Toast } from "@nudmcdgnpm/digit-ui-react-components";
-import FSMLink from "./inbox/FSMLink";
 import ApplicationTable from "./inbox/ApplicationTable";
 import Filter from "./inbox/Filter";
 import { ToggleSwitch } from "@nudmcdgnpm/digit-ui-react-components";
@@ -12,7 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 const RegisryInbox = (props) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const { t } = useTranslation();
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
   const DSO = Digit.UserService.hasAccess(["FSM_DSO"]) || false;
   const GetCell = (value) => <span className="cell-text">{value}</span>;
   const FSTP = Digit.UserService.hasAccess("FSM_EMP_FSTPO") || false;
@@ -95,7 +94,7 @@ const RegisryInbox = (props) => {
       },
       onSuccess: (data, variables) => {
         setShowToast({ key: "success", action: "VENDOR" });
-        queryClient.invalidateQueries("DSO_SEARCH");
+        queryClient.invalidateQueries({ queryKey: ["DSO_SEARCH"] });
         props.refetchData();
         setTimeout(closeToast, 3000);
       },
@@ -119,12 +118,48 @@ const RegisryInbox = (props) => {
       },
       onSuccess: (data, variables) => {
         setShowToast({ key: "success", action: "VEHICLE" });
-        queryClient.invalidateQueries("FSM_VEICLES_SEARCH");
+        queryClient.invalidateQueries({ queryKey: ["FSM_VEICLES_SEARCH"] });
         props.refetchVendor();
         props.refetchData();
         setTimeout(closeToast, 3000);
       },
     });
+  };
+
+  const onDriverSelect = (row, selectedDriver) => {
+    const vehicle = {
+      ...row.original,
+      driverData: selectedDriver,
+    };
+    delete vehicle.vendor;
+    delete vehicle.popup;
+    delete vehicle.driver;
+
+    mutateVehicle(
+      { vehicle },
+      {
+        onError: (error) => {
+          setShowToast({ key: "error", action: error?.message || error });
+          setTimeout(closeToast, 5000);
+        },
+        onSuccess: (data) => {
+          const isError = data?.error === true || data?.Errors?.length > 0 || data?.data?.Errors?.length > 0;
+          if (isError) {
+            setShowToast({
+              key: "error",
+              action: data?.data?.Errors?.[0]?.message || data?.Errors?.[0]?.message || data?.message || "UPDATE_FAILED",
+            });
+            return;
+          }
+          setShowToast({ key: "success", action: "DRIVER_MAPPING" });
+          queryClient.invalidateQueries({ queryKey: ["FSM_VEICLES_SEARCH"] });
+          queryClient.invalidateQueries({ queryKey: ["DSO_SEARCH"] });
+          props.refetchVendor();
+          props.refetchData();
+          setTimeout(closeToast, 3000);
+        },
+      },
+    );
   };
 
   const onDriverUpdate = (row) => {
@@ -150,7 +185,7 @@ const RegisryInbox = (props) => {
       },
       onSuccess: (data, variables) => {
         setShowToast({ key: "success", action: "DRIVER" });
-        queryClient.invalidateQueries("FSM_DRIVER_SEARCH");
+        queryClient.invalidateQueries({ queryKey: ["FSM_DRIVER_SEARCH"] });
         props.refetchVendor();
         props.refetchData();
         setTimeout(closeToast, 3000);
@@ -170,7 +205,7 @@ const RegisryInbox = (props) => {
       const drivers = existingVendor?.drivers;
       drivers.splice(
         drivers.findIndex((ele) => ele.id === driverData.id),
-        1
+        1,
       );
       const formData = {
         vendor: {
@@ -193,7 +228,7 @@ const RegisryInbox = (props) => {
       },
       onSuccess: (data, variables) => {
         setShowToast({ key: "success", action: "VENDOR" });
-        queryClient.invalidateQueries("DSO_SEARCH");
+        queryClient.invalidateQueries({ queryKey: ["DSO_SEARCH"] });
         props.refetchData();
         setTimeout(closeToast, 3000);
       },
@@ -211,7 +246,7 @@ const RegisryInbox = (props) => {
       const vehicles = existingVendor?.vehicles;
       vehicles.splice(
         vehicles.findIndex((ele) => ele.id === vehicleData.id),
-        1
+        1,
       );
       const formData = {
         vendor: {
@@ -234,7 +269,7 @@ const RegisryInbox = (props) => {
       },
       onSuccess: (data, variables) => {
         setShowToast({ key: "success", action: "VENDOR" });
-        queryClient.invalidateQueries("DSO_SEARCH");
+        queryClient.invalidateQueries({ queryKey: ["DSO_SEARCH"] });
         props.refetchData();
         setTimeout(closeToast, 3000);
       },
@@ -258,27 +293,29 @@ const RegisryInbox = (props) => {
             popup: {},
           };
         }
-      })
+      }),
     );
   };
 
   const onActionSelect = (action, type, data) => {
+    const registryRoute = `${props.parentRoute || "/digit-ui/employee/fsm"}/registry`;
     if (type === "VEHICLE") {
-      navigate("/upyog-ui/employee/fsm/registry/vehicle-details/" + action);
+      navigate(`${registryRoute}/vehicle-details/${action}`);
     } else {
       let driver = data.find((ele) => ele.name === action);
-      navigate("/upyog-ui/employee/fsm/registry/driver-details/" + driver?.id);
+      navigate(`${registryRoute}/driver-details/${driver?.id}`);
     }
   };
 
   const onSelectAdd = () => {
+    const registryRoute = `${props.parentRoute || "/digit-ui/employee/fsm"}/registry`;
     switch (props.selectedTab) {
       case "VENDOR":
-        return navigate("/upyog-ui/employee/fsm/registry/new-vendor");
+        return navigate(`${registryRoute}/new-vendor`);
       case "VEHICLE":
-        return navigate("/upyog-ui/employee/fsm/registry/new-vehicle");
+        return navigate(`${registryRoute}/new-vehicle`);
       case "DRIVER":
-        return navigate("/upyog-ui/employee/fsm/registry/new-driver");
+        return navigate(`${registryRoute}/new-driver`);
       default:
         break;
     }
@@ -295,7 +332,7 @@ const RegisryInbox = (props) => {
               return (
                 <div>
                   <span className="link">
-                    <Link to={"/upyog-ui/employee/fsm/registry/vendor-details/" + row.original["id"]}>
+                    <Link to={`${props.parentRoute || "/digit-ui/employee/fsm"}/registry/vendor-details/${row.original.id}`}>
                       <div>
                         {row.original.name}
                         <br />
@@ -316,9 +353,10 @@ const RegisryInbox = (props) => {
             Header: t("ES_FSM_REGISTRY_INBOX_TOTAL_VEHICLES"),
             Cell: ({ row, column }) => {
               return (
-                <div className="action-bar-wrap-registry fsm-registry-inbox-wrapper">
+                <div className="action-bar-wrap-registry" style={{ position: "relative" }}>
                   <div
-                    className={`${row.original?.allVehicles?.length ? "link" : "cell-text"} fsm-registry-inbox-clickable`}
+                    className={row.original?.allVehicles?.length ? "link" : "cell-text"}
+                    style={{ cursor: "pointer" }}
                     onClick={() => onCellClick(row, column, row.original?.allVehicles?.length)}
                   >
                     {row.original?.allVehicles?.length || 0}
@@ -340,9 +378,10 @@ const RegisryInbox = (props) => {
             disableSortBy: true,
             Cell: ({ row, column }) => {
               return (
-                <div className="action-bar-wrap-registry fsm-registry-inbox-wrapper">
+                <div className="action-bar-wrap-registry" style={{ position: "relative" }}>
                   <div
-                    className={`${row.original?.vehicles?.length ? "link" : "cell-text"} fsm-registry-inbox-clickable`}
+                    className={row.original?.vehicles?.length ? "link" : "cell-text"}
+                    style={{ cursor: "pointer" }}
                     onClick={() => onCellClick(row, column, row.original?.vehicles?.length)}
                   >
                     {row.original?.vehicles?.length || 0}
@@ -364,9 +403,10 @@ const RegisryInbox = (props) => {
             disableSortBy: true,
             Cell: ({ row, column }) => {
               return (
-                <div className="action-bar-wrap-registry fsm-registry-inbox-wrapper">
+                <div className="action-bar-wrap-registry" style={{ position: "relative" }}>
                   <div
-                    className={`${row.original?.drivers?.length ? "link" : "cell-text"} fsm-registry-inbox-clickable`}
+                    className={row.original?.drivers?.length ? "link" : "cell-text"}
+                    style={{ cursor: "pointer" }}
                     onClick={() => onCellClick(row, column, row.original?.drivers?.length)}
                   >
                     {row.original?.drivers?.length || 0}
@@ -388,9 +428,10 @@ const RegisryInbox = (props) => {
             disableSortBy: true,
             Cell: ({ row, column }) => {
               return (
-                <div className="action-bar-wrap-registry fsm-registry-inbox-wrapper">
+                <div className="action-bar-wrap-registry" style={{ position: "relative" }}>
                   <div
-                    className={`${row.original?.activeDrivers?.length ? "link" : "cell-text"} fsm-registry-inbox-clickable`}
+                    className={row.original?.activeDrivers?.length ? "link" : "cell-text"}
+                    style={{ cursor: "pointer" }}
                     onClick={() => onCellClick(row, column, row.original?.activeDrivers?.length)}
                   >
                     {row.original?.activeDrivers?.length || 0}
@@ -413,7 +454,7 @@ const RegisryInbox = (props) => {
             Cell: ({ row }) => {
               return (
                 <ToggleSwitch
-                  className="fsm-registry-inbox-flex-row"
+                  style={{ display: "flex", justifyContent: "left" }}
                   value={row.original?.dsoDetails?.status === "DISABLED" ? false : true}
                   onChange={() => onVendorUpdate(row)}
                   name={`switch-${row.id}`}
@@ -431,7 +472,7 @@ const RegisryInbox = (props) => {
               return (
                 <div>
                   <span className="link">
-                    <Link to={"/upyog-ui/employee/fsm/registry/vehicle-details/" + row.original["registrationNumber"]}>
+                    <Link to={`${props.parentRoute || "/digit-ui/employee/fsm"}/registry/vehicle-details/${row.original.registrationNumber}`}>
                       <div>
                         {row.original.registrationNumber}
                         <br />
@@ -454,12 +495,40 @@ const RegisryInbox = (props) => {
             Cell: ({ row }) => GetCell(row.original?.vendor?.name || "NA"),
           },
           {
+            Header: t("ES_FSM_REGISTRY_SELECT_DRIVER"),
+            disableSortBy: true,
+            minWidth: 250,
+            Cell: ({ row }) => {
+              const vendorDrivers = (row.original?.vendor?.drivers || [])
+                .filter((driver) => driver?.status === "ACTIVE" && driver?.vendorDriverStatus !== "INACTIVE")
+                .map((driver) => ({
+                  ...driver,
+                  displayName: `${driver.name} (${driver.owner?.mobileNumber || "N/A"})`,
+                }));
+              const selectedDriverId = row.original?.driverData?.id || row.original?.driver?.id;
+              const selectedDriver = vendorDrivers.find((driver) => driver.id === selectedDriverId) || null;
+
+              return (
+                <Dropdown
+                  className="fsm-registry-dropdown"
+                  selected={selectedDriver}
+                  option={vendorDrivers}
+                  select={(value) => onDriverSelect(row, value)}
+                  optionKey="displayName"
+                  t={t}
+                  style={{ textAlign: "left", width: "100%", minWidth: "250px" }}
+                  disable={isUpdateVehicleLoading || !row.original?.vendor || !vendorDrivers.length}
+                />
+              );
+            },
+          },
+          {
             Header: t("ES_FSM_REGISTRY_INBOX_ENABLED"),
             disableSortBy: true,
             Cell: ({ row }) => {
               return (
                 <ToggleSwitch
-                  className="fsm-registry-inbox-flex-row"
+                  style={{ display: "flex", justifyContent: "left" }}
                   value={row.original?.status === "DISABLED" ? false : true}
                   onChange={() => onVehicleUpdate(row)}
                   name={`switch-${row.id}`}
@@ -478,7 +547,7 @@ const RegisryInbox = (props) => {
               return (
                 <div>
                   <span className="link">
-                    <Link to={"/upyog-ui/employee/fsm/registry/driver-details/" + row.original["id"]}>
+                    <Link to={`${props.parentRoute || "/digit-ui/employee/fsm"}/registry/driver-details/${row.original.id}`}>
                       <div>
                         {row.original.name}
                         <br />
@@ -497,6 +566,7 @@ const RegisryInbox = (props) => {
           },
           {
             Header: t("ES_FSM_REGISTRY_INBOX_VENDOR_NAME"),
+            minWidth: 250,
             Cell: ({ row }) => {
               return (
                 <Dropdown
@@ -506,6 +576,7 @@ const RegisryInbox = (props) => {
                   select={(value) => onVendorSelect(row, value)}
                   optionKey="name"
                   t={t}
+                  style={{ textAlign: "left", width: "100%", minWidth: "250px" }}
                 />
               );
             },
@@ -516,7 +587,7 @@ const RegisryInbox = (props) => {
             Cell: ({ row }) => {
               return (
                 <ToggleSwitch
-                  className="fsm-registry-inbox-flex-row"
+                  style={{ display: "flex", justifyContent: "left" }}
                   value={row.original?.status === "DISABLED" ? false : true}
                   onChange={() => onDriverUpdate(row)}
                   name={`switch-${row.id}`}
@@ -547,9 +618,9 @@ const RegisryInbox = (props) => {
       emptyButtonText = "ES_FSM_REGISTRY_EMPTY_BUTTON_DRIVER";
     }
     result = (
-      <Card className="fsm-registry-inbox-flex-row-2">
-        <div className="fsm-registry-inbox-flex-row-3">
-          <div className="fsm-registry-inbox-top-spacing">{t(emptyCardText)}</div>
+      <Card style={{ display: "flex", justifyContent: "center", minHeight: "250px" }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <div style={{ marginTop: "50px", marginBottom: "25px" }}>{t(emptyCardText)}</div>
           <SubmitBar className="" label={t(emptyButtonText)} onSubmit={onSelectAdd} />
         </div>
       </Card>
@@ -565,8 +636,8 @@ const RegisryInbox = (props) => {
           return {
             style: {
               minWidth: cellInfo.column.Header === t("ES_INBOX_APPLICATION_NO") ? "240px" : "",
-              padding: cellInfo.column.Header === t("ES_FSM_REGISTRY_INBOX_VENDOR_NAME") ? "10px 18px" : "20px 18px",
-              fontSize: "16px",
+              padding: "16px 18px",
+              fontSize: "14px",
             },
           };
         }}
@@ -584,39 +655,33 @@ const RegisryInbox = (props) => {
   }
 
   return (
-    <div className="inbox-container">
-      {props.userRole !== "FSM_EMP_FSTPO" && props.userRole !== "FSM_ADMIN" && !props.isSearch && (
-        <div className="filters-container">
-          <FSMLink parentRoute={props.parentRoute} />
-          <div className="fsm-application-timeline-top-spacing">
-            <Filter
-              searchParams={props.searchParams}
-              paginationParms={props.paginationParms}
-              applications={props.data}
-              onFilterChange={props.onFilterChange}
-              type="desktop"
-            />
+    <div className="app-container">
+      <div className="inbox-container">
+        <div className="form-search-wrapper employee-form-content">
+          <RegistrySearch
+            onSearch={props.onSearch}
+            type="desktop"
+            searchFields={props.searchFields}
+            isInboxPage={!props?.isSearch}
+            searchParams={props.searchParams}
+            onTabChange={props.onTabChange}
+            selectedTab={props.selectedTab}
+          />
+          <div className="result" style={{ flex: 1 }}>
+            {result}
           </div>
-        </div>
-      )}
-      <div className={`flex-1 ${props.userRole !== "FSM_ADMIN" ? "margin-left-24" : ""}`}>
-        <RegistrySearch
-          onSearch={props.onSearch}
-          type="desktop"
-          searchFields={props.searchFields}
-          isInboxPage={!props?.isSearch}
-          searchParams={props.searchParams}
-          onTabChange={props.onTabChange}
-          selectedTab={props.selectedTab}
-        />
-        <div className={`result flex-1 ${FSTP || props.userRole === "FSM_ADMIN" ? "" : !props?.isSearch ? "margin-left-24" : ""}`}>
-          {result}
         </div>
       </div>
       {showToast && (
         <Toast
           error={showToast.key === "error" ? true : false}
-          label={t(showToast.key === "success" ? `ES_FSM_REGISTRY_${showToast.action}_DISABLE_SUCCESS` : showToast.action)}
+          label={
+            showToast.key === "success"
+              ? showToast.action === "DRIVER_MAPPING"
+                ? t("ES_FSM_REGISTRY_DRIVER_MAPPING_SUCCESS", "Driver mapped successfully")
+                : t(`ES_FSM_REGISTRY_${showToast.action}_DISABLE_SUCCESS`)
+              : t(showToast.action)
+          }
           onClose={closeToast}
         />
       )}

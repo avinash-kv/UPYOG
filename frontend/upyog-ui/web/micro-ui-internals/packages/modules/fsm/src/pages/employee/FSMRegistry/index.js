@@ -1,29 +1,13 @@
 import React, { useState, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Header, InfoIcon } from "@nudmcdgnpm/digit-ui-react-components";
-import { useParams, useLocation,  } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import RegisryInbox from "../../../components/RegistryInbox";
 
-function cleanObject(obj) {
-  for (const key in obj) {
-    if (obj.hasOwnProperty(key)) {
-      if (Array.isArray(obj[key])) {
-        if (obj[key].length === 0) {
-          delete obj[key];
-        }
-      } else if (obj[key] === undefined || obj[key] === null || obj[key] === false || obj[key] === '' || (typeof obj[key] === 'object' && Object.keys(obj[key]).length === 0)) {
-        delete obj[key];
-      }
-    }
-  }
-  return obj;
-}
-
-const FSMRegistry = () => {
+const FSMRegistry = (props) => {
   const { t } = useTranslation();
   const tenantId = Digit.ULBService.getCurrentTenantId();
-  const tenant = Digit.ULBService.getStateId();
   const [searchParams, setSearchParams] = useState({});
   const [sortParams, setSortParams] = useState([{ id: "createdTime", desc: true }]);
   const [pageOffset, setPageOffset] = useState(0);
@@ -32,54 +16,38 @@ const FSMRegistry = () => {
   const [vehicleIds, setVehicleIds] = useState("");
   const [driverIds, setDriverIds] = useState("");
   const [tableData, setTableData] = useState([]);
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
-  const selectedTabs = queryParams.get("selectedTabs");
+  const selectedTabs = queryParams.get("selectedTabs") || "VENDOR";
   const [loaded, setLoaded] = useState(false);
 
   const userInfo = Digit.UserService.getUser();
 
-  let paginationParms = {
-    limit: pageSize,
-    offset: pageOffset,
-    sortBy: sortParams?.[0]?.id,
-    sortOrder: sortParams?.[0]?.desc ? "DESC" : "ASC",
-  };
-  const { data: dsoData, isLoading: isLoading, isSuccess: isDsoSuccess, error: dsoError, refetch } =
-    selectedTabs === "VEHICLE"
-      ? Digit.Hooks.fsm.useVehiclesSearch({
-          tenantId,
-          filters: {
-            ...paginationParms,
-            registrationNumber: searchParams?.registrationNumber,
-            status: "ACTIVE,DISABLED",
-          },
-          config: { enabled: false },
-        })
-      : selectedTabs === "DRIVER"
+  let paginationParms = { limit: pageSize, offset: pageOffset, sortBy: sortParams?.[0]?.id, sortOrder: sortParams?.[0]?.desc ? "DESC" : "ASC" };
+  const {
+    data: dsoData,
+    isLoading: isLoading,
+    isSuccess: isDsoSuccess,
+    error: dsoError,
+    refetch,
+  } = selectedTabs === "VEHICLE"
+    ? Digit.Hooks.fsm.useVehiclesSearch({
+        tenantId,
+        filters: {
+          ...paginationParms,
+          registrationNumber: searchParams?.registrationNumber,
+          status: "ACTIVE,DISABLED",
+        },
+        config: { enabled: false },
+      })
+    : selectedTabs === "DRIVER"
       ? Digit.Hooks.fsm.useDriverSearch({
           tenantId,
           filters: {
             ...paginationParms,
             name: searchParams?.name,
             status: "ACTIVE,DISABLED",
-          },
-          config: { enabled: false },
-        })
-      : selectedTabs === "WORKER"
-      ? Digit.Hooks.fsm.useWorkerSearch({
-          tenantId,
-          details: {
-            Individual: {
-              roleCodes:["SANITATION_WORKER"],
-              ...searchParams,
-              tenantId
-            },
-          },
-          params: {
-            ...paginationParms,
-            name: searchParams?.name,
           },
           config: { enabled: false },
         })
@@ -93,18 +61,22 @@ const FSMRegistry = () => {
           config: { enabled: false },
         });
 
-  const { data: vendorData, isLoading: isVendorLoading, isSuccess: isVendorSuccess, error: vendorError, refetch: refetchVendor } = Digit.Hooks.fsm.useDsoSearch(
+  const {
+    data: vendorData,
+    isLoading: isVendorLoading,
+    isSuccess: isVendorSuccess,
+    error: vendorError,
+    refetch: refetchVendor,
+  } = Digit.Hooks.fsm.useDsoSearch(
     tenantId,
     {
       vehicleIds: vehicleIds,
       driverIds: driverIds,
-      status: "ACTIVE",
+      // status: "ACTIVE",
     },
     { enabled: false },
-    t
   );
-  
-  const inboxTotalCount = dsoData?.TotalCount || dsoData?.totalCount ;
+  const inboxTotalCount = dsoData?.totalCount || 50;
 
   useEffect(() => {
     refetch();
@@ -117,33 +89,25 @@ const FSMRegistry = () => {
 
   useEffect(() => {
     refetch();
-  }, [sortParams, pageOffset, pageSize]);
+  }, [searchParams, sortParams, pageOffset, pageSize]);
 
   useEffect(() => {
     if (dsoData?.vehicle && selectedTabs === "VEHICLE") {
-      let vehicleIds = "";
-      dsoData.vehicle.map((data) => {
-        vehicleIds += `${data.id},`;
-      });
+      const vehicleIds = dsoData.vehicle
+        .map((data) => data.id)
+        .filter(Boolean)
+        .join(",");
       setVehicleIds(vehicleIds);
       setTableData(dsoData?.vehicle);
     }
     if (dsoData?.driver && selectedTabs === "DRIVER") {
-      let driverIds = "";
-      dsoData.driver.map((data) => {
-        driverIds += `${data.id},`;
-      });
+      const driverIds = dsoData.driver
+        .map((data) => data.id)
+        .filter(Boolean)
+        .join(",");
       setDriverIds(driverIds);
       setTableData(dsoData?.driver);
     }
-    // if (dsoData?.driver && selectedTabs === "WORKER") {
-    //   let driverIds = "";
-    //   dsoData.Individual.map((data) => {
-    //     driverIds += `${data.individualId},`;
-    //   });
-    //   setDriverIds(driverIds);
-    //   setTableData(dsoData?.driver);
-    // }
     if (dsoData?.vendor && selectedTabs === "VENDOR") {
       const tableData = dsoData.vendor.map((dso) => ({
         mobileNumber: dso.owner?.mobileNumber,
@@ -154,8 +118,6 @@ const FSMRegistry = () => {
         activeDrivers: dso.drivers?.filter((driver) => driver.status === "ACTIVE"),
         allVehicles: dso.vehicles,
         dsoDetails: dso,
-        // activeWorkers: dso.workers?.filter((worker) => worker.vendorWorkerStatus === "ACTIVE"),
-        workers: dso.workers,
         vehicles: dso.vehicles
           ?.filter((vehicle) => vehicle.status === "ACTIVE")
           ?.map((vehicle) => ({
@@ -182,7 +144,12 @@ const FSMRegistry = () => {
         const vehicles = dsoData?.vehicle.map((data) => {
           let vendor = vendorData.find((ele) => ele.dsoDetails?.vehicles?.find((vehicle) => vehicle.id === data.id));
           if (vendor) {
-            data.vendor = vendor.dsoDetails;
+            let updatedData = { ...data, vendor: vendor.dsoDetails };
+            const vehicleInVendor = vendor.dsoDetails?.vehicles?.find((vehicle) => vehicle.id === data.id);
+            if (vehicleInVendor) {
+              updatedData.driverData = vehicleInVendor.driverData || vehicleInVendor.driver || updatedData.driverData;
+            }
+            return updatedData;
           }
           return data;
         });
@@ -193,20 +160,7 @@ const FSMRegistry = () => {
         const drivers = dsoData?.driver.map((data) => {
           let vendor = vendorData.find((ele) => ele.dsoDetails?.drivers?.find((driver) => driver.id === data.id));
           if (vendor) {
-            data.vendor = vendor.dsoDetails;
-          }
-          return data;
-        });
-        setTableData(drivers);
-        setDriverIds("");
-      }
-      if (selectedTabs === "WORKER") {
-        const drivers = dsoData?.Individual?.map((data) => {
-          let vendor = vendorData.find((ele) => ele.dsoDetails?.workers?.find((driver) => driver.individualId === data.id));
-          if (vendor) {
-            data.vendor = vendor.dsoDetails;
-          }else{
-            data.vendor = null
+            return { ...data, vendor: vendor.dsoDetails };
           }
           return data;
         });
@@ -217,7 +171,6 @@ const FSMRegistry = () => {
   }, [vendorData, dsoData]);
 
   const onSearch = (params = {}) => {
-    cleanObject(params)
     setSearchParams({ ...params });
   };
 
@@ -242,9 +195,9 @@ const FSMRegistry = () => {
             label: t("ES_FSM_REGISTRY_SEARCH_VEHICLE_NUMBER"),
             name: "registrationNumber",
             labelChildren: (
-              <div className="tooltip fsm-add-vehicle-bottom-spacing">
+              <div className="tooltip" style={{ paddingLeft: "10px", marginBottom: "-3px" }}>
                 <InfoIcon />
-                <span className="tooltiptext fsm-add-vehicle-text-style">
+                <span className="tooltiptext" style={{ width: "150px", left: "230%", fontSize: "14px" }}>
                   {t("ES_FSM_VEHICLE_FORMAT_TIP")}
                 </span>
               </div>
@@ -252,43 +205,27 @@ const FSMRegistry = () => {
           },
         ]
       : selectedTabs === "DRIVER"
-      ? [
-          {
-            label: t("ES_FSM_REGISTRY_SEARCH_DRIVER_NAME"),
-            name: "name",
-          },
-        ]
-      : selectedTabs === "WORKER"
-      ? [
-          {
-            label: t("ES_FSM_REGISTRY_SEARCH_SW_ID"),
-            name: "individualId",
-          },
-          {
-            label: t("ES_FSM_REGISTRY_SEARCH_SW_NAME"),
-            name: "individualName",
-          },
-          {
-            label: t("ES_FSM_REGISTRY_SEARCH_SW_NUMBER"),
-            name: "mobileNumber",
-          },
-        ]
-      : [
-          {
-            label: t("ES_FSM_REGISTRY_SEARCH_VENDOR_NAME"),
-            name: "name",
-          },
-        ];
+        ? [
+            {
+              label: t("ES_FSM_REGISTRY_SEARCH_DRIVER_NAME"),
+              name: "name",
+            },
+          ]
+        : [
+            {
+              label: t("ES_FSM_REGISTRY_SEARCH_VENDOR_NAME"),
+              name: "name",
+            },
+          ];
   const handleSort = useCallback((args) => {
     if (args?.length === 0) return;
     setSortParams(args);
   }, []);
 
   const onTabChange = (tab) => {
-    console.log("ddddddd",window.contextPath)
     setTab(tab);
     if (selectedTabs !== tab) {
-      navigate(`/upyog-ui/employee/fsm/registry?selectedTabs=${tab}`);
+      navigate(`${props?.parentRoute || "/digit-ui/employee/fsm"}/registry?selectedTabs=${tab}`);
     }
   };
 
@@ -305,16 +242,19 @@ const FSMRegistry = () => {
     refetchVendor();
   }, []);
 
+  const isMobile = window.Digit?.Utils?.browser?.isMobile();
+
   return (
-    <div>
-      <Header>{t("ES_FSM_REGISTRY")}</Header>
+    <div className="employee-form-content">
+      {isMobile && <Header>{t("ES_FSM_REGISTRY")}</Header>}
       <RegisryInbox
+        parentRoute={props?.parentRoute || "/digit-ui/employee/fsm"}
         data={{ table: tableData }}
         isLoading={isLoading || isVendorLoading}
         onSort={handleSort}
         disableSort={false}
         sortParams={sortParams}
-        userRole={"FSM_ADMIN"}
+        userRole={"VEHICLE_ADMIN"}
         onFilterChange={handleFilterChange}
         searchFields={searchFields}
         onSearch={onSearch}

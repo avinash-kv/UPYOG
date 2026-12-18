@@ -5,18 +5,19 @@ import Timeline from "../components/TLTimelineInFSM";
 
 const FSMSelectPincode = ({ t, config, onSelect, formData = {}, userType, register, errors, props }) => {
   const tenants = Digit.Hooks.fsm.useTenants();
-  const [pincode, setPincode] = useState(formData?.cpt?.details?.address?.pincode);
+  const [pincode, setPincode] = useState(formData?.cpt?.details?.address?.pincode || formData?.address?.pincode || "");
   const [pincodeServicability, setPincodeServicability] = useState(null);
 
   const { pathname } = useLocation();
   const presentInModifyApplication = pathname.includes("modify");
 
-  let property = sessionStorage?.getItem("Digit_FSM_PT")
-  if (property !== "undefined")
-  {
-    property = JSON.parse(sessionStorage?.getItem("Digit_FSM_PT"))
+  let property = null;
+  try {
+    const rawProperty = sessionStorage?.getItem("Digit_FSM_PT");
+    property = rawProperty && rawProperty !== "undefined" ? JSON.parse(rawProperty) : null;
+  } catch (e) {
+    property = null;
   }
-  console.log("dddd11111",formData)
   const inputs = [
     {
       label: "CORE_COMMON_PINCODE",
@@ -31,73 +32,52 @@ const FSMSelectPincode = ({ t, config, onSelect, formData = {}, userType, regist
       },
     },
   ];
-  // useEffect(()=>{
-  //   if(property?.propertyDetails?.address?.pincode){ 
-  //       setPincode(property?.propertyDetails?.address?.pincode);   
-  //   }
-  // },[ property?.propertyDetails?.address?.pincode])
+  useEffect(() => {
+    if (property?.propertyDetails?.address?.pincode) {
+      setPincode(property?.propertyDetails?.address?.pincode);
+    }
+  }, [property?.propertyDetails?.address?.pincode]);
 
-  // useEffect(() => {
-  //   if (formData?.address?.pincode) {
-  //     setPincode(formData.address.pincode);
-  //   }
-  //   else if(formData?.cpt?.details?.address?.pincode){
-  //     setPincode(formData?.cpt?.details?.address?.pincode)
-  //   }
-  // }, [formData?.address?.pincode, formData?.cpt?.details?.address?.pincode]);
+  useEffect(() => {
+    if (formData?.address?.pincode) {
+      setPincode(formData.address.pincode);
+    } else if (formData?.cpt?.details?.address?.pincode) {
+      setPincode(formData?.cpt?.details?.address?.pincode);
+    }
+  }, [formData?.address?.pincode, formData?.cpt?.details?.address?.pincode]);
 
-  // useEffect(() => {
-  //   if (formData?.address?.locality?.pincode !== pincode && userType === "employee") {
-  //     setPincode(formData?.address?.locality?.pincode || "");
-  //     setPincodeServicability(null);
-  //   }
-  // }, [formData?.address?.locality]);
   useEffect(() => {
     if (formData?.address?.locality?.pincode !== pincode && userType === "employee") {
-      setPincode(formData?.address?.locality?.pincode ||formData?.cpt?.details?.address?.pincode||"" );
+      setPincode(formData?.address?.locality?.pincode || "");
       setPincodeServicability(null);
     }
   }, [formData?.address?.locality]);
 
   useEffect(() => {
     if (userType === "employee" && pincode) {
-      onSelect(config.key, { ...formData.address, pincode: pincode });
+      onSelect(config.key, { ...formData.address, pincode: Array.isArray(pincode) ? pincode[0] : pincode });
     }
   }, [pincode]);
 
   function onChange(e) {
-    e.preventDefault();
-    const newInput = e.target.value; // Get the new input value
-    const updatedPincode = newInput; // Update directly based on the current input value
-  
-    setPincode(updatedPincode); // Update the state with the new value
-    setPincodeServicability(null); // Reset serviceability message
-  
+    const value = e.target.value;
+    setPincode(value);
+    setPincodeServicability(null);
     if (userType === "employee") {
-      console.log("setPincodeServicability");
-      const foundValue = tenants?.find((obj) =>
-        obj.pincode?.find((item) => item.toString() === updatedPincode)
-      );
-      if (foundValue) {
-        const city = tenants.find((obj) =>
-          obj.pincode?.find((item) => item === updatedPincode)
-        );
-        onSelect(config.key, {
-          ...formData.address,
-          city,
-          pincode: updatedPincode,
-          slum: null,
-        });
+      if (value.length === 6) {
+        const foundValue = tenants?.find((obj) => obj.pincode?.find((item) => item.toString() === value));
+        if (foundValue) {
+          const city = tenants.filter((obj) => obj.pincode?.find((item) => item == value))[0];
+          onSelect(config.key, { ...formData.address, city, pincode: value, slum: null });
+        } else {
+          onSelect(config.key, { ...formData.address, pincode: value });
+          setPincodeServicability("CS_COMMON_PINCODE_NOT_SERVICABLE");
+        }
       } else {
-        onSelect(config.key, {
-          ...formData.address,
-          pincode: updatedPincode,
-        });
-        setPincodeServicability("CS_COMMON_PINCODE_NOT_SERVICABLE");
+        onSelect(config.key, { ...formData.address, pincode: value });
       }
     }
   }
-  
 
   const goNext = async (data) => {
     const foundValue = tenants?.find((obj) => obj.pincode?.find((item) => item == data?.pincode));
@@ -107,31 +87,30 @@ const FSMSelectPincode = ({ t, config, onSelect, formData = {}, userType, regist
       setPincodeServicability("CS_COMMON_PINCODE_NOT_SERVICABLE");
     }
   };
-  const onSkip = () => onSelect();
 
   if (userType === "employee") {
     return inputs?.map((input, index) => {
       return (
-        <Fragment key={index}>
-          <LabelFieldPair>
+        <>
+          <LabelFieldPair key={index}>
             <CardLabel className="card-label-smaller">
               {t(input.label)}
-              {config.isMandatory ? " * " : null}
+              {config.isMandatory ? <span className="check-page-link-button"> * </span> : null}
             </CardLabel>
             <div className="field">
               <TextInput key={input.name} value={pincode} onChange={onChange} {...input.validation} />
             </div>
           </LabelFieldPair>
           {pincodeServicability && (
-            <CardLabelError className="fsm-fsmselect-pincode-card">
+            <CardLabelError style={{ width: "70%", marginLeft: "30%", fontSize: "12px", marginTop: "-21px" }}>
               {t(pincodeServicability)}
             </CardLabelError>
           )}
-        </Fragment>
+        </>
       );
     });
   }
-
+  const onSkip = () => onSelect();
   return (
     <React.Fragment>
       <Timeline currentStep={1} flow="APPLY" />

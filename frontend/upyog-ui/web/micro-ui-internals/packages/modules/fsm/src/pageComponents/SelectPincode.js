@@ -42,7 +42,7 @@ const SelectPincode = ({ t, config, onSelect, formData = {}, userType, register,
 
   useEffect(() => {
     if (userType === "employee" && pincode) {
-      onSelect(config.key, { ...formData.address, pincode: pincode?.[0] || pincode });
+      onSelect(config.key, { ...formData.address, pincode: Array.isArray(pincode) ? pincode[0] : pincode });
     }
   }, [pincode]);
 
@@ -64,7 +64,7 @@ const SelectPincode = ({ t, config, onSelect, formData = {}, userType, register,
   const goNext = async (data) => {
     const foundValue = tenants?.find((obj) => obj.pincode?.find((item) => item == data?.pincode));
     if (foundValue) {
-      onSelect(config.key, { ...formData.address, pincode });
+      onSelect(config.key, { pincode });
     } else {
       setPincodeServicability("CS_COMMON_PINCODE_NOT_SERVICABLE");
     }
@@ -80,11 +80,11 @@ const SelectPincode = ({ t, config, onSelect, formData = {}, userType, register,
               {config.isMandatory ? " * " : null}
             </CardLabel>
             <div className="field">
-            <TextInput key={input.name} disable={input.disable} value={pincode} onChange={onChange} {...input.validation} />
+              <TextInput key={input.name} disable={input.disable} value={pincode} onChange={onChange} {...input.validation} />
             </div>
           </LabelFieldPair>
           {pincodeServicability && (
-            <CardLabelError className="fsm-fsmselect-pincode-card">
+            <CardLabelError style={{ width: "70%", marginLeft: "30%", fontSize: "12px", marginTop: "-21px" }}>
               {t(pincodeServicability)}
             </CardLabelError>
           )}

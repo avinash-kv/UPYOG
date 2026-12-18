@@ -9,13 +9,14 @@ const Status = ({ onAssignmentChange, fsmfilters, mergedRoleDetails, statusMap }
   const { data: applicationsWithCount, isLoading } = Digit.Hooks.fsm.useApplicationStatus(true, true, statusMap);
 
   const [moreStatus, showMoreStatus] = useState(false);
-  const finalApplicationWithCount = mergedRoleDetails.statuses
-    .map((roleDetails) => applicationsWithCount?.filter((application) => application.code === roleDetails)[0])
+  const finalApplicationWithCount = (mergedRoleDetails?.statuses || [])
+    .map((roleDetails) => applicationsWithCount?.filter((application) => application.code === roleDetails)?.[0])
     .filter((status) => status?.code);
 
-  const moreApplicationWithCount = applicationsWithCount?.filter(
-    (application) => !finalApplicationWithCount.find((listedApplication) => listedApplication.code === application.code)
-  );
+  const moreApplicationWithCount =
+    applicationsWithCount?.filter(
+      (application) => !finalApplicationWithCount.find((listedApplication) => listedApplication.code === application.code),
+    ) || [];
 
   if (isLoading) {
     return <Loader />;
@@ -29,10 +30,10 @@ const Status = ({ onAssignmentChange, fsmfilters, mergedRoleDetails, statusMap }
       ))}
       {moreStatus
         ? moreApplicationWithCount?.map((option, index) => (
-          <StatusCount key={index} onAssignmentChange={onAssignmentChange} status={option} fsmfilters={fsmfilters} statusMap={statusMap} />
-        ))
+            <StatusCount key={index} onAssignmentChange={onAssignmentChange} status={option} fsmfilters={fsmfilters} statusMap={statusMap} />
+          ))
         : null}
-      {mergedRoleDetails.fixed === false && moreApplicationWithCount.length > 0 ? (
+      {mergedRoleDetails?.fixed === false && moreApplicationWithCount?.length > 0 ? (
         <div className="filter-button" onClick={() => showMoreStatus(!moreStatus)}>
           {" "}
           {moreStatus ? t("ES_COMMON_LESS") : t("ES_COMMON_MORE")}{" "}

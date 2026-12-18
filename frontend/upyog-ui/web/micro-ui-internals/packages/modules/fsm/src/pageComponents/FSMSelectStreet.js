@@ -8,12 +8,13 @@ const FSMSelectStreet = ({ t, config, onSelect, userType, formData, formState, s
   const onSkip = () => onSelect();
 
   const [focusIndex, setFocusIndex] = useState({ index: -1, type: "" });
-//const property = JSON.parse(sessionStorage.getItem("Digit_FSM_PT")|| "{}")
-let property = sessionStorage?.getItem("Digit_FSM_PT")
-if (property !== "undefined")
-{
-  property = JSON.parse(sessionStorage?.getItem("Digit_FSM_PT"))
-}
+  let property = null;
+  try {
+    const rawProperty = sessionStorage?.getItem("Digit_FSM_PT");
+    property = rawProperty && rawProperty !== "undefined" ? JSON.parse(rawProperty) : null;
+  } catch (e) {
+    property = null;
+  }
   const {
     control,
     formState: localFormState,
@@ -26,10 +27,16 @@ if (property !== "undefined")
   } = useForm();
   const formValue = watch();
   const { errors } = localFormState;
-  const checkLocation = window.location.href.includes("tl/new-application") || window.location.href.includes("tl/renew-application-details") || window.location.href.includes("tl/edit-application-details/") || window.location.href.includes("/tl/tradelicence/new-application/street") || window.location.href.includes("/tl/tradelicence/renew-trade") || window.location.href.includes("/tl/tradelicence/edit-application") ;
+  const checkLocation =
+    window.location.href.includes("tl/new-application") ||
+    window.location.href.includes("tl/renew-application-details") ||
+    window.location.href.includes("tl/edit-application-details/") ||
+    window.location.href.includes("/tl/tradelicence/new-application/street") ||
+    window.location.href.includes("/tl/tradelicence/renew-trade") ||
+    window.location.href.includes("/tl/tradelicence/edit-application");
   const isRenewal = window.location.href.includes("edit-application") || window.location.href.includes("tl/renew-application-details");
-  const [street, setStreet] = useState(property?.propertyDetails?.address?.street ||property?.address?.street );
-  const [doorNo, setDoorNo] = useState(property?.propertyDetails?.address?.doorNo ||property?.address?.doorNo);
+  const [street, setStreet] = useState(property?.propertyDetails?.address?.street);
+  const [doorNo, setDoorNo] = useState(property?.propertyDetails?.address?.doorNo);
   let inputs;
   if (window.location.href.includes("tl")) {
     inputs = config.inputs;
@@ -43,7 +50,7 @@ if (property !== "undefined")
         label: "PT_PROPERTY_ADDRESS_STREET_NAME",
         type: "text",
         name: "street",
-        // isMandatory: true,
+        isMandatory: true,
         validation: {
           pattern: "[a-zA-Z0-9 ]{1,255}",
           // maxlength: 256,
@@ -54,7 +61,7 @@ if (property !== "undefined")
         label: "PT_PROPERTY_ADDRESS_HOUSE_NO",
         type: "text",
         name: "doorNo",
-        // isMandatory: true,
+        isMandatory: true,
         validation: {
           pattern: "[A-Za-z0-9#,/ -]{1,63}",
           // maxlength: 256,
@@ -85,23 +92,20 @@ if (property !== "undefined")
   };
 
   useEffect(() => {
-    if(window.location.href.includes("employee/fsm/") && formData?.cpt?.details)
-    {
+    if (window.location.href.includes("employee/fsm/") && formData?.cpt?.details) {
       setValue("doorNo", formData?.cpt?.details?.address?.doorNo);
       setValue("street", formData?.cpt?.details?.address?.street);
     }
-  },[formData])
-  
+  }, [formData]);
+
   useEffect(() => {
     trigger();
   }, []);
 
   useEffect(() => {
-    if (formData?.address?.doorNo) setDoorNo(formData?.address?.doorNo)
-    if (formData?.address?.street) setStreet(formData?.address?.street)
-  }, [formData?.address])
-
-
+    if (formData?.address?.doorNo) setDoorNo(formData?.address?.doorNo);
+    if (formData?.address?.street) setStreet(formData?.address?.street);
+  }, [formData?.address]);
 
   useEffect(() => {
     if (userType === "employee") {
@@ -131,7 +135,7 @@ if (property !== "undefined")
               ? formData?.address?.[input.name]
                 ? formData?.address?.[input.name]
                 : ""
-              : formData?.cpt?.details?.address?.[input.name]
+              : formData?.cpt?.details?.address?.[input.name],
           );
         }
       });
@@ -145,12 +149,12 @@ if (property !== "undefined")
   };
 
   if (userType === "employee") {
-    return inputs?.map((input, index) => {
+    const fieldItems = inputs?.map((input, index) => {
       return (
         <LabelFieldPair key={index}>
           <CardLabel className="card-label-smaller">
             {t(input.label)}
-            {input.isMandatory ? " * " : null}
+            {input.isMandatory ? <span className="check-page-link-button"> * </span> : null}
           </CardLabel>
           <div className="field">
             <Controller
@@ -158,29 +162,29 @@ if (property !== "undefined")
               defaultValue={formData?.cpt?.details?.address?.[input?.name] || formData?.address?.[input.name]}
               name={input.name}
               rules={{ validate: convertValidationToRules(input) }}
-              render={({ field }) => (
-                <div className="fsm-fsmselect-street-flex-row">
+              render={(_props) => (
+                <div style={{ display: "flex", alignItems: "baseline", marginRight: "unset" }}>
                   <TextInput
                     id={input.name}
                     key={input.name}
-                    value={field.value}
+                    value={_props.value}
                     onChange={(e) => {
                       setFocusIndex({ index });
-                      field.onChange(e.target.value);
+                      _props.onChange(e.target.value);
                     }}
-                    onBlur={field.onBlur}
+                    onBlur={_props.onBlur}
                     // disable={isRenewal}
                     disable={formData?.cpt?.details?.address?.[input.name] ? true : false}
                     autoFocus={focusIndex?.index == index}
                     {...input?.validation}
                   />
-                  <div className="fsm-fsmselect-street-spacing">
+                  <div style={{ marginRight: "-50px", marginLeft: "10px" }}>
                     <WrapUnMaskComponent
                       unmaskField={(e) => {
-                        field.onChange(e);
+                        _props.onChange(e);
                       }}
                       iseyevisible={
-                        (field.value ? field.value?.includes("*") : formData?.cpt?.details?.address?.[input.name]?.includes("*")) ? true : false
+                        (_props.value ? _props.value?.includes("*") : formData?.cpt?.details?.address?.[input.name]?.includes("*")) ? true : false
                       }
                       privacy={{
                         uuid: formData?.cpt?.details?.owners?.[0]?.uuid,
@@ -206,14 +210,23 @@ if (property !== "undefined")
         </LabelFieldPair>
       );
     });
+
+    if (config?.colSpan === "contents") {
+      return fieldItems;
+    }
+
+    return <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px 24px", width: "100%" }}>{fieldItems}</div>;
   }
   return (
     <React.Fragment>
-      {window.location.href.includes("/fsm") ? <Timeline currentStep={1}  flow="APPLY"/> : <Timeline currentStep={1} flow="APPLY" />}
+      <Timeline currentStep={1} flow="APPLY" />
       <FormStep
         config={{ ...config, inputs }}
         isMandatory={true}
-        _defaultValues={{ street: property && property?.propertyDetails && property?.propertyDetails?.address?.street || property?.address?.street, doorNo: property && property?.propertyDetails && property?.propertyDetails?.address?.doorNo || property?.address?.doorNo}}
+        _defaultValues={{
+          street: formData?.address?.street || property?.propertyDetails?.address?.street || formData?.cptsearchresults?.address?.street || "",
+          doorNo: formData?.address?.doorNo || property?.propertyDetails?.address?.doorNo || formData?.cptsearchresults?.address?.doorNo || "",
+        }}
         onChange={handleSkip}
         onSelect={(data) => onSelect(config.key, data)}
         onSkip={onSkip}

@@ -70,11 +70,11 @@ const useInbox = (tenantId, filters, filterFsmFn, workFlowConfig = {}) => {
   );
 
   const revalidate = () => {
-    client.refetchQueries(["WORKFLOW"]);
-    client.refetchQueries(["FSM_SEARCH"]);
+    client.refetchQueries({ queryKey: ["WORKFLOW"] });
+    client.refetchQueries({ queryKey: ["FSM_SEARCH"] });
   };
 
-  client.setQueryData("FUNCTION_RESET_INBOX", { revalidate });
+  client.setQueryData(["FUNCTION_RESET_INBOX"], { revalidate });
 
   return {
     ...appList,

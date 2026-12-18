@@ -31,7 +31,10 @@ const PlusMinusInput = (props, customProps) => {
         <input
           readOnly={true}
           value={count}
-          className="fsm-plus-minus-input-centered"
+          style={{
+            textAlign: "center",
+            border: "1px solid #505A5F",
+          }}
         />
         <button type="button" onClick={() => incrementCount(count)} className="PlusMinusbutton">
           +

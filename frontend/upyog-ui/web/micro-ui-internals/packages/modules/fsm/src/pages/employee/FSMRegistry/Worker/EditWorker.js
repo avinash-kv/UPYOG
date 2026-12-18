@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Toast, Header, Loader,FormComposer } from "@nudmcdgnpm/digit-ui-react-components";
-
-
+import { Toast, Header, Loader } from "@nudmcdgnpm/digit-ui-react-components";
+import { FormComposerV2 } from "@nudmcdgnpm/digit-ui-react-components";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
 import WorkerConfig from "../../../employee/configs/WorkerConfig";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -11,7 +11,9 @@ const EditWorker = ({ parentUrl, heading }) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
   const [showToast, setShowToast] = useState(null);
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { id: paramId } = useParams();
   const queryClient = useQueryClient();
   const { t } = useTranslation();
   const [canSubmit, setSubmitValve] = useState(false);
@@ -21,7 +23,7 @@ const EditWorker = ({ parentUrl, heading }) => {
   const [employer, setEmployer] = useState([]);
   const [Config, setConfig] = useState(WorkerConfig({ t, disabled: true }));
   const searchParams = new URLSearchParams(location.search);
-  const id = searchParams.get("id");
+  const id = paramId || searchParams.get("id");
   const [checkRoleField, setCheckRoleField] = useState(false);
 
   const { isLoading: ismdms, data: mdmsOptions } = Digit.Hooks.useCustomMDMS(
@@ -45,7 +47,7 @@ const EditWorker = ({ parentUrl, heading }) => {
       select: (data) => {
         return data?.FSM;
       },
-    }
+    },
   );
 
   const { isLoading: isPlantUserLoading, data: plantUserData } = Digit.Hooks.useCustomAPIHook({
@@ -69,9 +71,13 @@ const EditWorker = ({ parentUrl, heading }) => {
     setEmployer(tempEmp);
   }, [mdmsOptions, ismdms]);
 
-  const { isLoading: isLoading, isError: vendorCreateError, data: updateResponse, error: updateError, mutate } = Digit.Hooks.fsm.useWorkerUpdate(
-    tenantId
-  );
+  const {
+    isLoading: isLoading,
+    isError: vendorCreateError,
+    data: updateResponse,
+    error: updateError,
+    mutate,
+  } = Digit.Hooks.fsm.useWorkerUpdate(tenantId);
 
   const { data: workerData, isLoading: WorkerLoading } = Digit.Hooks.fsm.useWorkerSearch({
     tenantId,
@@ -101,7 +107,7 @@ const EditWorker = ({ parentUrl, heading }) => {
     tenantId,
     { sortBy: "name", sortOrder: "ASC", status: "ACTIVE", individualIds: workerData?.Individual?.[0]?.id },
     { enabled: workerData && !WorkerLoading, cacheTime: 0 },
-    t
+    t,
   );
 
   const {
@@ -287,7 +293,7 @@ const EditWorker = ({ parentUrl, heading }) => {
 
     // if skills are not there but present in resp then remove
     respSkills = respSkills.filter((resp_item) =>
-      skills.some((mydata_item) => resp_item.type === mydata_item.type && resp_item.level === mydata_item.level)
+      skills.some((mydata_item) => resp_item.type === mydata_item.type && resp_item.level === mydata_item.level),
     );
     // respSkills.forEach((resp_item) => {
     //   const existsInSelected = skills.some((selected_item) => resp_item.type === selected_item.type && resp_item.level === selected_item.level);
@@ -432,7 +438,7 @@ const EditWorker = ({ parentUrl, heading }) => {
         setTimeout(closeToast, 5000);
       },
       onSuccess: async (data, variables) => {
-        // queryClient.invalidateQueries("FSM_WORKER_SEARCH");
+        // queryClient.invalidateQueries({ queryKey: ["FSM_WORKER_SEARCH"] });
         // if (roleDetails.some((entry) => entry.plant)) {
         //   try {
         //     const PlantCode = roleDetails
@@ -473,8 +479,8 @@ const EditWorker = ({ parentUrl, heading }) => {
         }
         setTimeout(() => {
           closeToast();
-          queryClient.invalidateQueries("FSM_WORKER_SEARCH");
-          navigate(`/upyog-ui/employee/fsm/registry/worker-details?id=${id}`);
+          queryClient.invalidateQueries({ queryKey: ["FSM_WORKER_SEARCH"] });
+          navigate(`/${window?.contextPath}/employee/fsm/registry/worker-details?id=${id}`);
         }, 5000);
       },
     });
@@ -490,7 +496,7 @@ const EditWorker = ({ parentUrl, heading }) => {
         <Header>{t("FSM_REGISTRY_EDIT_WORKER_HEADING")}</Header>
       </div>
       <div style={!isMobile ? { marginLeft: "-15px" } : {}}>
-        <FormComposer
+        {/* <FormComposerV2
           isDisabled={!canSubmit}
           label={t("ES_COMMON_APPLICATION_SUBMIT")}
           config={Config.filter((i) => !i.hideInEmployee).map((config) => {
@@ -508,7 +514,7 @@ const EditWorker = ({ parentUrl, heading }) => {
           cardStyle={{
             padding: "1rem 1.5rem",
           }}
-        />
+        /> */}
         {showToast && (
           <Toast
             error={showToast.key === "error" ? true : false}

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { CitizenInfoLabel, Loader, Dropdown, FormStep, CardLabel, RadioOrSelect } from "@nudmcdgnpm/digit-ui-react-components";
+import { CitizenInfoLabel, Loader, Dropdown, FormStep, CardLabel, LabelFieldPair, RadioOrSelect } from "@nudmcdgnpm/digit-ui-react-components";
 import Timeline from "../components/TLTimelineInFSM";
 import { useLocation } from "react-router-dom";
 
-const SelectPropertyType = ({ config, onSelect, t, userType, formData }) => {
+const SelectPropertyType = ({ config, onSelect, t, userType, formData, isInline }) => {
   const { pathname: url } = useLocation();
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
@@ -13,90 +13,61 @@ const SelectPropertyType = ({ config, onSelect, t, userType, formData }) => {
 
   //const usageType=formData?.cpt!=="undefined"? (formData?.cpt?.details?.usageCategory==="RESIDENTIAL" ? formData?.cpt?.details?.usageCategory: formData?.cpt?.details?.usageCategory.split('.')[1]):""
   //const property = JSON.parse(sessionStorage?.getItem("Digit_FSM_PT")|| "{}")
-  let property = sessionStorage?.getItem("Digit_FSM_PT")
-if (property !== "undefined")
-{
-  property = JSON.parse(sessionStorage?.getItem("Digit_FSM_PT"))
-}
-const usageType = property?.propertyDetails?.usageCategory
-? property?.propertyDetails?.usageCategory.includes("INSTITUTIONAL") || property?.propertyDetails?.usageCategory.includes("COMMERCIAL")
-  ? property?.propertyDetails?.usageCategory.split('.')[1] 
-  : property?.propertyDetails?.usageCategory 
-: property?.usageCategory
-? property?.usageCategory.includes("INSTITUTIONAL") || property?.usageCategory.includes("COMMERCIAL")
-  ? property?.usageCategory.split('.')[1] 
-  : property?.usageCategory 
-: property?.propertyDetails?.usageCategory || property?.usageCategory;
-  
-  const [propertyType, setPropertyType] = useState(formData?.propertyType || "" );
-  formData.propertyType = propertyType
-  
-useEffect(()=>{
- if(userType === "employee" && property && propertyTypesData.data)
-    {
-      
-      let propertyType = []
-      
-      propertyType = propertyTypesData?.data.filter((city) => {
-          return city.code == formData?.propertyType
-        })
-
-        if(propertyType.length >0)
-        {
-          onSelect(config.key, propertyType[0].code)
-          setPropertyType(propertyType[0])
-        }
-     
-    }
-    if(property){
-      
-      if(property?.propertyDetails?.usageCategory == "COMMERCIAL" || property?.propertyDetails?.usageCategory == 
-      "RESIDENTIAL")
-      {
-        setPropertyType(usageType)
-      }
-      // else if(property?.propertyDetails?.usageCategory == "INSTITUTIONAL" || property?.propertyDetails?.usageCategory == "COMMERCIAL"){
-      //   let type = property?.propertyDetails?.usageCategory.split('.')[1];
-      //   setPropertyType(type);
-      // }
-      // else{
-      //   setPropertyType("")
-      // }
-     
-    }
-},[propertyTypesData.isLoading])
+  let property = null;
+  try {
+    const rawProperty = sessionStorage?.getItem("Digit_FSM_PT");
+    property = rawProperty && rawProperty !== "undefined" ? JSON.parse(rawProperty) : null;
+  } catch (e) {
+    property = null;
+  }
+  const rawUsageType = property?.propertyDetails?.usageCategory || property?.usageCategory || formData?.cptsearchresults?.usageCategory;
+  const usageType = typeof rawUsageType === "string" ? rawUsageType.split(".")[0] : rawUsageType;
+  const [propertyType, setPropertyType] = useState(formData?.propertyType || "");
   useEffect(() => {
-    
-    if (!propertyTypesData.isLoading && propertyTypesData.data && usageType) {
-      const preFilledPropertyType = propertyTypesData.data.filter(
-        (propertyType) => propertyType.code === (usageType||formData?.propertyType?.code || formData?.propertyType)
-      )[0];
-      /* 
-        Fixed infinite re-render issue by preventing unnecessary 
-        setPropertyType() calls and removing direct mutation of 
-        formData.propertyType, which was causing the useEffect 
-        to trigger repeatedly.
-      */
-     if (preFilledPropertyType && propertyType?.code !== preFilledPropertyType.code) {
-        setPropertyType(preFilledPropertyType);
+    if (userType === "employee" && property && propertyTypesData.data) {
+      let propertyType = [];
+
+      propertyType = propertyTypesData?.data.filter((city) => {
+        return city.code == formData?.propertyType;
+      });
+      console.log("SSSSSS", propertyType, propertyTypesData);
+      if (propertyType.length > 0) {
+        onSelect(config.key, propertyType[0].code);
+        setPropertyType(propertyType[0]);
       }
-      else if(usageType==="COMMERCIAL" || usageType==="INSTITUTIONAL"){
-        setPropertyType(usageType)
-      }
-     
     }
-  }, [property, formData?.propertyType, propertyTypesData?.data]);
+    if (property) {
+      console.log("property", property, propertyTypesData);
+      if (
+        property?.propertyDetails?.usageCategory == "COMMERCIAL" ||
+        property?.propertyDetails?.usageCategory == "RESIDENTIAL" ||
+        property?.propertyDetails?.usageCategory == "INSTITUTIONAL"
+      ) {
+        setPropertyType(usageType);
+      }
+    }
+  }, [propertyTypesData.isLoading]);
+  useEffect(() => {
+    if (!propertyTypesData.isLoading && propertyTypesData.data) {
+      const targetCode = usageType || formData?.propertyType?.code || formData?.propertyType;
+      if (targetCode) {
+        const preFilledPropertyType = propertyTypesData.data.find((pt) => pt.code === targetCode);
+        if (preFilledPropertyType !== undefined) {
+          setPropertyType(preFilledPropertyType);
+        }
+      }
+    }
+  }, [property, usageType, formData?.propertyType, propertyTypesData.data, propertyTypesData.isLoading]);
 
   const goNext = () => {
     sessionStorage.removeItem("Digit.total_amount");
     onSelect(config.key, propertyType);
   };
   function selectedValue(value) {
-
     setPropertyType(value);
   }
   function selectedType(value) {
-    setPropertyType(value)
+    setPropertyType(value);
     onSelect(config.key, value.code);
   }
 
@@ -109,35 +80,59 @@ useEffect(()=>{
     }
     return content;
   };
-
+  console.log("propertyType", propertyType);
   if (propertyTypesData.isLoading) {
     return <Loader />;
   }
   if (userType === "employee") {
-    return (
+    const sortedOptions = [...(propertyTypesData.data || [])].sort((a, b) =>
+      (a?.name || a?.i18nKey || a?.code || "").localeCompare(b?.name || b?.i18nKey || b?.code || ""),
+    );
+    const dropdown = (
       <Dropdown
-        option={propertyTypesData.data?.sort((a, b) => a.name.localeCompare(b.name))}
+        option={sortedOptions}
         optionKey="i18nKey"
         id="propertyType"
         selected={propertyType}
         select={selectedType}
         t={t}
-        disable={url.includes("/modify-application/") || (url.includes("/new-application") && propertyType !== undefined) ? false : true}
+        disable={!(url.includes("/modify-application/") || url.includes("/new-application"))}
       />
     );
+    if (!isInline && config?.label) {
+      return (
+        <LabelFieldPair>
+          <CardLabel className="card-label-smaller">
+            {t(config.label)}
+            {config.isMandatory ? <span className="check-page-link-button"> * </span> : null}
+          </CardLabel>
+          <div className="field">{dropdown}</div>
+        </LabelFieldPair>
+      );
+    }
+    return dropdown;
   } else {
     return (
       <React.Fragment>
         <Timeline currentStep={1} flow="APPLY" />
         <FormStep config={config} onSelect={goNext} isDisabled={!propertyType} t={t}>
-          <CardLabel>{`${t("CS_FILE_APPLICATION_PROPERTY_LABEL")}`}<span className="check-page-link-button"> *</span></CardLabel>
-          <RadioOrSelect
-            options={propertyTypesData.data?.sort((a, b) => a.name.localeCompare(b.name))}
-            selectedOption={propertyType}
-            optionKey="i18nKey"
-            onSelect={selectedValue}
-            t={t}
-          />
+          <LabelFieldPair>
+            <CardLabel className="card-label-smaller">
+              {t("CS_FILE_APPLICATION_PROPERTY_LABEL")}
+              <span className="check-page-link-button"> * </span>
+            </CardLabel>
+            <div className="field">
+              <RadioOrSelect
+                options={[...(propertyTypesData.data || [])].sort((a, b) =>
+                  (a?.name || a?.i18nKey || a?.code || "").localeCompare(b?.name || b?.i18nKey || b?.code || ""),
+                )}
+                selectedOption={propertyType}
+                optionKey="i18nKey"
+                onSelect={selectedValue}
+                t={t}
+              />
+            </div>
+          </LabelFieldPair>
         </FormStep>
         {propertyType && (
           <CitizenInfoLabel

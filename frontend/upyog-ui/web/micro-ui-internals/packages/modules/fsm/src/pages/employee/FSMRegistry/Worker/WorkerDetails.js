@@ -23,7 +23,7 @@ import {
 
 import { useQueryClient } from "@tanstack/react-query";
 
-import { useParams,  } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import ConfirmationBox from "../../../../components/Confirmation";
 import { ViewImages } from "../../../../components/ViewImages";
 
@@ -49,10 +49,12 @@ const WorkerDetails = (props) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const state = Digit.ULBService.getStateId();
   const { t } = useTranslation();
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { id: paramId } = useParams();
   const queryClient = useQueryClient();
   const searchParams = new URLSearchParams(location.search);
-  const id = searchParams.get("id");
+  const id = paramId || searchParams.get("id");
   const [displayMenu, setDisplayMenu] = useState(false);
   const [selectedAction, setSelectedAction] = useState(null);
   const [config, setCurrentConfig] = useState({});
@@ -62,7 +64,11 @@ const WorkerDetails = (props) => {
 
   const [selectedOption, setSelectedOption] = useState({});
 
-  const { data: workerData, isLoading: isWorkerLoading, refetch } = Digit.Hooks.fsm.useWorkerDetails({
+  const {
+    data: workerData,
+    isLoading: isWorkerLoading,
+    refetch,
+  } = Digit.Hooks.fsm.useWorkerDetails({
     tenantId,
     params: {
       offset: 0,
@@ -73,17 +79,17 @@ const WorkerDetails = (props) => {
         individualId: id,
       },
     },
-    t
+    t,
   });
 
   // const { data: driverData, isLoading: isLoading, isSuccess: isDsoSuccess, error: dsoError, refetch } = Digit.Hooks.fsm.useDriverDetails(tenantId, { ids: id });
 
-  const { data: vendorData, isLoading: isVendorLoading, isSuccess: isVendorSuccess, error: vendorError } = Digit.Hooks.fsm.useDsoSearch(
-    tenantId,
-    { sortBy: "name", sortOrder: "ASC", status: "ACTIVE", agencyType: workerData?.[0]?.agencyType },
-    {},
-    t
-  );
+  const {
+    data: vendorData,
+    isLoading: isVendorLoading,
+    isSuccess: isVendorSuccess,
+    error: vendorError,
+  } = Digit.Hooks.fsm.useDsoSearch(tenantId, { sortBy: "name", sortOrder: "ASC", status: "ACTIVE", agencyType: workerData?.[0]?.agencyType }, {}, t);
 
   const {
     isLoading: ismutateUpdateWorkerLoading,
@@ -133,9 +139,9 @@ const WorkerDetails = (props) => {
       case "DELETE_VENDOR":
         return setShowModal(true);
       case "EDIT":
-        return navigate(`/upyog-ui/employee/fsm/registry/edit-worker?id=${id}`);
+        return navigate(`/${window?.contextPath}/employee/fsm/registry/edit-worker?id=${id}`);
       case "HOME":
-        return navigate(`/upyog-ui/employee/fsm/registry?selectedTabs=WORKER`);
+        return navigate(`/${window?.contextPath}/employee/fsm/registry?selectedTabs=WORKER`);
       default:
         break;
     }
@@ -177,10 +183,10 @@ const WorkerDetails = (props) => {
       },
       onSuccess: (data, variables) => {
         setShowToast({ key: "success", action: selectedAction === "ENABLE_SW" ? "ENABLE_WORKER" : "DISABLE_WORKER" });
-        queryClient.invalidateQueries("DSO_SEARCH");
+        queryClient.invalidateQueries({ queryKey: ["DSO_SEARCH"] });
 
         setTimeout(() => {
-          closeToast, navigate(`/upyog-ui/employee/fsm/registry?selectedTabs=WORKER`);
+          (closeToast, navigate(`/${window?.contextPath}/employee/fsm/registry?selectedTabs=WORKER`));
         }, 5000);
       },
     });
@@ -213,7 +219,7 @@ const WorkerDetails = (props) => {
       },
       onSuccess: (data, variables) => {
         setShowToast({ key: "success", action: "DELETE_VENDOR" });
-        queryClient.invalidateQueries("DSO_SEARCH");
+        queryClient.invalidateQueries({ queryKey: ["DSO_SEARCH"] });
         refetch();
         setTimeout(closeToast, 5000);
       },
@@ -241,7 +247,7 @@ const WorkerDetails = (props) => {
       },
       onSuccess: (data, variables) => {
         setShowToast({ key: "success", action: "ADD_VENDOR" });
-        queryClient.invalidateQueries("DSO_SEARCH");
+        queryClient.invalidateQueries({ queryKey: ["DSO_SEARCH"] });
         refetch();
         setTimeout(closeToast, 5000);
       },
@@ -273,7 +279,7 @@ const WorkerDetails = (props) => {
       onSuccess: (data, variables) => {
         setShowToast({ key: "success", action: "EDIT_VENDOR" });
         refetch();
-        queryClient.invalidateQueries("DSO_SEARCH");
+        queryClient.invalidateQueries({ queryKey: ["DSO_SEARCH"] });
         setTimeout(closeToast, 5000);
       },
     });
@@ -361,22 +367,24 @@ const WorkerDetails = (props) => {
     <React.Fragment>
       {!isWorkerLoading ? (
         <React.Fragment>
-          <Header className="fsm-driver-details-header">{t("ES_FSM_REGISTRY_WORKER_DETAILS_ID", { ID: id })}</Header>
+          <Header style={{ marginBottom: "16px" }}>{t("ES_FSM_REGISTRY_WORKER_DETAILS_ID", { ID: id })}</Header>
           <div style={!isMobile ? { marginLeft: "-15px" } : {}}>
-            <Card className="page-padding-fix fsm-registry-inbox-wrapper">
+            <Card style={{ position: "relative" }} className="page-padding-fix">
               {workerData?.[0]?.employeeResponse?.map((detail, index) => (
                 <React.Fragment key={index}>
-                  <CardSectionHeader style={index > 0 ? { marginBottom: "16px", marginTop: "32px" } : { marginBottom: "16px" }}>{t(detail.title)}</CardSectionHeader>
+                  <CardSectionHeader style={index > 0 ? { marginBottom: "16px", marginTop: "32px" } : { marginBottom: "16px" }}>
+                    {t(detail.title)}
+                  </CardSectionHeader>
                   <StatusTable>
                     {detail?.values?.map((value, index) =>
                       value?.type === "custom" ? (
                         <>
                           <div className={`${index === detail?.values?.length - 1 ? "row last" : "row"} border-none`}>
                             <h2>{t(value.title)}</h2>
-                            <div className="value fsm-registry-search-flex-container">
+                            <div className="value" style={{ display: "flex" }}>
                               {value.value === "ES_FSM_REGISTRY_DETAILS_ADD_VENDOR" && (
                                 <span onClick={() => onActionSelect("ADD_VENDOR")}>
-                                  <div className="search-add-icon fsm-worker-details-clickable">
+                                  <div className="search-add-icon" style={{ marginLeft: 0, marginRight: "10px", cursor: "pointer" }}>
                                     <AddIcon className="" />
                                   </div>
                                 </span>
@@ -385,15 +393,22 @@ const WorkerDetails = (props) => {
                               {value.value != "ES_FSM_REGISTRY_DETAILS_ADD_VENDOR" && (
                                 <span onClick={() => onActionSelect("EDIT_VENDOR")}>
                                   <EditIcon
-                                    className="fsm-driver-details-clickable"
+                                    style={{
+                                      cursor: "pointer",
+                                      marginLeft: "20px",
+                                    }}
                                   />
                                 </span>
                               )}
                               {value.value != "ES_FSM_REGISTRY_DETAILS_ADD_VENDOR" && (
                                 <span onClick={() => onActionSelect("DELETE_VENDOR")}>
                                   <DeleteIcon
-                                    className="delete fsm-driver-details-clickable"
-                                    fill="#f47738"
+                                    className="delete"
+                                    fill="#3A8DCC"
+                                    style={{
+                                      cursor: "pointer",
+                                      marginLeft: "20px",
+                                    }}
                                   />
                                 </span>
                               )}
@@ -409,11 +424,13 @@ const WorkerDetails = (props) => {
                           caption={value.caption}
                           className="border-none"
                         />
-                      )
+                      ),
                     )}
                     {detail?.isPhoto && (
                       <>
-                        <CardSectionHeader style={index > 0 ? { marginBottom: "16px", marginTop: "32px" } : { marginBottom: "16px" }}>{t(detail.titlee)}</CardSectionHeader>
+                        <CardSectionHeader style={index > 0 ? { marginBottom: "16px", marginTop: "32px" } : { marginBottom: "16px" }}>
+                          {t(detail.titlee)}
+                        </CardSectionHeader>
                         <Row
                           className="border-none check-page-uploaded-images"
                           // label={t(`${detail?.titlee}`)}
@@ -441,7 +458,7 @@ const WorkerDetails = (props) => {
                     )} */}
                     {detail?.child?.map((data, index) => {
                       return (
-                        <Card className="card-with-background fsm-worker-details-card">
+                        <Card className="card-with-background" style={{ maxWidth: "45%", marginLeft: "0px" }}>
                           <div className="card-head">
                             <h2>
                               {t(`ES_SW_${detail.type}`)} {index + 1}
@@ -495,10 +512,10 @@ const WorkerDetails = (props) => {
                 selectedAction === "DELETE_SW"
                   ? "ES_EVENT_DELETE_SW"
                   : selectedAction === "ENABLE_SW"
-                  ? "ES_EVENT_ENABLE_SW"
-                  : selectedAction === "DELETE_VENDOR"
-                  ? "ES_EVENT_DELETE"
-                  : "CS_COMMON_SUBMIT"
+                    ? "ES_EVENT_ENABLE_SW"
+                    : selectedAction === "DELETE_VENDOR"
+                      ? "ES_EVENT_DELETE"
+                      : "CS_COMMON_SUBMIT",
               )}
               actionSaveOnSubmit={handleModalAction}
               formId="modal-action"
@@ -507,7 +524,7 @@ const WorkerDetails = (props) => {
               {selectedAction === "DELETE_SW" || selectedAction === "ENABLE_SW" || selectedAction === "DELETE_VENDOR" ? (
                 renderModalContent()
               ) : (
-                <Card className="fsm-driver-details-card">{renderModalContent()}</Card>
+                <Card style={{ boxShadow: "none" }}>{renderModalContent()}</Card>
               )}
             </Modal>
           )}
@@ -516,10 +533,10 @@ const WorkerDetails = (props) => {
               error={showToast.key === "error" ? true : false}
               label={t(showToast.key === "success" ? `ES_FSM_REGISTRY_${showToast.action}_SUCCESS` : showToast.action)}
               onClose={closeToast}
-              // className="custom-style"
+              // style={{ marginBottom: "1rem" }}
             />
           )}
-          <ActionBar className="fsm-index-wrapper">
+          <ActionBar style={{ zIndex: "19" }}>
             {displayMenu ? (
               <Menu
                 localeKeyPrefix={"ES_FSM_REGISTRY_ACTION"}
@@ -539,4 +556,3 @@ const WorkerDetails = (props) => {
 };
 
 export default WorkerDetails;
- 

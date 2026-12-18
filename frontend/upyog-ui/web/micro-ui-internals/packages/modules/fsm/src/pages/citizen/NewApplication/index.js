@@ -1,28 +1,27 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, Route, Routes, useLocation, useMatch } from "react-router-dom";
-import { TypeSelectCard, Loader } from "@nudmcdgnpm/digit-ui-react-components";
-import { newConfig } from "../../../config/NewApplication/config";
+import { Navigate, Route, Routes, useNavigate, useResolvedPath, useLocation } from "react-router-dom";
+import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
 import CheckPage from "./CheckPage";
 import Response from "./Response";
+import { NewApplication as EmployeeStyleNewApplication } from "../../employee/NewApplication";
 import { useQueryClient } from "@tanstack/react-query";
 
 const FileComplaint = ({ parentRoute }) => {
   const queryClient = useQueryClient();
+  const routeBase = useResolvedPath(".").pathname;
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const navigate = Digit.Hooks.useCustomNavigate();
-  const tenantId = Digit.ULBService.getCurrentTenantId();
+  const navigate = useNavigate();
   const stateId = Digit.ULBService.getStateId();
   let config = [];
-  let configs = []
+  let configs = [];
   const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage("FSM_CITIZEN_FILE_PROPERTY", {});
   const { data: commonFields, isLoading } = Digit.Hooks.fsm.useMDMS(stateId, "FSM", "CommonFieldsConfig");
-  const mutation = Digit.Hooks.fsm.useDesludging(params?.address?.city ? params.address?.city?.code : tenantId);
 
-  const [mutationHappened, setMutationHappened, clear] = Digit.Hooks.useSessionStorage("FSM_MUTATION_HAPPENED", false);
-  const [errorInfo, setErrorInfo, clearError] = Digit.Hooks.useSessionStorage("FSM_ERROR_DATA", false);
-  const [successData, setsuccessData, clearSuccessData] = Digit.Hooks.useSessionStorage("FSM_MUTATION_SUCCESS_DATA", false);
+  const [, setMutationHappened] = Digit.Hooks.useSessionStorage("FSM_MUTATION_HAPPENED", false);
+  const [, , clearError] = Digit.Hooks.useSessionStorage("FSM_ERROR_DATA", false);
+  const [, , clearSuccessData] = Digit.Hooks.useSessionStorage("FSM_MUTATION_SUCCESS_DATA", false);
 
   useEffect(() => {
     if (!pathname?.includes("new-application/response")) {
@@ -30,139 +29,23 @@ const FileComplaint = ({ parentRoute }) => {
       clearSuccessData();
       clearError();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const goNext = (skipStep) => {
     const currentPath = pathname.split("/").pop();
     const { nextStep } = configs.find((routeObj) => routeObj.route === currentPath);
-    let redirectWithHistory = (to, state) => navigate(to, state != null ? { state } : undefined);
-    if (skipStep) {
-      redirectWithHistory = (to, state) => navigate(to, state != null ? { replace: true, state } : { replace: true });
-    }
+    const navigationOptions = skipStep ? { replace: true } : undefined;
+
     if (nextStep === null) {
-      return redirectWithHistory(`${parentRoute}/new-application/check`);
+      return navigate(`${parentRoute}/new-application/check`, navigationOptions);
     }
-    redirectWithHistory(`${nextStep}`);
+
+    navigate(`${routeBase}/${nextStep}`, navigationOptions);
   };
 
   const submitComplaint = async () => {
-    try {
-      const amount = Digit.SessionStorage.get("total_amount");
-      const amountPerTrip = Digit.SessionStorage.get("amount_per_trip");
-      const { subtype, propertyID, pitDetail, address, pitType, source, selectGender, selectPaymentPreference, selectTripNo } = params;
-      const {
-        city,
-        locality,
-        geoLocation,
-        pincode,
-        street,
-        doorNo,
-        landmark,
-        slum,
-        gramPanchayat,
-        village,
-        propertyLocation,
-        newLocality,
-        newGramPanchayat,
-        newVillage,
-      } = address;
-      
-      const advanceAmount = amount === 0 ? null : selectPaymentPreference?.advanceAmount;
-      const formdata = {
-        fsm: {
-          citizen: {
-            gender: selectGender?.code,
-          },
-          tenantId: city?.code,
-          propertyUsage: subtype?.code,
-          address: {
-            tenantId: city?.code,
-            additionalDetails: {
-              boundaryType: propertyLocation?.code === "FROM_GRAM_PANCHAYAT" ? "GP" : "Locality",
-              gramPanchayat: {
-                code: gramPanchayat?.code,
-                name: gramPanchayat?.name,
-              },
-              village: village?.code
-                ? {
-                    code: village?.code ? village?.code : "",
-                    name: village?.name ? village?.name : "",
-                  }
-                : newVillage,
-              newLocality: newLocality,
-              newGramPanchayat: newGramPanchayat,
-            },
-            street: street?.trim(),
-            doorNo: doorNo?.trim(),
-            landmark: landmark,
-            slumName: slum,
-            city: city?.name,
-            pincode,
-            locality: {
-              code: propertyLocation?.code === "WITHIN_ULB_LIMITS" ? locality?.code : gramPanchayat?.code,
-              name: propertyLocation?.code === "WITHIN_ULB_LIMITS" ? locality?.name : gramPanchayat?.name,
-            },
-            geoLocation: {
-              latitude: geoLocation?.latitude,
-              longitude: geoLocation?.longitude,
-              additionalDetails: {
-                digipin: address?.digipin || "",
-              },
-            },
-          },
-          pitDetail: {
-            additionalDetails: {
-              fileStoreId: {
-                CITIZEN: pitDetail?.images,
-              },
-            },
-          },
-          source,
-          sanitationtype: pitType?.code,
-          paymentPreference: amount === 0 ? null : selectPaymentPreference?.paymentType ? selectPaymentPreference?.paymentType?.code : null,
-          noOfTrips: selectTripNo ? selectTripNo?.tripNo?.code : 1,
-          vehicleCapacity: selectTripNo ? selectTripNo?.vehicleCapacity?.capacity : "",
-          additionalDetails: {
-            totalAmount: amount,
-            tripAmount: typeof amountPerTrip === "number" ? JSON.stringify(amountPerTrip) : amountPerTrip,
-            distancefromroad : params?.roadWidth?.distancefromroad,
-            roadWidth: params?.roadWidth?.roadWidth,
-            propertyID : params?.cptId?.id
-          },
-          advanceAmount: typeof advanceAmount === "number" ? JSON.stringify(advanceAmount) : advanceAmount,
-        },
-        workflow: null,
-      };
-      
-      mutation.mutate(formdata, {
-        onSuccess: (response) => {
-          clearParams();
-          queryClient.invalidateQueries("FSM_CITIZEN_SEARCH");
-          sessionStorage.removeItem("Digit.total_amount");
-          sessionStorage.removeItem("Digit.fsm.file.address.city");
-          navigate(`${parentRoute}/new-application/response`, {
-            state: {
-              data: response,
-              isSuccess: true,
-              formData: params
-            },
-          });
-        },
-        onError: (error) => {
-          console.log("error", error);
-          navigate(`${parentRoute}/new-application/response`, {
-            state: {
-              data: null,
-              isSuccess: false,
-              error: error,
-              formData: params
-            },
-          });
-        },
-      });
-    } catch (err) {
-      console.log("Error in form submission:", err);
-    }
+    navigate(`${parentRoute}/new-application/response`);
   };
 
   function handleSelect(key, data, skipStep) {
@@ -174,7 +57,7 @@ const FileComplaint = ({ parentRoute }) => {
 
   const handleSUccess = () => {
     clearParams();
-    queryClient.invalidateQueries("FSM_CITIZEN_SEARCH");
+    queryClient.invalidateQueries({ queryKey: ["FSM_CITIZEN_SEARCH"] });
     setMutationHappened(true);
   };
 
@@ -182,30 +65,361 @@ const FileComplaint = ({ parentRoute }) => {
     return <Loader />;
   }
 
-  commonFields.forEach((obj) => {
-    config = config.concat(obj.body.filter((a) => !a.hideInCitizen));
-  });
+  if (Array.isArray(commonFields)) {
+    commonFields.forEach((obj) => {
+      if (obj && Array.isArray(obj.body)) {
+        config = config.concat(obj.body.filter((a) => !a.hideInCitizen));
+      }
+    });
+  }
 
-  configs = [...config]
+  let newConfig = [
+    {
+      type: "component",
+      route: "search-property",
+      isMandatory: true,
+      component: "CPTSearchProperty",
+      key: "cptsearchproperty",
+      withoutLabel: true,
+      nextStep: "search-results",
+      hideInEmployee: true,
+    },
+    {
+      type: "component",
+      route: "search-results",
+      isMandatory: true,
+      component: "CPTSearchResults",
+      key: "cptsearchresults",
+      withoutLabel: true,
+      nextStep: "apply",
+      hideInEmployee: true,
+    },
+    {
+      type: "component",
+      route: "create-property",
+      isMandatory: true,
+      component: "CPTCreateProperty",
+      key: "cptcreateproperty",
+      withoutLabel: true,
+      isSkipEnabled: true,
+      nextStep: "acknowledge-create-property",
+      hideInEmployee: true,
+    },
+    {
+      type: "component",
+      route: "acknowledge-create-property",
+      isMandatory: true,
+      component: "CPTAcknowledgement",
+      key: "cptacknowledgement",
+      withoutLabel: true,
+      nextStep: "property-type",
+      hideInEmployee: true,
+    },
+    {
+      type: "component",
+      route: "property-details",
+      isMandatory: true,
+      component: "CPTPropertyDetails",
+      key: "propertydetails",
+      withoutLabel: true,
+      nextStep: "property-type",
+      hideInEmployee: true,
+    },
+
+    {
+      head: "FSM_NEW_APPLICATION_PROPERTY",
+      body: [
+        {
+          component: "CPTPropertySearchNSummary",
+          withoutLabel: true,
+          key: "cpt",
+          type: "component",
+          hideInCitizen: true,
+        },
+      ],
+    },
+
+    {
+      label: "ES_NEW_APPLICATION_PROPERTY_TYPEs",
+      isMandatory: true,
+      type: "component",
+      route: "property-type",
+      key: "propertyType",
+      component: "SelectPropertyType",
+      texts: {
+        headerCaption: "",
+        header: "CS_FILE_APPLICATION_PROPERTY_LABEL",
+        cardText: "CS_FILE_APPLICATION_PROPERTY_TEXT",
+        submitBarLabel: "CS_COMMON_NEXT",
+      },
+      nextStep: "property-subtype",
+    },
+    {
+      label: "ES_NEW_APPLICATION_PROPERTY_SUB-TYPE",
+      isMandatory: true,
+      type: "component",
+      route: "property-subtype",
+      key: "subtype",
+      component: "SelectPropertySubtype",
+      texts: {
+        headerCaption: "",
+        header: "CS_FILE_APPLICATION_PROPERTY_SUBTYPE_LABEL",
+        cardText: "CS_FILE_APPLICATION_PROPERTY_SUBTYPE_TEXT",
+        submitBarLabel: "CS_COMMON_NEXT",
+      },
+      nextStep: "map",
+    },
+    {
+      route: "map",
+      component: "FSMSelectGeolocation",
+      nextStep: "pincode",
+      hideInEmployee: true,
+      key: "address",
+    },
+    {
+      route: "pincode",
+      component: "FSMSelectPincode",
+      texts: {
+        headerCaption: "",
+        header: "CS_FILE_APPLICATION_PINCODE_LABEL",
+        cardText: "CS_FILE_APPLICATION_PINCODE_TEXT",
+        submitBarLabel: "CS_COMMON_NEXT",
+        skipText: "CORE_COMMON_SKIP_CONTINUE",
+      },
+      withoutLabel: true,
+      key: "address",
+      nextStep: "address",
+      type: "component",
+    },
+    {
+      route: "address",
+      component: "FSMSelectAddress",
+      withoutLabel: true,
+      texts: {
+        headerCaption: "CS_FILE_APPLICATION_PROPERTY_LOCATION_LABEL",
+        header: "CS_FILE_APPLICATION_PROPERTY_LOCATION_ADDRESS_TEXT",
+        cardText: "CS_FILE_APPLICATION_PROPERTY_LOCATION_CITY_MOHALLA_TEXT",
+        submitBarLabel: "CS_COMMON_NEXT",
+      },
+      key: "address",
+      nextStep: "locality-gramPanchayat",
+      isMandatory: true,
+      type: "component",
+    },
+    {
+      route: "locality-gramPanchayat",
+      component: "SelectLocalityOrGramPanchayat",
+      withoutLabel: true,
+      texts: {
+        headerCaption: "CS_FILE_APPLICATION_PROPERTY_LOCATION_LABEL",
+        header: "CS_FILE_APPLICATION_PROPERTY_LOCATION_ADDRESS_TEXT",
+        cardText: "CS_FILE_APPLICATION_PROPERTY_LOCATION_CITY_MOHALLA_TEXT",
+        submitBarLabel: "CS_COMMON_NEXT",
+      },
+      key: "address",
+      nextStep: "check-slum",
+      isMandatory: true,
+      type: "component",
+    },
+    {
+      type: "component",
+      route: "check-slum",
+      isMandatory: true,
+      component: "CheckSlum",
+      texts: {
+        header: "ES_NEW_APPLICATION_SLUM_CHECK",
+        submitBarLabel: "CS_COMMON_NEXT",
+      },
+      key: "address",
+      withoutLabel: true,
+      nextStep: "slum-details",
+      hideInEmployee: true,
+    },
+    {
+      type: "component",
+      route: "slum-details",
+      isMandatory: true,
+      component: "SelectSlumName",
+      texts: {
+        header: "CS_NEW_APPLICATION_SLUM_NAME",
+        cardText: "CS_NEW_APPLICATION_SLUM_TEXT",
+        submitBarLabel: "CS_COMMON_NEXT",
+      },
+      withoutLabel: true,
+      key: "address",
+      nextStep: "street",
+    },
+    {
+      type: "component",
+      route: "street",
+      component: "FSMSelectStreet",
+      key: "address",
+      withoutLabel: true,
+      texts: {
+        headerCaption: "CS_FILE_APPLICATION_PROPERTY_LOCATION_LABEL",
+        header: "CS_FILE_APPLICATION_PROPERTY_LOCATION_ADDRESS_TEXT",
+        cardText: "CS_FILE_APPLICATION_PROPERTY_LOCATION_STREET_DOOR_NO_LABEL",
+        submitBarLabel: "CS_COMMON_NEXT",
+      },
+      nextStep: "landmark",
+    },
+    {
+      type: "component",
+      route: "landmark",
+      component: "FSMSelectLandmark",
+      withoutLabel: true,
+      texts: {
+        headerCaption: "CS_FILE_APPLICATION_PROPERTY_LOCATION_LABEL",
+        header: "CS_FILE_APPLICATION_PROPERTY_LOCATION_PROVIDE_LANDMARK_TITLE",
+        cardText: "CS_FILE_APPLICATION_PROPERTY_LOCATION_PROVIDE_LANDMARK_TEXT",
+        submitBarLabel: "CS_COMMON_NEXT",
+        //"skipText": "CORE_COMMON_SKIP_CONTINUE"
+      },
+      key: "address",
+      nextStep: "pit-type",
+    },
+    {
+      label: "ES_NEW_APPLICATION_ROAD_WIDTH",
+      isMandatory: true,
+      type: "component",
+      route: "road-details",
+      key: "roadWidth",
+      hideInEmployee: true,
+      component: "SelectRoadDetails",
+      texts: {
+        header: "CS_FILE_PROPERTY_ROAD_WIDTH",
+        cardText: "CS_FILE_PROPERTY_ROAD_WIDTH_TEXT",
+        submitBarLabel: "CS_COMMON_NEXT",
+      },
+      nextStep: "tank-size",
+    },
+    {
+      label: "ES_NEW_APPLICATION_PIT_TYPE",
+      isMandatory: true,
+      type: "component",
+      route: "pit-type",
+      key: "pitType",
+      component: "SelectPitType",
+      texts: {
+        header: "CS_FILE_PROPERTY_PIT_TYPE",
+        cardText: "CS_FILE_PROPERTY_PIT_TYPE_TEXT",
+        submitBarLabel: "CS_COMMON_NEXT",
+      },
+      nextStep: "road-details",
+    },
+    {
+      route: "tank-size",
+      component: "SelectTankSize",
+      isMandatory: false,
+      texts: {
+        headerCaption: "",
+        header: "CS_FILE_APPLICATION_PIT_SEPTIC_TANK_SIZE_TITLE",
+        cardText: "CS_FILE_APPLICATION_PIT_SEPTIC_TANK_SIZE_TEXT",
+        submitBarLabel: "CS_COMMON_NEXT",
+        skipText: "CORE_COMMON_SKIP_CONTINUE",
+      },
+      type: "component",
+      key: "pitDetail",
+      nextStep: "select-payment-preference",
+      label: "ES_NEW_APPLICATION_PIT_DIMENSION",
+    },
+    {
+      type: "component",
+      key: "tripData",
+      withoutLabel: true,
+      component: "SelectTrips",
+    },
+    {
+      label: "a",
+      isMandatory: true,
+      type: "component",
+      route: "select-trip-number",
+      key: "selectTripNo",
+      component: "SelectTripNo",
+      hideInEmployee: true,
+      texts: {
+        headerCaption: "",
+        header: "ES_FSM_SERVICE_REQUEST",
+        cardText: "ES_FSM_SERVICE_REQUEST_TEXT",
+        skipText: "CORE_COMMON_SKIP_CONTINUE",
+        submitBarLabel: "CS_COMMON_NEXT",
+        skipLabel: "CS_COMMON_SERVICE_SKIP_INFO",
+      },
+      nextStep: "search-property",
+    },
+    {
+      label: "a",
+      isMandatory: false,
+      type: "component",
+      route: "select-gender",
+      hideInEmployee: true,
+      key: "selectGender",
+      component: "SelectGender",
+      texts: {
+        headerCaption: "",
+        header: "CS_COMMON_CHOOSE_GENDER",
+        cardText: "CS_COMMON_SELECT_GENDER",
+        submitBarLabel: "CS_COMMON_NEXT",
+        skipText: "CORE_COMMON_SKIP_CONTINUE",
+      },
+      nextStep: "select-payment-preference",
+    },
+    {
+      label: "a",
+      isMandatory: false,
+      type: "component",
+      route: "select-payment-preference",
+      key: "selectPaymentPreference",
+      hideInEmployee: true,
+      component: "SelectPaymentPreference",
+      texts: {
+        headerCaption: "",
+        header: "ES_FSM_PAYMENT_PREFERENCE_LABEL",
+        cardText: "ES_FSM_PAYMENT_PREFERENCE_TEXT",
+        submitBarLabel: "CS_COMMON_NEXT",
+        skipText: "CORE_COMMON_SKIP_CONTINUE",
+      },
+      nextStep: null,
+    },
+    {
+      type: "component",
+      key: "tripData",
+      withoutLabel: true,
+      component: "SelectTripData",
+    },
+    {
+      type: "component",
+      key: "advancepaymentPreference",
+      withoutLabel: true,
+      component: "AdvanceCollection",
+    },
+  ];
+  configs = [...newConfig];
   configs.indexRoute = "select-trip-number";
-
   return (
     <Routes>
       {configs.map((routeObj, index) => {
         const { component, texts, inputs, key } = routeObj;
         const Component = typeof component === "string" ? Digit.ComponentRegistryService.getComponent(component) : component;
+
+        if (!Component || !routeObj.route) return null;
+
         return (
           <Route
-            path={`${routeObj.route}`}
+            path={`${routeBase}/${routeObj.route}`}
             key={index}
             element={<Component config={{ texts, inputs, key }} onSelect={handleSelect} onSkip={handleSkip} t={t} formData={params} />}
           />
         );
       })}
-      <Route index element={<Navigate to={`${configs.indexRoute}`} replace />} />
-      <Route path={`check`} element={<CheckPage onSubmit={submitComplaint} value={params} />} />
-      <Route path={`response`} element={<Response />} />
-      <Route path="*" element={<Navigate to={`${configs.indexRoute}`} replace />} />
+
+      <Route path={`${routeBase}/apply`} element={<EmployeeStyleNewApplication heading={t("CS_TITLE_NEW_APPLICATION")} />} />
+
+      <Route path={`${routeBase}/check`} element={<CheckPage onSubmit={submitComplaint} value={params} />} />
+
+      <Route path={`${routeBase}/response`} element={<Response data={params} onSuccess={handleSUccess} />} />
+
+      <Route path="*" element={<Navigate to={`${routeBase}/${configs.indexRoute}`} replace />} />
     </Routes>
   );
 };

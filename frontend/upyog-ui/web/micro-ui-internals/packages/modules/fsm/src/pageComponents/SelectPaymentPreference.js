@@ -11,6 +11,7 @@ import {
   KeyNote,
 } from "@nudmcdgnpm/digit-ui-react-components";
 import Timeline from "../components/TLTimelineInFSM";
+import { fetchBillingSlabDetails, normalizeTenantId } from "../utils";
 
 const SelectPaymentPreference = ({ config, formData, t, onSelect, userType }) => {
   const tenantId = Digit.ULBService.getCitizenCurrentTenant();
@@ -49,34 +50,22 @@ const SelectPaymentPreference = ({ config, formData, t, onSelect, userType }) =>
 
   useEffect(() => {
     (async () => {
-      if (formData?.propertyType && formData?.subtype && formData?.address && formData?.selectTripNo?.vehicleCapacity.capacity &&
-        formData?.address?.propertyLocation?.code === "WITHIN_ULB_LIMITS") {
-        const capacity = formData?.selectTripNo?.vehicleCapacity.capacity;
-        const { slum: slumDetails } = formData.address;
-        const slum = slumDetails ? "YES" : "NO";
-        const billingDetails = await Digit.FSMService.billingSlabSearch(
-          tenantId === formData?.address?.city?.code
-            ? tenantId
-            : formData?.address?.city?.code,
-          {
-            propertyType: formData?.subtype?.code,
-            capacity,
-            slum,
-          });
-
-        const billSlab = billingDetails?.billingSlab?.length && billingDetails?.billingSlab[0];
-        Digit.SessionStorage.set("amount_per_trip", billSlab.price);
+      if (
+        formData?.propertyType &&
+        formData?.subtype &&
+        formData?.address &&
+        formData?.selectTripNo?.vehicleCapacity.capacity &&
+        formData?.address?.propertyLocation?.code === "WITHIN_ULB_LIMITS"
+      ) {
+        const billSlab = await fetchBillingSlabDetails(tenantId, formData);
+        Digit.SessionStorage.set("amount_per_trip", billSlab?.price);
 
         if (billSlab?.price) {
           let totaltripAmount = billSlab.price * formData?.selectTripNo?.tripNo?.code;
-          const { advanceAmount: advanceBalanceAmount } =
-            await Digit.FSMService.advanceBalanceCalculate(
-              tenantId === formData?.address?.city?.code
-                ? tenantId
-                : formData?.address?.city?.code,
-              {
-                totalTripAmount: totaltripAmount,
-              });
+          const cleanTenant = normalizeTenantId(tenantId || formData?.address?.city?.code);
+          const { advanceAmount: advanceBalanceAmount } = await Digit.FSMService.advanceBalanceCalculate(cleanTenant, {
+            totalTripAmount: totaltripAmount,
+          });
           setMinAmount(advanceBalanceAmount);
           setTotalAmount(totaltripAmount);
           Digit.SessionStorage.set("total_amount", totaltripAmount);
@@ -118,10 +107,10 @@ const SelectPaymentPreference = ({ config, formData, t, onSelect, userType }) =>
   if (advanceAmount === null) {
     return <Loader />;
   }
-console.log("advance",advanceAmount,totalAmount,MinAmount)
+  console.log("advance", advanceAmount, totalAmount, MinAmount);
   return (
     <React.Fragment>
-      <Timeline currentStep={2} flow="APPLY" />
+      <Timeline currentStep={3} flow="APPLY" />
       <FormStep
         config={config}
         onSelect={onSubmit}
@@ -129,18 +118,15 @@ console.log("advance",advanceAmount,totalAmount,MinAmount)
         isDisabled={currentValue > max ? true : false || currentValue < min ? true : false}
         t={t}
       >
-        <KeyNote
-          keyValue={t("ADV_TOTAL_AMOUNT") + " (₹)"}
-          note={
-            formData?.address?.propertyLocation?.code === "FROM_GRAM_PANCHAYAT"
-              ? "N/A"
-              : max
-          }
-        />
-        {formData?.address?.propertyLocation?.code ===
-          "FROM_GRAM_PANCHAYAT" && (
+        <KeyNote keyValue={t("ADV_TOTAL_AMOUNT") + " (₹)"} note={formData?.address?.propertyLocation?.code === "FROM_GRAM_PANCHAYAT" ? "N/A" : max} />
+        {formData?.address?.propertyLocation?.code === "FROM_GRAM_PANCHAYAT" && (
           <CardLabelError
-            className="fsm-advance-collection-fullwidth"
+            style={{
+              width: "100%",
+              marginTop: "-15px",
+              fontSize: "14px",
+              marginBottom: "0px",
+            }}
           >
             {t("FSM_TOTAL_AMOUNT_NOTE")}
           </CardLabelError>
@@ -167,12 +153,12 @@ console.log("advance",advanceAmount,totalAmount,MinAmount)
                     {...input.validation}
                   />
                   {currentValue > max && (
-                    <CardLabelError className="fsm-advance-collection-fullwidth">
+                    <CardLabelError style={{ width: "100%", marginTop: "-15px", fontSize: "14px", marginBottom: "0px" }}>
                       {t("FSM_ADVANCE_AMOUNT_MAX")}
                     </CardLabelError>
                   )}
                   {currentValue < min && (
-                    <CardLabelError className="fsm-advance-collection-fullwidth">
+                    <CardLabelError style={{ width: "100%", marginTop: "-15px", fontSize: "14px", marginBottom: "0px" }}>
                       {t("FSM_ADVANCE_AMOUNT_MIN")}
                     </CardLabelError>
                   )}

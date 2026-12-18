@@ -9,7 +9,7 @@ const ULBHomeCard = (props) => {
   const state = Digit.ULBService.getStateId();
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
-  const history = useNavigate();
+  const navigate = useNavigate();
 
   return (
     <React.Fragment>
@@ -20,7 +20,7 @@ const ULBHomeCard = (props) => {
             return (
               <Card
                 style={{ minWidth: "100px", cursor: "pointer" }}
-                onClick={() => (i.hyperlink ? location.assign(i.link) : history.push(i.link))}
+                onClick={() => (i.hyperlink ? location.assign(i.link) : navigate(i.link))}
                 children={
                   <>
                     {" "}

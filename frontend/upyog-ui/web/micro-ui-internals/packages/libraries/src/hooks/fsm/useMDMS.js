@@ -5,15 +5,15 @@ const useMDMS = (tenantId, moduleCode, type, config = {}, payload = []) => {
   const queryConfig = { staleTime: Infinity, ...config };
 
   const useSanitationType = () => {
-    return useQuery({ queryKey: "FSM_SANITATION_TYPE", queryFn: () => MdmsService.getSanitationType(tenantId, moduleCode), ...queryConfig });
+    return useQuery({ queryKey: ["FSM_SANITATION_TYPE"], queryFn: () => MdmsService.getSanitationType(tenantId, moduleCode), ...queryConfig });
   };
 
   const usePitType = () => {
-    return useQuery({ queryKey: "FSM_PIT_TYPE", queryFn: () => MdmsService.getPitType(tenantId, moduleCode, queryConfig) });
+    return useQuery({ queryKey: ["FSM_PIT_TYPE"], queryFn: () => MdmsService.getPitType(tenantId, moduleCode, queryConfig) });
   };
 
   const useApplicationChannel = () => {
-    return useQuery({ queryKey: "FSM_APPLICATION_NEW_APPLICATION_CHANNEL", queryFn: () => MdmsService.getApplicationChannel(tenantId, moduleCode, type), ...queryConfig });
+    return useQuery({ queryKey: ["FSM_APPLICATION_NEW_APPLICATION_CHANNEL"], queryFn: () => MdmsService.getApplicationChannel(tenantId, moduleCode, type), ...queryConfig });
   };
 
   const useEmployeeApplicationChannel = () => {
@@ -21,27 +21,27 @@ const useMDMS = (tenantId, moduleCode, type, config = {}, payload = []) => {
       const allApplicationChannels = await MdmsService.getApplicationChannel(tenantId, moduleCode, type);
       return allApplicationChannels.filter((type) => !type.citizenOnly);
     }
-    return useQuery({ queryKey: "FSM_APPLICATION_EDIT_APPLICATION_CHANNEL", queryFn: () => onlyEmployeeChannels(), ...queryConfig });
+    return useQuery({ queryKey: ["FSM_APPLICATION_EDIT_APPLICATION_CHANNEL"], queryFn: () => onlyEmployeeChannels(), ...queryConfig });
   };
 
   const useUrcConfig = () => {
-    return useQuery({ queryKey: "FSM_APPLICATION_NEW_URC_CONFIG", queryFn: () => MdmsService.getUrcConfig(tenantId, moduleCode, type), ...queryConfig });
+    return useQuery({ queryKey: ["FSM_APPLICATION_NEW_URC_CONFIG"], queryFn: () => MdmsService.getUrcConfig(tenantId, moduleCode, type), ...queryConfig });
   };
 
   const usePropertyType = () => {
-    return useQuery({ queryKey: "FSM_PROPERTY_TYPE", queryFn: () => MdmsService.getPropertyType(tenantId, moduleCode, type), ...queryConfig });
+    return useQuery({ queryKey: ["FSM_PROPERTY_TYPE"], queryFn: () => MdmsService.getPropertyType(tenantId, moduleCode, type), ...queryConfig });
   };
 
   const usePropertySubType = () => {
-    return useQuery({ queryKey: "FSM_PROPERTY_SUBTYPE", queryFn: () => MdmsService.getPropertyType(tenantId, moduleCode, type), ...queryConfig });
+    return useQuery({ queryKey: ["FSM_PROPERTY_SUBTYPE"], queryFn: () => MdmsService.getPropertyType(tenantId, moduleCode, type), ...queryConfig });
   };
 
   const useChecklist = () => {
-    return useQuery({ queryKey: "FSM_CHECKLIST", queryFn: () => MdmsService.getChecklist(tenantId, moduleCode), ...queryConfig });
+    return useQuery({ queryKey: ["FSM_CHECKLIST"], queryFn: () => MdmsService.getChecklist(tenantId, moduleCode), ...queryConfig });
   };
 
   const useVehicleType = () => {
-    return useQuery({ queryKey: "FSM_VEHICLE_TYPE", queryFn: () => MdmsService.getVehicleType(tenantId, moduleCode, type), ...queryConfig });
+    return useQuery({ queryKey: ["FSM_VEHICLE_TYPE"], queryFn: () => MdmsService.getVehicleType(tenantId, moduleCode, type), ...queryConfig });
   };
 
   const useSlumLocality = () => {
@@ -53,46 +53,46 @@ const useMDMS = (tenantId, moduleCode, type, config = {}, payload = []) => {
   };
 
   const useReason = () => {
-    return useQuery({ queryKey: "CANCELLATION_REASON", queryFn: () => MdmsService.getReason(tenantId, moduleCode, type, payload), ...queryConfig });
+    return useQuery({ queryKey: ["CANCELLATION_REASON"], queryFn: () => MdmsService.getReason(tenantId, moduleCode, type, payload), ...queryConfig });
   };
 
   const useRoleStatusMapping = () => {
-    return useQuery({ queryKey: "ROLE_STATUS_MAPPING", queryFn: () => MdmsService.getRoleStatus(tenantId, moduleCode, type) });
+    return useQuery({ queryKey: ["ROLE_STATUS_MAPPING"], queryFn: () => MdmsService.getRoleStatus(tenantId, moduleCode, type) });
   };
   const useCommonFieldsConfig = () => {
-    return useQuery({ queryKey: "COMMON_FIELDS", queryFn: () => MdmsService.getCommonFieldsConfig(tenantId, moduleCode, type, payload) });
+    return useQuery({ queryKey: ["COMMON_FIELDS"], queryFn: () => MdmsService.getCommonFieldsConfig(tenantId, moduleCode, type, payload) });
   };
 
   const usePreFieldsConfig = () => {
-    return useQuery({ queryKey: "PRE_FIELDS", queryFn: () => MdmsService.getPreFieldsConfig(tenantId, moduleCode, type, payload) });
+    return useQuery({ queryKey: ["PRE_FIELDS"], queryFn: () => MdmsService.getPreFieldsConfig(tenantId, moduleCode, type, payload) });
   };
 
   const usePostFieldsConfig = () => {
-    return useQuery({ queryKey: "POST_FIELDS", queryFn: () => MdmsService.getPostFieldsConfig(tenantId, moduleCode, type, payload) });
+    return useQuery({ queryKey: ["POST_FIELDS"], queryFn: () => MdmsService.getPostFieldsConfig(tenantId, moduleCode, type, payload) });
   };
 
   const useGenderDetails = () => {
-    return useQuery({ queryKey: "FSM_GENDER_DETAILS", queryFn: () => MdmsService.getFSMGenderType(tenantId, moduleCode, type), ...config });
+    return useQuery({ queryKey: ["FSM_GENDER_DETAILS"], queryFn: () => MdmsService.getFSMGenderType(tenantId, moduleCode, type), ...config });
   };
 
   const useFSTPORejectionReason = () => {
-    return useQuery({ queryKey: "FSM_FSTPO_REJECTION", queryFn: () => MdmsService.getFSTPORejectionReason(tenantId, moduleCode, type), ...queryConfig });
+    return useQuery({ queryKey: ["FSM_FSTPO_REJECTION"], queryFn: () => MdmsService.getFSTPORejectionReason(tenantId, moduleCode, type), ...queryConfig });
   };
 
   const usePaymentType = () => {
-    return useQuery({ queryKey: "FSM_PAYMENT_TYPE", queryFn: () => MdmsService.getFSMPaymentType(tenantId, moduleCode, type), ...queryConfig });
+    return useQuery({ queryKey: ["FSM_PAYMENT_TYPE"], queryFn: () => MdmsService.getFSMPaymentType(tenantId, moduleCode, type), ...queryConfig });
   };
 
   const useTripNumber = () => {
-    return useQuery({ queryKey: "FSM_TRIP_NUMBER", queryFn: () => MdmsService.getFSMTripNumber(tenantId, moduleCode, type), ...queryConfig });
+    return useQuery({ queryKey: ["FSM_TRIP_NUMBER"], queryFn: () => MdmsService.getFSMTripNumber(tenantId, moduleCode, type), ...queryConfig });
   };
 
   const useReceivedPaymentType = () => {
-    return useQuery({ queryKey: "FSM_RECEIVED_PAYMENT_TYPE", queryFn: () => MdmsService.getFSMReceivedPaymentType(tenantId, moduleCode, type), ...queryConfig });
+    return useQuery({ queryKey: ["FSM_RECEIVED_PAYMENT_TYPE"], queryFn: () => MdmsService.getFSMReceivedPaymentType(tenantId, moduleCode, type), ...queryConfig });
   };
 
   const useWSTaxHeadMaster = () => {
-    return useQuery({ queryKey: "FSM_RECEIVED_PAYMENT_TYPE", queryFn: () => MdmsService.getWSTaxHeadMaster(tenantId, moduleCode, type), ...queryConfig });
+    return useQuery({ queryKey: ["FSM_RECEIVED_PAYMENT_TYPE"], queryFn: () => MdmsService.getWSTaxHeadMaster(tenantId, moduleCode, type), ...queryConfig });
   };
 
   switch (type) {

@@ -4,7 +4,7 @@ import LinkButton from "./LinkButton";
 import { ChevronForwardOutline } from "./svgindex";
 
 export default function BreadcrumbHeader({ leftContent, breadcrumbs = [], onLeftClick, wrapperClass = "", containerClass = "" }) {
-  const history = useNavigate();
+  const navigate = useNavigate();
   const visibleCrumbs = breadcrumbs?.filter((crumb) => crumb?.show);
 
   const rightContent = visibleCrumbs?.find((ele) => ele?.rightContent)?.rightContent;
@@ -76,7 +76,7 @@ export default function BreadcrumbHeader({ leftContent, breadcrumbs = [], onLeft
                       ) : crumb?.isredirected ? (
                         <span
                           onClick={() =>
-                            history.push(crumb?.path?.pathname, {
+                            navigate(crumb?.path?.pathname, {
                               ...crumb?.path?.state,
                             })
                           }

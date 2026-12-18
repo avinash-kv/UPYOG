@@ -1,6 +1,6 @@
 import React, { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams,  } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   Header,
   ActionLinks,
@@ -16,7 +16,6 @@ import {
 } from "@nudmcdgnpm/digit-ui-react-components";
 import _ from "lodash";
 import TLCaption from "./TLCaption";
-import { APPLICATION_PATH } from "../utils";
 
 export const ApplicationTimeline = (props) => {
   const { t } = useTranslation();
@@ -25,7 +24,7 @@ export const ApplicationTimeline = (props) => {
     id: props.id,
     moduleCode: "FSM",
   });
-  const [showAllTimeline, setShowAllTimeline]=useState(false);
+  const [showAllTimeline, setShowAllTimeline] = useState(false);
   const getTimelineCaptions = (checkpoint) => {
     const __comment = checkpoint?.comment?.split("~");
     const reason = __comment ? __comment[0] : null;
@@ -54,7 +53,7 @@ export const ApplicationTimeline = (props) => {
         <>
           {data?.nextActions.length > 0 && (
             <div>
-              <Link to={`${APPLICATION_PATH}/citizen/fsm/rate/${props.id}`}>
+              <Link to={`/digit-ui/citizen/fsm/rate/${props.id}`}>
                 <ActionLinks>{t("CS_FSM_RATE")}</ActionLinks>
               </Link>
             </div>
@@ -72,7 +71,7 @@ export const ApplicationTimeline = (props) => {
       return (
         <div>
           <Rating withText={true} text={t(`CS_FSM_YOU_RATED`)} currentRating={checkpoint.rating} />
-          <Link to={`${APPLICATION_PATH}/citizen/fsm/rate-view/${props.id}`}>
+          <Link to={`/digit-ui/citizen/fsm/rate-view/${props.id}`}>
             <ActionLinks>{t("CS_FSM_RATE_VIEW")}</ActionLinks>
           </Link>
         </div>
@@ -85,27 +84,25 @@ export const ApplicationTimeline = (props) => {
       };
       if (checkpoint?.numberOfTrips) caption.comment = `${t("NUMBER_OF_TRIPS")}: ${checkpoint?.numberOfTrips}`;
       return <TLCaption data={caption} />;
-    }
-    else if (checkpoint.status === "PENDING_PAYYY") {
+    } else if (checkpoint.status === "PENDING_PAYYY") {
       const caption = {
         name: checkpoint?.assigner,
         mobileNumber: checkpoint?.assigner?.mobileNumber,
         date: `${t("CS_FSM_EXPECTED_DATE")} ${Digit.DateUtils.ConvertTimestampToDate(props.application?.possibleServiceDate)}`,
       };
       return <TLCaption data={caption} />;
+    }
   };
-}
 
   const showNextActions = (nextAction) => {
     switch (nextAction?.action) {
       case "PAY":
         return (
-          <div className="fsm-application-timeline-top-spacing">
+          <div style={{ marginTop: "24px" }}>
             <Link
               to={{
-                pathname: `/upyog-ui/citizen/payment/my-bills/FSM.TRIP_CHARGES/${props.id}/`,
-                search: `?tenantId=${props.application?.tenantId}`,
-                state: { tenantId: props.application?.tenantId },
+                pathname: `/digit-ui/citizen/payment/my-bills/FSM.TRIP_CHARGES/${props.id}/?tenantId=${props.application.tenantId}`,
+                state: { tenantId: props.application.tenantId },
               }}
             >
               {window.location.href.includes("citizen/fsm/") && <SubmitBar label={t("CS_APPLICATION_DETAILS_MAKE_PAYMENT")} />}
@@ -114,8 +111,8 @@ export const ApplicationTimeline = (props) => {
         );
       case "SUBMIT_FEEDBACK":
         return (
-          <div className="fsm-application-timeline-top-spacing">
-            <Link to={`${APPLICATION_PATH}/citizen/fsm/rate/${props.id}`}>
+          <div style={{ marginTop: "24px" }}>
+            <Link to={`/digit-ui/citizen/fsm/rate/${props.id}`}>
               <SubmitBar label={t("CS_APPLICATION_DETAILS_RATE")} />
             </Link>
           </div>
@@ -126,43 +123,47 @@ export const ApplicationTimeline = (props) => {
   if (isLoading) {
     return <Loader />;
   }
-  const toggleTimeline=()=>{
-    setShowAllTimeline((prev)=>!prev);
-  }
+  const toggleTimeline = () => {
+    setShowAllTimeline((prev) => !prev);
+  };
 
-//   let deepCopy = _.cloneDeep( data )
-// let index1 =0
-// deepCopy?.timeline.map((check,index) => {
-//   if (check.status == "ASSING_DSO" && index1 ==0)
-//   {
-//       let obj= check
-//       obj.status = "PENDING_PAYYY"
-//       index1 +=1
-//       data.timeline[index].status ="ASSING_DSO_PAY"
-//       data.timeline.splice(index, 0, obj);
-//   }
-// })
+  //   let deepCopy = _.cloneDeep( data )
+  // let index1 =0
+  // deepCopy?.timeline.map((check,index) => {
+  //   if (check.status == "ASSING_DSO" && index1 ==0)
+  //   {
+  //       let obj= check
+  //       obj.status = "PENDING_PAYYY"
+  //       index1 +=1
+  //       data.timeline[index].status ="ASSING_DSO_PAY"
+  //       data.timeline.splice(index, 0, obj);
+  //   }
+  // })
   return (
     <React.Fragment>
       {!isLoading && (
         <Fragment>
           {data?.timeline?.length > 0 && (
-            <CardSectionHeader className="fsm-application-timeline-header">
+            <CardSectionHeader style={{ marginBottom: "16px", marginTop: "32px" }}>
               {t("CS_APPLICATION_DETAILS_APPLICATION_TIMELINE")}
             </CardSectionHeader>
           )}
           {data?.timeline && data?.timeline?.length === 1 ? (
-            <CheckPoint isCompleted={true} label={t("CS_COMMON_FSM_" + `${data?.timeline[0]?.performedAction === "UPDATE" ? "UPDATE_" : ""}` + data?.timeline[0]?.status)} customChild={getTimelineCaptions(data?.timeline[0])} />            
+            <CheckPoint
+              isCompleted={true}
+              label={t("CS_COMMON_FSM_" + `${data?.timeline[0]?.performedAction === "UPDATE" ? "UPDATE_" : ""}` + data?.timeline[0]?.status)}
+              customChild={getTimelineCaptions(data?.timeline[0])}
+            />
           ) : (
             <ConnectingCheckPoints>
               {data?.timeline &&
-                data?.timeline.slice(0,showAllTimeline? data.timeline.length:2).map((checkpoint, index, arr) => {
+                data?.timeline.slice(0, showAllTimeline ? data.timeline.length : 2).map((checkpoint, index, arr) => {
                   return (
                     <React.Fragment key={index}>
                       <CheckPoint
                         keyValue={index}
                         isCompleted={index === 0}
-                        label={t("CS_COMMON_" +  `${checkpoint?.performedAction === "UPDATE" ? "UPDATE_" : ""}` + checkpoint.status)}
+                        label={t("CS_COMMON_" + `${checkpoint?.performedAction === "UPDATE" ? "UPDATE_" : ""}` + checkpoint.status)}
                         customChild={getTimelineCaptions(checkpoint)}
                       />
                     </React.Fragment>
@@ -171,8 +172,7 @@ export const ApplicationTimeline = (props) => {
             </ConnectingCheckPoints>
           )}
           {data?.timeline?.length > 2 && (
-            <LinkButton label={showAllTimeline? t("COLLAPSE") : t("VIEW_TIMELINE")} onClick={toggleTimeline}>
-            </LinkButton>
+            <LinkButton label={showAllTimeline ? t("COLLAPSE") : t("VIEW_TIMELINE")} onClick={toggleTimeline}></LinkButton>
           )}
         </Fragment>
       )}

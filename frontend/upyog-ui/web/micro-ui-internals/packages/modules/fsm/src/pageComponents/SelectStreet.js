@@ -81,21 +81,20 @@ const SelectStreet = ({ t, config, onSelect, userType, formData, formState, setE
   };
 
   useEffect(() => {
-    if(window.location.href.includes("employee/tl/") && formData?.cpt?.details)
-    {
+    if (window.location.href.includes("employee/tl/") && formData?.cpt?.details) {
       setValue("doorNo", formData?.cpt?.details?.address?.doorNo);
       setValue("street", formData?.cpt?.details?.address?.street);
     }
-  },[formData])
-  
+  }, [formData]);
+
   useEffect(() => {
     trigger();
   }, []);
 
-  useEffect(()=>{
-    if(formData?.address?.doorNo) setDoorNo(formData?.address?.doorNo)
-    if(formData?.address?.street) setStreet(formData?.address?.street)
-  },[formData?.address])
+  useEffect(() => {
+    if (formData?.address?.doorNo) setDoorNo(formData?.address?.doorNo);
+    if (formData?.address?.street) setStreet(formData?.address?.street);
+  }, [formData?.address]);
 
   useEffect(() => {
     if (formData?.address?.doorNo) setDoorNo(formData?.address?.doorNo);
@@ -135,7 +134,7 @@ const SelectStreet = ({ t, config, onSelect, userType, formData, formState, setE
               ? formData?.address?.[input.name]
                 ? formData?.address?.[input.name]
                 : ""
-              : formData?.cpt?.details?.address?.[input.name]
+              : formData?.cpt?.details?.address?.[input.name],
           );
         }
       });
@@ -162,29 +161,29 @@ const SelectStreet = ({ t, config, onSelect, userType, formData, formState, setE
               defaultValue={formData?.cpt?.details?.address?.[input?.name] || formData?.address?.[input.name]}
               name={input.name}
               rules={{ validate: convertValidationToRules(input) }}
-              render={({ field }) => (
-                <div className="fsm-fsmselect-street-flex-row">
+              render={(_props) => (
+                <div style={{ display: "flex", alignItems: "baseline", marginRight: "unset" }}>
                   <TextInput
                     id={input.name}
                     key={input.name}
-                    value={field.value}
+                    value={_props.value}
                     onChange={(e) => {
                       setFocusIndex({ index });
-                      field.onChange(e.target.value);
+                      _props.onChange(e.target.value);
                     }}
-                    onBlur={field.onBlur}
+                    onBlur={_props.onBlur}
                     // disable={isRenewal}
                     disable={formData?.cpt?.details?.address?.[input.name] ? true : false}
                     autoFocus={focusIndex?.index == index}
                     {...input?.validation}
                   />
-                  <div className="fsm-fsmselect-street-spacing">
+                  <div style={{ marginRight: "-50px", marginLeft: "10px" }}>
                     <WrapUnMaskComponent
                       unmaskField={(e) => {
-                        field.onChange(e);
+                        _props.onChange(e);
                       }}
                       iseyevisible={
-                        (field.value ? field.value?.includes("*") : formData?.cpt?.details?.address?.[input.name]?.includes("*")) ? true : false
+                        (_props.value ? _props.value?.includes("*") : formData?.cpt?.details?.address?.[input.name]?.includes("*")) ? true : false
                       }
                       privacy={{
                         uuid: formData?.cpt?.details?.owners?.[0]?.uuid,

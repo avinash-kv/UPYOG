@@ -39,10 +39,10 @@ export const ViewImages = (props) => {
 
   return (
     <React.Fragment>
-      <div className="fsm-view-images-flex-container">
+      <div style={{ display: 'flex', flexWrap: 'wrap' }}>
         {uploadedImagesThumbs?.map((thumbnail, index) => {
           return (
-            <div key={index} className="fsm-view-images-bottom-spacing">
+            <div key={index} style={{ minWidth: '160px', marginRight: '8px', marginBottom: '8px', maxWidth: '200px' }}>
               <img src={thumbnail.image} alt="uploaded thumbnail"  onClick={() => props.onClick(thumbnail.fullImage, index)} />
             </div>
           );

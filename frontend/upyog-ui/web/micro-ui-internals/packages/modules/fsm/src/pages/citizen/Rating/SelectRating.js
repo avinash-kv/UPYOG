@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { CardLabelError, Loader, RatingCard } from "@nudmcdgnpm/digit-ui-react-components";
-import { useParams,  } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 const SelectRating = ({ parentRoute }) => {
   const { t } = useTranslation();
   const tenantId = Digit.ULBService.getCurrentTenantId();
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
   let { id: applicationNos } = useParams();
   const { isError, error, data: application } = Digit.Hooks.fsm.useSearch(tenantId, { applicationNos });
   const { isLoading, data: checklistData } = Digit.Hooks.fsm.useMDMS(tenantId, "FSM", "Checklist");
@@ -25,10 +25,10 @@ const SelectRating = ({ parentRoute }) => {
   }, []);
 
   function handleSubmit(data) {
-    const { rating, comments, SAFETY_GEARS_USED } = data;
-    if (rating === 0 || SAFETY_GEARS_USED.length === 0) {
+    const { rating, comments, SAFETY_GEARS_USED } = data || {};
+    if (rating === 0 || !SAFETY_GEARS_USED || SAFETY_GEARS_USED?.length === 0) {
       rating === 0 ? setRatingError(true) : setRatingError(false);
-      SAFETY_GEARS_USED.length === 0 ? setCheckError(true) : setCheckError(false);
+      !SAFETY_GEARS_USED || SAFETY_GEARS_USED?.length === 0 ? setCheckError(true) : setCheckError(false);
       return;
     }
     const allAnswers = { ...data, ...answers };
@@ -46,12 +46,10 @@ const SelectRating = ({ parentRoute }) => {
     };
 
     navigate(`${parentRoute}/response`, {
-      state: {
-        applicationData: application,
-        key: "update",
-        action: "RATE",
-        actionData: { rating, comments },
-      },
+      applicationData: application,
+      key: "update",
+      action: "RATE",
+      actionData: { rating, comments },
     });
   }
 
@@ -112,7 +110,7 @@ const SelectRating = ({ parentRoute }) => {
     }
   };
 
-  const inputs = checklistData?.FSM?.CheckList.map((item) => ({
+  const inputs = (checklistData?.FSM?.CheckList || []).map((item) => ({
     type: getType(item.type),
     checkLabels: getOption(item.type, item.options),
     onSelect: item.type === "SINGLE_SELECT" || item.type === "DROP_DOWN" ? handleSelect(item.type, item.code) : null,
@@ -146,7 +144,7 @@ const SelectRating = ({ parentRoute }) => {
   };
   return (
     <div className="fsm-citizen-rating-wrapper">
-      <RatingCard config={config} t={t} onSelect={handleSubmit} />{" "}
+      <RatingCard config={config} t={t} onSelect={handleSubmit} />
     </div>
   );
 };

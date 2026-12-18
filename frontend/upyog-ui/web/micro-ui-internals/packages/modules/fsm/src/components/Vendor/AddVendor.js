@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormComposer, Toast, Header } from "@nudmcdgnpm/digit-ui-react-components";
-
+import { FormComposer, Toast } from "@nudmcdgnpm/digit-ui-react-components";
+import { useNavigate } from "react-router-dom";
 import VendorConfig from "../../configs/VendorConfig";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -9,21 +9,20 @@ const AddVendor = ({ parentUrl, heading }) => {
   const tenantId = Digit.ULBService.getCurrentTenantId();
   const stateId = Digit.ULBService.getStateId();
   const [showToast, setShowToast] = useState(null);
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [mutationHappened, setMutationHappened, clear] = Digit.Hooks.useSessionStorage("FSM_MUTATION_HAPPENED", false);
-  const [errorInfo, setErrorInfo, clearError] = Digit.Hooks.useSessionStorage("FSM_ERROR_DATA", false);
-  const [successData, setsuccessData, clearSuccessData] = Digit.Hooks.useSessionStorage("FSM_MUTATION_SUCCESS_DATA", false);
+  const [, setMutationHappened] = Digit.Hooks.useSessionStorage("FSM_MUTATION_HAPPENED", false);
+  const [, , clearError] = Digit.Hooks.useSessionStorage("FSM_ERROR_DATA", false);
+  const [, , clearSuccessData] = Digit.Hooks.useSessionStorage("FSM_MUTATION_SUCCESS_DATA", false);
 
-  const { isLoading: isLoading, isError: vendorCreateError, data: updateResponse, error: updateError, mutate } = Digit.Hooks.fsm.useVendorCreate(
-    tenantId
-  );
+  const { mutate } = Digit.Hooks.fsm.useVendorCreate(tenantId);
 
   useEffect(() => {
     setMutationHappened(false);
     clearSuccessData();
     clearError();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const { t } = useTranslation();
@@ -97,6 +96,7 @@ const AddVendor = ({ parentUrl, heading }) => {
             label: "Locality",
             area: localityArea || "",
           },
+          ward: data?.address?.ward || "",
           geoLocation: {
             latitude: data?.address?.latitude || 0,
             longitude: data?.address?.longitude || 0,
@@ -129,10 +129,10 @@ const AddVendor = ({ parentUrl, heading }) => {
       onSuccess: (data, variables) => {
         setShowToast({ key: "success", action: "ADD_VENDOR" });
         setTimeout(closeToast, 5000);
-        queryClient.invalidateQueries("DSO_SEARCH");
+        queryClient.invalidateQueries({ queryKey: ["DSO_SEARCH"] });
         setTimeout(() => {
           closeToast();
-          navigate(`/upyog-ui/employee/fsm/registry?selectedTabs=VENDOR`);
+          navigate(`/digit-ui/employee/fsm/registry?selectedTabs=VENDOR`);
         }, 5000);
       },
     });
@@ -141,9 +141,9 @@ const AddVendor = ({ parentUrl, heading }) => {
 
   return (
     <React.Fragment>
-      <div>
+      {/* <div>
         <Header>{t("ES_FSM_REGISTRY_TITLE_NEW_VENDOR")}</Header>
-      </div>
+      </div> */}
       <div style={!isMobile ? { marginLeft: "-15px" } : {}}>
         <FormComposer
           isDisabled={!canSubmit}
