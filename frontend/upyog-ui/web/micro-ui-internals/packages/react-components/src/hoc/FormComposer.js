@@ -104,6 +104,8 @@ export const FormComposer = (props) => {
       case "number":
       case "password":
       case "time":
+      {
+        const registration = register(populators?.name || "", populators?.validation);
         return (
           <div className="field-container">
             {populators?.componentInFront ? (
@@ -112,7 +114,8 @@ export const FormComposer = (props) => {
             <TextInput
               className="field"
               {...populators}
-              inputRef={register(populators.validation)}
+              {...registration}
+              inputRef={registration.ref}
               isRequired={isMandatory}
               type={type}
               disable={disable}
@@ -120,10 +123,21 @@ export const FormComposer = (props) => {
             />
           </div>
         );
+      }
       case "textarea":
+      {
+        const registration = register(populators?.name || "", populators?.validation);
         return (
-          <TextArea className="field" name={populators?.name || ""} {...populators} inputRef={register(populators.validation)} disable={disable} />
+          <TextArea
+            className="field"
+            name={populators?.name || ""}
+            {...populators}
+            {...registration}
+            inputRef={registration.ref}
+            disable={disable}
+          />
         );
+      }
       case "mobileNumber":
         return (
           <Controller

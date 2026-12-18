@@ -1,34 +1,39 @@
-import { Loader } from "@nudmcdgnpm/digit-ui-react-components";
-import React from "react";
+import { Loader, LayoutWrapper } from "@nudmcdgnpm/digit-ui-react-components";
+import React, { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useMatch, useNavigate } from "react-router-dom";
+// import { newConfig } from "../../../config/Create/config";
 import CreatePropertyForm from "../../pageComponents/createForm";
+import PropertyPreview from "../../pageComponents/PropertyPreview";
 import PTAcknowledgement from "../../pageComponents/PTAcknowledgement";
 
 const CreateProperty = ({ parentRoute, onSelect }) => {
   const queryClient = useQueryClient();
+  const match = useMatch(`${parentRoute}/*`);
   const { t } = useTranslation();
+  const { pathname } = useLocation();
   const location = useLocation();
-  const navigate = Digit.Hooks.useCustomNavigate();
+  const navigate = useNavigate();
+
   const stateId = Digit.ULBService.getStateId();
 
-  const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage(
-    "PT_CREATE_PROPERTY",
-    {}
-  );
-  let { data: commonFields, isLoading } = Digit.Hooks.pt.useMDMS(
-    stateId,
-    "PropertyTax",
-    "CommonFieldsConfig"
-  );
+  let config = [];
+
+  const [params, setParams, clearParams] = Digit.Hooks.useSessionStorage("PT_CREATE_PROPERTY", {});
+
+  let { data: commonFields, isLoading } = Digit.Hooks.pt.useMDMS(stateId, "PropertyTax", "CommonFieldsConfig");
 
   const search = location.search;
-  const redirectUrl = new URLSearchParams(search).get("redirectUrl");
 
-  const createProperty = async () => {
-    // navigate to save-property so mutation runs
-    navigate("save-property", { state: { data: params } });
+  const redirectUrl = new URLSearchParams(search).get("redirectToUrl") || new URLSearchParams(search).get("redirectUrl");
+
+  const basePath = match?.pathnameBase || parentRoute;
+
+  const createProperty = async (key, data) => {
+    navigate(`${basePath}/save-property${search}`, {
+      state: { property: data?.property },
+    });
   };
 
   const onSuccess = () => {
@@ -43,26 +48,29 @@ const CreateProperty = ({ parentRoute, onSelect }) => {
   return (
     <Routes>
       <Route
-        path=""
+        index
         element={
-          <CreatePropertyForm
-            onSubmit={createProperty}
-            value={params}
-            userType="citizen"
-          />
+          <LayoutWrapper layoutClass="action">
+            <CreatePropertyForm onSelect={createProperty} value={params} userType={"citizen"} redirectUrl={redirectUrl} />
+          </LayoutWrapper>
         }
       />
+
+      <Route
+        path="preview"
+        element={
+          <LayoutWrapper layoutClass="action">
+            <PropertyPreview onSelect={createProperty} redirectUrl={redirectUrl} userType={"citizen"} onSuccess={onSuccess} />
+          </LayoutWrapper>
+        }
+      />
+
       <Route
         path="save-property"
-        element={
-          <PTAcknowledgement
-            data={params}
-            onSuccess={onSuccess}
-            redirectUrl={redirectUrl}
-            userType="citizen"
-          />
-        }
+        element={<PTAcknowledgement data={params} onSuccess={onSuccess} redirectUrl={redirectUrl} userType={"citizen"} />}
       />
+
+      <Route path="*" element={<Navigate to={basePath} replace />} />
     </Routes>
   );
 };

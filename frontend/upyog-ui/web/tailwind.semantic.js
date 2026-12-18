@@ -146,7 +146,7 @@ module.exports = {
           "text-color-primary": "#0B0C0C",
           "text-color-secondary": "#505A5F",
           "text-color-disabled": "#B1B4B6",
-          background: "#EEEEEE",
+          background: "#F4F7FB",
           paper: "#FFFFFF",
           "paper-secondary": "#FAFAFA",
           divider: "#D6D5D4",

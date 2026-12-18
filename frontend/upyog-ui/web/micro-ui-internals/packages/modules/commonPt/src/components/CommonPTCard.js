@@ -12,11 +12,17 @@ const CommonPTCard = () => {
   const propsForModuleCard = {
     Icon: <PropertyHouse />,
     moduleName: t("ACTION_TEST_COMMON_PROPERTY_TAX"),
+    kpis: [
+      {
+        label: t("PT_TOTAL_APPLICATIONS"),
+        value: 0,
+      },
+    ],
     links: [
       {
-        label: t("PT_SEARCH_AND_PAY"),
-        link: `/upyog-ui/employee/commonpt/search`,
-      }
+        label: t("PT_SEARCH"),
+        link: `/digit-ui/employee/commonpt/search`,
+      },
     ],
   };
 
@@ -24,7 +30,7 @@ const CommonPTCard = () => {
   if (PT_CEMP && !propsForModuleCard.links?.[1]) {
     propsForModuleCard.links.push({
       label: t("PT_CREATE_PROPERTY"),
-      link: `/upyog-ui/employee/commonpt/new-application`,
+      link: `/digit-ui/employee/commonpt/new-application`,
     });
   }
 

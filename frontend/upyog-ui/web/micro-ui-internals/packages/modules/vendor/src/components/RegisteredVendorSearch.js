@@ -140,19 +140,21 @@ const RegisteredVendorSearch = ({
             defaultValue={null}
           />
         );
-      default:
+      default: {
+        const registration = register(input.name, {
+          validate: searchValidation,
+        });
         return (
           <TextInput
             {...input}
-            inputRef={register}
-            {...register(input.name, {
-              validate: searchValidation,
-            })}
+            {...registration}
+            inputRef={registration.ref}
             watch={watch}
             shouldUpdate={true}
             placeholder={input.label}
           />
         );
+      }
     }
   };
   const userInfo = Digit.SessionStorage.get("User");
@@ -256,7 +258,7 @@ const RegisteredVendorSearch = ({
             </div>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmitInput)}>
+          <form style={{width:"100%"}} onSubmit={handleSubmit(onSubmitInput)}>
             <div className={FSTP ? "for-pt for-search flex-box" : "flex-box"} style={{ gap: "16px" }}>
               {searchFields?.map((input, index) => (
                 <span key={index} className={index === 0 ? "finance-mainlayout-col1 complaint-input" : "finance-mainlayout-col1 mobile-input"}>

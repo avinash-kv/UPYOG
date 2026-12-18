@@ -94,18 +94,20 @@ const SearchApplication = ({ onSearch, type, onClose, isFstpOperator, searchFiel
             defaultValue={null}
           />
         );
-      default:
+      default: {
+        const registration = register(input.name, {
+          validate: searchValidation,
+        });
         return (
           <TextInput
             {...input}
-            inputRef={register}
-            {...register(input.name, {
-              validate: searchValidation,
-            })}
+            {...registration}
+            inputRef={registration.ref}
             watch={watch}
             shouldUpdate={true}
           />
         );
+      }
     }
   };
   const checkInboxLocation =

@@ -50,7 +50,7 @@ const VendorDetails = () => {
 
   const { data: vendorAdditionalData, isLoading: isVendorAdditionalLoading } = Digit.Hooks.vendor.useEmpvendorCommonSearch(
     { tenantId, filters: { vendorId: dsoId } },
-    { enabled: !!dsoId }
+    { enabled: !!dsoId },
   );
 
   let parsedAdditionalDetails = dsoData?.[0]?.dsoDetails?.additionalDetails;
@@ -184,7 +184,7 @@ const VendorDetails = () => {
         setShowToast({ key: "error", action: error });
       },
       onSuccess: () => {
-        queryClient.invalidateQueries({queryKey: ["DSO_SEARCH"]});
+        queryClient.invalidateQueries({ queryKey: ["DSO_SEARCH"] });
         refetchDso();
         refetchVehicle();
         refetchDriver();
@@ -264,7 +264,7 @@ const VendorDetails = () => {
       },
       onSuccess: (data, variables) => {
         setShowToast({ key: "success", action: type === "ES_FSM_REGISTRY_DETAILS_TYPE_DRIVER" ? "DELETE_DRIVER" : "DELETE_VEHICLE" });
-        queryClient.invalidateQueries({queryKey: ["DSO_SEARCH"]});
+        queryClient.invalidateQueries({ queryKey: ["DSO_SEARCH"] });
         refetchDso();
         refetchVehicle();
         refetchDriver();
@@ -338,7 +338,7 @@ const VendorDetails = () => {
         accessor: "owner.gender",
       },
     ],
-    [supervisorData]
+    [supervisorData],
   );
 
   const surveyorColumns = React.useMemo(
@@ -372,7 +372,7 @@ const VendorDetails = () => {
         accessor: "status",
       },
     ],
-    [surveyorData]
+    [surveyorData],
   );
 
   if (isLoading) {
@@ -455,9 +455,7 @@ const VendorDetails = () => {
                                 <div
                                   className="add-details-link hover-button"
                                   onClick={() =>
-                                    navigate(
-                                      `/digit-ui/${userType}/vendor/registry/additionaldetails/modify-details?vendorId=${dsoId || vendorId}`
-                                    )
+                                    navigate(`/digit-ui/${userType}/vendor/registry/additionaldetails/modify-details?vendorId=${dsoId || vendorId}`)
                                   }
                                 >
                                   {t("Edit Details")}
@@ -467,9 +465,7 @@ const VendorDetails = () => {
                               userType !== "CITIZEN" && (
                                 <div
                                   onClick={() =>
-                                    navigate(
-                                      `/digit-ui/${userType}/vendor/registry/additionaldetails/modify-details?vendorId=${dsoId || vendorId}`
-                                    )
+                                    navigate(`/digit-ui/${userType}/vendor/registry/additionaldetails/modify-details?vendorId=${dsoId || vendorId}`)
                                   }
                                   className="add-details-link hover-button"
                                 >
@@ -593,8 +589,8 @@ const VendorDetails = () => {
                     selectedAction === "DELETE"
                       ? "ES_FSM_REGISTRY_DELETE_POPUP_HEADER"
                       : selectedAction === "ADD_VEHICLE"
-                      ? "ES_FSM_REGISTRY_ADD_VEHICLE_POPUP_HEADER"
-                      : "ES_FSM_REGISTRY_ADD_DRIVER_POPUP_HEADER"
+                        ? "ES_FSM_REGISTRY_ADD_VEHICLE_POPUP_HEADER"
+                        : "ES_FSM_REGISTRY_ADD_DRIVER_POPUP_HEADER",
                   )}
                 </h1>
               }
