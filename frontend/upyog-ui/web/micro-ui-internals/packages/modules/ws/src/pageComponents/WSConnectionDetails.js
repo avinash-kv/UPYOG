@@ -451,7 +451,6 @@ const WSConnectionDetails = ({ config, onSelect, userType, formData, setError, f
     applicantTypeList,
     temporaryTypeList,
     institutionTypeList,
-    formData,
     userType,
   };
 

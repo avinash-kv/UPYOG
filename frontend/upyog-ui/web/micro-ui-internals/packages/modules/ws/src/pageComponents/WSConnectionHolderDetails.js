@@ -208,7 +208,6 @@ const WSConnectionHolderDetails = ({ config, onSelect, userType, formData, setEr
     setConnectionHolderDetails,
     setIsErrors,
     isErrors,
-    connectionHolderDetails,
     filters,
     menu,
 

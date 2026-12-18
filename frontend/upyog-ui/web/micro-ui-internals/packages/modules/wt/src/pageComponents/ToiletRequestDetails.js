@@ -159,11 +159,10 @@ const ToiletRequestDetails = ({ t, config, onSelect, userType, formData }) => {
             isMandatory={false}
             optionKey="i18nKey"
             name="mobileToilet"
-            style={inputStyles}
             placeholder="Special Request"
             value={specialRequest}
             onChange={SetSpecialRequest}
-            style={{ width: user.type === "EMPLOYEE" ? "51.6%" : null }}
+            style={{ ...inputStyles, width: user.type === "EMPLOYEE" ? "51.6%" : null }}
           />
         </div>
       </FormStep>

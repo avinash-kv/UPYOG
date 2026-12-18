@@ -19,12 +19,7 @@ function DocumentsPreview({ documents, svgStyles = {}, isSendBackFlow = false, i
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-start" }}>
               {document?.values && document?.values.length > 0
                 ? document?.values?.map((value, index) => (
-                    <a
-                      target="_"
-                      href={value?.url}
-                      style={{ minWidth: "80px", marginRight: "10px", maxWidth: "100px", height: "auto", minWidth: "100px" }}
-                      key={index}
-                    >
+                    <a target="_" href={value?.url} style={{ minWidth: "80px", marginRight: "10px", maxWidth: "100px", height: "auto" }} key={index}>
                       <div style={{ display: "flex", justifyContent: "center" }}>
                         <PDFSvg />
                       </div>
@@ -84,7 +79,6 @@ function DocumentsPreview({ documents, svgStyles = {}, isSendBackFlow = false, i
                             color: "#505A5F",
                             fontWeight: "400",
                             textAlign: "center",
-                            color: "#505A5F",
                           }}
                         >{`${t(value?.title)}`}</p>
                       </div>

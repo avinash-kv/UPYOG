@@ -742,7 +742,6 @@ const WSApplicationDetails = () => {
       // dowloadOptions = [applicationDownloadObject];
       break;
     case "PENDING_APPROVAL_FOR_CONNECTION":
-    case "PENDING_FOR_PAYMENT":
     case "PENDING_FOR_INFRA_PAYMENT_ZRO":
     case "PENDING_FOR_INFRA_PAYMENT_EE":
       downloadOptions = downloadOptions.concat(applicationDownloadObject, wsEstimateDownloadObject);
@@ -2323,8 +2322,7 @@ const WSApplicationDetails = () => {
                                 <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.totalAmount)}</td>
                                 <td style={{ padding: "12px 8px" }}>{checkForNA(dueItem?.remarks)}</td>
                                 <td style={{ padding: "12px 8px" }}>
-                                  {Number(dueItem?.dueAmount) > 0 || Number(dueItem?.totalAmount) > 0 ? //   <Link // <span className="link">
-                                  //     to={{
+                                  {Number(dueItem?.dueAmount) > 0 || Number(dueItem?.totalAmount) > 0 ? //     to={{ //   <Link // <span className="link">
                                   //       pathname: `/digit-ui/citizen/payment/collect/${
                                   //         applicationData?.serviceType === "WATER" || applicationData?.applicationType?.includes("WATER") ? "WS" : "SW"
                                   //       }/${dueItem?.kno?.replaceAll("/", "+")}`,
@@ -2819,13 +2817,19 @@ const WSApplicationDetails = () => {
                         paymentDetails?.data?.Bill?.[0]?.businessService ||
                         (applicationNobyData?.includes("SW") ? "SW.ONE_TIME_FEE" : "WS.ONE_TIME_FEE");
                       const cCode = paymentDetails?.data?.Bill?.[0]?.consumerCode || applicationNobyData;
-                      navigate({ pathname: `/digit-ui/citizen/payment/collect/${bService}/${stringReplaceAll(cCode, "/", "+")}`, search: `?workflow=WNS&tenantId=${
-                          data?.WaterConnection?.[0]?.tenantId || data?.SewerageConnections?.[0]?.tenantId
-                        }&ConsumerName=${
-                          data?.WaterConnection?.[0]?.connectionHolders?.map((owner) => owner.name).join(",") ||
-                          data?.SewerageConnections?.[0]?.connectionHolders?.map((owner) => owner.name).join(",") ||
-                          PTData?.Properties?.[0]?.owners?.map((owner) => owner.name).join(",")
-                        }&isDisoconnectFlow=${applicationNobyData?.includes("DC") ? true : false}&consumerCode=${cCode}` }, { state: { fromApplicationDetails: true } });
+                      navigate(
+                        {
+                          pathname: `/digit-ui/citizen/payment/collect/${bService}/${stringReplaceAll(cCode, "/", "+")}`,
+                          search: `?workflow=WNS&tenantId=${
+                            data?.WaterConnection?.[0]?.tenantId || data?.SewerageConnections?.[0]?.tenantId
+                          }&ConsumerName=${
+                            data?.WaterConnection?.[0]?.connectionHolders?.map((owner) => owner.name).join(",") ||
+                            data?.SewerageConnections?.[0]?.connectionHolders?.map((owner) => owner.name).join(",") ||
+                            PTData?.Properties?.[0]?.owners?.map((owner) => owner.name).join(",")
+                          }&isDisoconnectFlow=${applicationNobyData?.includes("DC") ? true : false}&consumerCode=${cCode}`,
+                        },
+                        { state: { fromApplicationDetails: true } },
+                      );
                     }}
                   />
                 </div>
@@ -3077,10 +3081,18 @@ const WSApplicationDetails = () => {
                             onClick={() => {
                               if (isMeterDisabled) return;
                               const currentAction = isPendingMeter ? "ENTER_METER_DETAILS" : "ACTIVATE_CONNECTION";
-                              navigate({ pathname: `/digit-ui/citizen/ws/activate-connection`, search: `?applicationNumber=${data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo}&service=${data?.WaterConnection?.[0] ? "WATER" : "SEWERAGE"}&action=${currentAction}` }, { state: {
-                                  applicationData: data?.WaterConnection?.[0] || data?.SewerageConnections?.[0],
-                                  action: currentAction,
-                                } });
+                              navigate(
+                                {
+                                  pathname: `/digit-ui/citizen/ws/activate-connection`,
+                                  search: `?applicationNumber=${data?.WaterConnection?.[0]?.applicationNo || data?.SewerageConnections?.[0]?.applicationNo}&service=${data?.WaterConnection?.[0] ? "WATER" : "SEWERAGE"}&action=${currentAction}`,
+                                },
+                                {
+                                  state: {
+                                    applicationData: data?.WaterConnection?.[0] || data?.SewerageConnections?.[0],
+                                    action: currentAction,
+                                  },
+                                },
+                              );
                             }}
                           >
                             {isPendingMeter ? t("CS_PENDING_FOR_METER_INSTALLATION") : t("WS_ACTIVATE_CONNECTION")}
