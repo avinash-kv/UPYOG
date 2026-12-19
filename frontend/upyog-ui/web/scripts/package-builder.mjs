@@ -52,13 +52,13 @@ function resolveWorkspaces(workspaces) {
 /**
  * Returns true if a package matches any of the short names provided as CLI args.
  * Matches against the end of the package name or the end of the folder path.
- * Example: "ads" matches "@djb25/upyog-ui-module-ads" and path ending in "/ads"
+ * Example: "ads" matches "@djb25/digit-ui-module-ads" and path ending in "/ads"
  */
 function matchesFilter(pkg, path) {
   if (filterNames.length === 0) return true; // no filter = build all
 
   return filterNames.some((name) => {
-    // Match by short name: "ads" matches "@djb25/upyog-ui-module-ads" or path ending in /ads
+    // Match by short name: "ads" matches "@djb25/digit-ui-module-ads" or path ending in /ads
     const lowerName = name.toLowerCase();
     return (
       pkg.name.toLowerCase().endsWith(`-${lowerName}`) ||

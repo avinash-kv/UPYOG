@@ -16,7 +16,7 @@ import { Controller, useForm } from "react-hook-form";
 import exifr from "exifr";
 import { assetStyles } from "../utils/assetStyles";
 import { validateMandatoryFields } from "../utils";
-import { MarkOnMap } from "@djb25/upyog-ui-module-gis";
+import { MarkOnMap } from "@nudmcdgnpm/upyog-ui-module-gis";
 
 const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
   const { control } = useForm({
@@ -79,7 +79,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
           assetParentCategory: formData?.asset?.assettype?.code,
           geometry: formData?.assetDetails?.geometry || null,
           area: formData?.assetDetails?.area || null,
-        },
+        }
   );
 
   const cities = allCities?.filter((city) => city.code === tenantId);
@@ -90,7 +90,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
     {
       enabled: !!tenantId,
     },
-    t,
+    t
   );
 
   useEffect(() => {
@@ -442,7 +442,7 @@ const AssetAllDetails = ({ t, config, onSelect, userType, formData }) => {
         (error) => {
           console.error("Error getting location:", error);
           alert("Unable to retrieve your location. Please check your browser settings.");
-        },
+        }
       );
     } else {
       alert("Geolocation is not supported by your browser.");
@@ -1721,8 +1721,8 @@ function DocumentUploadField({ t, document: doc, setDocuments, setError, documen
     filteredDocument
       ? { ...filteredDocument, active: doc?.active === true, code: filteredDocument?.documentType }
       : doc?.dropdownData?.length === 1
-        ? doc?.dropdownData[0]
-        : {},
+      ? doc?.dropdownData[0]
+      : {}
   );
 
   const [file, setFile] = useState(null);

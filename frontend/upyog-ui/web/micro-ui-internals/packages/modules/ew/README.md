@@ -1,4 +1,4 @@
-# upyog-ui-module-ew
+# digit-ui-module-ew
 
 ## E-Waste Module
 
@@ -13,7 +13,7 @@ The E-Waste module is a part of the UPYOG platform designed to manage and stream
 ## Installation
 
 ```bash
-npm install --save @djb25/upyog-ui-module-ew
+npm install --save @djb25/digit-ui-module-ew
 ```
 
 ## Usage
@@ -25,7 +25,7 @@ frontend/micro-ui/web/package.json
 ```
 
 ```json
-"@djb25/upyog-ui-module-ew": "^1.2.6",
+"@djb25/digit-ui-module-ew": "^1.2.6",
 ```
 
 then navigate to App.js
@@ -42,7 +42,7 @@ and index.js
 
 ```jsx
 /** add this import **/
-import { EWModule, EWLinks, EWComponents } from "@djb25/upyog-ui-module-ew";
+import { EWModule, EWLinks, EWComponents } from "@djb25/digit-ui-module-ew";
 
 /** inside enabledModules add this new module key **/
 const enabledModules = ["EW"];

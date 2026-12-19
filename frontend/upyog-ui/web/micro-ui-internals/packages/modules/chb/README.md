@@ -1,4 +1,4 @@
-# Upyog-ui-module-chb
+# digit-ui-module-chb
 
 ## Install
 

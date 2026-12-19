@@ -1,4 +1,4 @@
-# upyog-ui-module-engagement
+# digit-ui-module-engagement
 
 This module handles citizen engagement features in the upyog-UI project — including surveys, events, notifications, and charts.
 

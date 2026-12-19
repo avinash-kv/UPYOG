@@ -28,7 +28,7 @@ This pipeline was built to solve that — a single centralized system that any d
 
 ### The Core Problem It Solves
 
-Vite in workspace mode resolves `@djb25/upyog-ui-module-ads` via the `"source": "src/Module.js"` field in the module's `package.json` — pointing directly to source code. This is what makes `yarn start` and `yarn build` fast.
+Vite in workspace mode resolves `@djb25/digit-ui-module-ads` via the `"source": "src/Module.js"` field in the module's `package.json` — pointing directly to source code. This is what makes `yarn start` and `yarn build` fast.
 
 But NPM consumers downloading the published package need compiled JavaScript in `dist/`. If `main` pointed to `dist/index.js` in the real `package.json`, local Vite resolution would break.
 
@@ -93,7 +93,7 @@ When you make changes to a module and want to publish it:
 yarn packages:release ads
 
 # 5. Verify it's live on NPM
-npm view @djb25/upyog-ui-module-ads version
+npm view @djb25/digit-ui-module-ads version
 
 # 6. Remove the module from root workspaces[] in package.json
 

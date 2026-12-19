@@ -1,9 +1,8 @@
 {
-  "name": "@djb25/upyog-css",
+  "name": "@djb25/digit-ui-css",
   "version": "1.0.118",
   "license": "MIT",
-  "author": "Shivank",
-  "private": false,
+  "author": "Avinash",
   "source": "src/index.scss",
   "engines": {
     "node": ">=22"

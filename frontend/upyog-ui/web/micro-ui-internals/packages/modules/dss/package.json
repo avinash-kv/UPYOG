@@ -12,8 +12,8 @@
     "react-router-dom": "^6.23.0"
   },
   "dependencies": {
-    "@djb25/digit-ui-react-components": "4.0.5",
     "@djb25/digit-ui-module-reports": "1.0.0",
+    "@djb25/digit-ui-react-components": "1.0.0",
     "date-fns": "2.28.0",
     "lodash": "4.17.21",
     "prop-types": "^15.8.1",
