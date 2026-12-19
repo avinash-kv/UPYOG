@@ -13,7 +13,7 @@
     "react-router-dom": "^6.23.0"
   },
   "dependencies": {
-    "@djb25/digit-ui-react-components": "1.0.0",
+    "@djb25/digit-ui-react-components": "1.0.2",
     "react-hook-form": "^7.51.0"
   }
 }
