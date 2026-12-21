@@ -48,10 +48,8 @@ var globalConfigs = (function () {
   var portalUrl = "https://dev-djberp.nitcon.in";
   var contextPath = "digit-ui";
   var centralInstanceEnabled = false;
-  var footerBWLogoURL =
-    "https://s3.ap-south-1.amazonaws.com/egov-uat-assets/digit-footer-bw.png";
-  var footerLogoURL =
-    "https://s3.ap-south-1.amazonaws.com/egov-uat-assets/digit-footer.png";
+  var footerBWLogoURL = "https://s3.ap-south-1.amazonaws.com/egov-uat-assets/digit-footer-bw.png";
+  var footerLogoURL = "https://s3.ap-south-1.amazonaws.com/egov-uat-assets/digit-footer.png";
   var digitHomeURL = "https://www.digit.org/";
   var assetS3Bucket = "pg-egov-assets";
   var mdmsContext = "mdms-v2";
