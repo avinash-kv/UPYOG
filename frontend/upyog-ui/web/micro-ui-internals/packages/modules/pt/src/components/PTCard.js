@@ -21,7 +21,7 @@ const PTCard = () => {
 
   useEffect(() => {
     if (!isFetching && isSuccess) setTotal(data);
-  }, [isFetching]);
+  }, [isFetching, isSuccess, data]);
 
   if (!Digit.Utils.ptAccess()) {
     return null;

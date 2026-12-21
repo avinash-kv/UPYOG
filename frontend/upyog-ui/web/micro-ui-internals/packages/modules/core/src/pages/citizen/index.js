@@ -79,6 +79,7 @@ const Home = ({
       localStorage.clear();
       if (kc) {
         await kc.logout({
+          redirectUri: window.location.origin + "/digit-ui/home",
           idTokenHint: kc.idToken,
         });
       }

@@ -14,6 +14,7 @@ export const initKeycloak = async () => {
   if (_kc) return _kc;
 
   const path = window.location.pathname;
+  const hasLoginRequiredError = window.location.hash.includes("error=login_required");
 
   // Skip Keycloak entirely ONLY for landing pages (/digit-ui/home/*)
   if (requiresNoKeycloak(path)) {
@@ -21,6 +22,7 @@ export const initKeycloak = async () => {
   }
 
   if (
+    !hasLoginRequiredError &&
     !path.includes("/digit-ui/citizen/home") &&
     !path.includes("/digit-ui/employee/user/login") &&
     (path.includes("/digit-ui/employee") || path.includes("/digit-ui/citizen"))
@@ -47,6 +49,10 @@ export const initKeycloak = async () => {
     });
   } catch (err) {
     console.error("Keycloak init failed", err);
+  } finally {
+    if (window.location.hash.includes("error=login_required")) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
   }
 
   return _kc;
